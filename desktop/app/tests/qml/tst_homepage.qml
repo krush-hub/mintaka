@@ -378,6 +378,12 @@ Item {
             compare(chip.text, "Stop reconnecting")
             compare(button.text, "Troubleshoot")
             verify(chip.width > 0 && button.width > 0)
+            // The actions sit in a Flow: their widths settle by binding at
+            // once, but the Flow places them on polish. Measuring before
+            // that reads both at the Flow's origin, on top of each other
+            // (the Mintaka rows, where the player card beside the phone
+            // card shows at once and nothing else waits a frame).
+            waitForPolish(actions)
 
             const playerRect = rectOf(player, page)
             const chipRect = rectOf(chip, page)

@@ -949,7 +949,7 @@ Item {
 
                 compare(island.mode, "idle")
                 compare(MediaList.lastCommands.length, 0, "dismissing does not pause playback")
-                compare(activateSpy.count, 0, "clicking dismiss does not open NectarLink")
+                compare(activateSpy.count, 0, "clicking dismiss does not open Mintaka")
 
                 // Another track from the same session stays hidden while playback continues.
                 MediaList.setProperty(0, "title", "Next Song")
@@ -1485,7 +1485,7 @@ Item {
             Preferences.nectarIslandShow = "always"
             compare(island.mode, "ready")
             tryCompare(island, "visible", true)
-            verify(!passesClicks(), "a click on it opens NectarLink")
+            verify(!passesClicks(), "a click on it opens Mintaka")
             compare(island.peeking, false, "waiting isn't news")
             player("phone", "spotify", "Song")
             island.recomputeMedia()

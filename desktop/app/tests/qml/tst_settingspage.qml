@@ -266,7 +266,7 @@ Item {
             page.searchQuery = "nectar island"
             verify(page.searchResults.some((r) => r.section === "general" && r.title === "Nectar Island"))
             page.searchQuery = "quit"
-            verify(page.searchResults.some((r) => r.section === "general" && r.title === "Quit NectarLink"))
+            verify(page.searchResults.some((r) => r.section === "general" && r.title === "Quit Mintaka"))
             // Install on a phone has no rows, so its name finds the section itself.
             page.searchQuery = page.sectionTitle("install_phone")
             verify(page.searchResults.some((r) => r.section === "install_phone" && r.item === null),
@@ -496,7 +496,7 @@ Item {
         // before the rows above had settled.
         function test_a_found_row_is_flashed_on_the_row(data) {
             addPhone()
-            Preferences.recordingsFolder = "C:/Users/me/Documents/NectarLink Recordings"
+            Preferences.recordingsFolder = "C:/Users/me/Documents/Mintaka Recordings"
             const page = make()
             if (data.wait)
                 waitForSections(page)
@@ -521,7 +521,7 @@ Item {
 
         function test_the_flash_follows_its_row_when_rows_above_grow() {
             addPhone()
-            Preferences.recordingsFolder = "C:/Users/me/Documents/NectarLink Recordings"
+            Preferences.recordingsFolder = "C:/Users/me/Documents/Mintaka Recordings"
             const page = make()
             const row = openFound(page, "files", "Sync on Wi-Fi only")
             const flash = findChild(page, "rowFlash")
@@ -579,7 +579,7 @@ Item {
             const row = page.findRow("clipboard", "passwords")
             verify(row !== null)
             compare(row.title, "Sync copied passwords")
-            // Quit NectarLink, at the foot of General.
+            // Quit Mintaka, at the foot of General.
             verify(!page.sectionItem("general").loaded)
             const quit = page.quitRow()
             verify(quit !== null)

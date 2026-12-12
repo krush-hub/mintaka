@@ -496,7 +496,10 @@ jobs:
     # Not required: on a pull request, only for Linux code. main always builds it,
     # for both architectures the releases ship (#356).
     if: needs.changes.outputs.linux_release == 'true'
-    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    # Ubuntu 24.04 on both, as build.yml ships: the packages are checked in a
+    # 24.04 container below, and a binary linked on a newer runner (ubuntu-latest
+    # moved past 24.04) needs a glibc 24.04 doesn't have.
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false

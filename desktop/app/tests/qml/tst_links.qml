@@ -11,7 +11,7 @@ TestCase {
         compare(Links.url("discord"), "https://discord.gg/nectarlink")
         compare(Links.url("x"), "https://x.com/thtbee_")
         compare(Links.url("donate"), "https://buymeacoffee.com/thtbee_")
-        compare(Links.url("repo"), "https://github.com/thtbee/nectarlink")
+        compare(Links.url("repo"), "https://github.com/krush-hub/mintaka")
     }
 
     function test_an_unknown_key_opens_nothing() {

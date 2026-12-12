@@ -214,7 +214,7 @@ Item {
                 Mirror.windows = JSON.stringify([info])
                 Mirror.controlRequests = []
                 wait(20)
-                compare(hint.text, "Pixel runs on HarmonyOS, which doesn't let NectarLink control its screen. You can still view it."
+                compare(hint.text, "Pixel runs on HarmonyOS, which doesn't let Mintaka control its screen. You can still view it."
                         + " To control it through Huawei's HDC tool, see Settings › Control.")
                 verify(!notify.visible, "nothing to notify")
                 verify(hint.parent.visible)
@@ -415,7 +415,7 @@ Item {
             try {
                 mirror.height = 700
                 wait(400)
-                mirror.localNotice = "On your phone, tap Allow / turn on Control from your PC in NectarLink"
+                mirror.localNotice = "On your phone, tap Allow / turn on Control from your PC in Mintaka"
                 wait(20)
                 verify(txt.lineCount > 1, "long guidance notice wraps onto multiple lines")
                 verify(!txt.truncated, "wrapped guidance notice stays readable without ellipsis")
