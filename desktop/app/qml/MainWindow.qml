@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
+import QtQuick.Shapes
 import app.nectarlink
 
 // The main window: navigation rail, title bar and pages. Before any device
@@ -540,7 +541,7 @@ NativeWindow {
 
     // Window background: a tinted veil of the theme over Mica/Acrylic (so the
     // theme's seed color is rich and clear), opaque otherwise.
-    readonly property color windowSurface: Theme.graphite || Theme.amoled || Theme.hive || Theme.fluent
+    readonly property color windowSurface: Theme.mintaka || Theme.graphite || Theme.amoled || Theme.hive || Theme.fluent
         ? Theme.surface
         : Qt.tint(
             Theme.surface,
@@ -568,6 +569,64 @@ NativeWindow {
             )
             : window.windowSurface
         Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
+    }
+
+    // Mintaka: static teal and indigo glows in the corners over the deep navy
+    // surface. Plain vector gradients, painted once — no blur, no motion,
+    // so the window stays light.
+    Shape {
+        id: mintakaGlow
+        anchors.fill: parent
+        visible: opacity > 0
+        opacity: Theme.mintaka ? 1 : 0
+        Behavior on opacity {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
+        }
+        ShapePath {
+            strokeWidth: 0
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: mintakaGlow.width * 0.92
+                centerY: -mintakaGlow.height * 0.18
+                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.62
+                focalX: centerX
+                focalY: centerY
+                GradientStop { position: 0.0; color: Qt.rgba(0.10, 0.75, 0.72, 0.38) }
+                GradientStop { position: 0.45; color: Qt.rgba(0.05, 0.55, 0.70, 0.15) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+        }
+        ShapePath {
+            strokeWidth: 0
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: mintakaGlow.width * 0.04
+                centerY: mintakaGlow.height * 1.08
+                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.58
+                focalX: centerX
+                focalY: centerY
+                GradientStop { position: 0.0; color: Qt.rgba(0.16, 0.12, 0.55, 0.40) }
+                GradientStop { position: 0.5; color: Qt.rgba(0.05, 0.45, 0.60, 0.12) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+        }
+        ShapePath {
+            strokeWidth: 0
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: mintakaGlow.width * 0.30
+                centerY: -mintakaGlow.height * 0.30
+                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.55
+                focalX: centerX
+                focalY: centerY
+                GradientStop { position: 0.0; color: Qt.rgba(0.10, 0.65, 0.80, 0.16) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+        }
     }
 
     // Hive: the living comb behind everything, growing from the logo. It
@@ -855,20 +914,34 @@ NativeWindow {
         color: "transparent"
         property string hoveredNav: ""
 
+        // Mintaka: a hairline between the rail and the page.
+        Rectangle {
+            visible: Theme.mintaka
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 1
+            color: Qt.rgba(1, 1, 1, 0.06)
+        }
+
         Rectangle {
             id: mark
             anchors.horizontalCenter: parent.horizontalCenter
             // Centered on the top bar, level with the page title and the window buttons.
             y: (Theme.topBarHeight - height) / 2
             width: 38; height: 38
-            radius: Theme.radiusSm
-            color: Theme.graphite ? Theme.surfaceContent : Theme.primary
+            radius: Theme.mintaka ? 12 : Theme.radiusSm
+            color: Theme.mintaka ? "#0A1738"
+                : (Theme.graphite ? Theme.surfaceContent : Theme.primary)
+            border.width: Theme.mintaka ? 1 : 0
+            border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.35)
             PathIcon {
                 anchors.centerIn: parent
                 size: 22
                 path: Icons.mark
                 largePath: Icons.markLarge
-                color: Theme.graphite ? Theme.surface : Theme.primaryContent
+                color: Theme.mintaka ? Theme.primary
+                    : (Theme.graphite ? Theme.surface : Theme.primaryContent)
             }
         }
         Column {
@@ -923,6 +996,7 @@ NativeWindow {
             }
             NavItem {
                 compact: navColumn.compactItems
+                visible: !Theme.mintaka
                 iconPath: Icons.bell
                 text: qsTr("Notifications", "Side rail label; keep it short")
                 badge: AppController.notificationsBadge
@@ -1227,7 +1301,7 @@ NativeWindow {
                     : window.page === "guide" ? qsTr("Features guide")
                     : qsTr("Settings")
                 role: "headline"
-                size: 20
+                size: Theme.mintaka ? 28 : 20
                 Accessible.role: Accessible.Heading
                 Accessible.name: text
             }
@@ -1374,7 +1448,7 @@ NativeWindow {
                     id: customizeTopBtn
                     objectName: "customizeHome"
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: window.page === "home" && AppController.hasDevices && window.currentPage !== null
+                    visible: !Theme.mintaka && window.page === "home" && AppController.hasDevices && window.currentPage !== null
                              && window.currentPage.canCustomize === true && window.currentPage.editing !== true
                     iconPath: Icons.edit
                     iconSize: 16
@@ -1410,6 +1484,7 @@ NativeWindow {
                 // update that brought something not seen yet.
                 IconButton {
                     id: whatsNewBtn
+                    visible: !Theme.mintaka
                     anchors.verticalCenter: parent.verticalCenter
                     iconPath: Icons.whatsNew
                     label: qsTr("What's new")

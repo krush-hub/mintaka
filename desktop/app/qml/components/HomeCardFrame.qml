@@ -180,8 +180,8 @@ FocusScope {
         radius: frame.hero ? Theme.radiusXl : Theme.radiusLg
         color: frame.hero ? Theme.heroColor : Theme.cardColor
         border.width: frame.hero
-            ? ((Theme.graphite || Theme.amoled || Theme.hiveAmoled) && !Theme.glass ? 1 : 0)
-            : ((Theme.graphite || Theme.hive || Theme.fluent || Theme.ambientBlurActive || Theme.amoled) && !Theme.glass ? 1 : 0)
+            ? ((Theme.mintaka || Theme.graphite || Theme.amoled || Theme.hiveAmoled) && !Theme.glass ? 1 : 0)
+            : ((Theme.mintaka || Theme.graphite || Theme.hive || Theme.fluent || Theme.ambientBlurActive || Theme.amoled) && !Theme.glass ? 1 : 0)
         border.color: frame.hero ? Theme.heroBorder : Theme.cardBorder
         Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
 

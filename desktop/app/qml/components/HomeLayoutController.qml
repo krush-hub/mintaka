@@ -113,7 +113,9 @@ QtObject {
     // cards and the menus; its saved place and settings are kept, and come
     // back when the phone card is Small (one row).
     function foldedIn(l, id) {
-        if (id !== "nowPlaying")
+        // The Mintaka dashboard has the player as its own card, beside the
+        // phone card, never folded into it.
+        if (id !== "nowPlaying" || Theme.mintaka)
             return false
         const d = (l.cards || []).find(c => c.id === "device")
         return d !== undefined && d.hidden !== true && d.size !== "s"

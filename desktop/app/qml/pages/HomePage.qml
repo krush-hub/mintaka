@@ -290,7 +290,7 @@ Item {
                 id: hiveInvite
                 width: column.width
                 visible: Preferences.walkthroughCompleted && Preferences.whatsNewDismissed
-                         && !Preferences.hiveInviteDismissed && !Theme.hive && !page.editing
+                         && !Preferences.hiveInviteDismissed && !Theme.hive && !Theme.mintaka && !page.editing
                 padding: 14
                 // The sample comb plays for a while after the card shows, the
                 // window comes to the front or the pointer moves over Home, then
@@ -1241,6 +1241,7 @@ Item {
                     HomeDeviceLayout {
                         width: parent.width
                         visible: deviceFrame.size !== "s"
+                        showPlayer: arrange.playerInDevice
                         lineUpWith: topHeroRow
                         player: HomePlayerPanel {
                             width: parent.width
@@ -1260,7 +1261,7 @@ Item {
                                 id: phoneArt
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                slotHeight: deviceFrame.width >= 480 ? 156 : 142
+                                slotHeight: Theme.mintaka ? 176 : (deviceFrame.width >= 480 ? 156 : 142)
                                 screenData: home.screenData
                                 kind: home.kind
                                 online: home.online
@@ -1305,7 +1306,7 @@ Item {
                                         width: Math.min(implicitWidth, parent.width - editNicknameBtn.width - parent.spacing)
                                         text: home.name
                                         role: "displaySmall"
-                                        size: home.name.length > 14 ? 20 : (home.name.length > 10 ? 22 : 25)
+                                        size: home.name.length > 14 ? 20 : (home.name.length > 10 ? 22 : (Theme.mintaka ? 28 : 25))
                                         fontSizeMode: Text.HorizontalFit
                                         minimumPixelSize: 16
                                         color: Theme.heroContent
@@ -1344,6 +1345,12 @@ Item {
                                         text: home.linkText()
                                         description: home.online && home.path === "usbnet"
                                                      ? qsTr("Connected through the phone's USB tethering") : ""
+                                    }
+                                    Chip {
+                                        visible: home.online && home.charging
+                                        width: Math.min(implicitWidth, parent.width)
+                                        iconPath: Icons.bolt
+                                        text: qsTr("Charging")
                                     }
                                     // Stays paired, and stays disconnected until Reconnect (GitHub #48).
                                     Chip {
@@ -1616,10 +1623,15 @@ Item {
                         id: toggleRow
                         width: parent.width
                         minTileWidth: Math.round(60 * Math.max(1, Theme.textScale))
-                        readonly property var toggles: sections.toggles(phoneControls.chosen, mediaHandoff,
-                            t => ["dnd", "torch", "wifi", "bt", "loc", "hotspot"].indexOf(t) >= 0
-                              && (t !== "torch" || phoneControls.hasFlashlight)
-                              && (t !== "loc" || phoneControls.hasLocation))
+                        readonly property var toggles: {
+                            const all = sections.toggles(phoneControls.chosen, mediaHandoff,
+                                t => ["dnd", "torch", "wifi", "bt", "loc", "hotspot"].indexOf(t) >= 0
+                                  && (t !== "torch" || phoneControls.hasFlashlight)
+                                  && (t !== "loc" || phoneControls.hasLocation))
+                            // Mintaka: this PC's toggles are switch rows under
+                            // the round buttons, not buttons themselves.
+                            return Theme.mintaka ? all.filter(t => !mediaHandoff.owns(t)) : all
+                        }
                         visible: toggles.length > 0
                         model: toggles
                         delegate: QuickToggleButton {
@@ -1649,6 +1661,49 @@ Item {
                                     if (device === home.deviceId && id === quickToggle.phoneId)
                                         quickToggle.reject("")
                                 }
+                            }
+                        }
+                    }
+
+                    // Mintaka: Phone as speaker (and this PC's other chosen
+                    // toggles) as a switch row under the round buttons.
+                    Repeater {
+                        model: Theme.mintaka
+                            ? phoneControls.chosen.filter(t => mediaHandoff.owns(t) && mediaHandoff.shows(t))
+                            : []
+                        delegate: Rectangle {
+                            id: speakerRow
+                            required property string modelData
+                            width: parent.width
+                            height: 52
+                            radius: Theme.radiusMd
+                            color: Theme.tileColor
+                            border.width: 1
+                            border.color: Theme.cardBorder
+                            Row {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 10
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    size: 20
+                                    name: mediaHandoff.icon(speakerRow.modelData)
+                                    color: Theme.surfaceContent
+                                }
+                                Txt {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    role: "body"
+                                    text: mediaHandoff.label(speakerRow.modelData)
+                                }
+                            }
+                            Toggle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                label: mediaHandoff.label(speakerRow.modelData)
+                                checked: mediaHandoff.on(speakerRow.modelData)
+                                onToggled: (next) => mediaHandoff.set(speakerRow.modelData, next)
                             }
                         }
                     }
@@ -1832,6 +1887,7 @@ Item {
                 id: nowPlayingFrame
                 cardId: "nowPlaying"
                 controller: arrange
+                ownHeader: Theme.mintaka
                 idle: home.media.activeMediaRow < 0
                 restingNote: qsTr("Shows when something plays")
 
@@ -1851,6 +1907,7 @@ Item {
                 id: quickFrame
                 cardId: "quickActions"
                 controller: arrange
+                ownHeader: Theme.mintaka
                 readonly property var chosen: arrange.itemsOf("quickActions")
                 // Large adds the tiles' corner actions as tiles of their own.
                 readonly property var shownItems: size !== "l" ? chosen
@@ -2013,7 +2070,7 @@ Item {
                                 deviceOnline: home.online
                                 queueableWhenOffline: quickFrame.queueable(modelData)
                                 playableWhenAddonMissing: modelData === "webcam"
-                                accented: modelData === "continuity"
+                                accented: Theme.mintaka ? modelData === "mirror" : modelData === "continuity"
                                 title: quickFrame.tileTitle(modelData)
                                 subtitle: quickFrame.tileSubtitle(modelData)
                                 iconPath: quickFrame.tileIcon(modelData)
@@ -2309,6 +2366,7 @@ Item {
                 headerActions: [
                     Button {
                         anchors.verticalCenter: parent.verticalCenter
+                        visible: !Theme.mintaka
                         variant: AppController.notificationsPaused ? "tonal" : "text"
                         size: "sm"
                         iconPath: Icons.bell
@@ -3582,6 +3640,7 @@ Item {
             anchors.margins: 12
             spacing: 8
             Rectangle {
+                anchors.horizontalCenter: Theme.mintaka ? parent.horizontalCenter : undefined
                 width: 32; height: 32
                 radius: Theme.graphite ? Theme.radiusSm : Theme.radiusMd
                 color: tile.active
@@ -3604,7 +3663,7 @@ Item {
             Column {
                 width: parent.width
                 spacing: 2
-                Txt { width: parent.width; text: tile.title; role: "title"; size: 13; elide: Text.ElideRight; color: tile.ink; opacity: tile.available ? 1 : 0.6 }
+                Txt { width: parent.width; text: tile.title; role: "title"; size: 13; elide: Text.ElideRight; color: tile.ink; opacity: tile.available ? 1 : 0.6; horizontalAlignment: Theme.mintaka ? Text.AlignHCenter : Text.AlignLeft }
                 Txt { width: parent.width; visible: tile.available && tile.subtitle.length > 0; text: tile.subtitle; role: "caption"; elide: Text.ElideRight; color: tile.ink; opacity: tile.active ? 0.82 : 0.78 }
                 // Capabilities unknown until the device has connected once.
                 Txt {

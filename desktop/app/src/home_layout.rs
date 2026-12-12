@@ -215,11 +215,13 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    /// A phone's Home on this PC. The default keeps the Home from before it
-    /// could be arranged: the same two columns and order, and the camera
-    /// tiles in Quick actions. Now playing's card sits under the phone; the
-    /// page shows the player inside the phone card instead while that card
-    /// is Medium or Large, and this card only while it's Small.
+    /// A phone's Home on this PC. The default is the Mintaka dashboard:
+    /// device, Now playing and Phone controls across the top (4 + 4 + 4 of
+    /// the 12 grid columns), Quick actions full width under them, then
+    /// Notifications (8) beside Type on phone and Timeline (4). Chat and
+    /// LocalSend follow in the right column. In the Mintaka theme the
+    /// player is its own card; other themes fold it into the phone card
+    /// while that card is Medium or Large.
     ///
     /// The live cards (the call, the webcam, what's waiting to send and the
     /// transfers) show only while there's something to show. They sat above
@@ -253,6 +255,8 @@ impl Catalog {
         const QUICK_ACTIONS_SHOWN: usize = 6;
         const PHONE_CONTROLS: &[&str] =
             &["dnd", "torch", "wifi", "bt", "loc", "hotspot", "speaker", "playOnPhone", "phoneSound"];
+        // The dashboard's five round toggles plus Phone as speaker.
+        const PHONE_CONTROLS_SHOWN: &[&str] = &["dnd", "torch", "wifi", "bt", "hotspot", "speaker"];
 
         let mut now_playing = spec("nowPlaying", SML, true, true, &[]);
         now_playing.auto_hide = true;
@@ -276,36 +280,41 @@ impl Catalog {
             card.items = Some(items.iter().map(|&i| i.to_owned()).collect());
             card
         };
-        let mut player = Card::new("nowPlaying", 0, Size::M);
-        player.auto_hide = true;
-        let live = |id: &str| {
-            let mut card = Card::new(id, 0, Size::M);
-            card.wide = true;
+        // A card placed on the 12-column grid; `lane` follows its middle,
+        // for an older build that reads lanes.
+        let placed = |id: &str, x: usize, w: usize, size: Size| {
+            let lane = if x + w / 2 < 4 { 0 } else if x + w / 2 < 8 { 1 } else { 2 };
+            let mut card = Card::new(id, lane, size);
+            card.x = x;
+            card.w = w;
+            card.wide = w == GRID_COLUMNS;
             card
         };
-        let mut default = HomeLayout {
+        // Always on the dashboard, even with nothing playing (it says so),
+        // so the top row never has a hole. Customize can still hide it.
+        let player = placed("nowPlaying", 4, 4, Size::M);
+        let live = |id: &str| placed(id, 0, GRID_COLUMNS, Size::M);
+        let default = HomeLayout {
             v: VERSION,
-            columns: 2,
+            columns: 3,
             weights: default_weights(),
-            grid: 0,
+            grid: GRID_COLUMNS,
             cards: vec![
                 live("call"),
                 live("webcam"),
                 live("sendQueue"),
                 live("transfers"),
-                Card::new("device", 0, Size::M),
-                with_items(Card::new("phoneControls", 1, Size::M), PHONE_CONTROLS),
+                placed("device", 0, 4, Size::M),
                 player,
-                with_items(Card::new("quickActions", 0, Size::M), &QUICK_ACTIONS[..QUICK_ACTIONS_SHOWN]),
-                Card::new("localSend", 0, Size::M),
-                Card::new("typeOnPhone", 1, Size::S),
-                Card::new("notifications", 0, Size::M),
-                Card::new("chat", 1, Size::M),
-                Card::new("timeline", 1, Size::M),
+                with_items(placed("phoneControls", 8, 4, Size::M), PHONE_CONTROLS_SHOWN),
+                with_items(placed("quickActions", 0, GRID_COLUMNS, Size::M), &QUICK_ACTIONS[..QUICK_ACTIONS_SHOWN]),
+                placed("notifications", 0, 8, Size::S),
+                placed("typeOnPhone", 8, 4, Size::S),
+                placed("timeline", 8, 4, Size::M),
+                placed("chat", 8, 4, Size::S),
+                placed("localSend", 8, 4, Size::M),
             ],
         };
-        // The PC's Home is free-form: the same two columns, on the grid.
-        default.place_unplaced();
         Catalog { cards, default }
     }
 
@@ -327,6 +336,30 @@ pub fn phone_catalog() -> &'static Catalog {
 /// Today's side column is about a third of the page, so two columns start at 3:2.
 fn default_weights() -> BTreeMap<String, Vec<u32>> {
     BTreeMap::from([("2".to_owned(), vec![3, 2]), ("3".to_owned(), vec![2, 1, 1])])
+}
+
+/// The pre-Mintaka default, exactly as it was saved: the live cards wide,
+/// then two columns (7 + 5) in the old order and sizes.
+fn is_legacy_default(layout: &HomeLayout) -> bool {
+    const LEGACY: &[(&str, usize, usize, Size)] = &[
+        ("call", 0, GRID_COLUMNS, Size::M),
+        ("webcam", 0, GRID_COLUMNS, Size::M),
+        ("sendQueue", 0, GRID_COLUMNS, Size::M),
+        ("transfers", 0, GRID_COLUMNS, Size::M),
+        ("device", 0, 7, Size::M),
+        ("phoneControls", 7, 5, Size::M),
+        ("nowPlaying", 0, 7, Size::M),
+        ("quickActions", 0, 7, Size::M),
+        ("localSend", 0, 7, Size::M),
+        ("typeOnPhone", 7, 5, Size::S),
+        ("notifications", 0, 7, Size::M),
+        ("chat", 7, 5, Size::M),
+        ("timeline", 7, 5, Size::M),
+    ];
+    layout.cards.len() == LEGACY.len()
+        && layout.cards.iter().zip(LEGACY).all(|(card, &(id, x, w, size))| {
+            card.id == id && card.x == x && card.w == w && card.size == size && !card.hidden
+        })
 }
 
 /// Visible wide cards before the first visible lane card form the top band;
@@ -515,6 +548,12 @@ impl HomeLayout {
             }
         }
         layout.place_unplaced();
+        // A layout still exactly at the pre-Mintaka default (two columns,
+        // 7 + 5) was never arranged: it becomes the Mintaka dashboard.
+        // Anything the user moved, resized or hid is kept as it is.
+        if is_legacy_default(&layout) {
+            return Some(catalog.default.clone());
+        }
         Some(layout)
     }
 
@@ -1499,7 +1538,7 @@ mod tests {
     }
 
     #[test]
-    fn the_phone_default_is_todays_home() {
+    fn the_phone_default_is_the_mintaka_dashboard() {
         let catalog = Catalog::phone();
         let ids: Vec<&str> = catalog.default.cards.iter().map(|c| c.id.as_str()).collect();
         assert_eq!(
@@ -1510,36 +1549,46 @@ mod tests {
                 "sendQueue",
                 "transfers",
                 "device",
-                "phoneControls",
                 "nowPlaying",
+                "phoneControls",
                 "quickActions",
-                "localSend",
-                "typeOnPhone",
                 "notifications",
+                "typeOnPhone",
+                "timeline",
                 "chat",
-                "timeline"
+                "localSend"
             ]
         );
-        // Today's main column, then the side column.
-        let lane = |n: usize| -> Vec<&str> {
-            catalog.default.cards.iter().filter(|c| c.lane == n && !c.wide).map(|c| c.id.as_str()).collect()
+        // The dashboard rows on the 12-column grid.
+        let place = |id: &str| {
+            let c = catalog.default.card(id).unwrap();
+            (c.x, c.w)
         };
-        assert_eq!(lane(0), ["device", "nowPlaying", "quickActions", "localSend", "notifications"]);
-        assert_eq!(lane(1), ["phoneControls", "typeOnPhone", "chat", "timeline"]);
-        assert_eq!(catalog.default.columns, 2);
-        assert_eq!(catalog.default.weights["2"], [3, 2]);
+        assert_eq!(place("device"), (0, 4));
+        assert_eq!(place("nowPlaying"), (4, 4));
+        assert_eq!(place("phoneControls"), (8, 4));
+        assert_eq!(place("quickActions"), (0, GRID_COLUMNS));
+        assert_eq!(place("notifications"), (0, 8));
+        assert_eq!(place("typeOnPhone"), (8, 4));
+        assert_eq!(place("timeline"), (8, 4));
+        assert_eq!(catalog.default.columns, 3);
+        // Five round toggles and Phone as speaker.
+        assert_eq!(
+            catalog.default.card("phoneControls").unwrap().items.as_deref().unwrap(),
+            ["dnd", "torch", "wifi", "bt", "hotspot", "speaker"]
+        );
         // Camera tiles moved into Quick actions; Now playing hides when nothing plays.
         let quick = catalog.default.card("quickActions").unwrap();
         assert_eq!(
             quick.items.as_deref().unwrap(),
             ["mirror", "sendFiles", "sendClipboard", "findPhone", "continuity", "webcam"]
         );
-        assert!(catalog.default.card("nowPlaying").unwrap().auto_hide);
+        assert!(!catalog.default.card("nowPlaying").unwrap().auto_hide);
         assert!(catalog.default.cards.iter().all(|c| !c.hidden && !c.fresh));
-        // Only the live cards are across every column (above the rest, as before).
+        // The live cards and Quick actions are across every column.
         let wide: Vec<&str> =
             catalog.default.cards.iter().filter(|c| c.wide).map(|c| c.id.as_str()).collect();
-        assert_eq!(wide, LIVE);
+        assert_eq!(wide, ["call", "webcam", "sendQueue", "transfers", "quickActions"]);
         for card in &catalog.default.cards {
             let spec = catalog.spec(&card.id).unwrap();
             assert!(spec.supports(card.size), "{}'s default size", card.id);
@@ -1562,11 +1611,11 @@ mod tests {
         normalize(&mut layout.cards);
         let text = to_json(&layout);
         assert_eq!(from_json(&text, &catalog), Some(layout));
-        // Flags that are off aren't written: only the live cards are wide.
+        // Flags that are off aren't written: the live cards and Quick actions are wide.
         let plain = to_json(&catalog.default);
         assert!(!plain.contains("\"hidden\"") && !plain.contains("\"new\""));
-        assert_eq!(plain.matches("\"wide\":true").count(), LIVE.len());
-        assert!(plain.contains("\"autoHide\":true"));
+        assert_eq!(plain.matches("\"wide\":true").count(), LIVE.len() + 1);
+        assert!(!plain.contains("\"autoHide\":true"), "the player stays on the dashboard");
     }
 
     /// The phone's default as it was before the grid: in columns and bands.
@@ -1769,19 +1818,33 @@ mod tests {
     }
 
     #[test]
-    fn the_phone_default_is_on_the_grid_as_todays_two_columns() {
+    fn the_phone_default_is_on_the_grid_as_the_dashboard() {
         let catalog = Catalog::phone();
         assert_eq!(catalog.default.grid, GRID_COLUMNS);
         for card in &catalog.default.cards {
-            let expected = if card.wide {
-                (0, GRID_COLUMNS)
-            } else if card.lane == 0 {
-                (0, 7)
-            } else {
-                (7, 5)
-            };
-            assert_eq!((card.x, card.w), expected, "{} spans its column (3:2 is 7 + 5)", card.id);
+            assert!(card.w > 0 && card.x + card.w <= GRID_COLUMNS, "{} is placed", card.id);
         }
+    }
+
+    #[test]
+    fn a_layout_at_the_old_default_becomes_the_dashboard() {
+        let catalog = Catalog::phone();
+        let legacy = json!({ "v": 1, "columns": 2, "grid": GRID_COLUMNS, "cards": [
+            { "id": "call", "lane": 0, "size": "m", "wide": true, "x": 0, "w": 12 },
+            { "id": "webcam", "lane": 0, "size": "m", "wide": true, "x": 0, "w": 12 },
+            { "id": "sendQueue", "lane": 0, "size": "m", "wide": true, "x": 0, "w": 12 },
+            { "id": "transfers", "lane": 0, "size": "m", "wide": true, "x": 0, "w": 12 },
+            { "id": "device", "lane": 0, "size": "m", "x": 0, "w": 7 },
+            { "id": "phoneControls", "lane": 1, "size": "m", "x": 7, "w": 5 },
+            { "id": "nowPlaying", "lane": 0, "size": "m", "x": 0, "w": 7 },
+            { "id": "quickActions", "lane": 0, "size": "m", "x": 0, "w": 7 },
+            { "id": "localSend", "lane": 0, "size": "m", "x": 0, "w": 7 },
+            { "id": "typeOnPhone", "lane": 1, "size": "s", "x": 7, "w": 5 },
+            { "id": "notifications", "lane": 0, "size": "m", "x": 0, "w": 7 },
+            { "id": "chat", "lane": 1, "size": "m", "x": 7, "w": 5 },
+            { "id": "timeline", "lane": 1, "size": "m", "x": 7, "w": 5 }
+        ] });
+        assert_eq!(HomeLayout::from_value(&legacy, &catalog), Some(catalog.default.clone()));
     }
 
     #[test]

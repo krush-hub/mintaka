@@ -18,17 +18,21 @@ Item {
     property alias player: playerSlot.data
     // The part of the details a short player lines up with (the picture).
     property Item lineUpWith: null
+    // Off when the player is its own card (the Mintaka dashboard): the
+    // details take the whole card, with no divider or empty player slot.
+    property bool showPlayer: true
     property color lineColor: Qt.rgba(Theme.heroContent.r, Theme.heroContent.g, Theme.heroContent.b, 0.14)
     // Below this width the player goes under the details.
     property real sideBySideFrom: 500
-    readonly property bool sideBySide: width >= sideBySideFrom
+    readonly property bool sideBySide: showPlayer && width >= sideBySideFrom
     // Between each side and the line.
     readonly property real gap: 16
     readonly property real playerWidth: sideBySide
         ? Math.min(480, Math.max(256, Math.round(width * 0.46)))
         : width
 
-    implicitHeight: sideBySide
+    implicitHeight: !showPlayer ? infoColumn.height
+        : sideBySide
         ? Math.max(infoColumn.height, playerSlot.y + playerSlot.height)
         : playerSlot.y + playerSlot.height
     height: implicitHeight
@@ -42,6 +46,7 @@ Item {
     }
 
     Rectangle {
+        visible: split.showPlayer
         objectName: "deviceDivider"
         x: split.sideBySide ? (LayoutMirroring.enabled ? split.width - infoColumn.width - split.gap - 1 : infoColumn.width + split.gap) : 0
         y: split.sideBySide ? 0 : infoColumn.height + split.gap
@@ -51,6 +56,7 @@ Item {
     }
 
     Item {
+        visible: split.showPlayer
         id: playerSlot
         objectName: "devicePlayer"
         // Mirrored in a right-to-left language: the info on the right.

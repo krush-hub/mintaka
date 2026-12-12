@@ -335,7 +335,7 @@ Item {
 
         function test_offline_actions_stay_clear_of_now_playing_data() {
             const rows = []
-            const themes = ["bloom", "hive", "graphite", "glass", "fluent"]
+            const themes = ["mintaka", "bloom", "hive", "graphite", "glass", "fluent"]
             for (const theme of themes)
                 for (const textSize of [100, 150])
                     for (const size of ["m", "l"])

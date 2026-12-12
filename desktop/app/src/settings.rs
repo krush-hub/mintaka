@@ -15,7 +15,10 @@ const FILE_NAME: &str = "desktop-settings.json";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
+    /// Mintaka's own look: deep green-black, emerald glow, always dark.
+    /// The default for new installs; a saved choice always wins.
     #[default]
+    Mintaka,
     Bloom,
     /// Honey on charcoal or wax, with the living comb.
     Hive,
@@ -29,6 +32,7 @@ impl Theme {
     /// The name QML and the settings file use.
     pub fn name(self) -> &'static str {
         match self {
+            Theme::Mintaka => "mintaka",
             Theme::Bloom => "bloom",
             Theme::Hive => "hive",
             Theme::Glass => "glass",
@@ -37,14 +41,15 @@ impl Theme {
         }
     }
 
-    /// A theme by name; anything unknown is Bloom, the default.
+    /// A theme by name; anything unknown is Mintaka, the default.
     pub fn parse(name: &str) -> Theme {
         match name.trim().to_ascii_lowercase().as_str() {
             "hive" => Theme::Hive,
             "graphite" => Theme::Graphite,
             "glass" | "blurry" => Theme::Glass,
             "fluent" => Theme::Fluent,
-            _ => Theme::Bloom,
+            "bloom" => Theme::Bloom,
+            _ => Theme::Mintaka,
         }
     }
 }
@@ -3105,12 +3110,14 @@ mod tests {
 
     #[test]
     fn every_theme_keeps_its_name() {
-        for theme in [Theme::Bloom, Theme::Hive, Theme::Glass, Theme::Graphite, Theme::Fluent] {
+        for theme in [Theme::Mintaka, Theme::Bloom, Theme::Hive, Theme::Glass, Theme::Graphite, Theme::Fluent] {
             assert_eq!(Theme::parse(theme.name()), theme);
         }
         assert_eq!(Theme::parse("Fluent "), Theme::Fluent);
         assert_eq!(Theme::parse("blurry"), Theme::Glass);
-        assert_eq!(Theme::parse("unknown"), Theme::Bloom);
+        assert_eq!(Theme::parse("unknown"), Theme::Mintaka);
+        assert_eq!(Theme::parse("bloom"), Theme::Bloom, "a saved Bloom choice stays Bloom");
+        assert_eq!(Theme::default(), Theme::Mintaka);
     }
 
     #[test]

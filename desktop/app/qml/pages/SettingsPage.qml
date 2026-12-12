@@ -3993,6 +3993,7 @@ Item {
                             title: qsTr("Theme")
                             Segmented {
                                 options: [
+                                    { value: "mintaka", label: qsTr("Mintaka") },
                                     { value: "hive", label: qsTr("Hive") },
                                     { value: "bloom", label: qsTr("Bloom") },
                                     { value: "glass", label: qsTr("Glass") },
@@ -4112,11 +4113,11 @@ Item {
                             }
                         }
                         // Hive's colors are fixed, and Fluent follows Windows' accent: no seed to pick.
-                        Divider { width: parent.width; visible: !Theme.graphite && !Theme.hive && !Theme.fluent }
+                        Divider { width: parent.width; visible: !Theme.mintaka && !Theme.graphite && !Theme.hive && !Theme.fluent }
                         ListRow {
                             id: colorRow
                             width: parent.width
-                            visible: !Theme.graphite && !Theme.hive && !Theme.fluent
+                            visible: !Theme.mintaka && !Theme.graphite && !Theme.hive && !Theme.fluent
                             stackBelow: true
                             iconPath: Icons.colorDrop
                             lightIcon: true

@@ -38,7 +38,7 @@ Item {
         name: "HomePlayerPanel"
         when: windowShown
 
-        readonly property var themes: ["bloom", "hive", "graphite", "glass", "fluent"]
+        readonly property var themes: ["mintaka", "bloom", "hive", "graphite", "glass", "fluent"]
 
         function cleanup() {
             MediaList.clear()

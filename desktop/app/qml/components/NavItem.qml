@@ -59,6 +59,35 @@ FocusScope {
         }
     }
 
+    // Mintaka: a soft green fill over the whole item when selected, with a
+    // green bar at its left edge, as the reference dashboard draws it.
+    Rectangle {
+        visible: Theme.mintaka
+        anchors.fill: parent
+        anchors.leftMargin: 4
+        anchors.rightMargin: 4
+        radius: 14
+        color: item.selected
+            ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, mouse.pressed ? 0.20 : 0.14)
+            : (mouse.pressed ? Qt.rgba(1, 1, 1, 0.07)
+                : (item.activeHover ? Qt.rgba(1, 1, 1, 0.05) : "transparent"))
+        border.width: item.selected ? 1 : 0
+        border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.22)
+        Behavior on color { enabled: !Theme.reduceMotion; ColorAnimation { duration: Theme.fadeFast } }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.leftMargin: -4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 3
+            height: item.selected ? parent.height * 0.55 : 0
+            radius: 1.5
+            color: Theme.primary
+            opacity: item.selected ? 1 : 0
+            Behavior on height { enabled: !Theme.reduceMotion; NumberAnimation { duration: 167; easing.type: Easing.OutCubic } }
+            Behavior on opacity { enabled: !Theme.reduceMotion; NumberAnimation { duration: 167 } }
+        }
+    }
+
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
@@ -75,7 +104,7 @@ FocusScope {
             height: parent.height
             width: item.selected ? parent.width : (item.activeHover ? 42 : 24)
             radius: parent.radius
-            visible: !Theme.fluent
+            visible: !Theme.fluent && !Theme.mintaka
             color: item.selected
                 ? (Theme.glass
                     ? Qt.tint(Qt.rgba(1, 1, 1, Theme.dark ? 0.16 : 0.78), Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.26 : 0.18))
@@ -112,7 +141,9 @@ FocusScope {
             size: Theme.iconLg
             name: item.iconPath
             filled: item.selected
-            color: Theme.fluent
+            color: Theme.mintaka
+                ? (item.selected ? Theme.primary : (item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant))
+                : Theme.fluent
                 ? (item.selected ? Theme.primary : Theme.surfaceContent)
                 : (item.selected ? Theme.indicatorContent : (item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant))
             // A stroke drawing grows a little when selected or hovered, as
@@ -151,7 +182,8 @@ FocusScope {
         weight: Theme.graphite || Theme.fluent ? 400 : (item.selected ? 600 : 500)
         // Full strength on Glass too: over a see-through rail the softer colour
         // turned faint, small CJK labels most of all (#733).
-        color: Theme.fluent || Theme.glass ? Theme.surfaceContent
+        color: Theme.mintaka ? (item.selected || item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant)
+            : Theme.fluent || Theme.glass ? Theme.surfaceContent
             : (item.selected || item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant)
         Behavior on color {
             enabled: !Theme.reduceMotion

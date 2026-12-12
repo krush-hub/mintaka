@@ -194,8 +194,13 @@ FocusScope {
     }
 
     Rectangle {
-        anchors.fill: parent
-        radius: Theme.radiusMd
+        // Mintaka: a round button with its name under it, not a square tile.
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: Theme.mintaka ? 2 : 0
+        width: Theme.mintaka ? 54 : parent.width
+        height: Theme.mintaka ? 54 : parent.height
+        radius: Theme.mintaka ? 27 : Theme.radiusMd
         color: qbtn._fill
         border.width: Theme.focusVisible(qbtn) ? 2 : (Theme.graphite || Theme.glass || (qbtn.shownActive && !qbtn.available) ? 1 : 0)
         border.color: qbtn._border
@@ -216,9 +221,11 @@ FocusScope {
 
         Column {
             id: toggleBody
-            anchors.centerIn: parent
-            width: parent.width - 4
-            spacing: 3
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: Theme.mintaka ? 17 : Math.max(0, (parent.height - implicitHeight) / 2)
+            width: Theme.mintaka ? qbtn.width - 4 : parent.width - 4
+            spacing: Theme.mintaka ? 18 : 3
             opacity: 1 - 0.35 * qbtn._pulse
             Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -233,7 +240,9 @@ FocusScope {
                 role: "caption"
                 size: Theme.graphite ? 9 : 11
                 font.letterSpacing: Theme.graphite || Theme.cjk || Theme.arabic ? 0 : (graphiteLabel ? Theme.labelStyle.tracking : spec.tracking) * size
-                color: qbtn._content
+                color: Theme.mintaka
+                    ? (qbtn.shownActive ? Theme.surfaceContent : Theme.surfaceContentVariant)
+                    : qbtn._content
                 text: qbtn.shortTitle
                 // "Phone sound" fits on two lines rather than ending in "…".
                 wrapMode: Text.Wrap

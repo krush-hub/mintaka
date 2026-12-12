@@ -3,7 +3,8 @@ pragma Singleton
 import QtQuick
 import app.nectarlink
 
-// The active theme: Bloom (Material You, seed presets, the default), Hive
+// The active theme: Mintaka (deep navy-indigo with the logo's teal glow, always
+// dark, the default), Bloom (Material You, seed presets), Hive
 // (honey on charcoal or wax), Glass, Graphite (paper and slate), or Fluent
 // (Windows 11's own look), light or dark, resolved from Preferences and the system. Colors
 // come from Tokens (generated from docs/design/tokens.json); Material's
@@ -11,6 +12,7 @@ import app.nectarlink
 QtObject {
     id: theme
 
+    readonly property bool mintaka: Preferences.theme === "mintaka"
     readonly property bool hive: Preferences.theme === "hive"
     readonly property bool graphite: Preferences.theme === "graphite"
     readonly property bool glass: Preferences.theme === "glass" || Preferences.theme === "blurry"
@@ -19,9 +21,10 @@ QtObject {
     // Windows' accent ({ light, dark }), or null elsewhere: Fluent then uses its own blue.
     readonly property var systemAccent: AppController.systemAccent !== ""
         ? JSON.parse(AppController.systemAccent) : null
-    readonly property bool dark: Preferences.colorMode === "dark"
+    // Mintaka is always dark, whatever the mode says.
+    readonly property bool dark: mintaka || Preferences.colorMode === "dark"
                                  || (Preferences.colorMode === "system" && AppController.systemDark)
-    readonly property bool amoled: dark && Preferences.amoled && !fluent && !hive
+    readonly property bool amoled: dark && Preferences.amoled && !fluent && !hive && !mintaka
         && (graphite || Preferences.seed === "black")
     // Hive dark with Pure black on: its own warm black ramp (tokens.json
     // "combBlack") rather than the cool one above, with hairlines in place
@@ -32,10 +35,11 @@ QtObject {
     // translucent by design and always has its Acrylic, AMOLED included;
     // Fluent shows the one picked for it; Bloom and Graphite follow the Mica
     // switch unless pure black covers it; Hive keeps its own fixed colors.
-    readonly property bool backdropWanted: !hive
+    // Mintaka draws its own navy background and teal glow: no backdrop.
+    readonly property bool backdropWanted: !hive && !mintaka
         && (glass || (fluent ? Preferences.fluentBackdrop !== "none" : (Preferences.backdrop && !amoled)))
     // The Mica switch in Settings: only for the themes it controls.
-    readonly property bool micaSwitchShown: !hive && !glass && !fluent
+    readonly property bool micaSwitchShown: !hive && !glass && !fluent && !mintaka
 
     // ---- Hive's comb ----
     readonly property var comb: Tokens.data.themes.hive.comb
@@ -129,14 +133,16 @@ QtObject {
         : (seed === "phone" || seed.startsWith("phone:"))
           ? activePhoneSeed
           : (seed === "wallpaper" ? wallpaperSeed : bloomSeeds[seed])
-    readonly property var palette: hive
+    readonly property var palette: mintaka
+        ? Tokens.data.themes.mintaka.variants.night
+        : hive
         ? Tokens.data.themes.hive.variants[dark ? (hiveAmoled ? "combBlack" : "comb") : "wax"]
         : (graphite
             ? Tokens.data.themes.graphite.variants[dark ? "slate" : "paper"]
             : (fluent
                 ? Tokens.data.themes.fluent.variants[dark ? "dark" : "light"]
                 : seedColors[dark ? "dark" : "light"]))
-    readonly property var status: graphite || hive || fluent ? palette : Tokens.data.themes.bloom.status[dark ? "dark" : "light"]
+    readonly property var status: mintaka || graphite || hive || fluent ? palette : Tokens.data.themes.bloom.status[dark ? "dark" : "light"]
 
     // ---- Color roles ----
     readonly property color primary: fluent && systemAccent ? systemAccent[dark ? "dark" : "light"] : palette.primary
@@ -144,7 +150,9 @@ QtObject {
     // The accent as the dark variant draws it, for surfaces that stay dark
     // in light mode (the Island's pill): the light variant's deep accent
     // barely shows on near-black.
-    readonly property var darkPalette: hive
+    readonly property var darkPalette: mintaka
+        ? Tokens.data.themes.mintaka.variants.night
+        : hive
         ? Tokens.data.themes.hive.variants.comb
         : (graphite
             ? Tokens.data.themes.graphite.variants.slate
@@ -180,13 +188,17 @@ QtObject {
 
     // Menus sit above content. Keep the Glass tint over an opaque surface so
     // photos and the desktop wallpaper never bleed through the text.
-    readonly property color menuSurface: glass ? Qt.tint(surfaceContainerHigh, cardColor) : surfaceContainerHigh
+    readonly property color menuSurface: mintaka ? "#0B1430"
+        : (glass ? Qt.tint(surfaceContainerHigh, cardColor) : surfaceContainerHigh)
 
     // ---- Component colors (docs/design/assets/nl.css) ----
     // Hive: nearly opaque, so the comb shows through as texture without
     // ever crossing text.
     // Fluent: WinUI's card fill over the page layer (CardBackgroundFillColorDefault).
-    readonly property color cardColor: fluent
+    // Mintaka: dark navy translucent cards over the teal glow, hairline edge.
+    readonly property color cardColor: mintaka
+        ? Qt.rgba(0.05, 0.09, 0.20, 0.72)
+        : fluent
         ? (dark ? Qt.rgba(1, 1, 1, 0.051) : Qt.rgba(1, 1, 1, 0.70))
         : hive
         ? (function() {
@@ -215,7 +227,9 @@ QtObject {
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.28 : 0.36) : (dark ? 0.16 : 0.22))
                 )))
     // Hive: a faint honey edge, like wax around a cell.
-    readonly property color cardBorder: fluent
+    readonly property color cardBorder: mintaka
+        ? Qt.rgba(1, 1, 1, 0.09)
+        : fluent
         ? (dark ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(0, 0, 0, 0.059))
         : hive
         ? Qt.rgba(primary.r, primary.g, primary.b, hiveAmoled ? 0.20 : (dark ? 0.14 : 0.16))
@@ -223,7 +237,9 @@ QtObject {
         : (glass
             ? (dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.58))
             : (amoled ? "#1D1F27" : "transparent"))
-    readonly property color tileColor: fluent
+    readonly property color tileColor: mintaka
+        ? Qt.rgba(0.08, 0.13, 0.28, 0.85)
+        : fluent
         ? (dark ? Qt.rgba(1, 1, 1, 0.061) : Qt.rgba(1, 1, 1, 0.70))
         : hive
         ? Qt.tint(surfaceContainerHigh, Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b,
@@ -240,7 +256,9 @@ QtObject {
                     surfaceContainerHigh,
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.32 : 0.42) : (dark ? 0.18 : 0.24))
                 )))
-    readonly property color heroColor: fluent ? cardColor
+    readonly property color heroColor: mintaka
+        ? Qt.tint(Qt.rgba(0.02, 0.20, 0.22, 0.88), Qt.rgba(primary.r, primary.g, primary.b, 0.10))
+        : fluent ? cardColor
         : hive
         ? Qt.tint(surface, Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b,
                                    hiveAmoled ? 0.42 : (dark ? 0.55 : 0.62)))
@@ -253,10 +271,11 @@ QtObject {
         )
     // The hero's edge where it draws one (HomeCardFrame): Hive AMOLED's deep
     // honey card gets a honey hairline instead of glowing.
-    readonly property color heroBorder: hiveAmoled ? Qt.rgba(primary.r, primary.g, primary.b, 0.22) : outlineVariant
-    readonly property color heroContent: graphite || fluent ? surfaceContent : primaryContainerContent
+    readonly property color heroBorder: mintaka ? Qt.rgba(primary.r, primary.g, primary.b, 0.28)
+        : (hiveAmoled ? Qt.rgba(primary.r, primary.g, primary.b, 0.22) : outlineVariant)
+    readonly property color heroContent: mintaka || graphite || fluent ? surfaceContent : primaryContainerContent
     // Hive's rail is the comb itself; Fluent's sits straight on Mica.
-    readonly property color railColor: graphite || hive || fluent ? "transparent"
+    readonly property color railColor: mintaka || graphite || hive || fluent ? "transparent"
         : (glass
             ? Qt.rgba(surfaceLow.r, surfaceLow.g, surfaceLow.b, amoled ? 0.40 : (dark ? 0.28 : 0.42))
             : (amoled
@@ -265,9 +284,11 @@ QtObject {
                     surfaceLow,
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.24 : 0.32) : (dark ? 0.14 : 0.18))
                 )))
-    readonly property color indicator: graphite ? surfaceContent
+    readonly property color indicator: mintaka ? Qt.rgba(primary.r, primary.g, primary.b, 0.16)
+        : graphite ? surfaceContent
         : (hive ? primaryContainer : (fluent ? subtleFillSecondary : secondaryContainer))
-    readonly property color indicatorContent: graphite ? surface
+    readonly property color indicatorContent: mintaka ? primary
+        : graphite ? surface
         : (hive ? primaryContainerContent : (fluent ? surfaceContent : secondaryContainerContent))
 
     // ---- Fluent (WinUI 3) fills and strokes ----
@@ -295,7 +316,8 @@ QtObject {
     readonly property color scrim: Qt.rgba(0, 0, 0, hiveAmoled ? 0.72 : (dark ? 0.5 : 0.32))
 
     // ---- Shape ----
-    readonly property var shape: graphite ? Tokens.data.themes.graphite.shape
+    readonly property var shape: mintaka ? Tokens.data.themes.mintaka.shape
+        : graphite ? Tokens.data.themes.graphite.shape
         : (hive ? Tokens.data.themes.hive.shape
             : (fluent ? Tokens.data.themes.fluent.shape : Tokens.data.themes.bloom.shape))
     readonly property int radiusXs: shape.xs
@@ -390,7 +412,8 @@ QtObject {
     readonly property string captionIconFont: _fontFamilies.indexOf("Segoe Fluent Icons") >= 0
         ? "Segoe Fluent Icons" : "Segoe MDL2 Assets"
     readonly property var typography: Tokens.data.typography
-    readonly property var labelStyle: graphite ? Tokens.data.themes.graphite.label
+    readonly property var labelStyle: mintaka ? Tokens.data.themes.mintaka.label
+        : graphite ? Tokens.data.themes.graphite.label
         : (hive ? Tokens.data.themes.hive.label
             : (fluent ? Tokens.data.themes.fluent.label : Tokens.data.themes.bloom.label))
 
@@ -438,7 +461,7 @@ QtObject {
 
     // ---- Layout and spacing ----
     readonly property var layout: Tokens.data.layout.desktop
-    readonly property int railWidth: layout.railWidth
+    readonly property int railWidth: mintaka ? 110 : layout.railWidth
     readonly property int topBarHeight: layout.topBarHeight
     readonly property int contentPadding: layout.contentPadding
     readonly property int gutter: layout.gutter
