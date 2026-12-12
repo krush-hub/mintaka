@@ -109,23 +109,43 @@ Item {
         const tops = ({})
         const bottoms = Array(columns).fill(0)
         if (!controller)
-            return ({ tops: tops, height: 0, bottoms: bottoms })
+            return ({ tops: tops, height: 0, bottoms: bottoms, joinedTopId: "", joinedBottomId: "" })
         const h = heights()
         const shown = controller.shownCards()
+        // Mintaka dashboard: Type on phone and Timeline are one card in
+        // the reference — when they sit stacked in the same columns, the
+        // Timeline tucks up against Type on phone with no gutter and the
+        // frames square off the shared edge. Any other arrangement (or
+        // theme) keeps the normal gutter.
+        let joinedTopId = ""
+        let joinedBottomId = ""
         for (let i = 0; i < shown.length; i++) {
             const s = controller.spanOf(shown[i])
             let top = 0
             for (let k = s.x; k < s.x + s.w; k++)
                 top = Math.max(top, bottoms[k])
+            if (Theme.mintaka && shown[i].id === "timeline" && i > 0
+                    && shown[i - 1].id === "typeOnPhone") {
+                const above = controller.spanOf(shown[i - 1])
+                if (above.x === s.x && above.w === s.w
+                        && top === tops["typeOnPhone"] + (h["typeOnPhone"] || 0) + gutter) {
+                    top -= gutter
+                    joinedTopId = "typeOnPhone"
+                    joinedBottomId = "timeline"
+                }
+            }
             tops[shown[i].id] = top
             const bottom = top + (h[shown[i].id] || 0) + gutter
             for (let k = s.x; k < s.x + s.w; k++)
                 bottoms[k] = bottom
         }
         const lowest = Math.max.apply(null, bottoms)
-        return ({ tops: tops, height: Math.max(0, lowest - gutter), bottoms: bottoms })
+        return ({ tops: tops, height: Math.max(0, lowest - gutter), bottoms: bottoms,
+                  joinedTopId: joinedTopId, joinedBottomId: joinedBottomId })
     }
     readonly property var tops: placement.tops
+    readonly property string joinedTopId: placement.joinedTopId
+    readonly property string joinedBottomId: placement.joinedBottomId
     implicitHeight: placement.height
 
     // The shown cards top to bottom, then left to right: Tab and screen

@@ -30,6 +30,21 @@ FocusScope {
     // What the faded card says in edit mode while it's not showing.
     property string restingNote: ""
     property int padding: 16
+    // Mintaka dashboard: cards in a row share a height even when one is
+    // idle (the player with nothing playing), so the row never sags.
+    property int minHeight: 0
+    // Mintaka: an icon before the title instead of the teal tick
+    // (Notifications carries its bell, as in the reference).
+    property string headerIcon: ""
+    // No surface of its own (Quick actions in Mintaka: the tiles sit
+    // straight on the sky, as in the reference).
+    property bool bareSurface: false
+    // Mintaka: this card is drawn joined to the one above/below it as a
+    // single surface (Type on phone + Timeline in the right column).
+    readonly property bool joinedTop: Theme.mintaka && parent !== null
+                                      && parent.joinedBottomId === cardId
+    readonly property bool joinedBottom: Theme.mintaka && parent !== null
+                                         && parent.joinedTopId === cardId
     property alias headerActions: actionRow.data
     default property alias content: body.data
 
@@ -175,17 +190,77 @@ FocusScope {
     Rectangle {
         id: surface
         width: parent.width
-        implicitHeight: column.implicitHeight + frame.padding * 2
+        implicitHeight: Math.max(column.implicitHeight + frame.padding * 2, frame.minHeight)
         height: parent.height
-        radius: frame.hero ? Theme.radiusXl : Theme.radiusLg
-        color: frame.hero ? Theme.heroColor : Theme.cardColor
-        border.width: frame.hero
+        radius: frame.hero && !Theme.mintaka ? Theme.radiusXl : Theme.radiusLg
+        color: frame.bareSurface && Theme.mintaka ? "transparent" : (frame.hero ? Theme.heroColor : Theme.cardColor)
+        border.width: frame.bareSurface && Theme.mintaka ? 0 : frame.hero
             ? ((Theme.mintaka || Theme.graphite || Theme.amoled || Theme.hiveAmoled) && !Theme.glass ? 1 : 0)
             : ((Theme.mintaka || Theme.graphite || Theme.hive || Theme.fluent || Theme.ambientBlurActive || Theme.amoled) && !Theme.glass ? 1 : 0)
         border.color: frame.hero ? Theme.heroBorder : Theme.cardBorder
         Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
 
         GlassRim { radius: surface.radius }
+
+        // Mintaka: dark glass — a static overhead sheen so the card reads
+        // as a lit pane over the planet glow, never a flat navy block.
+        Rectangle {
+            anchors.fill: parent
+            radius: surface.radius
+            visible: Theme.mintaka && !frame.bareSurface
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.055) }
+                GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.012) }
+                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.10) }
+            }
+        }
+        // Mintaka hero: a teal radial glow behind the phone, like light
+        // spilling from the planet arc — static gradient, no blur.
+        Shape {
+            anchors.fill: parent
+            visible: Theme.mintaka && frame.hero
+            ShapePath {
+                strokeWidth: 0
+                strokeColor: "transparent"
+                fillGradient: RadialGradient {
+                    centerX: surface.width * 0.20
+                    centerY: surface.height * 0.55
+                    centerRadius: Math.max(surface.width, surface.height) * 0.72
+                    focalX: centerX
+                    focalY: centerY
+                    GradientStop { position: 0.0; color: Qt.rgba(0.10, 0.80, 0.72, 0.34) }
+                    GradientStop { position: 0.45; color: Qt.rgba(0.05, 0.55, 0.62, 0.14) }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+                PathRectangle {
+                    x: 0; y: 0
+                    width: surface.width; height: surface.height
+                    radius: surface.radius
+                }
+            }
+        }
+        // Joined cards: square off the shared edge so the pair reads as
+        // one surface (the side borders run straight through).
+        Rectangle {
+            visible: frame.joinedBottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 1
+            anchors.rightMargin: 1
+            anchors.bottom: parent.bottom
+            height: surface.radius
+            color: surface.color
+        }
+        Rectangle {
+            visible: frame.joinedTop
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 1
+            anchors.rightMargin: 1
+            anchors.top: parent.top
+            height: surface.radius
+            color: surface.color
+        }
 
         // Right-click anywhere the content doesn't take it; a long press on touch.
         TapHandler {
@@ -284,14 +359,31 @@ FocusScope {
                 // a loop that settled at nothing and every title vanished.
                 readonly property real room: Math.max(0, parent.width - (header.stacked ? 0 : actionRow.width) - header.moreRoom - 12)
                 spacing: 8
+                Icon {
+                    visible: Theme.mintaka && frame.headerIcon.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 18
+                    name: frame.headerIcon
+                    color: Theme.primary
+                }
+                // Mintaka: the reference's small teal tick before a card title.
+                Rectangle {
+                    visible: Theme.mintaka && !frame.hero && frame.headerIcon.length === 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 3; height: 16
+                    radius: 2
+                    color: Theme.primary
+                }
                 Txt {
                     id: cardTitle
                     objectName: "cardTitle"
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, titleRow.room - (newPill.visible ? newPill.width + titleRow.spacing : 0))
                     role: "label"
-                    muted: !frame.hero
-                    color: frame.hero ? frame.ink : Theme.surfaceContentVariant
+                    size: Theme.mintaka ? 15 : 13
+                    weight: 600
+                    muted: !frame.hero && !Theme.mintaka
+                    color: frame.hero || Theme.mintaka ? Theme.surfaceContent : Theme.surfaceContentVariant
                     opacity: frame.hero ? 0.8 : 1
                     elide: Text.ElideRight
                     text: frame.title

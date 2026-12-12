@@ -612,7 +612,7 @@ QtObject {
           }
         },
         "mintaka": {
-          "description": "Mintaka's own look, and the default: deep navy-indigo with a teal glow, dark rounded cards with hairline borders, the logo's vivid teal accent. Always dark.",
+          "description": "Mintaka's own look, and the default: near-black blue with luminous teal planet arcs in the corners, dark glass cards with hairline borders, the logo's vivid teal accent. Always dark.",
           "dynamicColor": false,
           "fonts": {
             "display": "Figtree",
@@ -627,8 +627,8 @@ QtObject {
             "weight": 600
           },
           "rules": [
-            "Always dark: deep navy surface, static teal and indigo glow in the corners, no live blur.",
-            "Cards: 20 px corners, dark translucent fill, 1 px hairline border (white at low alpha).",
+            "Always dark: near-black blue surface, static luminous teal planet arcs and indigo glow in the corners, vignette, no live blur.",
+            "Cards: 20 px corners, dark glass translucent fill over the glow, 1 px hairline border (white at low alpha).",
             "Logo teal (#2FD8C8) only on what is active or primary: toggles, the selected rail item, status pills.",
             "The selected navigation item has a soft teal fill and a 3 px teal bar at its left edge."
           ],
@@ -648,18 +648,18 @@ QtObject {
               "onPrimaryContainer": "#B9F2EA",
               "onSecondaryContainer": "#D3E2FF",
               "onSurface": "#F2F7FF",
-              "onSurfaceVariant": "#A9B8D8",
-              "outline": "#5E6FA3",
-              "outlineVariant": "#22315E",
+              "onSurfaceVariant": "#9DADD0",
+              "outline": "#4E5E8C",
+              "outlineVariant": "#1A2749",
               "primary": "#2FD8C8",
-              "primaryContainer": "#0B3A42",
-              "secondaryContainer": "#16264A",
+              "primaryContainer": "#0A2E33",
+              "secondaryContainer": "#101A33",
               "success": "#2FD8C8",
-              "surface": "#060B1E",
-              "surfaceContainer": "#0D1738",
-              "surfaceContainerHigh": "#14204A",
-              "surfaceContainerHighest": "#1D2A5C",
-              "surfaceContainerLow": "#081026",
+              "surface": "#02040B",
+              "surfaceContainer": "#070D1E",
+              "surfaceContainerHigh": "#0C1428",
+              "surfaceContainerHighest": "#14203C",
+              "surfaceContainerLow": "#040814",
               "warning": "#F2C14E"
             }
           }

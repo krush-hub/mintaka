@@ -59,8 +59,8 @@ FocusScope {
         }
     }
 
-    // Mintaka: a soft green fill over the whole item when selected, with a
-    // green bar at its left edge, as the reference dashboard draws it.
+    // Mintaka: a soft teal fill over the whole item when selected, with a
+    // teal bar at its left edge, as the reference dashboard draws it.
     Rectangle {
         visible: Theme.mintaka
         anchors.fill: parent

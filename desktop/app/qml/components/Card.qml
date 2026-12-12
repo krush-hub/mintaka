@@ -20,6 +20,18 @@ Rectangle {
     implicitHeight: inner.childrenRect.height + padding * 2
     Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
 
+    // Mintaka: dark glass sheen, as on the Home cards.
+    Rectangle {
+        anchors.fill: parent
+        radius: cardRoot.radius
+        visible: Theme.mintaka && !cardRoot.bare
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.055) }
+            GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.012) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.10) }
+        }
+    }
+
     GlassRim {
         objectName: "cardGlassRim"
         radius: cardRoot.radius

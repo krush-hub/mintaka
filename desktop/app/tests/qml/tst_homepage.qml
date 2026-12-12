@@ -418,6 +418,30 @@ Item {
             verify(shownTexts(device, []).indexOf("Stop reconnecting") < 0)
         }
 
+        // The Mintaka dashboard holds its reference composition: the top
+        // row's three cards share a height even with nothing playing,
+        // Notifications matches the right column, and Type on phone and
+        // Timeline sit joined as one card with no gutter between them.
+        function test_mintaka_dashboard_composition() {
+            Preferences.theme = "mintaka"
+            addPhone()
+            const page = make()
+            const all = frames(page, {})
+            tryVerify(() => all["device"].visible && all["nowPlaying"].visible
+                             && all["phoneControls"].visible)
+            compare(all["nowPlaying"].height, all["device"].height,
+                    "the idle player holds the top row's height")
+            compare(all["phoneControls"].height, all["device"].height,
+                    "phone controls hold the top row's height")
+            compare(all["timeline"].y, all["typeOnPhone"].y + all["typeOnPhone"].height,
+                    "timeline joins type on phone with no gutter")
+            verify(all["typeOnPhone"].joinedBottom && all["timeline"].joinedTop,
+                   "the pair draws as one surface")
+            compare(all["notifications"].height,
+                    all["typeOnPhone"].height + all["timeline"].height,
+                    "notifications match the right column")
+        }
+
         // Over Bluetooth a picture waits for Wi-Fi or a cable, not for the phone.
         function test_a_queued_picture_over_bluetooth_waits_for_wifi() {
             addPhone("bluetooth")

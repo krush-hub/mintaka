@@ -167,7 +167,6 @@ const QML: &[&str] = &[
     "qml/pages/WalkthroughPage.qml",
     "qml/pages/WelcomePage.qml",
     "qml/components/HiveBackdrop.qml",
-    "qml/setup/SadBee.qml",
     "qml/setup/SetupButton.qml",
     "qml/setup/SetupWindow.qml",
 ];

@@ -19,7 +19,10 @@ Rectangle {
     // room than this elides its label instead of growing past it.
     implicitWidth: (glyph.visible ? glyph.width + row.spacing : 0) + label.implicitWidth + 24
     radius: Theme.pill(height)
-    color: Theme.graphite
+    color: Theme.mintaka
+        ? (selected ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.18)
+                    : Qt.rgba(1, 1, 1, 0.055))
+        : Theme.graphite
         ? (selected ? Theme.surfaceContent : "transparent")
         : (Theme.fluent
             ? (selected ? Theme.primaryContainer : Theme.controlFill)
@@ -29,8 +32,11 @@ Rectangle {
                     : Qt.rgba(1, 1, 1, Theme.dark ? 0.10 : 0.54))
                 : (selected ? Theme.primaryContainer : Theme.surfaceContainerHigh)))
     Behavior on color { enabled: !Theme.reduceMotion; ColorAnimation { duration: Theme.fadeFast } }
-    border.width: Theme.graphite || Theme.fluent ? 1 : (!Theme.glass && selected ? 1 : 0)
-    border.color: Theme.graphite
+    border.width: Theme.mintaka || Theme.graphite || Theme.fluent ? 1 : (!Theme.glass && selected ? 1 : 0)
+    border.color: Theme.mintaka
+        ? (selected ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
+                    : Qt.rgba(1, 1, 1, 0.10))
+        : Theme.graphite
         ? (selected ? Theme.surfaceContent : Theme.outlineVariant)
         : (Theme.fluent
             ? (selected ? Theme.primary : Theme.controlStroke)

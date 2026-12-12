@@ -571,9 +571,10 @@ NativeWindow {
         Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
     }
 
-    // Mintaka: static teal and indigo glows in the corners over the deep navy
-    // surface. Plain vector gradients, painted once — no blur, no motion,
-    // so the window stays light.
+    // Mintaka: the reference's near-black sky with luminous planet arcs —
+    // a teal rim sweeping the top-right corner and another along the
+    // bottom-left, indigo haze, and a vignette. Static vector gradients
+    // and strokes, painted once — no blur, no motion, so it stays light.
     Shape {
         id: mintakaGlow
         anchors.fill: parent
@@ -583,47 +584,150 @@ NativeWindow {
             enabled: !Theme.reduceMotion
             NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
         }
+        // Top-right planet: disc glow that brightens toward the rim.
         ShapePath {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: mintakaGlow.width * 0.92
-                centerY: -mintakaGlow.height * 0.18
-                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.62
+                centerX: mintakaGlow.width * 1.02
+                centerY: -mintakaGlow.height * 0.68
+                centerRadius: mintakaGlow.height * 0.95
                 focalX: centerX
                 focalY: centerY
-                GradientStop { position: 0.0; color: Qt.rgba(0.10, 0.75, 0.72, 0.38) }
-                GradientStop { position: 0.45; color: Qt.rgba(0.05, 0.55, 0.70, 0.15) }
-                GradientStop { position: 1.0; color: "transparent" }
+                GradientStop { position: 0.0; color: Qt.rgba(0.02, 0.30, 0.34, 0.20) }
+                GradientStop { position: 0.72; color: Qt.rgba(0.04, 0.55, 0.58, 0.16) }
+                GradientStop { position: 0.93; color: Qt.rgba(0.10, 0.85, 0.76, 0.34) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.35, 1.0, 0.92, 0.55) }
             }
-            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+            PathAngleArc {
+                centerX: mintakaGlow.width * 1.02
+                centerY: -mintakaGlow.height * 0.68
+                radiusX: mintakaGlow.height * 0.95
+                radiusY: mintakaGlow.height * 0.95
+                startAngle: 0
+                sweepAngle: 360
+            }
         }
+        // Its rim: a bright core stroke over two fainter, wider ones —
+        // the glow falloff a blur would give, at a fraction of the cost.
+        ShapePath {
+            fillColor: "transparent"
+            strokeWidth: 44
+            strokeColor: Qt.rgba(0.08, 0.80, 0.72, 0.055)
+            PathAngleArc {
+                centerX: mintakaGlow.width * 1.02
+                centerY: -mintakaGlow.height * 0.68
+                radiusX: mintakaGlow.height * 0.95
+                radiusY: mintakaGlow.height * 0.95
+                startAngle: 88
+                sweepAngle: 50
+            }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeWidth: 14
+            strokeColor: Qt.rgba(0.10, 0.88, 0.78, 0.13)
+            PathAngleArc {
+                centerX: mintakaGlow.width * 1.02
+                centerY: -mintakaGlow.height * 0.68
+                radiusX: mintakaGlow.height * 0.95
+                radiusY: mintakaGlow.height * 0.95
+                startAngle: 88
+                sweepAngle: 50
+            }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeWidth: 2
+            strokeColor: Qt.rgba(0.45, 1.0, 0.94, 0.75)
+            PathAngleArc {
+                centerX: mintakaGlow.width * 1.02
+                centerY: -mintakaGlow.height * 0.68
+                radiusX: mintakaGlow.height * 0.95
+                radiusY: mintakaGlow.height * 0.95
+                startAngle: 88
+                sweepAngle: 50
+            }
+        }
+        // Bottom-left planet arc, dimmer, indigo-teal.
         ShapePath {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: mintakaGlow.width * 0.04
-                centerY: mintakaGlow.height * 1.08
-                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.58
+                centerX: -mintakaGlow.width * 0.02
+                centerY: mintakaGlow.height * 2.0
+                centerRadius: mintakaGlow.height * 1.24
                 focalX: centerX
                 focalY: centerY
-                GradientStop { position: 0.0; color: Qt.rgba(0.16, 0.12, 0.55, 0.40) }
-                GradientStop { position: 0.5; color: Qt.rgba(0.05, 0.45, 0.60, 0.12) }
-                GradientStop { position: 1.0; color: "transparent" }
+                GradientStop { position: 0.0; color: Qt.rgba(0.05, 0.08, 0.30, 0.16) }
+                GradientStop { position: 0.80; color: Qt.rgba(0.05, 0.35, 0.48, 0.12) }
+                GradientStop { position: 0.96; color: Qt.rgba(0.08, 0.72, 0.66, 0.26) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.30, 0.95, 0.88, 0.42) }
             }
-            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+            PathAngleArc {
+                centerX: -mintakaGlow.width * 0.02
+                centerY: mintakaGlow.height * 2.0
+                radiusX: mintakaGlow.height * 1.24
+                radiusY: mintakaGlow.height * 1.24
+                startAngle: 0
+                sweepAngle: 360
+            }
         }
+        ShapePath {
+            fillColor: "transparent"
+            strokeWidth: 36
+            strokeColor: Qt.rgba(0.08, 0.75, 0.70, 0.05)
+            PathAngleArc {
+                centerX: -mintakaGlow.width * 0.02
+                centerY: mintakaGlow.height * 2.0
+                radiusX: mintakaGlow.height * 1.24
+                radiusY: mintakaGlow.height * 1.24
+                startAngle: 266
+                sweepAngle: 42
+            }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeWidth: 2
+            strokeColor: Qt.rgba(0.40, 0.98, 0.92, 0.55)
+            PathAngleArc {
+                centerX: -mintakaGlow.width * 0.02
+                centerY: mintakaGlow.height * 2.0
+                radiusX: mintakaGlow.height * 1.24
+                radiusY: mintakaGlow.height * 1.24
+                startAngle: 266
+                sweepAngle: 42
+            }
+        }
+        // Indigo haze low on the right, under the controls column.
         ShapePath {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: mintakaGlow.width * 0.30
-                centerY: -mintakaGlow.height * 0.30
+                centerX: mintakaGlow.width * 1.02
+                centerY: mintakaGlow.height * 1.10
                 centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.55
                 focalX: centerX
                 focalY: centerY
-                GradientStop { position: 0.0; color: Qt.rgba(0.10, 0.65, 0.80, 0.16) }
+                GradientStop { position: 0.0; color: Qt.rgba(0.14, 0.10, 0.48, 0.30) }
+                GradientStop { position: 0.55; color: Qt.rgba(0.06, 0.10, 0.38, 0.10) }
                 GradientStop { position: 1.0; color: "transparent" }
+            }
+            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+        }
+        // Vignette: the corners fall to black, the middle stays clear.
+        ShapePath {
+            strokeWidth: 0
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: mintakaGlow.width * 0.52
+                centerY: mintakaGlow.height * 0.42
+                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.78
+                focalX: centerX
+                focalY: centerY
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.62; color: "transparent" }
+                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.42) }
             }
             PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
         }
@@ -1100,7 +1204,12 @@ NativeWindow {
             id: deviceChip
             // Only where it fits under the pages: a short window has no room (the
             // pages switch devices too).
+            // Mintaka's rail matches the reference: no device chip under
+            // the pages while there's a single device to show (nothing to
+            // switch to); with several it returns, and the pages switch
+            // devices too.
             visible: DeviceList.count > 0 && !deviceStack.active
+                && !(Theme.mintaka && DeviceList.count <= 1)
                 && navColumn.y + navColumn.height + 8 + height + anchors.bottomMargin <= pairButton.y
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: pairButton.top

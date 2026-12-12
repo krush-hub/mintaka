@@ -5,15 +5,16 @@ import QtQuick.Shapes
 import app.nectarlink
 
 // The installer's and the uninstaller's window (src/setup.rs). One window,
-// three moments: welcome, working, done. Its own fixed colors (honey on warm
-// paper, or on charcoal), following the system's light or dark mode.
+// three moments: welcome, working, done. Always in the Mintaka identity —
+// deep navy with an indigo/violet touch and a teal glow, like the logo —
+// whatever the system's light or dark mode.
 NativeWindow {
     id: window
     // Right-to-left languages (Arabic) mirror the whole window.
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
-    readonly property bool dark: Setup.dark
+    readonly property bool dark: true
     readonly property bool removing: Setup.mode === "remove"
     readonly property bool windowShown: window.visible
         && window.visibility !== Window.Hidden
@@ -21,21 +22,14 @@ NativeWindow {
     readonly property bool animate: !Setup.reduceMotion
     readonly property string phase: Setup.phase
 
-    readonly property color bg: dark ? "#121214" : "#FFF8F3"
-    readonly property color ink: dark ? "#EDE6DD" : "#1F1B16"
-    readonly property color muted: dark ? "#A39A90" : "#6B5E52"
-    readonly property color honey: dark ? "#FFB95F" : "#8A5100"
-    readonly property color onHoney: dark ? "#2C1600" : "#FFFFFF"
-    readonly property color track: dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0.12, 0.10, 0.08, 0.08)
-    readonly property color danger: dark ? "#F0A39C" : "#9E2B25"
-    readonly property color panel: dark ? "#1C1B1D" : "#FFFFFF"
-    // Removing: the comb goes grey and dim.
-    readonly property color comb: removing
-        ? (dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.30, 0.26, 0.22, 0.06))
-        : (dark ? Qt.rgba(1.0, 0.73, 0.37, 0.22) : Qt.rgba(0.54, 0.32, 0.0, 0.085))
-    readonly property color combGlow: removing
-        ? (dark ? Qt.rgba(0.55, 0.52, 0.48, 0.55) : Qt.rgba(0.72, 0.68, 0.62, 0.55))
-        : (dark ? Qt.rgba(1.0, 0.62, 0.18, 0.75) : Qt.rgba(1.0, 0.72, 0.37, 0.80))
+    readonly property color bg: "#060B1E"
+    readonly property color ink: "#F2F7FF"
+    readonly property color muted: "#A9B8D8"
+    readonly property color accent: "#2FD8C8"
+    readonly property color onAccent: "#04211D"
+    readonly property color track: Qt.rgba(1, 1, 1, 0.10)
+    readonly property color danger: "#F0A39C"
+    readonly property color panel: "#0D1738"
 
     // Not Theme's: Theme reads the app's settings and data, which setup and
     // the uninstaller (which deletes them) must leave alone.
@@ -96,13 +90,74 @@ NativeWindow {
         Keys.onReturnPressed: if (!disclosure.open && window.phase !== "working") window.primary()
         Keys.onEnterPressed: if (!disclosure.open && window.phase !== "working") window.primary()
 
-        HiveBackdrop {
+        // The Mintaka backdrop: deep navy into indigo/violet, a teal glow
+        // behind the emblem and a violet one in the far corner, a few
+        // stars. Plain static gradients, painted once — no blur, no motion.
+        Rectangle {
             anchors.fill: parent
-            animate: window.animate
-            lineColor: window.comb
-            glowColor: window.combGlow
-            strength: window.removing ? 0.7 : 1
-            origin: Qt.point(width / 2, window.phase === "done" && !window.removing ? 40 : 112)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#0D1738" }
+                GradientStop { position: 0.55; color: "#060B1E" }
+                GradientStop { position: 1.0; color: "#1D1145" }
+            }
+        }
+        Shape {
+            id: glow
+            anchors.fill: parent
+            opacity: window.removing ? 0.55 : 1
+            ShapePath {
+                strokeWidth: 0
+                strokeColor: "transparent"
+                fillGradient: RadialGradient {
+                    centerX: glow.width / 2
+                    centerY: 112
+                    centerRadius: glow.width * 0.62
+                    focalX: centerX
+                    focalY: centerY
+                    GradientStop { position: 0.0; color: Qt.rgba(0.18, 0.85, 0.78, 0.30) }
+                    GradientStop { position: 0.45; color: Qt.rgba(0.05, 0.55, 0.70, 0.13) }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+                PathRectangle { x: 0; y: 0; width: glow.width; height: glow.height }
+            }
+            ShapePath {
+                strokeWidth: 0
+                strokeColor: "transparent"
+                fillGradient: RadialGradient {
+                    centerX: glow.width * 0.98
+                    centerY: glow.height * 1.05
+                    centerRadius: glow.width * 0.58
+                    focalX: centerX
+                    focalY: centerY
+                    GradientStop { position: 0.0; color: Qt.rgba(0.30, 0.18, 0.85, 0.32) }
+                    GradientStop { position: 0.55; color: Qt.rgba(0.16, 0.12, 0.55, 0.12) }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+                PathRectangle { x: 0; y: 0; width: glow.width; height: glow.height }
+            }
+        }
+        // Companion stars, like the two beside the logo's star.
+        Repeater {
+            model: [
+                { x: 0.14, y: 0.16, r: 2.2, o: 0.55 },
+                { x: 0.84, y: 0.12, r: 1.6, o: 0.45 },
+                { x: 0.90, y: 0.38, r: 2.0, o: 0.35 },
+                { x: 0.08, y: 0.46, r: 1.5, o: 0.40 },
+                { x: 0.20, y: 0.78, r: 1.8, o: 0.30 },
+                { x: 0.78, y: 0.84, r: 1.5, o: 0.35 },
+                { x: 0.64, y: 0.08, r: 1.3, o: 0.40 },
+                { x: 0.34, y: 0.90, r: 1.4, o: 0.28 }
+            ]
+            Rectangle {
+                required property var modelData
+                x: parent.width * modelData.x
+                y: parent.height * modelData.y
+                width: modelData.r * 2
+                height: width
+                radius: width / 2
+                color: "#BFF5EE"
+                opacity: modelData.o * (window.removing ? 0.6 : 1)
+            }
         }
 
         // There is no title bar, so the window moves from anywhere that
@@ -160,7 +215,7 @@ NativeWindow {
             }
         }
 
-        // The logo (installing) or the bee (removing), breathing while busy.
+        // The logo, breathing while busy; dimmed while removing.
         Item {
             id: emblem
             width: 104
@@ -184,7 +239,7 @@ NativeWindow {
                 anchors.centerIn: parent
                 width: 96
                 height: 96
-                visible: !window.removing
+                opacity: window.removing ? 0.55 : 1
                 source: Setup.iconUrl
                 sourceSize: Qt.size(192, 192)
                 smooth: true
@@ -192,14 +247,6 @@ NativeWindow {
                 scale: 1 + emblem.breath * 0.04
                 Accessible.role: Accessible.Graphic
                 Accessible.name: qsTr("Mintaka")
-            }
-            SadBee {
-                anchors.centerIn: parent
-                width: 150
-                height: 128
-                visible: window.removing
-                animate: window.animate
-                dark: window.dark
             }
         }
 
@@ -263,7 +310,7 @@ NativeWindow {
                     width: parent.width * Setup.progress
                     height: parent.height
                     radius: parent.radius
-                    color: window.removing ? window.muted : window.honey
+                    color: window.removing ? window.muted : window.accent
                     Behavior on width { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
                 }
                 Accessible.role: Accessible.ProgressBar
@@ -294,9 +341,9 @@ NativeWindow {
                         : window.action === "update" ? qsTr("Update")
                         : window.action === "reinstall" ? qsTr("Reinstall")
                         : qsTr("Install")
-                    fill: window.removing ? window.ink : window.honey
-                    ink: window.removing ? window.bg : window.onHoney
-                    focusColor: window.honey
+                    fill: window.removing ? window.ink : window.accent
+                    ink: window.removing ? window.bg : window.onAccent
+                    focusColor: window.accent
                     onClicked: window.primary()
                 }
                 SetupButton {
@@ -304,7 +351,7 @@ NativeWindow {
                     filled: false
                     text: window.removing && window.phase !== "failed" ? qsTr("Keep Mintaka") : qsTr("Close")
                     ink: window.ink
-                    focusColor: window.honey
+                    focusColor: window.accent
                     onClicked: window.close()
                 }
             }
@@ -335,7 +382,7 @@ NativeWindow {
                         height: 18
                         radius: 5
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Setup.desktopShortcut ? window.honey : "transparent"
+                        color: Setup.desktopShortcut ? window.accent : "transparent"
                         border.width: Setup.desktopShortcut ? 0 : 1.5
                         border.color: window.muted
                         Shape {
@@ -345,7 +392,7 @@ NativeWindow {
                             visible: Setup.desktopShortcut
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
-                                strokeColor: window.onHoney
+                                strokeColor: window.onAccent
                                 strokeWidth: 2
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
@@ -369,7 +416,7 @@ NativeWindow {
                     radius: 8
                     color: "transparent"
                     border.width: 2
-                    border.color: window.honey
+                    border.color: window.accent
                     visible: shortcutChoice.activeFocus
                 }
                 MouseArea {
@@ -401,7 +448,7 @@ NativeWindow {
                     font.family: "Figtree"
                     font.pixelSize: 13
                     font.underline: changeArea.containsMouse || activeFocus
-                    color: window.honey
+                    color: window.accent
                     text: qsTr("Change")
                     activeFocusOnTab: visible
                     Accessible.role: Accessible.Link
@@ -497,8 +544,7 @@ NativeWindow {
                 height: 148
                 radius: 18
                 color: "#FFFFFF"
-                border.width: window.dark ? 0 : 1
-                border.color: Qt.rgba(0.12, 0.10, 0.08, 0.10)
+                border.width: 0
                 Image {
                     anchors.centerIn: parent
                     width: 124
@@ -517,7 +563,7 @@ NativeWindow {
                 font.family: "Figtree"
                 font.pixelSize: 13
                 font.underline: true
-                color: window.honey
+                color: window.accent
                 text: "github.com/krush-hub/mintaka/releases/latest"
                 Accessible.role: Accessible.Link
                 Accessible.name: qsTr("Open the Android app download page")
@@ -536,9 +582,9 @@ NativeWindow {
                 spacing: 12
                 SetupButton {
                     text: window.removing ? qsTr("Close") : qsTr("Open Mintaka")
-                    fill: window.removing ? window.ink : window.honey
-                    ink: window.removing ? window.bg : window.onHoney
-                    focusColor: window.honey
+                    fill: window.removing ? window.ink : window.accent
+                    ink: window.removing ? window.bg : window.onAccent
+                    focusColor: window.accent
                     onClicked: window.primary()
                 }
                 SetupButton {
@@ -546,7 +592,7 @@ NativeWindow {
                     filled: false
                     text: qsTr("Close")
                     ink: window.ink
-                    focusColor: window.honey
+                    focusColor: window.accent
                     onClicked: window.close()
                 }
             }
@@ -606,7 +652,7 @@ NativeWindow {
                         font.family: "Figtree"
                         font.pixelSize: 14
                         font.underline: true
-                        color: window.honey
+                        color: window.accent
                         text: qsTr("Privacy details")
                         Accessible.role: Accessible.Link
                         Accessible.name: text

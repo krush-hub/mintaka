@@ -188,7 +188,7 @@ QtObject {
 
     // Menus sit above content. Keep the Glass tint over an opaque surface so
     // photos and the desktop wallpaper never bleed through the text.
-    readonly property color menuSurface: mintaka ? "#0B1430"
+    readonly property color menuSurface: mintaka ? "#060B18"
         : (glass ? Qt.tint(surfaceContainerHigh, cardColor) : surfaceContainerHigh)
 
     // ---- Component colors (docs/design/assets/nl.css) ----
@@ -197,7 +197,7 @@ QtObject {
     // Fluent: WinUI's card fill over the page layer (CardBackgroundFillColorDefault).
     // Mintaka: dark navy translucent cards over the teal glow, hairline edge.
     readonly property color cardColor: mintaka
-        ? Qt.rgba(0.05, 0.09, 0.20, 0.72)
+        ? Qt.rgba(0.035, 0.055, 0.105, 0.62)
         : fluent
         ? (dark ? Qt.rgba(1, 1, 1, 0.051) : Qt.rgba(1, 1, 1, 0.70))
         : hive
@@ -238,7 +238,7 @@ QtObject {
             ? (dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.58))
             : (amoled ? "#1D1F27" : "transparent"))
     readonly property color tileColor: mintaka
-        ? Qt.rgba(0.08, 0.13, 0.28, 0.85)
+        ? Qt.rgba(0.045, 0.07, 0.13, 0.72)
         : fluent
         ? (dark ? Qt.rgba(1, 1, 1, 0.061) : Qt.rgba(1, 1, 1, 0.70))
         : hive
@@ -257,7 +257,7 @@ QtObject {
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.32 : 0.42) : (dark ? 0.18 : 0.24))
                 )))
     readonly property color heroColor: mintaka
-        ? Qt.tint(Qt.rgba(0.02, 0.20, 0.22, 0.88), Qt.rgba(primary.r, primary.g, primary.b, 0.10))
+        ? Qt.rgba(0.02, 0.05, 0.09, 0.66)
         : fluent ? cardColor
         : hive
         ? Qt.tint(surface, Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b,
@@ -463,8 +463,8 @@ QtObject {
     readonly property var layout: Tokens.data.layout.desktop
     readonly property int railWidth: mintaka ? 110 : layout.railWidth
     readonly property int topBarHeight: layout.topBarHeight
-    readonly property int contentPadding: layout.contentPadding
-    readonly property int gutter: layout.gutter
+    readonly property int contentPadding: mintaka ? 26 : layout.contentPadding
+    readonly property int gutter: mintaka ? 18 : layout.gutter
     function space(step) { return Tokens.data.spacing.scale[step] }
 
     // Focus rings show for keyboard focus only, not after a click (TapHandler

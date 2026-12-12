@@ -47,7 +47,7 @@ Column {
     Rectangle {
         objectName: "playerIdle"
         width: parent.width
-        height: idleMediaCol.implicitHeight
+        height: Theme.mintaka ? idleMintakaCol.implicitHeight : idleMediaCol.implicitHeight
         visible: panel.nothingPlays
         radius: Theme.radiusLg
         color: "transparent"
@@ -59,6 +59,7 @@ Column {
             y: 0
             width: parent.width
             spacing: 8
+            visible: !Theme.mintaka
 
             Row {
                 width: parent.width
@@ -95,6 +96,112 @@ Column {
                         elide: Text.ElideRight
                     }
                 }
+            }
+        }
+
+        // Mintaka: even idle, the player holds its place in the top row
+        // like the reference — source line, artwork placeholder, title,
+        // transport and progress, all honestly at rest (nothing invented:
+        // no track, no times, controls disabled).
+        Column {
+            id: idleMintakaCol
+            x: 0
+            y: 0
+            width: parent.width
+            spacing: 14
+            visible: Theme.mintaka
+
+            Row {
+                width: parent.width
+                spacing: 8
+                Rectangle {
+                    width: 22; height: 22
+                    radius: 11
+                    color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.16)
+                    anchors.verticalCenter: parent.verticalCenter
+                    Icon {
+                        anchors.centerIn: parent
+                        size: 13
+                        name: Icons.music
+                        color: Theme.primary
+                    }
+                }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    role: "title"
+                    size: 14
+                    text: qsTranslate("HomePage", "Media player")
+                    elide: Text.ElideRight
+                }
+            }
+
+            Row {
+                width: parent.width
+                spacing: 16
+                Rectangle {
+                    width: 72; height: 72
+                    radius: Theme.radiusMd
+                    color: Qt.rgba(1, 1, 1, 0.045)
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.08)
+                    anchors.verticalCenter: parent.verticalCenter
+                    Icon {
+                        anchors.centerIn: parent
+                        size: 30
+                        name: Icons.music
+                        color: Theme.surfaceContentVariant
+                        opacity: 0.65
+                    }
+                }
+                Column {
+                    width: parent.width - 88 - idleTransport.width
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Txt {
+                        width: parent.width
+                        role: "title"
+                        size: 16
+                        text: qsTranslate("HomePage", "Nothing playing")
+                        elide: Text.ElideRight
+                    }
+                }
+                Row {
+                    id: idleTransport
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 14
+                    opacity: 0.38
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 22
+                        name: Icons.skipPrevious
+                        color: Theme.surfaceContent
+                    }
+                    Rectangle {
+                        width: 46; height: 46
+                        radius: 23
+                        color: Qt.rgba(1, 1, 1, 0.10)
+                        anchors.verticalCenter: parent.verticalCenter
+                        Icon {
+                            anchors.centerIn: parent
+                            size: 20
+                            name: Icons.play
+                            color: Theme.surfaceContent
+                        }
+                    }
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 22
+                        name: Icons.skipNext
+                        color: Theme.surfaceContent
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 4
+                radius: 2
+                color: Qt.rgba(1, 1, 1, 0.10)
             }
         }
     }

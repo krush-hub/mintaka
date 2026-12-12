@@ -193,16 +193,37 @@ FocusScope {
         onRunningChanged: if (!running) qbtn._pulse = 0
     }
 
+    // Mintaka: the active toggle glows, as in the reference — two static
+    // translucent rings behind it, no blur.
+    Rectangle {
+        visible: Theme.mintaka && qbtn.shownActive && qbtn.available
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: -6
+        width: 70; height: 70
+        radius: 35
+        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.10)
+    }
+    Rectangle {
+        visible: Theme.mintaka && qbtn.shownActive && qbtn.available
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: -2
+        width: 62; height: 62
+        radius: 31
+        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.16)
+    }
+
     Rectangle {
         // Mintaka: a round button with its name under it, not a square tile.
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: Theme.mintaka ? 2 : 0
-        width: Theme.mintaka ? 54 : parent.width
-        height: Theme.mintaka ? 54 : parent.height
-        radius: Theme.mintaka ? 27 : Theme.radiusMd
+        width: Theme.mintaka ? 56 : parent.width
+        height: Theme.mintaka ? 56 : parent.height
+        radius: Theme.mintaka ? 28 : Theme.radiusMd
         color: qbtn._fill
-        border.width: Theme.focusVisible(qbtn) ? 2 : (Theme.graphite || Theme.glass || (qbtn.shownActive && !qbtn.available) ? 1 : 0)
+        border.width: Theme.focusVisible(qbtn) ? 2 : (Theme.mintaka || Theme.graphite || Theme.glass || (qbtn.shownActive && !qbtn.available) ? 1 : 0)
         border.color: qbtn._border
         opacity: qbtn.available || qbtn.shownActive ? 1 : 0.55
         // The same press as the app's other controls.

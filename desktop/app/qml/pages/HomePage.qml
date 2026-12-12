@@ -231,10 +231,12 @@ Item {
             spacing: Theme.gutter
 
             // Gentle "What's new" banner for returning or upgraded users.
+            // Mintaka keeps the dashboard composition clean: the guide
+            // stays one click away in the rail instead.
             Card {
                 id: whatsNewCard
                 width: column.width
-                visible: Preferences.walkthroughCompleted && !Preferences.whatsNewDismissed && !page.editing
+                visible: Preferences.walkthroughCompleted && !Preferences.whatsNewDismissed && !page.editing && !Theme.mintaka
                 padding: 16
                 Item {
                     width: parent.width
@@ -1163,6 +1165,7 @@ Item {
                 cardId: "device"
                 controller: arrange
                 hero: true
+                minHeight: Theme.mintaka && size !== "s" ? 216 : 0
 
                 Column {
                     width: parent.width
@@ -1332,8 +1335,8 @@ Item {
                                     text: home.osVersion.length > 0 ? qsTr("Android %1").arg(home.osVersion) : ""
                                 }
                                 Flow {
-                                    width: parent.width
-                                    spacing: 6
+                                    width: Theme.mintaka ? Math.min(parent.width, 196) : parent.width
+                                    spacing: Theme.mintaka ? 8 : 6
                                     Chip {
                                         objectName: "linkChip"
                                         // Never wider than its column: a long one
@@ -1466,6 +1469,7 @@ Item {
                 id: phoneControls
                 cardId: "phoneControls"
                 controller: arrange
+                minHeight: Theme.mintaka && size !== "s" ? 216 : 0
                 readonly property var chosen: arrange.itemsOf("phoneControls")
                 function shows(item) { return chosen.indexOf(item) >= 0 }
                 readonly property bool connected: home.online && state !== null
@@ -1676,7 +1680,7 @@ Item {
                             required property string modelData
                             width: parent.width
                             height: 52
-                            radius: Theme.radiusMd
+                            radius: height / 2
                             color: Theme.tileColor
                             border.width: 1
                             border.color: Theme.cardBorder
@@ -1887,6 +1891,7 @@ Item {
                 id: nowPlayingFrame
                 cardId: "nowPlaying"
                 controller: arrange
+                minHeight: Theme.mintaka && size !== "s" ? 216 : 0
                 ownHeader: Theme.mintaka
                 idle: home.media.activeMediaRow < 0
                 restingNote: qsTr("Shows when something plays")
@@ -1908,6 +1913,8 @@ Item {
                 cardId: "quickActions"
                 controller: arrange
                 ownHeader: Theme.mintaka
+                bareSurface: true
+                padding: Theme.mintaka ? 0 : 16
                 readonly property var chosen: arrange.itemsOf("quickActions")
                 // Large adds the tiles' corner actions as tiles of their own.
                 readonly property var shownItems: size !== "l" ? chosen
@@ -2136,6 +2143,8 @@ Item {
                 id: typeOnPhoneCard
                 cardId: "typeOnPhone"
                 controller: arrange
+                headerIcon: Icons.phone
+                minHeight: Theme.mintaka ? 96 : 0
                 readonly property var remoteInputFeature: home.feature("mirroring.control")
                 readonly property bool inputReady: remoteInputFeature.state === "available"
                 readonly property bool canStart: home.online
@@ -2173,7 +2182,7 @@ Item {
                         id: typeToggleBtn
                         anchors.verticalCenter: parent.verticalCenter
                         visible: typeOnPhoneCard.canStart
-                        variant: typeOnPhoneCard.activeHere ? "fill" : "tonal"
+                        variant: typeOnPhoneCard.activeHere ? "fill" : (Theme.mintaka ? "text" : "tonal")
                         size: "sm"
                         text: typeOnPhoneCard.activeHere ? qsTr("Stop") : qsTr("Start")
                         onClicked: {
@@ -2190,6 +2199,25 @@ Item {
                 Column {
                     width: parent.width
                     spacing: 10
+
+                    // Mintaka: the reference's teal underline under
+                    // "Type on phone", over the joined Timeline below.
+                    Item {
+                        width: parent.width
+                        height: Theme.mintaka ? 2 : 0
+                        visible: Theme.mintaka
+                        Rectangle {
+                            width: parent.width
+                            height: 1
+                            color: Qt.rgba(1, 1, 1, 0.07)
+                        }
+                        Rectangle {
+                            width: parent.width * 0.46
+                            height: 2
+                            radius: 1
+                            color: Theme.primary
+                        }
+                    }
 
                     // Medium says what was sent; both say what it waits for.
                     Txt {
@@ -2358,6 +2386,8 @@ Item {
                 id: feed
                 cardId: "notifications"
                 controller: arrange
+                minHeight: Theme.mintaka ? 380 : 0
+                headerIcon: Icons.bell
                 readonly property var state: home.feature("notifications.mirror")
                 readonly property int count: NotificationList.count >= 0 ? NotificationList.countFor(home.deviceId) : 0
                 // How many show at this size.
@@ -2389,7 +2419,7 @@ Item {
                         id: clearAll
                         anchors.verticalCenter: parent.verticalCenter
                         visible: feed.count > 0
-                        variant: "tonal"
+                        variant: Theme.mintaka ? "text" : "tonal"
                         size: "sm"
                         iconPath: Icons.close
                         text: qsTr("Clear all")
@@ -2680,6 +2710,7 @@ Item {
                 id: timelineHomeCard
                 cardId: "timeline"
                 controller: arrange
+                minHeight: Theme.mintaka ? 284 : 0
                 readonly property var previewItems: {
                     try {
                         return AppController.timelinePreview.length > 0
@@ -2737,9 +2768,21 @@ Item {
                                 border.color: Theme.primary
                             }
 
+                            // Mintaka: the reference's teal icon chips.
+                            Rectangle {
+                                visible: Theme.mintaka
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 28; height: 28
+                                radius: 8
+                                color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.14)
+                                border.width: 1
+                                border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.28)
+                            }
                             Icon {
                                 id: previewIcon
                                 anchors.left: parent.left
+                                anchors.leftMargin: Theme.mintaka ? 5 : 0
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: 18
                                 name: modelData.kind === "file" ? Icons.folder
@@ -2753,7 +2796,7 @@ Item {
                             }
                             Column {
                                 anchors.left: previewIcon.right
-                                anchors.leftMargin: 10
+                                anchors.leftMargin: Theme.mintaka ? 16 : 10
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 1
@@ -3598,7 +3641,7 @@ Item {
                                            || (playableWhenAddonMissing && feature.state === "locked" && feature.action === "enableAddon")
                                            || (queueableWhenOffline && (!tile.deviceOnline || feature.state === "unknown") && feature.state !== "locked" && feature.state !== "unsupported"))
 
-        height: (tile.subtitle.length > 0 || !tile.available) ? 96 : 82
+        height: Theme.mintaka ? 108 : ((tile.subtitle.length > 0 || !tile.available) ? 96 : 82)
         activeFocusOnTab: available
         radius: Theme.radiusLg
         color: tile.active
@@ -3606,7 +3649,7 @@ Item {
             : (tile.accented && !Theme.graphite
                 ? Qt.tint(Theme.tileColor, Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.14 : 0.10))
                 : Theme.tileColor)
-        border.width: Theme.focusVisible(tile) ? 2 : ((tile.accented || Theme.graphite) && !Theme.glass ? 1 : 0)
+        border.width: Theme.focusVisible(tile) ? 2 : ((tile.accented || Theme.mintaka || Theme.graphite) && !Theme.glass ? 1 : 0)
         border.color: Theme.focusVisible(tile)
             ? Theme.primary
             : (tile.accented && !Theme.graphite
@@ -3635,15 +3678,42 @@ Item {
             color: tile.ink
             opacity: tap.pressed && tile.available ? 0.08 : 0
         }
+        // Mintaka: the accented tile (Mirror screen) carries the planet
+        // glow in its corner, as in the reference.
+        Shape {
+            anchors.fill: parent
+            visible: Theme.mintaka && tile.accented && !tile.active
+            ShapePath {
+                strokeWidth: 0
+                strokeColor: "transparent"
+                fillGradient: RadialGradient {
+                    centerX: 0
+                    centerY: tile.height
+                    centerRadius: tile.width * 0.85
+                    focalX: centerX
+                    focalY: centerY
+                    GradientStop { position: 0.0; color: Qt.rgba(0.10, 0.85, 0.74, 0.30) }
+                    GradientStop { position: 0.55; color: Qt.rgba(0.06, 0.60, 0.60, 0.10) }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+                PathRectangle {
+                    x: 0; y: 0
+                    width: tile.width; height: tile.height
+                    radius: tile.radius
+                }
+            }
+        }
         Column {
             anchors.fill: parent
             anchors.margins: 12
-            spacing: 8
+            anchors.topMargin: Theme.mintaka ? 20 : 12
+            spacing: Theme.mintaka ? 10 : 8
             Rectangle {
                 anchors.horizontalCenter: Theme.mintaka ? parent.horizontalCenter : undefined
-                width: 32; height: 32
+                width: Theme.mintaka ? 40 : 32; height: Theme.mintaka ? 40 : 32
                 radius: Theme.graphite ? Theme.radiusSm : Theme.radiusMd
-                color: tile.active
+                color: Theme.mintaka ? "transparent"
+                    : tile.active
                     ? Qt.rgba(1, 1, 1, 0.18)
                     : (Theme.graphite ? "transparent" : (tile.accented ? Theme.primaryContainer : Theme.secondaryContainer))
                 border.width: Theme.graphite ? 1 : 0
@@ -3651,13 +3721,13 @@ Item {
                 opacity: tile.available ? 1 : 0.55
                 Icon {
                     anchors.centerIn: parent
-                    size: Theme.iconMd
+                    size: Theme.mintaka ? 26 : Theme.iconMd
                     name: tile.iconPath
                     // On (mirroring, sharing): the filled glyph.
                     filled: tile.active
                     color: tile.active
                         ? Theme.primaryContent
-                        : (tile.accented && !Theme.graphite ? Theme.primaryContainerContent : Theme.secondaryContainerContent)
+                        : (Theme.mintaka ? Theme.surfaceContent : (tile.accented && !Theme.graphite ? Theme.primaryContainerContent : Theme.secondaryContainerContent))
                 }
             }
             Column {
@@ -3685,7 +3755,7 @@ Item {
             anchors.top: parent.top
             anchors.margins: 12
             compact: true
-            visible: tile.sideIcon.length > 0 && (tile.available || tile.sideAlwaysAvailable)
+            visible: (!Theme.mintaka || hover.hovered) && tile.sideIcon.length > 0 && (tile.available || tile.sideAlwaysAvailable)
             iconPath: tile.sideIcon
             label: tile.sideLabel
             iconColor: tile.ink
