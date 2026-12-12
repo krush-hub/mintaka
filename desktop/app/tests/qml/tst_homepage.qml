@@ -425,21 +425,45 @@ Item {
         function test_mintaka_dashboard_composition() {
             Preferences.theme = "mintaka"
             addPhone()
+            // The dashboard layout Rust ships (home_layout.rs), not the
+            // stub's small stand-in: the top row of three, Quick actions
+            // across, then Notifications beside Type on phone joined to
+            // Timeline. The player has no auto-hide here, so it holds its
+            // place with nothing playing.
+            const layout = JSON.parse(JSON.stringify(Preferences.homeCatalogData.default))
+            layout.cards = [
+                { id: "device", lane: 0, size: "m", x: 0, w: 4 },
+                { id: "nowPlaying", lane: 1, size: "m", x: 4, w: 4 },
+                { id: "phoneControls", lane: 2, size: "m", x: 8, w: 4,
+                  items: ["dnd", "torch", "wifi", "bt", "hotspot", "speaker"] },
+                { id: "quickActions", lane: 0, size: "m", x: 0, w: 12,
+                  items: ["mirror", "sendFiles", "sendClipboard", "findPhone", "continuity", "webcam"] },
+                { id: "notifications", lane: 0, size: "s", x: 0, w: 8 },
+                { id: "typeOnPhone", lane: 2, size: "s", x: 8, w: 4 },
+                { id: "timeline", lane: 2, size: "m", x: 8, w: 4 },
+                { id: "chat", lane: 2, size: "s", x: 8, w: 4 }
+            ]
+            Preferences.homePut("phone-1", layout)
+            Preferences.homeChanged()
             const page = make()
             const all = frames(page, {})
             tryVerify(() => all["device"].visible && all["nowPlaying"].visible
-                             && all["phoneControls"].visible)
-            compare(all["nowPlaying"].height, all["device"].height,
-                    "the idle player holds the top row's height")
-            compare(all["phoneControls"].height, all["device"].height,
-                    "phone controls hold the top row's height")
-            compare(all["timeline"].y, all["typeOnPhone"].y + all["typeOnPhone"].height,
-                    "timeline joins type on phone with no gutter")
+                             && all["phoneControls"].visible
+                             && all["timeline"].visible && all["typeOnPhone"].visible
+                             && all["notifications"].visible)
+            // Heights and places settle over a frame or two (the grid's
+            // springs), so wait for the composition, not just visibility.
+            tryVerify(() => all["nowPlaying"].height === all["device"].height, 2000,
+                      "the idle player holds the top row's height")
+            tryVerify(() => all["phoneControls"].height === all["device"].height, 2000,
+                      "phone controls hold the top row's height")
+            tryVerify(() => all["timeline"].y === all["typeOnPhone"].y + all["typeOnPhone"].height,
+                      2000, "timeline joins type on phone with no gutter")
             verify(all["typeOnPhone"].joinedBottom && all["timeline"].joinedTop,
                    "the pair draws as one surface")
-            compare(all["notifications"].height,
-                    all["typeOnPhone"].height + all["timeline"].height,
-                    "notifications match the right column")
+            tryVerify(() => all["notifications"].height
+                             === all["typeOnPhone"].height + all["timeline"].height,
+                      2000, "notifications match the right column")
         }
 
         // Over Bluetooth a picture waits for Wi-Fi or a cable, not for the phone.
