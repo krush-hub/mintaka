@@ -4,19 +4,17 @@
 
 # Mintaka
 
-**Your Android phone and your PC, working as one.**
+**Português** · [English](README.en.md)
 
-Notifications, messages, calls, clipboard, files, photos, screen mirroring and
-phone apps in windows, between Android and Windows 10 (2004+), Windows 11, Linux or a Mac (preview). Free and open source.
-Local-first, end-to-end encrypted, no account and no cloud.
+**Seu celular Android e seu PC, trabalhando como um só.**
 
-**Mintaka is a fork of [NectarLink](https://github.com/thtbee/nectarlink) by
-thtbee**, renamed and maintained independently. All credit for the original
-app goes to the NectarLink contributors; Mintaka keeps the same licenses
-(apps GPL-3.0-or-later, core MPL-2.0) and aims to stay compatible with the
-original protocol while using much less memory.
+Notificações, mensagens, chamadas, área de transferência, arquivos, fotos,
+espelhamento de tela e aplicativos do celular em janelas, entre o Android e o
+Windows 10 (2004+), Windows 11, Linux ou Mac (prévia). Gratuito e de código
+aberto. Funciona primeiro na sua rede local, com criptografia de ponta a
+ponta, sem conta e sem nuvem.
 
-[![Latest release](https://img.shields.io/github/v/release/krush-hub/mintaka?label=download)](https://github.com/krush-hub/mintaka/releases/latest)
+[![Última versão](https://img.shields.io/github/v/release/krush-hub/mintaka?label=download)](https://github.com/krush-hub/mintaka/releases/latest)
 [![CI](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml)
 [![Apps: GPL-3.0-or-later](https://img.shields.io/badge/apps-GPL--3.0--or--later-blue)](LICENSE)
 [![Core: MPL-2.0](https://img.shields.io/badge/core-MPL--2.0-blue)](LICENSE)
@@ -24,382 +22,416 @@ original protocol while using much less memory.
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-glass-home.png" alt="Mintaka for Windows: Home with the phone's notifications and music playing, Glass theme" width="880">
+  <img src="docs/screenshots/desktop-glass-home.png" alt="Mintaka para Windows: tela inicial com as notificações do celular e música tocando, tema Glass" width="880">
 </p>
 
-## Why Mintaka
+## Por que o Mintaka
 
-NectarLink came out of its author's frustration juggling Phone Link for
-notifications and messages, KDE Connect for the clipboard and LocalSend for
-files. Mintaka keeps that whole feature set — one app on each side — under
-its own name, icon and releases.
+Quem usa o celular e o PC ao mesmo tempo conhece o malabarismo: um aplicativo
+para notificações e mensagens, outro para a área de transferência, outro para
+arquivos. O Mintaka junta tudo isso num aplicativo só de cada lado — leve,
+direto e com a sua cara.
 
 ## Download
 
-| | Download | Needs |
+| | Download | Requisitos |
 |---|---|---|
-| **Windows (x64)** | [Installer (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x64-setup.exe) | Windows 10 (2004+) or 11, 64-bit Intel or AMD |
-| **Windows (ARM64)** | [Installer (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-arm64-setup.exe) | Windows 11 on ARM (Snapdragon) |
-| **Mac (preview)** | [Disk image (.dmg)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-macos-arm64.dmg) | macOS 14 or newer, Apple silicon. Not signed by Apple yet: see [Getting started](docs/guide/getting-started.md) to open it the first time |
-| **Linux (x86_64)** | [One command](#on-linux), or a [.deb](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink_0.1.6_amd64.deb), [.rpm](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink-0.1.6-1.x86_64.rpm), [AppImage](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x86_64.AppImage) or [.tar.gz](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-linux-x86_64.tar.gz) | Ubuntu 24.04 or newer, Debian 13, Fedora 40 or newer, 64-bit Intel or AMD |
-| **Android** | [App (.apk)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-android.apk) | Android 8.0 or newer |
+| **Windows (x64)** | [Instalador (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x64-setup.exe) | Windows 10 (2004+) ou 11, Intel ou AMD de 64 bits |
+| **Windows (ARM64)** | [Instalador (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-arm64-setup.exe) | Windows 11 em ARM (Snapdragon) |
+| **Mac (prévia)** | [Imagem de disco (.dmg)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-macos-arm64.dmg) | macOS 14 ou mais novo, Apple silicon. Ainda sem assinatura da Apple: veja [Primeiros passos](docs/guide/getting-started.md) para abrir na primeira vez |
+| **Linux (x86_64)** | [Um comando](#no-linux), ou um [.deb](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink_0.1.6_amd64.deb), [.rpm](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink-0.1.6-1.x86_64.rpm), [AppImage](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x86_64.AppImage) ou [.tar.gz](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-linux-x86_64.tar.gz) | Ubuntu 24.04 ou mais novo, Debian 13, Fedora 40 ou mais novo, Intel ou AMD de 64 bits |
+| **Android** | [Aplicativo (.apk)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-android.apk) | Android 8.0 ou mais novo |
 
-The apps update themselves from GitHub Releases and check every download
-against its SHA-256 sums.
+Os aplicativos se atualizam sozinhos a partir das releases do GitHub e
+conferem cada download contra as somas SHA-256.
 
-### On Linux
+### No Linux
 
-One command installs Mintaka with everything it needs, and shows each
-step as it goes:
+Um único comando instala o Mintaka com tudo o que ele precisa, mostrando cada
+etapa:
 
 ```bash
 curl -fsSL https://github.com/krush-hub/mintaka/releases/latest/download/install.sh | sh
 ```
 
-It picks the package for your system (.deb with apt, .rpm with dnf or zypper,
-the tarball elsewhere), checks it against the release's SHA-256 sums and
-installs it with its dependencies. Then it sets up the phone as a webcam, the
-phone as a keyboard and mouse, and the firewall for your local network only.
-To remove it all again, end the same command with `sh -s -- --uninstall`
-instead of `sh`. See [Installing on Linux](docs/guide/getting-started.md#on-linux)
-for the details.
+Ele escolhe o pacote certo para o seu sistema (.deb com apt, .rpm com dnf ou
+zypper, o tarball nos demais casos), confere o download contra as somas
+SHA-256 da release e instala com as dependências. Depois, configura o celular
+como webcam, o celular como teclado e mouse, e o firewall só para a sua rede
+local. Para remover tudo, termine o mesmo comando com `sh -s -- --uninstall`
+em vez de `sh`. Veja [Instalando no Linux](docs/guide/getting-started.md#on-linux)
+para os detalhes.
 
 > [!NOTE]
-> SmartScreen may warn about the Windows installer the first time, because it
-> isn't code-signed yet: choose **More info**, then **Run anyway**. On Android,
-> allow your browser or file manager to install apps when asked.
+> O SmartScreen pode avisar sobre o instalador do Windows na primeira vez,
+> porque ele ainda não tem assinatura de código: escolha **Mais informações**
+> e depois **Executar assim mesmo**. No Android, permita que o navegador ou o
+> gerenciador de arquivos instale aplicativos quando for solicitado.
 
 > [!IMPORTANT]
-> In India and many other countries, Google Play Protect blocks the APK with
-> no **Install anyway** button. Pause **Scan apps with Play Protect** while you
-> install it (Play Store › your profile › Play Protect › Settings), then turn it
-> back on, or install it from a PC with `adb install`. See
-> [Play Protect blocks the APK](docs/guide/troubleshooting.md#google-play-protect-blocks-the-apk-without-an-install-anyway-button).
+> Na Índia e em muitos outros países, o Google Play Protect bloqueia o APK sem
+> o botão **Instalar assim mesmo**. Pause a opção **Verificar apps com o Play
+> Protect** enquanto instala (Play Store › seu perfil › Play Protect ›
+> Configurações), ligue de novo depois, ou instale a partir de um PC com
+> `adb install`. Veja
+> [Play Protect bloqueia o APK](docs/guide/troubleshooting.md#google-play-protect-blocks-the-apk-without-an-install-anyway-button).
 
-## Get started
+## Primeiros passos
 
-1. Install Mintaka on your PC and on your phone.
-2. On the PC, the setup walkthrough shows a QR code. Scan it with the phone
-   (from the Mintaka app or any camera app), or pick the PC from the phone's
-   list of nearby devices and compare a 6-digit code. A USB cable works too, with Android's `adb` running on the PC.
-3. Allow what you want to share. Every feature has its own switch per device,
-   and the sensitive ones are off until you turn them on.
-4. Optional: set up **Wireless debugging** once in the phone app for the
-   features Android reserves for privileged apps (phone apps in windows, real
-   touch input, background clipboard sync). No root, nothing else to install.
+1. Instale o Mintaka no PC e no celular.
+2. No PC, a configuração guiada mostra um código QR. Escaneie com o celular
+   (pelo aplicativo do Mintaka ou qualquer aplicativo de câmera), ou escolha o
+   PC na lista de dispositivos próximos do celular e compare o código de 6
+   dígitos. Um cabo USB também funciona, com o `adb` do Android rodando no PC.
+3. Permita o que você quer compartilhar. Cada recurso tem seu próprio botão
+   por dispositivo, e os mais sensíveis ficam desligados até você ligar.
+4. Opcional: configure a **depuração sem fio** uma vez no aplicativo do
+   celular para os recursos que o Android reserva a aplicativos privilegiados
+   (aplicativos do celular em janelas, toque de verdade, sincronização da área
+   de transferência em segundo plano). Sem root, sem instalar mais nada.
 
-The [user guide](docs/guide/README.md) walks through every step and feature.
+O [guia do usuário](docs/guide/README.md) passa por cada etapa e recurso.
 
-The whole setup in 74 seconds: installing the phone app, pairing by QR code, Assist and Elevated, and the connected Home on both:
+A configuração inteira em 74 segundos: instalar o aplicativo no celular,
+parear pelo código QR, Assist e Elevated, e a tela inicial conectada nos dois:
 
 https://github.com/user-attachments/assets/8561261f-bf59-4257-85b5-9ecde4827dd8
 
-## What it does
+## O que ele faz
 
-**Stay on top of your phone**
-- **Notifications** on the PC, with replies, actions, Live Updates (progress,
-  timers, deliveries) and a **Copy code** button for one-time codes. Clear on
-  one side, cleared on the other.
-- **Messages**: SMS and MMS conversations plus chats from RCS, WhatsApp,
-  Telegram, Signal and other apps in one inbox. Reply, send pictures, start
-  new conversations.
-- **Calls**: see who's calling, answer, decline or hang up from the PC, call
-  any number or contact through the phone, and browse recent calls.
+**Acompanhe seu celular**
+- **Notificações** no PC, com respostas, ações, Live Updates (progresso,
+  temporizadores, entregas) e um botão **Copiar código** para códigos de uso
+  único. Limpou de um lado, limpou do outro.
+- **Mensagens**: conversas SMS e MMS, além de chats de RCS, WhatsApp,
+  Telegram, Signal e outros aplicativos, numa caixa de entrada só. Responda,
+  envie fotos, comece conversas novas.
+- **Chamadas**: veja quem está ligando, atenda, recuse ou desligue pelo PC,
+  ligue para qualquer número ou contato pelo celular e navegue pelas chamadas
+  recentes.
 
-**Move things between devices**
-- **Clipboard**: copy on one device, paste on the other, with optional
-  encrypted history. Passwords from password managers aren't sent unless you
-  turn on **Sync copied passwords**, and one-time codes are never kept in the history.
-- **Files and folders** both ways at Wi-Fi speed, with resume after a dropped
-  connection, **Send to** in File Explorer, and the phone's storage in File
-  Explorer. It also works with LocalSend devices, without pairing.
-- **Synced folders**: keep a phone folder and a PC folder in step, one way or
-  both ways, with a copy kept when a file changed on both sides.
-- **Photos**: the phone's camera roll, screenshots and albums on the PC, and
-  **Photo backup**, which copies new photos into a folder on the PC by year and
-  month and never deletes anything.
-- **Handoff**: links, maps and videos (at the same timestamp) open on the
-  other device.
+**Mova coisas entre os dispositivos**
+- **Área de transferência**: copie num dispositivo, cole no outro, com
+  histórico criptografado opcional. Senhas de gerenciadores de senhas não são
+  enviadas, a menos que você ligue **Sincronizar senhas copiadas**, e códigos
+  de uso único nunca ficam no histórico.
+- **Arquivos e pastas** nos dois sentidos, na velocidade do Wi-Fi, com
+  retomada após queda de conexão, **Enviar para** no Explorador de Arquivos e o
+  armazenamento do celular dentro do Explorador. Também funciona com
+  dispositivos LocalSend, sem pareamento.
+- **Pastas sincronizadas**: mantenha uma pasta do celular e uma do PC em
+  sintonia, num sentido ou nos dois, com uma cópia guardada quando um arquivo
+  muda dos dois lados.
+- **Fotos**: a galeria do celular, capturas de tela e álbuns no PC, além do
+  **Backup de fotos**, que copia fotos novas para uma pasta no PC por ano e
+  mês, sem apagar nada.
+- **Continuidade**: links, mapas e vídeos (no mesmo ponto do tempo) abrem no
+  outro dispositivo.
 
-**Use your phone from the PC**
-- **Screen mirroring** at up to 120 frames a second with the phone's sound,
-  screenshots and recording.
-- **Apps**: open any phone app in a window of its own on the PC, with its own
-  taskbar icon, running beside whatever the phone shows.
-- **Type on the phone** with the PC keyboard, without mirroring.
-- **Phone controls** on the PC: Do Not Disturb, ringer, volume, flashlight,
-  brightness, Wi-Fi and Bluetooth.
+**Use o celular pelo PC**
+- **Espelhamento de tela** a até 120 quadros por segundo, com o som do
+  celular, capturas de tela e gravação.
+- **Aplicativos**: abra qualquer aplicativo do celular numa janela própria no
+  PC, com ícone próprio na barra de tarefas, rodando ao lado do que o celular
+  mostra.
+- **Digite no celular** com o teclado do PC, sem espelhar.
+- **Controles do celular** no PC: Não perturbe, toque, volume, lanterna,
+  brilho, Wi-Fi e Bluetooth.
 
-**Use your PC from the phone**
-- **Touchpad, air mouse, keyboard, voice typing and presentation remote.**
-- **Your PC's screen on the phone**, with control from the phone.
-- **Deck**: a Stream Deck style grid of buttons for the PC (media, shortcuts,
-  apps, OBS Studio, commands), with live volume and mute.
-- **Lock, sleep and wake** the PC.
+**Use o PC pelo celular**
+- **Touchpad, mouse aéreo, teclado, digitação por voz e controle de
+  apresentação.**
+- **A tela do PC no celular**, com controle pelo celular.
+- **Deck**: uma grade de botões estilo Stream Deck para o PC (mídia, atalhos,
+  aplicativos, OBS Studio, comandos), com volume e mudo ao vivo.
+- **Bloquear, suspender e acordar** o PC.
 
-**Camera and sound**
-- **Phone as a webcam** in Zoom, Teams, Meet, OBS and the Camera app.
-- **Continuity Camera**: take a photo or scan a document with the phone and
-  have it on the PC's clipboard.
-- **Phone as a speaker** for the PC's sound, and a **voice recorder** that
-  saves straight to the PC.
-- **The phone's sound on the PC**, without a mirror window.
-- **Phone as a microphone** for Discord, Zoom, OBS or Teams, through a virtual
-  audio cable such as VB-CABLE.
-- **Play on phone**: carry on with the video playing on the PC.
+**Câmera e som**
+- **Celular como webcam** no Zoom, Teams, Meet, OBS e no aplicativo Câmera.
+- **Câmera de Continuidade**: tire uma foto ou escaneie um documento com o
+  celular e tenha o resultado na área de transferência do PC.
+- **Celular como caixa de som** para o som do PC, e um **gravador de voz** que
+  salva direto no PC.
+- **O som do celular no PC**, sem janela de espelhamento.
+- **Celular como microfone** para Discord, Zoom, OBS ou Teams, por um cabo de
+  áudio virtual como o VB-CABLE.
+- **Tocar no celular**: continue no celular o vídeo que está tocando no PC.
 
-**And more**: media controls both ways, battery alerts, Find my device, a
-searchable **Timeline** of everything that moved, a **Command Palette**
-(`Ctrl+Alt+Space`), a slide-out **Shelf**, a home-screen widget, and a
-**Connection Doctor** that finds and fixes what keeps devices from connecting.
-An optional **Nectar Island** at the top of the screen shows calls, music and
-transfers. Five themes, **Hive**, **Bloom**, **Glass**, **Graphite** and **Fluent**, each
-in light and dark. In English, German, Turkish, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Vietnamese, Spanish, Russian, Japanese, Polish, Ukrainian, Indonesian, Korean, Arabic and French.
+**E mais**: controles de mídia nos dois sentidos, alertas de bateria,
+Encontrar meu dispositivo, uma **Linha do tempo** pesquisável de tudo que se
+moveu, uma **Paleta de comandos** (`Ctrl+Alt+Space`), uma **Prateleira**
+deslizante, um widget na tela inicial e um **Doutor de conexão** que encontra
+e corrige o que impede os dispositivos de se conectarem. Uma **Ilha** opcional
+no topo da tela mostra chamadas, música e transferências. Cinco temas,
+**Hive**, **Bloom**, **Glass**, **Graphite** e **Fluent**, cada um em claro e
+escuro. Em inglês, alemão, turco, chinês simplificado, chinês tradicional,
+português brasileiro, vietnamita, espanhol, russo, japonês, polonês,
+ucraniano, indonésio, coreano, árabe e francês.
 
-### Platform support
+### Suporte por plataforma
 
-| Feature | Windows | Linux | macOS (Preview) |
+| Recurso | Windows | Linux | macOS (prévia) |
 |---|---|---|---|
-| Pairing & mutual TLS | Yes | Yes | Yes |
-| Files & folder transfer | Yes | Yes | Yes |
-| Photos browser & download | Yes | Yes | Yes |
-| Continuity Camera | Yes | Yes | Yes |
-| Calls & SMS viewer | Yes | Yes | Yes |
-| Phone quick toggles & volume | Yes | Yes | Yes |
-| Clipboard text & image sync | Yes | Yes | Yes (two-way text, incoming photo) |
-| System notifications | Yes | Yes | Yes (system banners) |
-| Phone screen mirroring | Yes | Yes | Yes (H.264) |
-| Screen recording (MP4) | Yes | Yes | Yes (H.264) |
-| PC audio stream / phone mic | Yes | Yes | Yes (PC audio needs Screen Recording permission) |
-| Phone as webcam | Yes | Yes (with v4l2loopback) | Not yet (needs a Developer ID signed build) |
-| Phone storage in the file manager | Yes | Yes | Yes (Finder via WebDAV) |
+| Pareamento e TLS mútuo | Sim | Sim | Sim |
+| Transferência de arquivos e pastas | Sim | Sim | Sim |
+| Navegador de fotos e download | Sim | Sim | Sim |
+| Câmera de Continuidade | Sim | Sim | Sim |
+| Chamadas e visualizador de SMS | Sim | Sim | Sim |
+| Botões rápidos e volume do celular | Sim | Sim | Sim |
+| Sincronização de texto e imagem da área de transferência | Sim | Sim | Sim (texto nos dois sentidos, foto recebida) |
+| Notificações do sistema | Sim | Sim | Sim (avisos do sistema) |
+| Espelhamento da tela do celular | Sim | Sim | Sim (H.264) |
+| Gravação de tela (MP4) | Sim | Sim | Sim (H.264) |
+| Áudio do PC / microfone do celular | Sim | Sim | Sim (o áudio do PC precisa da permissão de Gravação de Tela) |
+| Celular como webcam | Sim | Sim (com v4l2loopback) | Ainda não (precisa de build assinado com Developer ID) |
+| Armazenamento do celular no gerenciador de arquivos | Sim | Sim | Sim (Finder via WebDAV) |
 
-## Private by design
+## Privado por desenho
 
-- **Local-first.** Devices talk directly over your network, a USB cable or
-  Tailscale. Nothing goes through a server, and there's no account.
-- **End-to-end encrypted.** Every connection is QUIC with TLS 1.3, authenticated
-  with device keys exchanged when you pair. Keys are protected by Windows DPAPI,
-  the macOS Keychain and the Android Keystore. On Linux, for now, only by file permissions.
-- **You decide what's shared.** Each paired device has its own feature
-  switches. Remote control of the PC, shell commands and phone storage are off
-  until you allow them.
-- **The only internet traffic** is the update check against GitHub (which you
-  can turn off), an anonymous daily count (app version, platform and device
-  model, no ID, which you can turn off), problem reports you choose to send, and, if you turn it on,
-  **Connect over mobile data**, which relays encrypted traffic it can't read.
-  Voice typing uses your phone's own speech recognizer, which may use its
-  provider's servers.
+- **Local primeiro.** Os dispositivos conversam direto pela sua rede, por um
+  cabo USB ou pelo Tailscale. Nada passa por servidor, e não há conta.
+- **Criptografia de ponta a ponta.** Toda conexão é QUIC com TLS 1.3,
+  autenticada com chaves de dispositivo trocadas no pareamento. As chaves são
+  protegidas pelo DPAPI do Windows, pelo Keychain do macOS e pelo Keystore do
+  Android. No Linux, por enquanto, só pelas permissões de arquivo.
+- **Você decide o que é compartilhado.** Cada dispositivo pareado tem seus
+  próprios botões de recursos. Controle remoto do PC, comandos de shell e
+  armazenamento do celular ficam desligados até você permitir.
+- **O único tráfego de internet** é a verificação de atualizações no GitHub
+  (que você pode desligar), uma contagem diária anônima (versão do aplicativo,
+  plataforma e modelo do dispositivo, sem identificação, que você pode
+  desligar), relatórios de problemas que você escolher enviar e, se você
+  ligar, o **Conectar pelos dados móveis**, que retransmite tráfego
+  criptografado que ele não consegue ler. A digitação por voz usa o
+  reconhecedor de fala do próprio celular, que pode usar os servidores do
+  provedor dele.
 
-Details: [Privacy and security](docs/guide/privacy-and-security.md) and the
-[security model](docs/technical/security-model.md).
+Detalhes: [Privacidade e segurança](docs/guide/privacy-and-security.md) e o
+[modelo de segurança](docs/technical/security-model.md).
 
-## Screenshots
+## Capturas de tela
 
-**Hive** is an exclusive theme: honey, with a living honeycomb that breathes
-behind the app.
+**Hive** é um tema exclusivo: mel, com uma colmeia viva que respira atrás do
+aplicativo.
 
-| Hive, light | Hive, dark |
+| Hive, claro | Hive, escuro |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop-hive-light.png" alt="Home in the Hive theme, light"> | <img src="docs/screenshots/desktop-hive-dark.png" alt="Home in the Hive theme, dark"> |
+| <img src="docs/screenshots/desktop-hive-light.png" alt="Tela inicial no tema Hive, claro"> | <img src="docs/screenshots/desktop-hive-dark.png" alt="Tela inicial no tema Hive, escuro"> |
 
-Also **Bloom**, soft and colorful; **Glass**, translucent cards over the
-Windows backdrop; and **Graphite**, ink on paper. All in light and dark.
+Também tem **Bloom**, suave e colorido; **Glass**, cartões translúcidos sobre
+o fundo do Windows; e **Graphite**, tinta sobre papel. Todos em claro e
+escuro.
 
 | Bloom | Glass | Graphite |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/desktop-bloom-home.png" alt="Home with notifications and music playing on the PC, Bloom theme"> | <img src="docs/screenshots/desktop-glass-home.png" alt="Home with notifications and music playing on the PC, Glass theme"> | <img src="docs/screenshots/desktop-graphite-home.png" alt="Home with notifications and music playing on the PC, Graphite theme"> |
-| <img src="docs/screenshots/desktop-bloom-settings.png" alt="Settings, Bloom theme"> | <img src="docs/screenshots/desktop-glass-settings.png" alt="Settings, Glass theme"> | <img src="docs/screenshots/desktop-graphite-settings.png" alt="Settings, Graphite theme, dark"> |
+| <img src="docs/screenshots/desktop-bloom-home.png" alt="Tela inicial com notificações e música tocando no PC, tema Bloom"> | <img src="docs/screenshots/desktop-glass-home.png" alt="Tela inicial com notificações e música tocando no PC, tema Glass"> | <img src="docs/screenshots/desktop-graphite-home.png" alt="Tela inicial com notificações e música tocando no PC, tema Graphite"> |
+| <img src="docs/screenshots/desktop-bloom-settings.png" alt="Configurações, tema Bloom"> | <img src="docs/screenshots/desktop-glass-settings.png" alt="Configurações, tema Glass"> | <img src="docs/screenshots/desktop-graphite-settings.png" alt="Configurações, tema Graphite, escuro"> |
 
 <p align="center">
-  <img src="docs/screenshots/desktop-apps.png" alt="The Apps page with two phone apps open in their own windows" width="880"><br>
-  <sub>The phone's apps on the PC, each in a window of its own.</sub>
+  <img src="docs/screenshots/desktop-apps.png" alt="A página de Aplicativos com dois aplicativos do celular abertos em janelas próprias" width="880"><br>
+  <sub>Os aplicativos do celular no PC, cada um na sua janela.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-messages.png" alt="Messages: a conversation from the phone, answered on the PC" width="880"><br>
-  <sub>The phone's texts on the PC.</sub>
+  <img src="docs/screenshots/desktop-messages.png" alt="Mensagens: uma conversa do celular, respondida no PC" width="880"><br>
+  <sub>As mensagens do celular no PC.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-mirroring.png" alt="The phone's screen mirrored in a window next to Home" width="880"><br>
-  <sub>The whole phone screen in a window, with mouse and keyboard control.</sub>
+  <img src="docs/screenshots/desktop-mirroring.png" alt="A tela do celular espelhada numa janela ao lado da tela inicial" width="880"><br>
+  <sub>A tela inteira do celular numa janela, com controle por mouse e teclado.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/pairing-and-android.png" alt="Pairing a phone by QR code, next to the Android app's Home with the PC connected" width="880"><br>
-  <sub>Pairing by QR code, and the Android app once connected.</sub>
+  <img src="docs/screenshots/pairing-and-android.png" alt="Pareando um celular por código QR, ao lado da tela inicial do aplicativo Android com o PC conectado" width="880"><br>
+  <sub>Pareamento por código QR, e o aplicativo Android já conectado.</sub>
 </p>
 
-## How it works
+## Como funciona
 
 ```
- Android app (Kotlin, Compose)            Desktop app (Qt Quick, Rust)
+ Aplicativo Android (Kotlin, Compose)     Aplicativo desktop (Qt Quick, Rust)
           │ UniFFI                                │ cxx-qt
           ▼                                       ▼
  ┌─────────────────────┐   QUIC (iroh),   ┌─────────────────────┐
  │  nectarlink-core    │◄────────────────►│  nectarlink-core    │
- │  pairing, sessions, │  end-to-end      │  pairing, sessions, │
- │  storage, features  │  encrypted       │  storage, features  │
+ │  pareamento,        │  criptografia   │  pareamento,        │
+ │  sessões, dados,    │  de ponta a     │  sessões, dados,    │
+ │  recursos           │  ponta          │  recursos           │
  └─────────────────────┘                  └─────────────────────┘
 ```
 
-- **One core, two apps.** Protocol, pairing, sessions, the trust store and the
-  capability matrix live in Rust (`core/`) and run unchanged on both platforms.
-- **Native on both sides.** A desktop app for Windows, Linux and macOS built with Qt
-  Quick and Rust, and an Android app built with Jetpack Compose.
-- **Capability matrix.** Both apps work out which features a pair of devices
-  supports and what would enable the rest, so the interface never offers
-  something that can't work.
-- **Protocol.** Versioned and documented in [docs/protocol/v0.md](docs/protocol/v0.md):
-  length-prefixed CBOR messages on QUIC streams.
+- **Um núcleo, dois aplicativos.** Protocolo, pareamento, sessões, o cofre de
+  confiança e a matriz de capacidades vivem em Rust (`core/`) e rodam sem
+  alteração nas duas plataformas.
+- **Nativo dos dois lados.** Um aplicativo desktop para Windows, Linux e macOS
+  feito com Qt Quick e Rust, e um aplicativo Android feito com Jetpack
+  Compose.
+- **Matriz de capacidades.** Os dois aplicativos descobrem quais recursos um
+  par de dispositivos suporta e o que liberaria o restante, para a interface
+  nunca oferecer algo que não pode funcionar.
+- **Protocolo.** Versionado e documentado em
+  [docs/protocol/v0.md](docs/protocol/v0.md): mensagens CBOR com prefixo de
+  tamanho sobre fluxos QUIC.
 
-## Repository layout
+## Estrutura do repositório
 
 ```
 core/
-  nectarlink-protocol/   Message types, framing, pairing cryptography      (MPL-2.0)
-  nectarlink-core/       Identity, trust store, pairing, sessions, features (MPL-2.0)
-  nectarlink-ffi/        UniFFI bindings used by the Android app          (MPL-2.0)
-  nectarlink-adb/        Client for the PC's adb, for USB connections      (MPL-2.0)
-  nectarlink-actions/    Agent action registry and gateway                 (MPL-2.0)
-  nectarlink-mcp/        MCP server and CLI for AI agents (`nectarlink-agent`) (GPL)
-  nectarlink-cli/        Command-line client (`nectarlink`)                (GPL)
+  nectarlink-protocol/   Tipos de mensagem, enquadramento, criptografia de pareamento (MPL-2.0)
+  nectarlink-core/       Identidade, cofre de confiança, pareamento, sessões, recursos (MPL-2.0)
+  nectarlink-ffi/        Ligações UniFFI usadas pelo aplicativo Android          (MPL-2.0)
+  nectarlink-adb/        Cliente do adb do PC, para conexões USB               (MPL-2.0)
+  nectarlink-actions/    Registro e porta de ações para agentes                 (MPL-2.0)
+  nectarlink-mcp/        Servidor MCP e CLI para agentes de IA (`nectarlink-agent`) (GPL)
+  nectarlink-cli/        Cliente de linha de comando (`nectarlink`)             (GPL)
 desktop/
-  app/                   Desktop app: Rust host, cxx-qt bridge, QML UI     (GPL)
-  vcam/                  Windows virtual camera DLL                        (GPL)
-  credprov/              Windows credential provider for phone unlock      (GPL)
-  pam-unlock/            Linux-PAM verifier and enrollment for phone unlock (GPL)
-  shellmenu/             Windows Explorer context-menu send handler        (GPL)
-  thumbprov/             Windows Explorer thumbnail provider for phone files (GPL)
-  installer/             NSIS installer script and Sparse Package manifest (GPL)
-  packaging/             Linux packages, macOS DMG script, install script  (GPL)
-android/                 Android app: Kotlin and Jetpack Compose (API 26+) (GPL)
-assets/fonts/            Fonts both apps ship with                         (OFL-1.1)
-assets/brand/            The app icon (see the trademark policy)
-tools/xtask/             Code generation (theme tokens) and checks         (GPL)
-third_party/             Patched copies of dependencies, under their own licenses
-scripts/                 Build, packaging and check scripts
-docs/                    Guide, technical docs, protocol, design system    (CC BY 4.0)
+  app/                   Aplicativo desktop: hospedeiro Rust, ponte cxx-qt, interface QML (GPL)
+  vcam/                  DLL da câmera virtual do Windows                       (GPL)
+  credprov/              Provedor de credenciais do Windows para desbloqueio pelo celular (GPL)
+  pam-unlock/            Verificador Linux-PAM e cadastro para desbloqueio pelo celular (GPL)
+  shellmenu/             Manipulador de envio do menu de contexto do Explorador (GPL)
+  thumbprov/             Provedor de miniaturas do Explorador para arquivos do celular (GPL)
+  installer/             Script do instalador NSIS e manifesto do Sparse Package (GPL)
+  packaging/             Pacotes Linux, script do DMG do macOS, script de instalação (GPL)
+android/                 Aplicativo Android: Kotlin e Jetpack Compose (API 26+) (GPL)
+assets/fonts/            Fontes que os dois aplicativos trazem                  (OFL-1.1)
+assets/brand/            O ícone do aplicativo (veja a política de marcas)
+tools/xtask/             Geração de código (tokens de tema) e verificações       (GPL)
+third_party/             Cópias corrigidas de dependências, sob as licenças delas
+scripts/                 Scripts de build, empacotamento e verificação
+docs/                    Guia, documentação técnica, protocolo, sistema de design (CC BY 4.0)
 ```
 
-## Building from source
+## Compilando a partir do código-fonte
 
-| Part | Needs |
+| Parte | Precisa de |
 |---|---|
-| Core and CLI | [Rust](https://rustup.rs) (stable, pinned in `rust-toolchain.toml`) |
-| Windows app | Windows 11, Visual Studio 2022 Build Tools (C++, with its CMake tools), [Qt 6.12](https://www.qt.io/download-open-source) for MSVC 2022 x64 |
-| Linux app | Ubuntu 24.04 or newer (glibc 2.39), a C++17 compiler, CMake, pkg-config, the X11, Wayland and D-Bus development packages, [Qt 6.12](https://www.qt.io/download-open-source) (`gcc_64`, with Qt Shader Tools and Qt Wayland Compositor) |
-| macOS app | macOS 14.4+, Xcode Command Line Tools, CMake, [Qt 6.12](https://www.qt.io/download-open-source) (or Homebrew Qt 6, for your Mac's own chip only: `ARCH=arm64`) |
-| Android app | Android SDK (platform 37, NDK 30.0.16248370), JDK 17 or newer, `cargo-ndk` (see [android/README.md](android/README.md)) |
+| Núcleo e CLI | [Rust](https://rustup.rs) (estável, fixado em `rust-toolchain.toml`) |
+| Aplicativo Windows | Windows 11, Visual Studio 2022 Build Tools (C++, com as ferramentas CMake dele), [Qt 6.12](https://www.qt.io/download-open-source) para MSVC 2022 x64 |
+| Aplicativo Linux | Ubuntu 24.04 ou mais novo (glibc 2.39), um compilador C++17, CMake, pkg-config, os pacotes de desenvolvimento de X11, Wayland e D-Bus, [Qt 6.12](https://www.qt.io/download-open-source) (`gcc_64`, com Qt Shader Tools e Qt Wayland Compositor) |
+| Aplicativo macOS | macOS 14.4+, Xcode Command Line Tools, CMake, [Qt 6.12](https://www.qt.io/download-open-source) (ou Qt 6 do Homebrew, só para o chip do seu Mac: `ARCH=arm64`) |
+| Aplicativo Android | Android SDK (plataforma 37, NDK 30.0.16248370), JDK 17 ou mais novo, `cargo-ndk` (veja [android/README.md](android/README.md)) |
 
-CMake (3.16 or newer) builds libopus, which the desktop app links in to play a
-phone's sound sent as Opus.
+O CMake (3.16 ou mais novo) compila a libopus, que o aplicativo desktop liga
+para tocar o som de um celular enviado como Opus.
 
-For Linux hardware video encoding and decoding, install `libavcodec-dev` and
-`libavutil-dev` before building. The backend loads the matching FFmpeg runtime
-libraries when needed and tries available GPU drivers. Release packages support
-FFmpeg 6 through 9: the Ubuntu 24.04 release build includes an FFmpeg 6 backend,
-and separate adapters support versions 7, 8 and 9. Source builds use the
-matching runtime for their headers. Without matching libraries or a working
-hardware backend, the existing software H.264 path remains available. HEVC
-encoding requires hardware; if unavailable, screen sharing falls back to H.264.
+Para codificação e decodificação de vídeo por hardware no Linux, instale
+`libavcodec-dev` e `libavutil-dev` antes de compilar. O backend carrega as
+bibliotecas de execução FFmpeg correspondentes quando necessário e tenta os
+drivers de GPU disponíveis. Os pacotes de release suportam FFmpeg 6 a 9: o
+build de release do Ubuntu 24.04 traz um backend FFmpeg 6, e adaptadores
+separados suportam as versões 7, 8 e 9. Builds a partir do código-fonte usam o
+runtime correspondente aos cabeçalhos deles. Sem bibliotecas correspondentes
+ou um backend de hardware funcionando, o caminho H.264 por software continua
+disponível. A codificação HEVC exige hardware; se não houver, o
+compartilhamento de tela volta para H.264.
 
 ```sh
-cargo test -p nectarlink-protocol -p nectarlink-core -p nectarlink-ffi   # core and tests
-cargo run -p nectarlink-cli -- --help                                     # command-line client
-cargo run -p nectarlink-desktop                                           # desktop app (Qt's bin on PATH)
-cd android && ./gradlew assembleGithubDebug                               # Android app
+cargo test -p nectarlink-protocol -p nectarlink-core -p nectarlink-ffi   # núcleo e testes
+cargo run -p nectarlink-cli -- --help                                     # cliente de linha de comando
+cargo run -p nectarlink-desktop                                           # aplicativo desktop (bin do Qt no PATH)
+cd android && ./gradlew assembleGithubDebug                               # aplicativo Android
 ```
 
 ```powershell
-./scripts/package.ps1    # Windows installer: target\package\Mintaka-<version>-x64-setup.exe
-./scripts/check.ps1      # every check CI runs; add -Android and -Arm64 for the full set
+./scripts/package.ps1    # instalador Windows: target\package\Mintaka-<version>-x64-setup.exe
+./scripts/check.ps1      # todas as verificações que o CI roda; adicione -Android e -Arm64 para o conjunto completo
 ```
 
-Releases are built by CI from a `v*` tag; see
+As releases são compiladas pelo CI a partir de uma tag `v*`; veja
 [docs/technical/releasing.md](docs/technical/releasing.md).
 
-### Building the macOS app
+### Compilando o aplicativo macOS
 
-Checked on Intel Macs (a 2019 MacBook Pro) with Qt 6.12.1 from the Qt online installer.
-Run the exports in the same Terminal tab as the build: a new tab forgets them, and
-`build-dmg.sh` then fails with "macdeployqt not found".
+Testado em Macs Intel (um MacBook Pro 2019) com Qt 6.12.1 do instalador online
+do Qt. Rode os exports na mesma aba do Terminal do build: uma aba nova os
+esquece, e o `build-dmg.sh` então falha com "macdeployqt not found".
 
 ```sh
 export PATH="$HOME/Qt/6.12.1/macos/bin:$PATH"
 export QT_ROOT_DIR="$HOME/Qt/6.12.1/macos"
 git clone https://github.com/krush-hub/mintaka.git
-cd nectarlink
-cargo run -p nectarlink-desktop                # run it
+cd mintaka
+cargo run -p nectarlink-desktop                # rode
 ./desktop/packaging/macos/build-dmg.sh         # dist/Mintaka-<version>-macos-universal.dmg
 ```
 
-`ARCH=arm64` or `ARCH=x86_64` builds for one chip only, which Homebrew's Qt needs. Signing and
-notarization are in [docs/technical/releasing.md](docs/technical/releasing.md).
+`ARCH=arm64` ou `ARCH=x86_64` compila só para um chip, o que o Qt do Homebrew
+exige. Assinatura e notarização estão em
+[docs/technical/releasing.md](docs/technical/releasing.md).
 
-### With Nix
+### Com Nix
 
-Run or develop Mintaka using Nix flakes:
+Rode ou desenvolva o Mintaka usando flakes do Nix:
 
 ```sh
-nix run                           # run desktop app
-nix run .#cli                     # run CLI client
-nix develop                       # enter development environment
+nix run                           # roda o aplicativo desktop
+nix run .#cli                     # roda o cliente CLI
+nix develop                       # entra no ambiente de desenvolvimento
 ```
 
-Stable releases and recent nightlies are built for x86_64 Linux and kept in the
-[`nectarlink` Cachix cache](https://nectarlink.cachix.org), so Nix downloads them instead of
-building for about twenty minutes. Run a release by its tag, such as
-`nix run github:krush-hub/mintaka/v0.1.6`, and use the cache one of two ways:
+Releases estáveis e nightlies recentes são compiladas para Linux x86_64 e
+guardadas no [cache Cachix `nectarlink`](https://nectarlink.cachix.org), então
+o Nix baixa em vez de compilar por uns vinte minutos. Rode uma release pela tag
+dela, como `nix run github:krush-hub/mintaka/v0.1.6`, e use o cache de um de
+dois jeitos:
 
-- **Answer yes when Nix asks.** The flake names the cache in its `nixConfig`, and Nix asks once
-  whether to trust it. Your user has to be in `trusted-users` for that, or pass
+- **Responda sim quando o Nix perguntar.** O flake nomeia o cache no
+  `nixConfig` dele, e o Nix pergunta uma vez se deve confiar nele. Seu usuário
+  precisa estar em `trusted-users` para isso, ou passe
   `--accept-flake-config`.
-- **Or add it for good** with [Cachix](https://docs.cachix.org/installation): `cachix use nectarlink`.
-  Without Cachix, add it to `/etc/nix/nix.conf` (or your NixOS `nix.settings`) yourself:
+- **Ou adicione de vez** com o [Cachix](https://docs.cachix.org/installation):
+  `cachix use nectarlink`. Sem o Cachix, adicione você mesmo ao
+  `/etc/nix/nix.conf` (ou ao `nix.settings` do seu NixOS):
 
   ```
   extra-substituters = https://nectarlink.cachix.org
   extra-trusted-public-keys = nectarlink.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=
   ```
 
-A build from a commit between nightlies isn't in the cache and still builds locally.
+Um build de um commit entre nightlies não está no cache e ainda compila
+localmente.
 
-## Documentation
+## Documentação
 
-- [User guide](docs/guide/README.md): setup, pairing and every feature, on Windows, Linux, macOS and Android
-- [Technical documentation](docs/technical/README.md): architecture, security model, protocol, storage, performance and builds
-- [Protocol v0](docs/protocol/v0.md) and the [capability registry](docs/protocol/capabilities.md)
-- [Architecture decision records](docs/adr) and the [design system](docs/design/README.md)
-- [Project plan and roadmap](docs/PLAN.md)
+- [Guia do usuário](docs/guide/README.md): configuração, pareamento e todos os recursos, no Windows, Linux, macOS e Android
+- [Documentação técnica](docs/technical/README.md): arquitetura, modelo de segurança, protocolo, armazenamento, desempenho e builds
+- [Protocolo v0](docs/protocol/v0.md) e o [registro de capacidades](docs/protocol/capabilities.md)
+- [Registros de decisão de arquitetura](docs/adr) e o [sistema de design](docs/design/README.md)
+- [Plano do projeto e roteiro](docs/PLAN.md)
 
-## Questions and ideas
+## Perguntas e ideias
 
-Ask questions, share ideas and show your setup in
-[Discussions](https://github.com/krush-hub/mintaka/discussions). Issues are for
-bugs and agreed feature work. For quick help and chat, there's the
-[Hive on Discord](https://discord.gg/nectarlink).
+Faça perguntas, compartilhe ideias e mostre sua configuração nas
+[Discussões](https://github.com/krush-hub/mintaka/discussions). Issues são para
+bugs e trabalhos de recursos já combinados.
 
-## Contributing
+## Contribuindo
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first;
-for anything larger than a small fix, open an issue to agree on the approach.
-Contributions are accepted under the [Developer Certificate of Origin](DCO.txt),
-and everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Contribuições são bem-vindas. Leia primeiro o
+[CONTRIBUTING.md](CONTRIBUTING.md); para qualquer coisa maior que uma correção
+pequena, abra uma issue para combinar a abordagem. As contribuições são
+aceitas sob o [Developer Certificate of Origin](DCO.txt), e espera-se que
+todos sigam o [Código de Conduta](CODE_OF_CONDUCT.md).
 
-To translate Mintaka into your language, see
+Para traduzir o Mintaka para o seu idioma, veja
 [docs/translating.md](docs/translating.md).
 
-To report a security issue, follow [SECURITY.md](SECURITY.md). Please don't
-open a public issue.
+Para relatar um problema de segurança, siga o [SECURITY.md](SECURITY.md). Por
+favor, não abra uma issue pública.
 
-## License
+## Licença
 
-- Desktop and Android apps, CLI: [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt),
-  with an [app-store exception](LICENSES/APP-STORE-EXCEPTION.md)
-- Core libraries: [MPL-2.0](LICENSES/MPL-2.0.txt)
-- Protocol specification and documentation: [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
+- Aplicativos desktop e Android, CLI:
+  [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), com uma
+  [exceção para lojas de aplicativos](LICENSES/APP-STORE-EXCEPTION.md)
+- Bibliotecas do núcleo: [MPL-2.0](LICENSES/MPL-2.0.txt)
+- Especificação do protocolo e documentação:
+  [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
 
-See [LICENSE](LICENSE) for which license applies where. The Mintaka name and
-logo are covered by the [trademark policy](TRADEMARKS.md).
+Veja [LICENSE](LICENSE) para saber qual licença vale onde. O nome e o logo
+Mintaka são cobertos pela [política de marcas](TRADEMARKS.md).
+
+<sub>O Mintaka é um fork do [NectarLink](https://github.com/thtbee/nectarlink),
+mantido de forma independente sob as mesmas licenças.</sub>
