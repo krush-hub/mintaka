@@ -14,7 +14,6 @@ Windows 10 (2004+), Windows 11, Linux ou Mac (prévia). Gratuito e de código
 aberto. Funciona primeiro na sua rede local, com criptografia de ponta a
 ponta, sem conta e sem nuvem.
 
-[![Última versão](https://img.shields.io/github/v/release/krush-hub/mintaka?label=download)](https://github.com/krush-hub/mintaka/releases/latest)
 [![CI](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml)
 [![Apps: GPL-3.0-or-later](https://img.shields.io/badge/apps-GPL--3.0--or--later-blue)](LICENSE)
 [![Core: MPL-2.0](https://img.shields.io/badge/core-MPL--2.0-blue)](LICENSE)
@@ -34,33 +33,31 @@ direto e com a sua cara.
 
 ## Download
 
-| | Download | Requisitos |
-|---|---|---|
-| **Windows (x64)** | [Instalador (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x64-setup.exe) | Windows 10 (2004+) ou 11, Intel ou AMD de 64 bits |
-| **Windows (ARM64)** | [Instalador (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-arm64-setup.exe) | Windows 11 em ARM (Snapdragon) |
-| **Mac (prévia)** | [Imagem de disco (.dmg)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-macos-arm64.dmg) | macOS 14 ou mais novo, Apple silicon. Ainda sem assinatura da Apple: veja [Primeiros passos](docs/guide/getting-started.md) para abrir na primeira vez |
-| **Linux (x86_64)** | [Um comando](#no-linux), ou um [.deb](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink_0.1.6_amd64.deb), [.rpm](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink-0.1.6-1.x86_64.rpm), [AppImage](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x86_64.AppImage) ou [.tar.gz](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-linux-x86_64.tar.gz) | Ubuntu 24.04 ou mais novo, Debian 13, Fedora 40 ou mais novo, Intel ou AMD de 64 bits |
-| **Android** | [Aplicativo (.apk)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-android.apk) | Android 8.0 ou mais novo |
+A primeira release ainda não foi publicada. Por enquanto, o instalador sai
+das compilações do [GitHub Actions](https://github.com/krush-hub/mintaka/actions):
+abra a execução mais recente do CI que terminou verde e baixe o artefato
+`nectarlink-windows-x64` no final da página — dentro do arquivo compactado
+está o instalador do Windows. Os demais pacotes chegam com a primeira
+release.
 
-Os aplicativos se atualizam sozinhos a partir das releases do GitHub e
-conferem cada download contra as somas SHA-256.
+| | Requisitos |
+|---|---|
+| **Windows (x64)** | Windows 10 (2004+) ou 11, Intel ou AMD de 64 bits |
+| **Windows (ARM64)** | Windows 11 em ARM (Snapdragon) |
+| **Mac (prévia)** | macOS 14 ou mais novo, Apple silicon. Ainda sem assinatura da Apple: veja [Primeiros passos](docs/guide/getting-started.md) para abrir na primeira vez |
+| **Linux (x86_64)** | Ubuntu 24.04 ou mais novo, Debian 13, Fedora 40 ou mais novo, Intel ou AMD de 64 bits |
+| **Android** | Android 8.0 ou mais novo |
+
+Quando a primeira release sair, os aplicativos vão se atualizar sozinhos a
+partir das releases do GitHub, conferindo cada download contra as somas
+SHA-256.
 
 ### No Linux
 
-Um único comando instala o Mintaka com tudo o que ele precisa, mostrando cada
-etapa:
-
-```bash
-curl -fsSL https://github.com/krush-hub/mintaka/releases/latest/download/install.sh | sh
-```
-
-Ele escolhe o pacote certo para o seu sistema (.deb com apt, .rpm com dnf ou
-zypper, o tarball nos demais casos), confere o download contra as somas
-SHA-256 da release e instala com as dependências. Depois, configura o celular
-como webcam, o celular como teclado e mouse, e o firewall só para a sua rede
-local. Para remover tudo, termine o mesmo comando com `sh -s -- --uninstall`
-em vez de `sh`. Veja [Instalando no Linux](docs/guide/getting-started.md#on-linux)
-para os detalhes.
+O instalador de um comando só chega com a primeira release. Até lá, compile a
+partir do código-fonte — veja
+[Compilando a partir do código-fonte](#compilando-a-partir-do-código-fonte) e
+[Instalando no Linux](docs/guide/getting-started.md#on-linux).
 
 > [!NOTE]
 > O SmartScreen pode avisar sobre o instalador do Windows na primeira vez,
