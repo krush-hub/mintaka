@@ -491,7 +491,7 @@ class ConnectionService : LifecycleService() {
     }
 
     companion object {
-        private const val TAG = "Nectarlink"
+        private const val TAG = "Mintaka"
         private const val UPDATE_WAKE_MS = 6L * 3600 * 1000
         /** How often to look at the app in front while the screen is on and Pause for banking apps is set up. */
         private const val BANKING_POLL_MS = 800L

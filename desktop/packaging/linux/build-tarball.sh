@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a portable Linux tarball for NectarLink Desktop:
-#   dist/Nectarlink-<version>-linux-<arch>.tar.gz
+# Builds a portable Linux tarball for Mintaka Desktop:
+#   dist/Mintaka-<version>-linux-<arch>.tar.gz
 # including install.sh and uninstall.sh helper scripts.
 
 set -euo pipefail
@@ -43,7 +43,7 @@ trap 'rm -rf "${STAGE_DIR}"' EXIT
 
 bash "${SCRIPT_DIR}/build-translations.sh" "${STAGE_DIR}/translations"
 
-BUNDLE_NAME="Nectarlink-${VERSION}-linux-${ARCH}"
+BUNDLE_NAME="Mintaka-${VERSION}-linux-${ARCH}"
 BUNDLE_DIR="${STAGE_DIR}/${BUNDLE_NAME}"
 mkdir -p "${BUNDLE_DIR}/share/applications" "${BUNDLE_DIR}/share/metainfo"
 
@@ -172,7 +172,7 @@ fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -q -t -f "${ICON_ROOT}" || true
 fi
-echo "Installed NectarLink to ${PREFIX} (${BIN_LINK})"
+echo "Installed Mintaka to ${PREFIX} (${BIN_LINK})"
 EOF
 chmod 0755 "${BUNDLE_DIR}/install.sh"
 
@@ -201,7 +201,7 @@ fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -q -t -f "${ICON_ROOT}" >/dev/null 2>&1 || true
 fi
-echo "Uninstalled NectarLink."
+echo "Uninstalled Mintaka."
 EOF
 chmod 0755 "${BUNDLE_DIR}/uninstall.sh"
 

@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * other app, turned on or not, and some banking apps refuse to run while an
  * app from outside the Play Store has one that can tap and read the screen.
  * So [InputService] stays disabled as a component unless it's in Android's
- * enabled accessibility services, and is enabled again before NectarLink puts
+ * enabled accessibility services, and is enabled again before Mintaka puts
  * it there or sends the user to Android's settings to turn it on (which only
  * show a listed service). Disabling it kills nothing: it isn't bound while
  * it's off anyway.
@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * and the caller tries again then.
  *
  * The manifest still declares it enabled, so an update never takes away a
- * service the user had on; it's hidden the first time NectarLink starts, if
+ * service the user had on; it's hidden the first time Mintaka starts, if
  * it was off.
  *
  * The Play build never hides it: a Play install isn't from outside the Play
@@ -56,12 +56,12 @@ object AssistListing {
     private const val PREFS = "assist_listing"
     /** When the user last set off to turn Assist on in Android's settings (wall clock, ms). */
     private const val SETUP_AT = "setup_at"
-    /** When the user last came back to NectarLink, or left it again, with Assist still off during that trip (wall clock, ms). */
+    /** When the user last came back to Mintaka, or left it again, with Assist still off during that trip (wall clock, ms). */
     private const val BACK_AT = "back_at"
     /** The user's switch: keep Assist in Android's list even while it's off (#892). */
     private const val ALWAYS_LISTED = "always_listed"
 
-    /** Coming back to NectarLink sooner than this after setting off isn't coming back from the settings. */
+    /** Coming back to Mintaka sooner than this after setting off isn't coming back from the settings. */
     private const val RESUME_GRACE_MS = 2_000L
 
     private val main = Handler(Looper.getMainLooper())
@@ -152,7 +152,7 @@ object AssistListing {
      * accessibility manager reports it as installed, or after
      * [AssistListingDecider.SETUP_WAIT_MS] so settings always opens. Without
      * waiting, Accessibility settings can open before the package change
-     * reaches AccessibilityManager and omit NectarLink (#892).
+     * reaches AccessibilityManager and omit Mintaka (#892).
      */
     fun beforeSetupThen(context: Context, open: () -> Unit) {
         val app = context.applicationContext
@@ -171,7 +171,7 @@ object AssistListing {
     }
 
     /**
-     * NectarLink is in front again: back from Android's settings, whether
+     * Mintaka is in front again: back from Android's settings, whether
      * Assist was turned on or not. If it's still off it stays listed a short
      * while ([AssistListingDecider.RETURN_WINDOW_MS]) rather than hidden at
      * once: on Samsung the way to allow restricted settings passes through
@@ -193,7 +193,7 @@ object AssistListing {
     }
 
     /**
-     * NectarLink left the front. After coming back during a trip to the
+     * Mintaka left the front. After coming back during a trip to the
      * settings, leaving again may be going back to them, so the short while
      * starts over from here.
      */
@@ -283,7 +283,7 @@ object AssistListing {
         }
     }
 
-    /** Whether NectarLink hid the service from Android, so Android not listing it says nothing about the system. */
+    /** Whether Mintaka hid the service from Android, so Android not listing it says nothing about the system. */
     fun hidden(context: Context): Boolean = !componentEnabled(context)
 
     /** One look while waiting (worker thread): runs the retries once Android lists the service. */

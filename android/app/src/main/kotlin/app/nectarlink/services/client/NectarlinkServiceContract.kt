@@ -10,10 +10,10 @@ object NectarlinkServiceContract {
     const val API_VERSION = 1
     const val MIN_SUPPORTED_API_VERSION = 1
 
-    /** Package prefix reserved for NectarLink app variants; never eligible for remote uninstall. */
+    /** Package prefix reserved for Mintaka app variants; never eligible for remote uninstall. */
     const val OWN_PACKAGE_PREFIX = "app.nectarlink"
 
-    /** Only activity that may be launched from the background on behalf of NectarLink. */
+    /** Only activity that may be launched from the background on behalf of Mintaka. */
     const val ALLOWED_BACKGROUND_ACTIVITY = "app.nectarlink.android.service.PcStartActivity"
 
     const val MIN_DISPLAY_DIMENSION = 16
@@ -84,7 +84,7 @@ object NectarlinkServiceContract {
 
     /**
      * Apps a PC may never stop, clear or turn off (#762): Android's own core,
-     * whatever NectarLink and Elevated run on (the shell is what the helper
+     * whatever Mintaka and Elevated run on (the shell is what the helper
      * runs as), and the installer a PC's .apk goes through. The phone adds the
      * ones it reads when asked: its home screen, keyboard, texts and phone apps.
      */

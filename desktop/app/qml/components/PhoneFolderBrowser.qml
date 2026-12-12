@@ -134,8 +134,8 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 role: "body"
-                text: browser.status === "off" ? qsTr("Allow this PC to browse files in the NectarLink app on the phone, then try again.")
-                    : browser.status === "unsupported" ? qsTr("Grant access to files in the NectarLink app on the phone, then try again.")
+                text: browser.status === "off" ? qsTr("Allow this PC to browse files in the Mintaka app on the phone, then try again.")
+                    : browser.status === "unsupported" ? qsTr("Grant access to files in the Mintaka app on the phone, then try again.")
                     : browser.status === "offline" ? qsTr("The phone isn't connected.")
                     : qsTr("Couldn't open this folder.")
             }

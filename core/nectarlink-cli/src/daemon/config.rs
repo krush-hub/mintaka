@@ -148,7 +148,7 @@ fn resolve(toml: NodeToml, base: &Path, defaults: &Defaults) -> Result<DaemonCon
     let name = match toml.name {
         Some(name) if name.trim().is_empty() => bail!("name is empty"),
         Some(name) => name.trim().to_owned(),
-        None => defaults.hostname.clone().unwrap_or_else(|| "NectarLink server".into()),
+        None => defaults.hostname.clone().unwrap_or_else(|| "Mintaka server".into()),
     };
     let data_dir = match toml.data_dir.as_deref() {
         Some(raw) => path(raw, "data_dir")?,
@@ -156,12 +156,12 @@ fn resolve(toml: NodeToml, base: &Path, defaults: &Defaults) -> Result<DaemonCon
             .data_local
             .as_ref()
             .context("no local data folder; set data_dir")?
-            .join("Nectarlink")
+            .join("Mintaka")
             .join("node"),
     };
     let folder = match toml.files.folder.as_deref() {
         Some(raw) => path(raw, "files.folder")?,
-        None => defaults.home.as_ref().context("no home folder; set files.folder")?.join("NectarLink"),
+        None => defaults.home.as_ref().context("no home folder; set files.folder")?.join("Mintaka"),
     };
     let clipboard = match (toml.clipboard.receive, toml.clipboard.command.is_empty()) {
         (ClipboardReceive::Off, true) => ClipboardMode::Off,
@@ -258,11 +258,11 @@ mod tests {
             DaemonConfig {
                 file: None,
                 name: "nas".into(),
-                data_dir: PathBuf::from("/home/sam/.local/share/Nectarlink/node"),
+                data_dir: PathBuf::from("/home/sam/.local/share/Mintaka/node"),
                 port: 0,
                 lan: true,
                 away: false,
-                folder: PathBuf::from("/home/sam/NectarLink"),
+                folder: PathBuf::from("/home/sam/Mintaka"),
                 clipboard: ClipboardMode::Off,
             }
         );

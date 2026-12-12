@@ -2925,7 +2925,7 @@ private fun TimelineRow(
                 if (canShowFolder) {
                     TextButton(onClick = {
                         if (entry.incoming) {
-                            // Download/Nectarlink, in the file manager picked in Settings (#1162).
+                            // Download/Mintaka, in the file manager picked in Settings (#1162).
                             app.nectarlink.android.files.ReceivedFolder.open(context)
                         } else {
                             runCatching {

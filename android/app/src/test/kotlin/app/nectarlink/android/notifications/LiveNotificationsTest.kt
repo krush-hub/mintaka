@@ -303,7 +303,7 @@ class LiveNotificationsTest {
                 holdsMediaPerm = false,
             ),
         )
-        // Reject NectarLink's own FileProvider even if an explicit URI grant were somehow claimed.
+        // Reject Mintaka's own FileProvider even if an explicit URI grant were somehow claimed.
         assertFalse(
             NotificationReader.canSenderReadUri(
                 scheme = "content",

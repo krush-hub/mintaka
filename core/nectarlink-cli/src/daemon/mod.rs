@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `nectarlink daemon`: NectarLink on a server or NAS without a screen (#731).
+//! `nectarlink daemon`: Mintaka on a server or NAS without a screen (#731).
 //!
 //! It keeps one node online with its own identity and data folder, offers
 //! other devices only what it really does (files, ringing it, and text when
@@ -80,7 +80,7 @@ pub(crate) async fn run(config_flag: Option<&Path>, data_dir: Option<&Path>, che
         }
     };
     eprintln!(
-        "NectarLink is running as {} ({}). Received files go to {}.",
+        "Mintaka is running as {} ({}). Received files go to {}.",
         config.name,
         node.device_id(),
         config.folder.display()
@@ -110,7 +110,7 @@ pub(crate) async fn run(config_flag: Option<&Path>, data_dir: Option<&Path>, che
         }
     };
     drop(listener);
-    eprintln!("NectarLink is stopping.");
+    eprintln!("Mintaka is stopping.");
     log.abort();
     node.shutdown().await;
     result
@@ -158,7 +158,7 @@ fn prepare_data_dir(data_dir: &Path) -> Result<()> {
             std::fs::metadata(data_dir).with_context(|| format!("can't read {}", data_dir.display()))?;
         if folder.uid() != effective_uid() {
             bail!(
-                "{} belongs to another user; run NectarLink as that user, or pass --data-dir for a folder of your own",
+                "{} belongs to another user; run Mintaka as that user, or pass --data-dir for a folder of your own",
                 data_dir.display()
             );
         }
@@ -203,7 +203,7 @@ fn lock(data_dir: &Path) -> Result<std::fs::File> {
     match file.try_lock() {
         Ok(()) => Ok(file),
         Err(std::fs::TryLockError::WouldBlock) => {
-            bail!("a NectarLink daemon or command is already using {}; stop it first", data_dir.display())
+            bail!("a Mintaka daemon or command is already using {}; stop it first", data_dir.display())
         }
         Err(std::fs::TryLockError::Error(e)) => Err(lock_failed(e, &path)),
     }
@@ -294,7 +294,7 @@ pub(crate) async fn forward(
     let Some(stream) = stream else {
         return match command {
             Some(Forward::Status | Forward::Stop) => {
-                println!("No NectarLink daemon is running. Start one with `nectarlink daemon`.");
+                println!("No Mintaka daemon is running. Start one with `nectarlink daemon`.");
                 Ok(Some(1))
             }
             _ => Ok(None),

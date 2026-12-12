@@ -28,14 +28,14 @@
   ./scripts/resolve-crash.ps1 -Run 47468003369 -Frames "nectarlink-desktop.exe+0xa1b2c, nectarlink-desktop.exe+0x44f0"
 
 .EXAMPLE
-  ./scripts/resolve-crash.ps1 -Symbols Nectarlink-0.1.7-nightly.2-windows-x64-symbols.zip -Frames (Get-Clipboard -Raw)
+  ./scripts/resolve-crash.ps1 -Symbols Mintaka-0.1.7-nightly.2-windows-x64-symbols.zip -Frames (Get-Clipboard -Raw)
 #>
 param(
     # Text with module+0xoffset places in it: a report's crash lines, or just the places.
     [Parameter(Mandatory = $true)][string]$Frames,
     # A folder of .pdb files, or a *-symbols.zip.
     [string]$Symbols,
-    # A GitHub Actions run of thtbee/nectarlink whose artifact has the symbols.
+    # A GitHub Actions run of krush-hub/mintaka whose artifact has the symbols.
     [string]$Run,
     # The Windows on Arm build's symbols (the windows-arm64 artifact).
     [switch]$Arm64
@@ -50,7 +50,7 @@ if ($Run) {
     $Symbols = Join-Path $cache "$Run-$artifact"
     if (-not (Get-ChildItem $Symbols -Filter *-symbols.zip -Recurse -ErrorAction SilentlyContinue)) {
         Write-Host "Downloading the $artifact artifact of run $Run..."
-        gh run download $Run -R thtbee/nectarlink -n $artifact -D $Symbols
+        gh run download $Run -R krush-hub/mintaka -n $artifact -D $Symbols
         if ($LASTEXITCODE -ne 0) { throw "gh couldn't download it (the artifact may have expired after 90 days)." }
     }
     $zip = Get-ChildItem $Symbols -Filter *-symbols.zip -Recurse | Select-Object -First 1

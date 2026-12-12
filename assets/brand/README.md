@@ -1,13 +1,13 @@
-# The NectarLink mark
+# The Mintaka mark
 
-The Waggle Dance: two loops, the phone and the PC, around a drop of nectar,
-tilted like the run of a honeybee's waggle dance, which is how bees tell each
-other where to find nectar.
+Mintaka is named after the star in Orion's Belt: a large four-pointed star
+with two smaller companions, inside an incomplete orbit ring, on a deep
+navy tile with a teal-to-indigo gradient.
 
 | File | What it is |
 |---|---|
-| `icon.svg` | The full-color app icon: espresso tile, warm glow, honey rim |
-| `icon-flat.svg` | The same without the glow and highlights, for flat contexts |
+| `icon.svg` | The full-color app icon |
+| `icon-flat.svg` | The same without gradients, for flat contexts |
 | `icon-mono.svg` | The mark alone in white, for one-color uses (notifications, themed icons) |
 | `icon-512.png` | `icon.svg` at 512 × 512 |
 
@@ -16,7 +16,8 @@ The apps draw the mark themselves from the same geometry:
 size) and `android/app/src/main/res/drawable/ic_launcher_*.xml` and
 `ic_notification.xml`.
 
-Colors (Honey palette, `docs/design/tokens.json`): tile `#2C1600`, glow
-`#693C00`, phone loop `#FFF8F3`, PC loop `#FFDDB8`, nectar and rim `#FFB95F`.
+Colors: tile gradient `#06333a` → `#0d1738` → `#1d1145`, stars `#1fd6c1` →
+`#3fd2e8`, orbit ring `#37d8cf`.
 
-The name and the mark are covered by the [trademark policy](../../TRADEMARKS.md).
+Mintaka is a fork of NectarLink (thtbee); this mark replaces the original
+NectarLink mark, which remains the upstream project's trademark.

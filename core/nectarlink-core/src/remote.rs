@@ -38,7 +38,7 @@ pub const INPUT_MAGNIFIER: &str = "input.magnifier";
 
 /// What a PC's platform answers (and the PC sends back as `unsupported`)
 /// when its magnifier can't be used right now: on a Mac whose zoom
-/// shortcuts are off, or a Linux desktop without one NectarLink drives.
+/// shortcuts are off, or a Linux desktop without one Mintaka drives.
 pub const MAGNIFIER_UNAVAILABLE: &str = "screen magnifier unavailable";
 
 /// What a PC's platform answers (and the PC sends back as `unsupported`)

@@ -168,8 +168,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="8"/>
-        <source>%1. Open NectarLink to allow or deny it.</source>
-        <translation>‏%1. افتح NectarLink للسماح به أو رفضه.</translation>
+        <source>%1. Open Mintaka to allow or deny it.</source>
+        <translation>‏%1. افتح Mintaka للسماح به أو رفضه.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="9"/>
@@ -344,8 +344,8 @@
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="105"/>
         <location filename="../qml/components/AgentsSection.qml" line="110"/>
-        <source>Let AI agents use NectarLink</source>
-        <translation>اسمح لوكلاء الذكاء الاصطناعي باستخدام NectarLink</translation>
+        <source>Let AI agents use Mintaka</source>
+        <translation>اسمح لوكلاء الذكاء الاصطناعي باستخدام Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="107"/>
@@ -354,8 +354,8 @@
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="108"/>
-        <source>AI assistants on this PC can read and act through NectarLink, with your approval.</source>
-        <translation>يمكن لمساعدي الذكاء الاصطناعي على هذا الكمبيوتر القراءة واتخاذ الإجراءات عبر NectarLink، بموافقتك.</translation>
+        <source>AI assistants on this PC can read and act through Mintaka, with your approval.</source>
+        <translation>يمكن لمساعدي الذكاء الاصطناعي على هذا الكمبيوتر القراءة واتخاذ الإجراءات عبر Mintaka، بموافقتك.</translation>
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="196"/>
@@ -616,28 +616,28 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="30"/>
-        <source>NectarLink · %1</source>
-        <translation>NectarLink · %1</translation>
+        <source>Mintaka · %1</source>
+        <translation>Mintaka · %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="31"/>
-        <source>NectarLink · %1 devices connected</source>
-        <translation>‏NectarLink · الأجهزة المتصلة: %1</translation>
+        <source>Mintaka · %1 devices connected</source>
+        <translation>‏Mintaka · الأجهزة المتصلة: %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="32"/>
-        <source>NectarLink · 1 device connected</source>
-        <translation>‏NectarLink · جهاز واحد متصل</translation>
+        <source>Mintaka · 1 device connected</source>
+        <translation>‏Mintaka · جهاز واحد متصل</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="33"/>
-        <source>NectarLink · no devices paired</source>
-        <translation>‏NectarLink · لا توجد أجهزة مقترنة</translation>
+        <source>Mintaka · no devices paired</source>
+        <translation>‏Mintaka · لا توجد أجهزة مقترنة</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="34"/>
-        <source>NectarLink · not connected</source>
-        <translation>‏NectarLink · غير متصل</translation>
+        <source>Mintaka · not connected</source>
+        <translation>‏Mintaka · غير متصل</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="36"/>
@@ -646,8 +646,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="38"/>
-        <source>Open NectarLink</source>
-        <translation>افتح NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>افتح Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="39"/>
@@ -661,8 +661,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="41"/>
-        <source>Quit NectarLink</source>
-        <translation>إنهاء NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>إنهاء Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="42"/>
@@ -761,8 +761,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="26"/>
-        <source>Installing. NectarLink reopens by itself.</source>
-        <translation>جارٍ التثبيت. سيُعاد فتح NectarLink تلقائيًا.</translation>
+        <source>Installing. Mintaka reopens by itself.</source>
+        <translation>جارٍ التثبيت. سيُعاد فتح Mintaka تلقائيًا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="35"/>
@@ -914,13 +914,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="84"/>
-        <source>The phone lists all its apps here while Elevated runs on it, with NectarLink up to date.</source>
-        <translation>يعرض الهاتف هنا كل تطبيقاته ما دام Elevated يعمل عليه وNectarLink محدّثًا.</translation>
+        <source>The phone lists all its apps here while Elevated runs on it, with Mintaka up to date.</source>
+        <translation>يعرض الهاتف هنا كل تطبيقاته ما دام Elevated يعمل عليه وMintaka محدّثًا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="85"/>
-        <source>The phone needs %1, so NectarLink leaves it as it is.</source>
-        <translation>يحتاج الهاتف إلى %1، لذا يتركه NectarLink كما هو.</translation>
+        <source>The phone needs %1, so Mintaka leaves it as it is.</source>
+        <translation>يحتاج الهاتف إلى %1، لذا يتركه Mintaka كما هو.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="86"/>
@@ -991,8 +991,8 @@
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="112"/>
-        <source>Set up Wireless debugging in NectarLink on the phone to open its apps here.</source>
-        <translation>أعدّ تصحيح الأخطاء اللاسلكي في NectarLink على الهاتف لفتح تطبيقاته هنا.</translation>
+        <source>Set up Wireless debugging in Mintaka on the phone to open its apps here.</source>
+        <translation>أعدّ تصحيح الأخطاء اللاسلكي في Mintaka على الهاتف لفتح تطبيقاته هنا.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="299"/>
@@ -1259,8 +1259,8 @@
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="111"/>
-        <source>Opening apps in windows needs Elevated running on the phone. Set it up in NectarLink on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.</source>
-        <translation>يتطلب فتح التطبيقات في نوافذ تشغيل Elevated على الهاتف. أعدّه في NectarLink على الهاتف، أو صِل الهاتف بهذا الكمبيوتر مع تشغيل تصحيح أخطاء USB. يحتاج الكابل أيضًا إلى adb على هذا الكمبيوتر: الإعدادات › تثبيت على هاتف يجلبه لك.</translation>
+        <source>Opening apps in windows needs Elevated running on the phone. Set it up in Mintaka on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.</source>
+        <translation>يتطلب فتح التطبيقات في نوافذ تشغيل Elevated على الهاتف. أعدّه في Mintaka على الهاتف، أو صِل الهاتف بهذا الكمبيوتر مع تشغيل تصحيح أخطاء USB. يحتاج الكابل أيضًا إلى adb على هذا الكمبيوتر: الإعدادات › تثبيت على هاتف يجلبه لك.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="588"/>
@@ -1500,8 +1500,8 @@
     </message>
     <message>
         <location filename="../qml/components/CallAudioTestCard.qml" line="181"/>
-        <source>This PC only: the phone&apos;s NectarLink doesn&apos;t offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.</source>
-        <translation>هذا الكمبيوتر فقط: لا يوفّر NectarLink على الهاتف هذا الاختبار (حدّثه، أو تأكد من تفعيل المكالمات عبر هذا الكمبيوتر فيه). يسجّل 5 ثوانٍ، ثم يعيد تشغيلها.</translation>
+        <source>This PC only: the phone&apos;s Mintaka doesn&apos;t offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.</source>
+        <translation>هذا الكمبيوتر فقط: لا يوفّر Mintaka على الهاتف هذا الاختبار (حدّثه، أو تأكد من تفعيل المكالمات عبر هذا الكمبيوتر فيه). يسجّل 5 ثوانٍ، ثم يعيد تشغيلها.</translation>
     </message>
     <message>
         <location filename="../qml/components/CallAudioTestCard.qml" line="190"/>
@@ -1839,8 +1839,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="123"/>
-        <source>This phone doesn&apos;t let NectarLink reach its calls&apos; sound.</source>
-        <translation>لا يسمح هذا الهاتف لـ NectarLink بالوصول إلى صوت مكالماته.</translation>
+        <source>This phone doesn&apos;t let Mintaka reach its calls&apos; sound.</source>
+        <translation>لا يسمح هذا الهاتف لـ Mintaka بالوصول إلى صوت مكالماته.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="124"/>
@@ -1849,13 +1849,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="126"/>
-        <source>Windows keeps NectarLink off the microphone. Turn on Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone, then try again.</source>
-        <translation>يمنع Windows وصول NectarLink إلى الميكروفون. فعّل الإعدادات › الخصوصية والأمان › الميكروفون › السماح لتطبيقات سطح المكتب بالوصول إلى الميكروفون، ثم حاول مرة أخرى.</translation>
+        <source>Windows keeps Mintaka off the microphone. Turn on Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone, then try again.</source>
+        <translation>يمنع Windows وصول Mintaka إلى الميكروفون. فعّل الإعدادات › الخصوصية والأمان › الميكروفون › السماح لتطبيقات سطح المكتب بالوصول إلى الميكروفون، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="127"/>
-        <source>macOS keeps NectarLink off the microphone. Turn on System Settings › Privacy &amp; Security › Microphone › NectarLink, then try again.</source>
-        <translation>يمنع macOS وصول NectarLink إلى الميكروفون. فعّل إعدادات النظام › الخصوصية والأمان › الميكروفون › NectarLink، ثم حاول مرة أخرى.</translation>
+        <source>macOS keeps Mintaka off the microphone. Turn on System Settings › Privacy &amp; Security › Microphone › Mintaka, then try again.</source>
+        <translation>يمنع macOS وصول Mintaka إلى الميكروفون. فعّل إعدادات النظام › الخصوصية والأمان › الميكروفون › Mintaka، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="117"/>
@@ -1929,8 +1929,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="121"/>
-        <source>The phone doesn&apos;t place calls for this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>لا يُجري الهاتف مكالمات لهذا الكمبيوتر. اسمح بذلك في تطبيق NectarLink على الهاتف.</translation>
+        <source>The phone doesn&apos;t place calls for this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>لا يُجري الهاتف مكالمات لهذا الكمبيوتر. اسمح بذلك في تطبيق Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="122"/>
@@ -2241,8 +2241,8 @@
     </message>
     <message>
         <location filename="../qml/CameraWindow.qml" line="35"/>
-        <source>Phone camera · NectarLink</source>
-        <translation>كاميرا الهاتف · NectarLink</translation>
+        <source>Phone camera · Mintaka</source>
+        <translation>كاميرا الهاتف · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/CameraWindow.qml" line="289"/>
@@ -2355,8 +2355,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="135"/>
-        <source>Update NectarLink on the device to chat.</source>
-        <translation>حدّث NectarLink على الجهاز للدردشة.</translation>
+        <source>Update Mintaka on the device to chat.</source>
+        <translation>حدّث Mintaka على الجهاز للدردشة.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="131"/>
@@ -2439,8 +2439,8 @@
     </message>
     <message>
         <location filename="../qml/pages/ChatPage.qml" line="22"/>
-        <source>Update NectarLink on %1 to chat</source>
-        <translation>حدّث NectarLink على %1 للدردشة</translation>
+        <source>Update Mintaka on %1 to chat</source>
+        <translation>حدّث Mintaka على %1 للدردشة</translation>
     </message>
     <message>
         <location filename="../qml/pages/ChatPage.qml" line="100"/>
@@ -2636,8 +2636,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="147"/>
-        <source>Update NectarLink on %1 to send it images.</source>
-        <translation>حدّث NectarLink على %1 لإرسال الصور إليه.</translation>
+        <source>Update Mintaka on %1 to send it images.</source>
+        <translation>حدّث Mintaka على %1 لإرسال الصور إليه.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="148"/>
@@ -2817,18 +2817,18 @@
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="21"/>
-        <source>Your desktop has no system tray, so closing the window quits NectarLink.</source>
-        <translation>لا يحتوي سطح المكتب لديك على منطقة إعلام، لذا يؤدي إغلاق النافذة إلى إنهاء NectarLink.</translation>
+        <source>Your desktop has no system tray, so closing the window quits Mintaka.</source>
+        <translation>لا يحتوي سطح المكتب لديك على منطقة إعلام، لذا يؤدي إغلاق النافذة إلى إنهاء Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="22"/>
-        <source>Keep NectarLink running in the menu bar, or quit it.</source>
-        <translation>أبقِ NectarLink قيد التشغيل في شريط القوائم، أو أنهِه.</translation>
+        <source>Keep Mintaka running in the menu bar, or quit it.</source>
+        <translation>أبقِ Mintaka قيد التشغيل في شريط القوائم، أو أنهِه.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="23"/>
-        <source>Keep NectarLink running in the tray, or quit it.</source>
-        <translation>أبقِ NectarLink قيد التشغيل في منطقة الإعلام، أو أنهِه.</translation>
+        <source>Keep Mintaka running in the tray, or quit it.</source>
+        <translation>أبقِ Mintaka قيد التشغيل في منطقة الإعلام، أو أنهِه.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="37"/>
@@ -3105,8 +3105,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="235"/>
-        <source>Opened Recordings folder. Start a voice note in NectarLink on %1 to send it here.</source>
-        <translation>تم فتح مجلد التسجيلات. ابدأ ملاحظة صوتية في NectarLink على %1 لإرسالها إلى هنا.</translation>
+        <source>Opened Recordings folder. Start a voice note in Mintaka on %1 to send it here.</source>
+        <translation>تم فتح مجلد التسجيلات. ابدأ ملاحظة صوتية في Mintaka على %1 لإرسالها إلى هنا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="237"/>
@@ -3290,8 +3290,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="287"/>
-        <source>Stream %1&apos;s camera into the NectarLink virtual webcam</source>
-        <translation>بث كاميرا %1 إلى كاميرا الويب الافتراضية من NectarLink</translation>
+        <source>Stream %1&apos;s camera into the Mintaka virtual webcam</source>
+        <translation>بث كاميرا %1 إلى كاميرا الويب الافتراضية من Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="288"/>
@@ -3700,8 +3700,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="244"/>
-        <source>Quit NectarLink</source>
-        <translation>إنهاء NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>إنهاء Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="284"/>
@@ -3836,13 +3836,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="336"/>
-        <source>“%1” is no longer open, so NectarLink didn’t paste automatically. Switch to the window where you want your photo from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
-        <translation>لم تعد «%1» مفتوحة، لذا لم يلصق NectarLink تلقائيًا. انتقل إلى النافذة التي تريد فيها صورتك من %2 وانقر على «لصق في النافذة النشطة»، أو اضغط Ctrl+V في أي مكان.</translation>
+        <source>“%1” is no longer open, so Mintaka didn’t paste automatically. Switch to the window where you want your photo from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
+        <translation>لم تعد «%1» مفتوحة، لذا لم يلصق Mintaka تلقائيًا. انتقل إلى النافذة التي تريد فيها صورتك من %2 وانقر على «لصق في النافذة النشطة»، أو اضغط Ctrl+V في أي مكان.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="337"/>
-        <source>“%1” is no longer open, so NectarLink didn’t paste automatically. Switch to the window where you want your scanned document from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
-        <translation>لم تعد «%1» مفتوحة، لذا لم يلصق NectarLink تلقائيًا. انتقل إلى النافذة التي تريد فيها المستند الممسوح ضوئيًا من %2 وانقر على «لصق في النافذة النشطة»، أو اضغط Ctrl+V في أي مكان.</translation>
+        <source>“%1” is no longer open, so Mintaka didn’t paste automatically. Switch to the window where you want your scanned document from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
+        <translation>لم تعد «%1» مفتوحة، لذا لم يلصق Mintaka تلقائيًا. انتقل إلى النافذة التي تريد فيها المستند الممسوح ضوئيًا من %2 وانقر على «لصق في النافذة النشطة»، أو اضغط Ctrl+V في أي مكان.</translation>
     </message>
 </context>
 <context>
@@ -3862,13 +3862,13 @@
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="54"/>
-        <source>NectarLink closed unexpectedly</source>
-        <translation>تم إغلاق NectarLink بشكل غير متوقع</translation>
+        <source>Mintaka closed unexpectedly</source>
+        <translation>تم إغلاق Mintaka بشكل غير متوقع</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="63"/>
-        <source>This crash is fixed in NectarLink %1. Update to get the fix.</source>
-        <translation>تم إصلاح هذا العطل في NectarLink %1. حدّث التطبيق للحصول على الإصلاح.</translation>
+        <source>This crash is fixed in Mintaka %1. Update to get the fix.</source>
+        <translation>تم إصلاح هذا العطل في Mintaka %1. حدّث التطبيق للحصول على الإصلاح.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="65"/>
@@ -3877,8 +3877,8 @@
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="66"/>
-        <source>A crash report helps fix it. It becomes a public issue on GitHub, with where in NectarLink it happened, your devices&apos; versions, systems and models, their checks and how features have been doing.</source>
-        <translation>يساعد تقرير العطل على إصلاحه. يُنشر بلاغًا عامًا على GitHub يتضمن مكان حدوثه في NectarLink، وإصدارات أجهزتك وأنظمتها وطرازاتها، وفحوصاتها، وكيف كان أداء الميزات.</translation>
+        <source>A crash report helps fix it. It becomes a public issue on GitHub, with where in Mintaka it happened, your devices&apos; versions, systems and models, their checks and how features have been doing.</source>
+        <translation>يساعد تقرير العطل على إصلاحه. يُنشر بلاغًا عامًا على GitHub يتضمن مكان حدوثه في Mintaka، وإصدارات أجهزتك وأنظمتها وطرازاتها، وفحوصاتها، وكيف كان أداء الميزات.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="74"/>
@@ -4800,8 +4800,8 @@
     <name>DiscordPresence</name>
     <message>
         <location filename="rust_strings.h" line="382"/>
-        <source>via NectarLink</source>
-        <translation>عبر NectarLink</translation>
+        <source>via Mintaka</source>
+        <translation>عبر Mintaka</translation>
     </message>
 </context>
 <context>
@@ -4844,13 +4844,13 @@
     <name>Doctor</name>
     <message>
         <location filename="rust_strings.h" line="384"/>
-        <source>%1 Open NectarLink on the phone and keep both on the same network. If the phone asks to run in the background, allow it.</source>
-        <translation>‏%1 افتح NectarLink على الهاتف وأبقِ الجهازين على الشبكة نفسها. إذا طلب الهاتف السماح بالعمل في الخلفية، فاسمح بذلك.</translation>
+        <source>%1 Open Mintaka on the phone and keep both on the same network. If the phone asks to run in the background, allow it.</source>
+        <translation>‏%1 افتح Mintaka على الهاتف وأبقِ الجهازين على الشبكة نفسها. إذا طلب الهاتف السماح بالعمل في الخلفية، فاسمح بذلك.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="385"/>
-        <source>%1 announces itself at %2, which isn&apos;t in a private range such as 192.168.x.x. NectarLink connects on such a network once both apps are up to date. Until then, turn on Connect over mobile data on both, or connect with a USB cable.</source>
-        <translation>يعلن %1 عن عنوانه %2، وهو ليس ضمن نطاق خاص مثل 192.168.x.x. يتصل NectarLink عبر شبكة كهذه بعد تحديث كلا التطبيقين. حتى ذلك الحين، شغّل «الاتصال عبر بيانات الجوّال» على كليهما، أو اتصل بكابل USB.</translation>
+        <source>%1 announces itself at %2, which isn&apos;t in a private range such as 192.168.x.x. Mintaka connects on such a network once both apps are up to date. Until then, turn on Connect over mobile data on both, or connect with a USB cable.</source>
+        <translation>يعلن %1 عن عنوانه %2، وهو ليس ضمن نطاق خاص مثل 192.168.x.x. يتصل Mintaka عبر شبكة كهذه بعد تحديث كلا التطبيقين. حتى ذلك الحين، شغّل «الاتصال عبر بيانات الجوّال» على كليهما، أو اتصل بكابل USB.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="386"/>
@@ -4919,8 +4919,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="400"/>
-        <source>A firewall rule blocks incoming NectarLink connections. Allow it, and your phone can connect.</source>
-        <translation>تحظر قاعدة في جدار الحماية اتصالات NectarLink الواردة. اسمح بها ليتمكن هاتفك من الاتصال.</translation>
+        <source>A firewall rule blocks incoming Mintaka connections. Allow it, and your phone can connect.</source>
+        <translation>تحظر قاعدة في جدار الحماية اتصالات Mintaka الواردة. اسمح بها ليتمكن هاتفك من الاتصال.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="401"/>
@@ -4999,23 +4999,23 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="417"/>
-        <source>NectarLink can&apos;t show its icon in the top bar</source>
-        <translation>لا يستطيع NectarLink إظهار أيقونته في الشريط العلوي</translation>
+        <source>Mintaka can&apos;t show its icon in the top bar</source>
+        <translation>لا يستطيع Mintaka إظهار أيقونته في الشريط العلوي</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="418"/>
-        <source>NectarLink is in the top bar</source>
-        <translation>‏NectarLink موجود في الشريط العلوي</translation>
+        <source>Mintaka is in the top bar</source>
+        <translation>‏Mintaka موجود في الشريط العلوي</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="419"/>
-        <source>NectarLink isn&apos;t allowed through Windows Firewall</source>
-        <translation>‏NectarLink غير مسموح به في جدار حماية Windows</translation>
+        <source>Mintaka isn&apos;t allowed through Windows Firewall</source>
+        <translation>‏Mintaka غير مسموح به في جدار حماية Windows</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="420"/>
-        <source>NectarLink isn&apos;t allowed through the firewall</source>
-        <translation>‏NectarLink غير مسموح به في جدار الحماية</translation>
+        <source>Mintaka isn&apos;t allowed through the firewall</source>
+        <translation>‏Mintaka غير مسموح به في جدار الحماية</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="421"/>
@@ -5039,28 +5039,28 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="425"/>
-        <source>On Huawei / Honor: open Settings → Battery → App launch, turn off Manage automatically for NectarLink, and keep Auto-launch, Secondary launch, and Run in background on.</source>
-        <translation>على Huawei / Honor: افتح الإعدادات ← البطارية ← تشغيل التطبيقات، وأوقف «الإدارة التلقائية» لـ NectarLink، وأبقِ «التشغيل التلقائي» و«التشغيل الثانوي» و«التشغيل في الخلفية» مفعّلة.</translation>
+        <source>On Huawei / Honor: open Settings → Battery → App launch, turn off Manage automatically for Mintaka, and keep Auto-launch, Secondary launch, and Run in background on.</source>
+        <translation>على Huawei / Honor: افتح الإعدادات ← البطارية ← تشغيل التطبيقات، وأوقف «الإدارة التلقائية» لـ Mintaka، وأبقِ «التشغيل التلقائي» و«التشغيل الثانوي» و«التشغيل في الخلفية» مفعّلة.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="426"/>
-        <source>On OnePlus / OxygenOS: open Settings → Apps → App management → NectarLink → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
-        <translation>على OnePlus / OxygenOS: افتح الإعدادات ← التطبيقات ← إدارة التطبيقات ← NectarLink ← استخدام البطارية، وشغّل «السماح بالنشاط في الخلفية» و«السماح بالتشغيل التلقائي».</translation>
+        <source>On OnePlus / OxygenOS: open Settings → Apps → App management → Mintaka → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
+        <translation>على OnePlus / OxygenOS: افتح الإعدادات ← التطبيقات ← إدارة التطبيقات ← Mintaka ← استخدام البطارية، وشغّل «السماح بالنشاط في الخلفية» و«السماح بالتشغيل التلقائي».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="427"/>
-        <source>On Oppo / Realme: open Settings → Apps → App management → NectarLink → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
-        <translation>على Oppo / Realme: افتح الإعدادات ← التطبيقات ← إدارة التطبيقات ← NectarLink ← استخدام البطارية، وشغّل «السماح بالنشاط في الخلفية» و«السماح بالتشغيل التلقائي».</translation>
+        <source>On Oppo / Realme: open Settings → Apps → App management → Mintaka → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
+        <translation>على Oppo / Realme: افتح الإعدادات ← التطبيقات ← إدارة التطبيقات ← Mintaka ← استخدام البطارية، وشغّل «السماح بالنشاط في الخلفية» و«السماح بالتشغيل التلقائي».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="428"/>
-        <source>On Pixel: open Settings → Apps → See all apps → NectarLink → App battery usage, tap Allow background usage, and choose Unrestricted.</source>
-        <translation>على Pixel: افتح الإعدادات ← التطبيقات ← عرض جميع التطبيقات ← NectarLink ← استخدام التطبيق للبطارية، وانقر على «السماح بالاستخدام في الخلفية»، واختر «غير مقيَّد».</translation>
+        <source>On Pixel: open Settings → Apps → See all apps → Mintaka → App battery usage, tap Allow background usage, and choose Unrestricted.</source>
+        <translation>على Pixel: افتح الإعدادات ← التطبيقات ← عرض جميع التطبيقات ← Mintaka ← استخدام التطبيق للبطارية، وانقر على «السماح بالاستخدام في الخلفية»، واختر «غير مقيَّد».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="429"/>
-        <source>On Samsung: open Settings → Apps → NectarLink → Battery and choose Unrestricted, then in Device care → Battery → Background usage limits make sure NectarLink is never put to sleep.</source>
-        <translation>على Samsung: افتح الإعدادات ← التطبيقات ← NectarLink ← البطارية واختر «غير مقيَّد»، ثم في العناية بالجهاز ← البطارية ← حدود الاستخدام في الخلفية تأكد من أن NectarLink لا يُوضع في وضع السكون أبدًا.</translation>
+        <source>On Samsung: open Settings → Apps → Mintaka → Battery and choose Unrestricted, then in Device care → Battery → Background usage limits make sure Mintaka is never put to sleep.</source>
+        <translation>على Samsung: افتح الإعدادات ← التطبيقات ← Mintaka ← البطارية واختر «غير مقيَّد»، ثم في العناية بالجهاز ← البطارية ← حدود الاستخدام في الخلفية تأكد من أن Mintaka لا يُوضع في وضع السكون أبدًا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="430"/>
@@ -5069,13 +5069,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="431"/>
-        <source>On Vivo / OriginOS / Funtouch: open Settings → Battery → Background power consumption management → NectarLink and choose Unrestricted, and allow Autostart.</source>
-        <translation>على Vivo / OriginOS / Funtouch: افتح الإعدادات ← البطارية ← إدارة استهلاك الطاقة في الخلفية ← NectarLink واختر غير مقيد، واسمح بالتشغيل التلقائي.</translation>
+        <source>On Vivo / OriginOS / Funtouch: open Settings → Battery → Background power consumption management → Mintaka and choose Unrestricted, and allow Autostart.</source>
+        <translation>على Vivo / OriginOS / Funtouch: افتح الإعدادات ← البطارية ← إدارة استهلاك الطاقة في الخلفية ← Mintaka واختر غير مقيد، واسمح بالتشغيل التلقائي.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="432"/>
-        <source>On Xiaomi / HyperOS / MIUI: open Settings → Apps → Manage apps → NectarLink, turn on Autostart, and set Battery saver to No restrictions.</source>
-        <translation>على Xiaomi / HyperOS / MIUI: افتح الإعدادات ← التطبيقات ← إدارة التطبيقات ← NectarLink، وشغّل «التشغيل التلقائي»، واضبط «موفّر البطارية» على «بلا قيود».</translation>
+        <source>On Xiaomi / HyperOS / MIUI: open Settings → Apps → Manage apps → Mintaka, turn on Autostart, and set Battery saver to No restrictions.</source>
+        <translation>على Xiaomi / HyperOS / MIUI: افتح الإعدادات ← التطبيقات ← إدارة التطبيقات ← Mintaka، وشغّل «التشغيل التلقائي»، واضبط «موفّر البطارية» على «بلا قيود».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="433"/>
@@ -5124,8 +5124,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="444"/>
-        <source>Phones on a USB cable connect through adb. NectarLink starts it every minute or so; start it now if a phone on a cable isn&apos;t showing up.</source>
-        <translation>تتصل الهواتف الموصولة بكابل USB عبر adb. يشغّل NectarLink خدمة adb كل دقيقة تقريبًا؛ شغّلها الآن إذا لم يظهر هاتف موصول بكابل.</translation>
+        <source>Phones on a USB cable connect through adb. Mintaka starts it every minute or so; start it now if a phone on a cable isn&apos;t showing up.</source>
+        <translation>تتصل الهواتف الموصولة بكابل USB عبر adb. يشغّل Mintaka خدمة adb كل دقيقة تقريبًا؛ شغّلها الآن إذا لم يظهر هاتف موصول بكابل.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="445"/>
@@ -5164,13 +5164,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="452"/>
-        <source>Testing the speed needs a newer NectarLink on %1</source>
-        <translation>يحتاج اختبار السرعة إلى إصدار أحدث من NectarLink على %1</translation>
+        <source>Testing the speed needs a newer Mintaka on %1</source>
+        <translation>يحتاج اختبار السرعة إلى إصدار أحدث من Mintaka على %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="453"/>
-        <source>The firewall blocks NectarLink</source>
-        <translation>جدار الحماية يحظر NectarLink</translation>
+        <source>The firewall blocks Mintaka</source>
+        <translation>جدار الحماية يحظر Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="454"/>
@@ -5209,8 +5209,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="461"/>
-        <source>This PC reaches %1, but reconnecting to this PC is off on it. On the phone, open NectarLink and tap Reconnect for this PC.</source>
-        <translation>يصل هذا الكمبيوتر إلى %1، لكن إعادة الاتصال بهذا الكمبيوتر متوقفة على الهاتف. على الهاتف، افتح NectarLink وانقر على «إعادة الاتصال» لهذا الكمبيوتر.</translation>
+        <source>This PC reaches %1, but reconnecting to this PC is off on it. On the phone, open Mintaka and tap Reconnect for this PC.</source>
+        <translation>يصل هذا الكمبيوتر إلى %1، لكن إعادة الاتصال بهذا الكمبيوتر متوقفة على الهاتف. على الهاتف، افتح Mintaka وانقر على «إعادة الاتصال» لهذا الكمبيوتر.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="462"/>
@@ -5224,8 +5224,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="464"/>
-        <source>To connect over a cable, NectarLink can get Android&apos;s USB tools from Google for you, and the phone needs USB debugging on. Wi-Fi works without them.</source>
-        <translation>للاتصال عبر كابل، يمكن لـ NectarLink تنزيل أدوات USB الخاصة بـ Android من Google نيابةً عنك، ويجب تشغيل تصحيح أخطاء USB على الهاتف. تعمل شبكة Wi-Fi من دونها.</translation>
+        <source>To connect over a cable, Mintaka can get Android&apos;s USB tools from Google for you, and the phone needs USB debugging on. Wi-Fi works without them.</source>
+        <translation>للاتصال عبر كابل، يمكن لـ Mintaka تنزيل أدوات USB الخاصة بـ Android من Google نيابةً عنك، ويجب تشغيل تصحيح أخطاء USB على الهاتف. تعمل شبكة Wi-Fi من دونها.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="465"/>
@@ -5239,8 +5239,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="467"/>
-        <source>Windows Firewall blocks NectarLink</source>
-        <translation>جدار حماية Windows يحظر NectarLink</translation>
+        <source>Windows Firewall blocks Mintaka</source>
+        <translation>جدار حماية Windows يحظر Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="468"/>
@@ -5430,8 +5430,8 @@
     <name>EdgeDropWindow</name>
     <message>
         <location filename="../qml/EdgeDropWindow.qml" line="16"/>
-        <source>NectarLink Drop</source>
-        <translation>إفلات NectarLink</translation>
+        <source>Mintaka Drop</source>
+        <translation>إفلات Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/EdgeDropWindow.qml" line="52"/>
@@ -5526,8 +5526,8 @@
     </message>
     <message>
         <location filename="../qml/components/FeatureDeviceCards.qml" line="143"/>
-        <source>Open NectarLink on %1 to allow it.</source>
-        <translation>افتح NectarLink على %1 للسماح بذلك.</translation>
+        <source>Open Mintaka on %1 to allow it.</source>
+        <translation>افتح Mintaka على %1 للسماح بذلك.</translation>
     </message>
     <message>
         <location filename="../qml/components/FeatureDeviceCards.qml" line="179"/>
@@ -5697,8 +5697,8 @@
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="598"/>
-        <source>Every feature in NectarLink, what it needs, and where to find it.</source>
-        <translation>كل ميزة في NectarLink وما تحتاج إليه وأين يمكن العثور عليها.</translation>
+        <source>Every feature in Mintaka, what it needs, and where to find it.</source>
+        <translation>كل ميزة في Mintaka وما تحتاج إليه وأين يمكن العثور عليها.</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="636"/>
@@ -5991,8 +5991,8 @@
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="262"/>
-        <source>Use your phone camera as the NectarLink Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
-        <translation>استخدم كاميرا هاتفك بوصفها NectarLink Virtual Camera في Zoom وTeams وMeet وOBS.</translation>
+        <source>Use your phone camera as the Mintaka Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
+        <translation>استخدم كاميرا هاتفك بوصفها Mintaka Virtual Camera في Zoom وTeams وMeet وOBS.</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="263"/>
@@ -6340,8 +6340,8 @@
     <name>FirstCloseSheet</name>
     <message>
         <location filename="../qml/components/FirstCloseSheet.qml" line="38"/>
-        <source>Keep NectarLink running in the tray?</source>
-        <translation>هل تريد إبقاء NectarLink قيد التشغيل في منطقة الإعلام؟</translation>
+        <source>Keep Mintaka running in the tray?</source>
+        <translation>هل تريد إبقاء Mintaka قيد التشغيل في منطقة الإعلام؟</translation>
     </message>
     <message>
         <location filename="../qml/components/FirstCloseSheet.qml" line="46"/>
@@ -6406,15 +6406,15 @@
     <name>Guide</name>
     <message>
         <location filename="rust_strings.h" line="497"/>
-        <source>1. Install NectarLink on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).
+        <source>1. Install Mintaka on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).
 2. Connect both devices to the same Wi-Fi network, or plug your phone into your PC with a USB cable.
 3. Open the Pair step in the setup walkthrough, or click + (Pair a new device) at the bottom of the left rail.
-4. Scan the QR code from the NectarLink Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.
+4. Scan the QR code from the Mintaka Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.
 5. Choose which features to share for that phone and grant only the Android permissions you want to use.</source>
-        <translation>1. ثبّت NectarLink على الكمبيوتر (Windows أو Mac أو Linux) وعلى هاتف Android (الإصدار Android 8.0 أو أحدث).
+        <translation>1. ثبّت Mintaka على الكمبيوتر (Windows أو Mac أو Linux) وعلى هاتف Android (الإصدار Android 8.0 أو أحدث).
 2. وصّل الجهازين بشبكة Wi-Fi نفسها، أو وصّل هاتفك بالكمبيوتر بكابل USB.
 3. افتح خطوة الإقران في دليل الإعداد، أو انقر على + (إقران جهاز جديد) أسفل الشريط الجانبي.
-4. امسح رمز QR ضوئيًا من تطبيق NectarLink على Android، أو اختر هاتفك من قائمة الأجهزة القريبة وتأكد من تطابق الرمز المكوّن من 6 أرقام على الشاشتين.
+4. امسح رمز QR ضوئيًا من تطبيق Mintaka على Android، أو اختر هاتفك من قائمة الأجهزة القريبة وتأكد من تطابق الرمز المكوّن من 6 أرقام على الشاشتين.
 5. اختر الميزات التي تريد مشاركتها مع هذا الهاتف، وامنح أذونات Android التي تريد استخدامها فقط.</translation>
     </message>
     <message>
@@ -6487,15 +6487,15 @@
         <source>If your phone and PC do not see each other:
 
 1. Open Connection Doctor from Settings › Connection &amp; About or the Command Palette.
-2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow NectarLink through Windows Firewall.
+2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow Mintaka through Windows Firewall.
 3. Verify that both devices are on the same subnet and that guest Wi-Fi client isolation is turned off on your router.
-4. You can also connect over a USB cable with USB debugging enabled; NectarLink automatically sets up a local tunnel.</source>
+4. You can also connect over a USB cable with USB debugging enabled; Mintaka automatically sets up a local tunnel.</source>
         <translation>إذا لم يرَ هاتفك والكمبيوتر بعضهما:
 
 1. افتح «تشخيص الاتصال» من الإعدادات › الاتصال وحول التطبيق أو من لوحة الأوامر.
-2. تأكد من أن ملف تعريف شبكة Wi-Fi في Windows مضبوط على «خاصة» وليس «عامة»، أو انقر على «إصلاح» في «تشخيص الاتصال» للسماح لـ NectarLink بالمرور عبر جدار حماية Windows.
+2. تأكد من أن ملف تعريف شبكة Wi-Fi في Windows مضبوط على «خاصة» وليس «عامة»، أو انقر على «إصلاح» في «تشخيص الاتصال» للسماح لـ Mintaka بالمرور عبر جدار حماية Windows.
 3. تحقّق من أن الجهازين على الشبكة الفرعية نفسها، وأن عزل العملاء في شبكة Wi-Fi للضيوف متوقف على جهاز التوجيه.
-4. يمكنك أيضًا الاتصال عبر كابل USB مع تشغيل تصحيح أخطاء USB؛ إذ يُعدّ NectarLink نفقًا محليًا تلقائيًا.</translation>
+4. يمكنك أيضًا الاتصال عبر كابل USB مع تشغيل تصحيح أخطاء USB؛ إذ يُعدّ Mintaka نفقًا محليًا تلقائيًا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="512"/>
@@ -6538,7 +6538,7 @@ Sensitive capabilities such as Share PC folders, Remote input, and Reverse PC sc
     </message>
     <message>
         <location filename="rust_strings.h" line="517"/>
-        <source>Most NectarLink features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:
+        <source>Most Mintaka features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:
 
 Elevated mode (Wireless debugging or root)
 - Captures the phone screen without showing the Android cast confirmation prompt every time.
@@ -6547,8 +6547,8 @@ Elevated mode (Wireless debugging or root)
 
 Assist mode (Android Accessibility Service)
 - Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.
-- NectarLink never reads screen text or logs keystrokes through the Accessibility service.</source>
-        <translation>تعمل معظم ميزات NectarLink في الوضع القياسي بأذونات Android العادية. ويتيح وضعان اختياريان تكاملًا أعمق مع النظام:
+- Mintaka never reads screen text or logs keystrokes through the Accessibility service.</source>
+        <translation>تعمل معظم ميزات Mintaka في الوضع القياسي بأذونات Android العادية. ويتيح وضعان اختياريان تكاملًا أعمق مع النظام:
 
 وضع Elevated (تصحيح الأخطاء اللاسلكي أو صلاحيات الجذر)
 - يلتقط شاشة الهاتف من دون إظهار رسالة تأكيد البث في Android في كل مرة.
@@ -6557,7 +6557,7 @@ Assist mode (Android Accessibility Service)
 
 وضع Assist (خدمة إمكانية الوصول في Android)
 - يُدخل نقرات الماوس والتمرير وإيماءات اللمس عند التحكم في هاتفك من الكمبيوتر.
-- لا يقرأ NectarLink أبدًا نص الشاشة ولا يسجّل ضغطات المفاتيح عبر خدمة إمكانية الوصول.</translation>
+- لا يقرأ Mintaka أبدًا نص الشاشة ولا يسجّل ضغطات المفاتيح عبر خدمة إمكانية الوصول.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="518"/>
@@ -6566,7 +6566,7 @@ Assist mode (Android Accessibility Service)
     </message>
     <message>
         <location filename="rust_strings.h" line="519"/>
-        <source>NectarLink links your Android phone and your PC directly on your local network or over a USB cable.
+        <source>Mintaka links your Android phone and your PC directly on your local network or over a USB cable.
 
 How it works
 - Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).
@@ -6577,7 +6577,7 @@ Capability tiers on Android
 - Standard mode: Works right after installation with standard Android permissions.
 - Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.
 - Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone.</source>
-        <translation>يربط NectarLink هاتف Android بالكمبيوتر مباشرةً عبر شبكتك المحلية أو عبر كابل USB.
+        <translation>يربط Mintaka هاتف Android بالكمبيوتر مباشرةً عبر شبكتك المحلية أو عبر كابل USB.
 
 طريقة العمل
 - تكتشف الأجهزة بعضها عبر Wi-Fi المحلية (mDNS) أو USB (نفق ADB عكسي) وتتصل عبر QUIC (TLS 1.3).
@@ -6591,14 +6591,14 @@ Capability tiers on Android
     </message>
     <message>
         <location filename="rust_strings.h" line="520"/>
-        <source>NectarLink never asks for every permission up front. Each feature works independently:
+        <source>Mintaka never asks for every permission up front. Each feature works independently:
 
 - Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.
 - SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.
 - Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.
 - Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.
 - Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note.</source>
-        <translation>لا يطلب NectarLink كل الأذونات مقدمًا أبدًا. تعمل كل ميزة على حدة:
+        <translation>لا يطلب Mintaka كل الأذونات مقدمًا أبدًا. تعمل كل ميزة على حدة:
 
 - الوصول إلى الإشعارات: مطلوب فقط إذا أردت إشعارات الهاتف والردود المضمّنة وسلاسل الدردشة القائمة على الإشعارات على الكمبيوتر.
 - SMS وجهات الاتصال: مطلوب فقط إذا أردت قراءة رسائل SMS/MMS وإرسالها أو البحث عن أسماء جهات الاتصال على الكمبيوتر.
@@ -6608,8 +6608,8 @@ Capability tiers on Android
     </message>
     <message>
         <location filename="rust_strings.h" line="521"/>
-        <source>NectarLink overview</source>
-        <translation>نظرة عامة على NectarLink</translation>
+        <source>Mintaka overview</source>
+        <translation>نظرة عامة على Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="522"/>
@@ -6781,7 +6781,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="543"/>
         <source>What it does
-Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger NectarLink actions.
+Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger Mintaka actions.
 
 Where to find it
 - Settings › Connection &amp; About › Local automation API.
@@ -6789,7 +6789,7 @@ Where to find it
 What it needs
 - Turn on Local automation API in Settings › Connection &amp; About and read the bearer token from api-token.json.</source>
         <translation>ما تفعله الميزة
-تتيح واجهة API اختيارية على localhost بتنسيق HTTP/JSON وServer-Sent Events على 127.0.0.1 (المنفذ الافتراضي 53320)، محمية برمز bearer، لتتمكن البرامج النصية وأدوات CLI وإضافات Stream Deck من تشغيل إجراءات NectarLink.
+تتيح واجهة API اختيارية على localhost بتنسيق HTTP/JSON وServer-Sent Events على 127.0.0.1 (المنفذ الافتراضي 53320)، محمية برمز bearer، لتتمكن البرامج النصية وأدوات CLI وإضافات Stream Deck من تشغيل إجراءات Mintaka.
 
 أين تجدها
 - الإعدادات › الاتصال وحول التطبيق › واجهة API للأتمتة المحلية.
@@ -6936,7 +6936,7 @@ Where to find it
 - Settings › General › Copy one-time codes.
 
 What it needs
-- Notification Access permission enabled for NectarLink on your Android phone.
+- Notification Access permission enabled for Mintaka on your Android phone.
 - The per-device Notifications toggle enabled on your PC.</source>
         <translation>ما تفعله الميزة
 تعرض إشعارات هاتفك في موجز الصفحة الرئيسية وفي إشعارات Windows المنبثقة. يمكنك الرد على الرسائل مباشرةً، والنقر على أزرار الإجراءات، وإزالة الإشعارات فرديًا أو في مجموعات، والتراجع عن آخر إزالة.
@@ -6947,7 +6947,7 @@ What it needs
 - الإعدادات › عام › نسخ الرموز لمرة واحدة.
 
 ما تحتاج إليه
-- تفعيل إذن الوصول إلى الإشعارات لـ NectarLink على هاتف Android.
+- تفعيل إذن الوصول إلى الإشعارات لـ Mintaka على هاتف Android.
 - تشغيل مفتاح الإشعارات لكل جهاز على الكمبيوتر.</translation>
     </message>
     <message>
@@ -6956,7 +6956,7 @@ What it needs
 Opens a keyboard-first search bar over actions, contacts, message threads, mirrorable apps, phone quick toggles, clipboard history, and navigation pages.
 
 Where to find it
-- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the NectarLink window).
+- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the Mintaka window).
 - Commands in the top bar.
 
 What it needs
@@ -6965,7 +6965,7 @@ What it needs
 تفتح شريط بحث يعتمد على لوحة المفاتيح في الإجراءات وجهات الاتصال وسلاسل الرسائل والتطبيقات القابلة للعرض ومفاتيح الهاتف السريعة وسجل الحافظة وصفحات التنقل.
 
 أين تجدها
-- اختصار المفاتيح العام Ctrl+Alt+Space (أو Ctrl+K داخل نافذة NectarLink).
+- اختصار المفاتيح العام Ctrl+Alt+Space (أو Ctrl+K داخل نافذة Mintaka).
 - «الأوامر» في الشريط العلوي.
 
 ما تحتاج إليه
@@ -7058,7 +7058,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="556"/>
         <source>What it does
-Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, NectarLink places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.
+Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, Mintaka places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.
 
 Where to find it
 - Home › Send files button, drag-and-drop anywhere on the window, Waiting to send card, and Transfers list.
@@ -7067,7 +7067,7 @@ Where to find it
 What it needs
 - Paired phone and the per-device Files toggle enabled.</source>
         <translation>ما تفعله الميزة
-ترسل الملفات والمجلدات والروابط والنصوص بين هاتفك والكمبيوتر بسرعة الشبكة المحلية. إذا كان هاتفك غير متصل عند الإرسال، يضع NectarLink العنصر في قائمة «بانتظار الإرسال» ويسلّمه تلقائيًا فور إعادة اتصال هاتفك.
+ترسل الملفات والمجلدات والروابط والنصوص بين هاتفك والكمبيوتر بسرعة الشبكة المحلية. إذا كان هاتفك غير متصل عند الإرسال، يضع Mintaka العنصر في قائمة «بانتظار الإرسال» ويسلّمه تلقائيًا فور إعادة اتصال هاتفك.
 
 أين تجدها
 - الصفحة الرئيسية › زر «إرسال الملفات»، والسحب والإفلات في أي مكان من النافذة، وبطاقة «بانتظار الإرسال»، وقائمة عمليات النقل.
@@ -7106,7 +7106,7 @@ Where to find it
 
 What it needs
 - Automatic PC-to-phone clipboard send works whenever your phone is connected.
-- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the NectarLink quick tile, or Elevated mode.</source>
+- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the Mintaka quick tile, or Elevated mode.</source>
         <translation>ما تفعله الميزة
 تشارك النص المنسوخ، والنص المنسّق HTML/RTF، والصور، ومجموعات الملفات الصغيرة المنسوخة بين الكمبيوتر والهاتف. وتحتفظ بسجل محلي مشفّر يتسع لـ 50 عنصرًا، مع التثبيت وشارات سياق ذكية للروابط وأرقام الهواتف والعناوين ورموز التتبع.
 
@@ -7116,7 +7116,7 @@ What it needs
 
 ما تحتاج إليه
 - يعمل الإرسال التلقائي للحافظة من الكمبيوتر إلى الهاتف كلما كان هاتفك متصلًا.
-- تعتمد مزامنة الحافظة من الهاتف إلى الكمبيوتر في الخلفية على Android 10 والإصدارات الأحدث على الإشعارات، أو مربع NectarLink في الإعدادات السريعة، أو وضع Elevated.</translation>
+- تعتمد مزامنة الحافظة من الهاتف إلى الكمبيوتر في الخلفية على Android 10 والإصدارات الأحدث على الإشعارات، أو مربع Mintaka في الإعدادات السريعة، أو وضع Elevated.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="559"/>
@@ -7168,7 +7168,7 @@ What it needs
 Streams your PC&apos;s screen to your phone so you can view your desktop from across the room and use your phone as a trackpad or laser pointer.
 
 Where to find it
-- Started from the NectarLink app on your phone.
+- Started from the Mintaka app on your phone.
 - Settings › Devices › Share PC screen to phone.
 
 What it needs
@@ -7177,7 +7177,7 @@ What it needs
 تبث شاشة الكمبيوتر إلى هاتفك لتشاهد سطح المكتب من أي مكان في الغرفة، وتستخدم هاتفك كلوحة لمس أو مؤشر ليزر.
 
 أين تجدها
-- تبدأ من تطبيق NectarLink على هاتفك.
+- تبدأ من تطبيق Mintaka على هاتفك.
 - الإعدادات › الأجهزة › مشاركة شاشة الكمبيوتر مع الهاتف.
 
 ما تحتاج إليه
@@ -7186,7 +7186,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="562"/>
         <source>What it does
-Streams your phone camera into the NectarLink Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone&apos;s rear or front camera at up to 4K.
+Streams your phone camera into the Mintaka Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone&apos;s rear or front camera at up to 4K.
 
 Where to find it
 - Home › Phone as webcam.
@@ -7196,7 +7196,7 @@ What it needs
 - Camera permission on your phone.
 - For other apps to see it: Virtual camera add-on in Settings › Camera &amp; Audio.</source>
         <translation>ما تفعله الميزة
-تبث كاميرا هاتفك إلى NectarLink Virtual Camera على Windows، لتتمكن تطبيقات Zoom وTeams وMeet وDiscord وOBS من استخدام الكاميرا الخلفية أو الأمامية لهاتفك بدقة تصل إلى 4K.
+تبث كاميرا هاتفك إلى Mintaka Virtual Camera على Windows، لتتمكن تطبيقات Zoom وTeams وMeet وDiscord وOBS من استخدام الكاميرا الخلفية أو الأمامية لهاتفك بدقة تصل إلى 4K.
 
 أين تجدها
 - الصفحة الرئيسية › الهاتف ككاميرا ويب.
@@ -9501,8 +9501,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/IslandWindow.qml" line="1103"/>
-        <source>Click to view in NectarLink</source>
-        <translation>انقر للعرض في NectarLink</translation>
+        <source>Click to view in Mintaka</source>
+        <translation>انقر للعرض في Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/IslandWindow.qml" line="1110"/>
@@ -9564,8 +9564,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="585"/>
-        <source>Open the chronological activity feed in NectarLink</source>
-        <translation>افتح موجز النشاط الزمني في NectarLink</translation>
+        <source>Open the chronological activity feed in Mintaka</source>
+        <translation>افتح موجز النشاط الزمني في Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="586"/>
@@ -9797,8 +9797,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="631"/>
-        <source>This isn&apos;t a key mapping NectarLink can read.</source>
-        <translation>هذا ليس تعيين مفاتيح يستطيع NectarLink قراءته.</translation>
+        <source>This isn&apos;t a key mapping Mintaka can read.</source>
+        <translation>هذا ليس تعيين مفاتيح يستطيع Mintaka قراءته.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="632"/>
@@ -9983,8 +9983,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="645"/>
-        <source>Update NectarLink on %1.</source>
-        <translation>حدّث NectarLink على %1.</translation>
+        <source>Update Mintaka on %1.</source>
+        <translation>حدّث Mintaka على %1.</translation>
     </message>
 </context>
 <context>
@@ -10061,51 +10061,51 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="60"/>
-        <source>On your phone, open NectarLink › Settings › Power and permissions and tap Allow under Assist.</source>
-        <translation>على هاتفك، افتح NectarLink › الإعدادات › الطاقة والأذونات وانقر فوق «السماح» ضمن Assist.</translation>
+        <source>On your phone, open Mintaka › Settings › Power and permissions and tap Allow under Assist.</source>
+        <translation>على هاتفك، افتح Mintaka › الإعدادات › الطاقة والأذونات وانقر فوق «السماح» ضمن Assist.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="62"/>
-        <source>Needs Elevated: set it up in NectarLink › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.</source>
-        <translation>يحتاج إلى Elevated: اضبطه في NectarLink › الإعدادات › الطاقة والأذونات › Elevated، أو وصّل الهاتف عبر USB مع السماح بتصحيح أخطاء USB.</translation>
+        <source>Needs Elevated: set it up in Mintaka › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.</source>
+        <translation>يحتاج إلى Elevated: اضبطه في Mintaka › الإعدادات › الطاقة والأذونات › Elevated، أو وصّل الهاتف عبر USB مع السماح بتصحيح أخطاء USB.</translation>
     </message>
     <message>
-        <source>On your phone, open NectarLink › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
-        <translation type="vanished">على هاتفك، افتح NectarLink › الإعدادات › الأذونات › التحكم من جهاز الكمبيوتر وشغّل خدمة إمكانية الوصول.</translation>
+        <source>On your phone, open Mintaka › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
+        <translation type="vanished">على هاتفك، افتح Mintaka › الإعدادات › الأذونات › التحكم من جهاز الكمبيوتر وشغّل خدمة إمكانية الوصول.</translation>
     </message>
     <message>
-        <source>Needs Elevated: set it up in NectarLink › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
-        <translation type="vanished">يحتاج إلى Elevated: اضبطه في NectarLink › الإعدادات › الأذونات › التحكم من جهاز الكمبيوتر، أو وصّل الهاتف عبر USB مع السماح بتصحيح أخطاء USB.</translation>
+        <source>Needs Elevated: set it up in Mintaka › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
+        <translation type="vanished">يحتاج إلى Elevated: اضبطه في Mintaka › الإعدادات › الأذونات › التحكم من جهاز الكمبيوتر، أو وصّل الهاتف عبر USB مع السماح بتصحيح أخطاء USB.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="64"/>
-        <source>On your phone, set NectarLink as the default SMS/Caller ID app when prompted.</source>
-        <translation>على هاتفك، عيّن NectarLink تطبيقًا افتراضيًا للرسائل SMS ولمعرّف المتصل عند الطلب.</translation>
+        <source>On your phone, set Mintaka as the default SMS/Caller ID app when prompted.</source>
+        <translation>على هاتفك، عيّن Mintaka تطبيقًا افتراضيًا للرسائل SMS ولمعرّف المتصل عند الطلب.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="67"/>
-        <source>On your phone, open NectarLink and allow Notification access.</source>
-        <translation>على هاتفك، افتح NectarLink واسمح بالوصول إلى الإشعارات.</translation>
+        <source>On your phone, open Mintaka and allow Notification access.</source>
+        <translation>على هاتفك، افتح Mintaka واسمح بالوصول إلى الإشعارات.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="69"/>
-        <source>On your phone, open NectarLink and allow Do Not Disturb access.</source>
-        <translation>على هاتفك، افتح NectarLink واسمح بالوصول إلى «عدم الإزعاج».</translation>
+        <source>On your phone, open Mintaka and allow Do Not Disturb access.</source>
+        <translation>على هاتفك، افتح Mintaka واسمح بالوصول إلى «عدم الإزعاج».</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="71"/>
-        <source>On your phone, open NectarLink and allow Modify system settings.</source>
-        <translation>على هاتفك، افتح NectarLink واسمح بتعديل إعدادات النظام.</translation>
+        <source>On your phone, open Mintaka and allow Modify system settings.</source>
+        <translation>على هاتفك، افتح Mintaka واسمح بتعديل إعدادات النظام.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="72"/>
-        <source>Open NectarLink on your phone and grant this permission in Settings.</source>
-        <translation>افتح NectarLink على هاتفك وامنح هذا الإذن في الإعدادات.</translation>
+        <source>Open Mintaka on your phone and grant this permission in Settings.</source>
+        <translation>افتح Mintaka على هاتفك وامنح هذا الإذن في الإعدادات.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="74"/>
-        <source>Open Settings › Camera to set up the NectarLink virtual camera add-on.</source>
-        <translation>افتح الإعدادات › الكاميرا لإعداد إضافة الكاميرا الافتراضية من NectarLink.</translation>
+        <source>Open Settings › Camera to set up the Mintaka virtual camera add-on.</source>
+        <translation>افتح الإعدادات › الكاميرا لإعداد إضافة الكاميرا الافتراضية من Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="76"/>
@@ -10409,8 +10409,8 @@ What it needs
     <name>MediaFlyoutWindow</name>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="18"/>
-        <source>NectarLink Now playing</source>
-        <translation>قيد التشغيل الآن - NectarLink</translation>
+        <source>Mintaka Now playing</source>
+        <translation>قيد التشغيل الآن - Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="154"/>
@@ -10430,8 +10430,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="289"/>
-        <source>Open NectarLink</source>
-        <translation>افتح NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>افتح Mintaka</translation>
     </message>
 </context>
 <context>
@@ -10698,8 +10698,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="673"/>
-        <source>The phone doesn&apos;t send texts for this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>لا يرسل الهاتف رسائل نصية لهذا الكمبيوتر. اسمح بذلك في تطبيق NectarLink على الهاتف.</translation>
+        <source>The phone doesn&apos;t send texts for this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>لا يرسل الهاتف رسائل نصية لهذا الكمبيوتر. اسمح بذلك في تطبيق Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="674"/>
@@ -10708,13 +10708,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="678"/>
-        <source>To reply to a group, update NectarLink on the phone.</source>
-        <translation>للرد على مجموعة، حدّث NectarLink على الهاتف.</translation>
+        <source>To reply to a group, update Mintaka on the phone.</source>
+        <translation>للرد على مجموعة، حدّث Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="679"/>
-        <source>To text a group, update NectarLink on the phone.</source>
-        <translation>لمراسلة مجموعة، حدّث NectarLink على الهاتف.</translation>
+        <source>To text a group, update Mintaka on the phone.</source>
+        <translation>لمراسلة مجموعة، حدّث Mintaka على الهاتف.</translation>
     </message>
 </context>
 <context>
@@ -10971,8 +10971,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1491"/>
-        <source>Update NectarLink on the phone to text a group</source>
-        <translation>حدّث NectarLink على الهاتف لمراسلة مجموعة</translation>
+        <source>Update Mintaka on the phone to text a group</source>
+        <translation>حدّث Mintaka على الهاتف لمراسلة مجموعة</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1685"/>
@@ -11268,8 +11268,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1903"/>
-        <source>Update NectarLink on the phone to reply to a group</source>
-        <translation>حدّث NectarLink على الهاتف للرد على مجموعة</translation>
+        <source>Update Mintaka on the phone to reply to a group</source>
+        <translation>حدّث Mintaka على الهاتف للرد على مجموعة</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1907"/>
@@ -11415,13 +11415,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="700"/>
-        <source>Recording from %1, saved in Downloads/Nectarlink</source>
-        <translation>تسجيل من %1، محفوظ في Downloads/Nectarlink</translation>
+        <source>Recording from %1, saved in Downloads/Mintaka</source>
+        <translation>تسجيل من %1، محفوظ في Downloads/Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="701"/>
-        <source>Recording from %1, saved in Downloads\Nectarlink</source>
-        <translation>تسجيل من %1، محفوظ في Downloads\Nectarlink</translation>
+        <source>Recording from %1, saved in Downloads\Mintaka</source>
+        <translation>تسجيل من %1، محفوظ في Downloads\Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="703"/>
@@ -11430,13 +11430,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="704"/>
-        <source>Saved %1 to Downloads/Nectarlink.</source>
-        <translation>تم حفظ %1 في Downloads/Nectarlink.</translation>
+        <source>Saved %1 to Downloads/Mintaka.</source>
+        <translation>تم حفظ %1 في Downloads/Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="705"/>
-        <source>Saved %1 to Downloads\Nectarlink.</source>
-        <translation>تم حفظ %1 في Downloads\Nectarlink.</translation>
+        <source>Saved %1 to Downloads\Mintaka.</source>
+        <translation>تم حفظ %1 في Downloads\Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="707"/>
@@ -11445,13 +11445,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="708"/>
-        <source>Screenshot from %1, saved in Downloads/Nectarlink</source>
-        <translation>لقطة شاشة من %1، محفوظة في Downloads/Nectarlink</translation>
+        <source>Screenshot from %1, saved in Downloads/Mintaka</source>
+        <translation>لقطة شاشة من %1، محفوظة في Downloads/Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="709"/>
-        <source>Screenshot from %1, saved in Downloads\Nectarlink</source>
-        <translation>لقطة شاشة من %1، محفوظة في Downloads\Nectarlink</translation>
+        <source>Screenshot from %1, saved in Downloads\Mintaka</source>
+        <translation>لقطة شاشة من %1، محفوظة في Downloads\Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="710"/>
@@ -11465,8 +11465,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="712"/>
-        <source>Set up Wireless debugging in NectarLink on the phone to open its apps here.</source>
-        <translation>اضبط «تصحيح الأخطاء اللاسلكي» في NectarLink على الهاتف لفتح تطبيقاته هنا.</translation>
+        <source>Set up Wireless debugging in Mintaka on the phone to open its apps here.</source>
+        <translation>اضبط «تصحيح الأخطاء اللاسلكي» في Mintaka على الهاتف لفتح تطبيقاته هنا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="713"/>
@@ -11475,8 +11475,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="715"/>
-        <source>The app didn&apos;t open on the phone. Try again, or open NectarLink on the phone to check Wireless debugging.</source>
-        <translation>لم يُفتح التطبيق على الهاتف. حاول مرة أخرى، أو افتح NectarLink على الهاتف للتحقق من «تصحيح الأخطاء اللاسلكي».</translation>
+        <source>The app didn&apos;t open on the phone. Try again, or open Mintaka on the phone to check Wireless debugging.</source>
+        <translation>لم يُفتح التطبيق على الهاتف. حاول مرة أخرى، أو افتح Mintaka على الهاتف للتحقق من «تصحيح الأخطاء اللاسلكي».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="717"/>
@@ -11515,8 +11515,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="724"/>
-        <source>This phone&apos;s app doesn&apos;t share its screen yet. Update NectarLink on the phone.</source>
-        <translation>تطبيق هذا الهاتف لا يشارك شاشته بعد. حدّث NectarLink على الهاتف.</translation>
+        <source>This phone&apos;s app doesn&apos;t share its screen yet. Update Mintaka on the phone.</source>
+        <translation>تطبيق هذا الهاتف لا يشارك شاشته بعد. حدّث Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="725"/>
@@ -11575,8 +11575,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="695"/>
-        <source>On your phone, tap Allow / turn on Control from your PC in NectarLink</source>
-        <translation>على هاتفك، انقر «سماح» / شغّل «التحكم من جهاز الكمبيوتر» في NectarLink</translation>
+        <source>On your phone, tap Allow / turn on Control from your PC in Mintaka</source>
+        <translation>على هاتفك، انقر «سماح» / شغّل «التحكم من جهاز الكمبيوتر» في Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="697"/>
@@ -11643,8 +11643,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="732"/>
-        <source>The phone doesn&apos;t share that with this PC. Allow it in NectarLink on the phone.</source>
-        <translation>لا يشارك الهاتف ذلك مع هذا الكمبيوتر. اسمح بذلك في NectarLink على الهاتف.</translation>
+        <source>The phone doesn&apos;t share that with this PC. Allow it in Mintaka on the phone.</source>
+        <translation>لا يشارك الهاتف ذلك مع هذا الكمبيوتر. اسمح بذلك في Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="733"/>
@@ -11721,8 +11721,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="563"/>
-        <source>Share a file with NectarLink from any app on the phone. It shows up here, ready to drag onto your PC.</source>
-        <translation>شارك ملفًا مع NectarLink من أي تطبيق على الهاتف. سيظهر هنا جاهزًا للسحب إلى جهاز الكمبيوتر.</translation>
+        <source>Share a file with Mintaka from any app on the phone. It shows up here, ready to drag onto your PC.</source>
+        <translation>شارك ملفًا مع Mintaka من أي تطبيق على الهاتف. سيظهر هنا جاهزًا للسحب إلى جهاز الكمبيوتر.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="564"/>
@@ -11736,13 +11736,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="565"/>
-        <source>Photos aren&apos;t shared with this PC. Turn them on for this phone in Settings, and allow them in NectarLink on the phone.</source>
-        <translation>الصور غير مشارَكة مع هذا الكمبيوتر. شغّلها لهذا الهاتف في الإعدادات، واسمح بها في NectarLink على الهاتف.</translation>
+        <source>Photos aren&apos;t shared with this PC. Turn them on for this phone in Settings, and allow them in Mintaka on the phone.</source>
+        <translation>الصور غير مشارَكة مع هذا الكمبيوتر. شغّلها لهذا الهاتف في الإعدادات، واسمح بها في Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="566"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>اسمح لهذا الكمبيوتر باستعراض الملفات في تطبيق NectarLink على الهاتف، ثم حاول مرة أخرى.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>اسمح لهذا الكمبيوتر باستعراض الملفات في تطبيق Mintaka على الهاتف، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="567"/>
@@ -11779,13 +11779,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="112"/>
-        <source>%1 · NectarLink</source>
-        <translation>%1 · NectarLink</translation>
+        <source>%1 · Mintaka</source>
+        <translation>%1 · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="112"/>
-        <source>Phone screen · NectarLink</source>
-        <translation>شاشة الهاتف · NectarLink</translation>
+        <source>Phone screen · Mintaka</source>
+        <translation>شاشة الهاتف · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="1302"/>
@@ -12055,13 +12055,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2067"/>
-        <source>%1 runs on HarmonyOS, which doesn&apos;t let NectarLink control its screen. You can still view it.</source>
-        <translation>يعمل %1 على نظام HarmonyOS، والذي لا يسمح لـ NectarLink بالتحكم في شاشته. لا يزال بإمكانك مشاهدته.</translation>
+        <source>%1 runs on HarmonyOS, which doesn&apos;t let Mintaka control its screen. You can still view it.</source>
+        <translation>يعمل %1 على نظام HarmonyOS، والذي لا يسمح لـ Mintaka بالتحكم في شاشته. لا يزال بإمكانك مشاهدته.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2068"/>
-        <source>This phone runs on HarmonyOS, which doesn&apos;t let NectarLink control its screen. You can still view it.</source>
-        <translation>يعمل هذا الهاتف بنظام HarmonyOS، الذي لا يسمح لـ NectarLink بالتحكم في شاشته. لا يزال بإمكانك مشاهدته.</translation>
+        <source>This phone runs on HarmonyOS, which doesn&apos;t let Mintaka control its screen. You can still view it.</source>
+        <translation>يعمل هذا الهاتف بنظام HarmonyOS، الذي لا يسمح لـ Mintaka بالتحكم في شاشته. لا يزال بإمكانك مشاهدته.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2070"/>
@@ -12070,8 +12070,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2071"/>
-        <source>To control the phone, turn on Control from your PC in NectarLink&apos;s settings on the phone.</source>
-        <translation>للتحكم في الهاتف، شغّل «التحكم من جهاز الكمبيوتر» في إعدادات NectarLink على الهاتف.</translation>
+        <source>To control the phone, turn on Control from your PC in Mintaka&apos;s settings on the phone.</source>
+        <translation>للتحكم في الهاتف، شغّل «التحكم من جهاز الكمبيوتر» في إعدادات Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2083"/>
@@ -12620,8 +12620,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/NotificationsPage.qml" line="534"/>
-        <source>Turn on Notification access in NectarLink on your phone to see alerts here.</source>
-        <translation>شغّل «الوصول إلى الإشعارات» في NectarLink على هاتفك لرؤية التنبيهات هنا.</translation>
+        <source>Turn on Notification access in Mintaka on your phone to see alerts here.</source>
+        <translation>شغّل «الوصول إلى الإشعارات» في Mintaka على هاتفك لرؤية التنبيهات هنا.</translation>
     </message>
     <message>
         <location filename="../qml/pages/NotificationsPage.qml" line="536"/>
@@ -12964,8 +12964,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="118"/>
-        <source>Install NectarLink</source>
-        <translation>تثبيت NectarLink</translation>
+        <source>Install Mintaka</source>
+        <translation>تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="118"/>
@@ -12997,8 +12997,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="200"/>
-        <source>Open NectarLink on your phone</source>
-        <translation>افتح NectarLink على هاتفك</translation>
+        <source>Open Mintaka on your phone</source>
+        <translation>افتح Mintaka على هاتفك</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="200"/>
@@ -13007,8 +13007,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="248"/>
-        <source>On your phone, open NectarLink and choose “Pair nearby”. It shows up here. To pair another PC, open this on that PC too.</source>
-        <translation>على هاتفك، افتح NectarLink واختر «إقران جهاز قريب». سيظهر هنا. لإقران كمبيوتر آخر، افتح هذا على ذلك الكمبيوتر أيضًا.</translation>
+        <source>On your phone, open Mintaka and choose “Pair nearby”. It shows up here. To pair another PC, open this on that PC too.</source>
+        <translation>على هاتفك، افتح Mintaka واختر «إقران جهاز قريب». سيظهر هنا. لإقران كمبيوتر آخر، افتح هذا على ذلك الكمبيوتر أيضًا.</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="278"/>
@@ -13131,8 +13131,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="53"/>
-        <source>Open NectarLink on %1 to allow it.</source>
-        <translation>افتح NectarLink على %1 للسماح بذلك.</translation>
+        <source>Open Mintaka on %1 to allow it.</source>
+        <translation>افتح Mintaka على %1 للسماح بذلك.</translation>
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="82"/>
@@ -13237,8 +13237,8 @@ What it needs
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="252"/>
         <location filename="../qml/components/PermissionsSection.qml" line="287"/>
-        <source>Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
-        <translation>يحتاج إلى NectarLink في مجلده الافتراضي، Program Files. أعد تثبيته هناك لاستخدام هذا؛ تبقى إعداداتك وأجهزتك المقترنة.</translation>
+        <source>Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
+        <translation>يحتاج إلى Mintaka في مجلده الافتراضي، Program Files. أعد تثبيته هناك لاستخدام هذا؛ تبقى إعداداتك وأجهزتك المقترنة.</translation>
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="297"/>
@@ -13993,13 +13993,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="137"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>اسمح لهذا الكمبيوتر باستعراض الملفات في تطبيق NectarLink على الهاتف، ثم حاول مرة أخرى.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>اسمح لهذا الكمبيوتر باستعراض الملفات في تطبيق Mintaka على الهاتف، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="138"/>
-        <source>Grant access to files in the NectarLink app on the phone, then try again.</source>
-        <translation>امنح الوصول إلى الملفات في تطبيق NectarLink على الهاتف، ثم حاول مرة أخرى.</translation>
+        <source>Grant access to files in the Mintaka app on the phone, then try again.</source>
+        <translation>امنح الوصول إلى الملفات في تطبيق Mintaka على الهاتف، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="139"/>
@@ -14056,8 +14056,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="794"/>
-        <source>Another build of NectarLink is on this phone</source>
-        <translation>يوجد إصدار آخر من NectarLink على هذا الهاتف</translation>
+        <source>Another build of Mintaka is on this phone</source>
+        <translation>يوجد إصدار آخر من Mintaka على هذا الهاتف</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="795"/>
@@ -14096,8 +14096,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="802"/>
-        <source>NectarLink needs Android 8.0 or newer.</source>
-        <translation>يحتاج NectarLink إلى Android 8.0 أو أحدث.</translation>
+        <source>Mintaka needs Android 8.0 or newer.</source>
+        <translation>يحتاج Mintaka إلى Android 8.0 أو أحدث.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="803"/>
@@ -14141,8 +14141,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="811"/>
-        <source>There&apos;s nothing to install. Open NectarLink on the phone to pair it.</source>
-        <translation>لا يوجد شيء للتثبيت. افتح NectarLink على الهاتف لإقرانه.</translation>
+        <source>There&apos;s nothing to install. Open Mintaka on the phone to pair it.</source>
+        <translation>لا يوجد شيء للتثبيت. افتح Mintaka على الهاتف لإقرانه.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="812"/>
@@ -14154,13 +14154,13 @@ What it needs
     <name>PhoneInstallPane</name>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="149"/>
-        <source>Put NectarLink on a phone over USB</source>
-        <translation>تثبيت NectarLink على هاتف عبر USB</translation>
+        <source>Put Mintaka on a phone over USB</source>
+        <translation>تثبيت Mintaka على هاتف عبر USB</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="157"/>
-        <source>For phones that block installing from a browser, or when a cable is simply easier. NectarLink checks what&apos;s needed and walks you through the rest.</source>
-        <translation>للهواتف التي تمنع التثبيت من المتصفح، أو عندما يكون الكابل أسهل ببساطة. يتحقق NectarLink مما هو مطلوب ويرشدك في بقية الخطوات.</translation>
+        <source>For phones that block installing from a browser, or when a cable is simply easier. Mintaka checks what&apos;s needed and walks you through the rest.</source>
+        <translation>للهواتف التي تمنع التثبيت من المتصفح، أو عندما يكون الكابل أسهل ببساطة. يتحقق Mintaka مما هو مطلوب ويرشدك في بقية الخطوات.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="175"/>
@@ -14169,8 +14169,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="185"/>
-        <source>USB is turned off for this copy of NectarLink.</source>
-        <translation>تم إيقاف تشغيل USB لهذه النسخة من NectarLink.</translation>
+        <source>USB is turned off for this copy of Mintaka.</source>
+        <translation>تم إيقاف تشغيل USB لهذه النسخة من Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="186"/>
@@ -14184,18 +14184,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="197"/>
-        <source>Ready. NectarLink uses the copy it downloaded from Google.</source>
-        <translation>جاهزة. يستخدم NectarLink النسخة التي نزّلها من Google.</translation>
+        <source>Ready. Mintaka uses the copy it downloaded from Google.</source>
+        <translation>جاهزة. يستخدم Mintaka النسخة التي نزّلها من Google.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="198"/>
-        <source>Ready. NectarLink uses the ones already on this PC.</source>
-        <translation>جاهزة. يستخدم NectarLink الأدوات الموجودة مسبقًا على هذا الكمبيوتر.</translation>
+        <source>Ready. Mintaka uses the ones already on this PC.</source>
+        <translation>جاهزة. يستخدم Mintaka الأدوات الموجودة مسبقًا على هذا الكمبيوتر.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="209"/>
-        <source>This PC doesn&apos;t have them yet. NectarLink can get them from Google: about 8 MB, kept in NectarLink&apos;s own folder, and also used to connect phones over a cable.</source>
-        <translation>هذه الأدوات غير موجودة على هذا الكمبيوتر بعد. يمكن لـ NectarLink تنزيلها من Google: حوالي 8 ميغابايت، تُحفظ في مجلد NectarLink نفسه، وتُستخدم أيضًا لتوصيل الهواتف عبر كابل.</translation>
+        <source>This PC doesn&apos;t have them yet. Mintaka can get them from Google: about 8 MB, kept in Mintaka&apos;s own folder, and also used to connect phones over a cable.</source>
+        <translation>هذه الأدوات غير موجودة على هذا الكمبيوتر بعد. يمكن لـ Mintaka تنزيلها من Google: حوالي 8 ميغابايت، تُحفظ في مجلد Mintaka نفسه، وتُستخدم أيضًا لتوصيل الهواتف عبر كابل.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="217"/>
@@ -14300,18 +14300,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="337"/>
-        <source>Install NectarLink</source>
-        <translation>تثبيت NectarLink</translation>
+        <source>Install Mintaka</source>
+        <translation>تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="347"/>
-        <source>NectarLink %1 comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
-        <translation>يأتي NectarLink %1 من إصداراته الخاصة على GitHub ويتم فحصه قبل إرساله إلى الهاتف.</translation>
+        <source>Mintaka %1 comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
+        <translation>يأتي Mintaka %1 من إصداراته الخاصة على GitHub ويتم فحصه قبل إرساله إلى الهاتف.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="348"/>
-        <source>NectarLink comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
-        <translation>يأتي NectarLink من إصداراته الخاصة على GitHub ويتم فحصه قبل إرساله إلى الهاتف.</translation>
+        <source>Mintaka comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
+        <translation>يأتي Mintaka من إصداراته الخاصة على GitHub ويتم فحصه قبل إرساله إلى الهاتف.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="625"/>
@@ -14325,18 +14325,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="630"/>
-        <source>NectarLink isn&apos;t on it yet</source>
-        <translation>‏NectarLink غير مثبّت عليه بعد</translation>
+        <source>Mintaka isn&apos;t on it yet</source>
+        <translation>‏Mintaka غير مثبّت عليه بعد</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="632"/>
-        <source>has NectarLink %1, %2 is newer</source>
-        <translation>لديه NectarLink %1، والإصدار %2 أحدث</translation>
+        <source>has Mintaka %1, %2 is newer</source>
+        <translation>لديه Mintaka %1، والإصدار %2 أحدث</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="634"/>
-        <source>has NectarLink %1</source>
-        <translation>لديه NectarLink %1</translation>
+        <source>has Mintaka %1</source>
+        <translation>لديه Mintaka %1</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="649"/>
@@ -14356,13 +14356,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="670"/>
-        <source>Downloading NectarLink… %1%</source>
-        <translation>جارٍ تنزيل NectarLink… %1%</translation>
+        <source>Downloading Mintaka… %1%</source>
+        <translation>جارٍ تنزيل Mintaka… %1%</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="671"/>
-        <source>Getting NectarLink…</source>
-        <translation>جارٍ الحصول على NectarLink...</translation>
+        <source>Getting Mintaka…</source>
+        <translation>جارٍ الحصول على Mintaka...</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="673"/>
@@ -14381,8 +14381,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="718"/>
-        <source>NectarLink %1 is installed and opening on the phone. Finish its setup there, then pair it with this PC from Home.</source>
-        <translation>تم تثبيت NectarLink %1 وهو يُفتح الآن على الهاتف. أكمل إعداده هناك، ثم أقرِنه بهذا الكمبيوتر من الصفحة الرئيسية.</translation>
+        <source>Mintaka %1 is installed and opening on the phone. Finish its setup there, then pair it with this PC from Home.</source>
+        <translation>تم تثبيت Mintaka %1 وهو يُفتح الآن على الهاتف. أكمل إعداده هناك، ثم أقرِنه بهذا الكمبيوتر من الصفحة الرئيسية.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="731"/>
@@ -14401,8 +14401,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="780"/>
-        <source>Remove the NectarLink on %1 with everything it keeps, including the PCs it&apos;s paired with? This can&apos;t be undone.</source>
-        <translation>هل تريد إزالة NectarLink الموجود على %1 مع كل ما يحتفظ به، بما في ذلك أجهزة الكمبيوتر المقترنة به؟ لا يمكن التراجع عن هذا.</translation>
+        <source>Remove the Mintaka on %1 with everything it keeps, including the PCs it&apos;s paired with? This can&apos;t be undone.</source>
+        <translation>هل تريد إزالة Mintaka الموجود على %1 مع كل ما يحتفظ به، بما في ذلك أجهزة الكمبيوتر المقترنة به؟ لا يمكن التراجع عن هذا.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="786"/>
@@ -14429,8 +14429,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="815"/>
-        <source>Update NectarLink on %1 to use its microphone.</source>
-        <translation>قم بتحديث NectarLink على %1 لاستخدام الميكروفون الخاص به.</translation>
+        <source>Update Mintaka on %1 to use its microphone.</source>
+        <translation>قم بتحديث Mintaka على %1 لاستخدام الميكروفون الخاص به.</translation>
     </message>
 </context>
 <context>
@@ -14457,8 +14457,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="820"/>
-        <source>The phone doesn&apos;t share that with this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>لا يشارك الهاتف ذلك مع هذا الكمبيوتر. اسمح بذلك في تطبيق NectarLink على الهاتف.</translation>
+        <source>The phone doesn&apos;t share that with this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>لا يشارك الهاتف ذلك مع هذا الكمبيوتر. اسمح بذلك في تطبيق Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="821"/>
@@ -14596,13 +14596,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="428"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>اسمح لهذا الكمبيوتر باستعراض الملفات في تطبيق NectarLink على الهاتف، ثم حاول مرة أخرى.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>اسمح لهذا الكمبيوتر باستعراض الملفات في تطبيق Mintaka على الهاتف، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="429"/>
-        <source>Grant access to files in the NectarLink app on %1.</source>
-        <translation>امنح إذن الوصول إلى الملفات في تطبيق NectarLink على %1.</translation>
+        <source>Grant access to files in the Mintaka app on %1.</source>
+        <translation>امنح إذن الوصول إلى الملفات في تطبيق Mintaka على %1.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="430"/>
@@ -14639,8 +14639,8 @@ What it needs
     <name>PhonePictureRow</name>
     <message>
         <location filename="../qml/components/PhonePictureRow.qml" line="44"/>
-        <source>Needs NectarLink 0.1.7 on the phone.</source>
-        <translation>يحتاج إلى NectarLink 0.1.7 على الهاتف.</translation>
+        <source>Needs Mintaka 0.1.7 on the phone.</source>
+        <translation>يحتاج إلى Mintaka 0.1.7 على الهاتف.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePictureRow.qml" line="45"/>
@@ -14767,9 +14767,9 @@ What it needs
     <name>PhoneSound</name>
     <message>
         <location filename="rust_strings.h" line="822"/>
-        <source>%1 couldn&apos;t ask to share its sound. Restart Elevated on the phone if it&apos;s running, or check that NectarLink can show notifications there.</source>
-        <oldsource>%1 couldn&apos;t ask to share its sound. Check that NectarLink can show notifications on the phone.</oldsource>
-        <translation>لم يتمكن %1 من طلب مشاركة صوته. أعد تشغيل Elevated على الهاتف إن كان يعمل، أو تأكد من أن NectarLink يمكنه عرض الإشعارات هناك.</translation>
+        <source>%1 couldn&apos;t ask to share its sound. Restart Elevated on the phone if it&apos;s running, or check that Mintaka can show notifications there.</source>
+        <oldsource>%1 couldn&apos;t ask to share its sound. Check that Mintaka can show notifications on the phone.</oldsource>
+        <translation>لم يتمكن %1 من طلب مشاركة صوته. أعد تشغيل Elevated على الهاتف إن كان يعمل، أو تأكد من أن Mintaka يمكنه عرض الإشعارات هناك.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="823"/>
@@ -14798,8 +14798,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="828"/>
-        <source>Update NectarLink on %1 to play its sound here.</source>
-        <translation>قم بتحديث NectarLink على %1 لتشغيل صوته هنا.</translation>
+        <source>Update Mintaka on %1 to play its sound here.</source>
+        <translation>قم بتحديث Mintaka على %1 لتشغيل صوته هنا.</translation>
     </message>
 </context>
 <context>
@@ -14861,8 +14861,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="840"/>
-        <source>Update NectarLink on %1 to back up its photos.</source>
-        <translation>قم بتحديث NectarLink على %1 لعمل نسخة احتياطية من صوره.</translation>
+        <source>Update Mintaka on %1 to back up its photos.</source>
+        <translation>قم بتحديث Mintaka على %1 لعمل نسخة احتياطية من صوره.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="841"/>
@@ -14954,8 +14954,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="874"/>
-        <source>Update NectarLink on the phone to move originals. You can still save a copy.</source>
-        <translation>قم بتحديث NectarLink على الهاتف لنقل النسخ الأصلية. لا يزال بإمكانك حفظ نسخة.</translation>
+        <source>Update Mintaka on the phone to move originals. You can still save a copy.</source>
+        <translation>قم بتحديث Mintaka على الهاتف لنقل النسخ الأصلية. لا يزال بإمكانك حفظ نسخة.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="871"/>
@@ -15642,8 +15642,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="880"/>
-        <source>Update NectarLink on %1 to play on it.</source>
-        <translation>حدّث NectarLink على %1 للتشغيل عليه.</translation>
+        <source>Update Mintaka on %1 to play on it.</source>
+        <translation>حدّث Mintaka على %1 للتشغيل عليه.</translation>
     </message>
 </context>
 <context>
@@ -15757,8 +15757,8 @@ What it needs
     <message>
         <location filename="../qml/components/QuitRow.qml" line="31"/>
         <location filename="../qml/components/QuitRow.qml" line="59"/>
-        <source>Quit NectarLink</source>
-        <translation>إنهاء NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>إنهاء Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/QuitRow.qml" line="32"/>
@@ -15770,8 +15770,8 @@ What it needs
     <name>QuitSheet</name>
     <message>
         <location filename="../qml/components/QuitSheet.qml" line="23"/>
-        <source>Quit NectarLink?</source>
-        <translation>هل تريد إنهاء NectarLink؟</translation>
+        <source>Quit Mintaka?</source>
+        <translation>هل تريد إنهاء Mintaka؟</translation>
     </message>
     <message>
         <location filename="../qml/components/QuitSheet.qml" line="48"/>
@@ -16236,8 +16236,8 @@ What it needs
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="104"/>
         <location filename="../qml/components/ReportSheet.qml" line="120"/>
-        <source>What part of NectarLink?</source>
-        <translation>أي جزء من NectarLink؟</translation>
+        <source>What part of Mintaka?</source>
+        <translation>أي جزء من Mintaka؟</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="124"/>
@@ -16268,8 +16268,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="216"/>
-        <source>This is everything in the report. It will be public on GitHub. It has no names, messages, files, numbers or addresses from NectarLink, only what you wrote above.</source>
-        <translation>هذا كل ما في التقرير. سيكون عامًا على GitHub. لا يحتوي على أسماء أو رسائل أو ملفات أو أرقام أو عناوين من NectarLink، بل ما كتبته أعلاه فقط.</translation>
+        <source>This is everything in the report. It will be public on GitHub. It has no names, messages, files, numbers or addresses from Mintaka, only what you wrote above.</source>
+        <translation>هذا كل ما في التقرير. سيكون عامًا على GitHub. لا يحتوي على أسماء أو رسائل أو ملفات أو أرقام أو عناوين من Mintaka، بل ما كتبته أعلاه فقط.</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="224"/>
@@ -16328,8 +16328,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="315"/>
-        <source>NectarLink couldn&apos;t reach the report service. It will send the report later by itself.</source>
-        <translation>تعذّر على NectarLink الوصول إلى خدمة التقارير. سيرسل التقرير لاحقًا تلقائيًا.</translation>
+        <source>Mintaka couldn&apos;t reach the report service. It will send the report later by itself.</source>
+        <translation>تعذّر على Mintaka الوصول إلى خدمة التقارير. سيرسل التقرير لاحقًا تلقائيًا.</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="316"/>
@@ -16414,13 +16414,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="924"/>
-        <source>Send to %1 with NectarLink</source>
-        <translation>إرسال إلى %1 باستخدام NectarLink</translation>
+        <source>Send to %1 with Mintaka</source>
+        <translation>إرسال إلى %1 باستخدام Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="925"/>
-        <source>Send with NectarLink</source>
-        <translation>إرسال باستخدام NectarLink</translation>
+        <source>Send with Mintaka</source>
+        <translation>إرسال باستخدام Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="926"/>
@@ -16464,8 +16464,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="920"/>
-        <source>Files are turned off for this device. Turn them on in NectarLink.</source>
-        <translation>الملفات متوقفة لهذا الجهاز. فعّلها في NectarLink.</translation>
+        <source>Files are turned off for this device. Turn them on in Mintaka.</source>
+        <translation>الملفات متوقفة لهذا الجهاز. فعّلها في Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="923"/>
@@ -16494,8 +16494,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="922"/>
-        <source>Pair your phone in NectarLink to share with it.</source>
-        <translation>قم بإقران هاتفك في NectarLink للمشاركة معه.</translation>
+        <source>Pair your phone in Mintaka to share with it.</source>
+        <translation>قم بإقران هاتفك في Mintaka للمشاركة معه.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="928"/>
@@ -16663,8 +16663,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/SettingsLogic.qml" line="136"/>
-        <source>Needs a newer NectarLink on %1</source>
-        <translation>يحتاج إلى إصدار أحدث من NectarLink على %1</translation>
+        <source>Needs a newer Mintaka on %1</source>
+        <translation>يحتاج إلى إصدار أحدث من Mintaka على %1</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsLogic.qml" line="138"/>
@@ -16793,8 +16793,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="5622"/>
-        <source>Keep NectarLink windows, mirrored screens, and popups out of screen shares and screenshots.</source>
-        <translation>إبقاء نوافذ NectarLink والشاشات المعروضة والنوافذ المنبثقة خارج مشاركات الشاشة ولقطات الشاشة.</translation>
+        <source>Keep Mintaka windows, mirrored screens, and popups out of screen shares and screenshots.</source>
+        <translation>إبقاء نوافذ Mintaka والشاشات المعروضة والنوافذ المنبثقة خارج مشاركات الشاشة ولقطات الشاشة.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="5968"/>
@@ -17192,13 +17192,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4602"/>
-        <source>NectarLink follows the system unless you pick one.</source>
-        <translation>يتبع NectarLink لغة النظام ما لم تختر لغة.</translation>
+        <source>Mintaka follows the system unless you pick one.</source>
+        <translation>يتبع Mintaka لغة النظام ما لم تختر لغة.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4601"/>
-        <source>NectarLink follows Windows unless you pick one.</source>
-        <translation>يتبع NectarLink لغة Windows ما لم تختر لغة.</translation>
+        <source>Mintaka follows Windows unless you pick one.</source>
+        <translation>يتبع Mintaka لغة Windows ما لم تختر لغة.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4080"/>
@@ -17406,8 +17406,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6516"/>
-        <source>Support NectarLink</source>
-        <translation>دعم NectarLink</translation>
+        <source>Support Mintaka</source>
+        <translation>دعم Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="124"/>
@@ -18032,8 +18032,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1814"/>
-        <source>Pause pop-ups on Home stays on until you resume them, even when NectarLink or the PC restarts.</source>
-        <translation>يبقى «إيقاف النوافذ المنبثقة مؤقتًا» في الصفحة الرئيسية مفعّلًا حتى تستأنفها، حتى عند إعادة تشغيل NectarLink أو الكمبيوتر.</translation>
+        <source>Pause pop-ups on Home stays on until you resume them, even when Mintaka or the PC restarts.</source>
+        <translation>يبقى «إيقاف النوافذ المنبثقة مؤقتًا» في الصفحة الرئيسية مفعّلًا حتى تستأنفها، حتى عند إعادة تشغيل Mintaka أو الكمبيوتر.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1825"/>
@@ -18637,8 +18637,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="175"/>
-        <source>Use it as this PC&apos;s camera, as NectarLink Webcam.</source>
-        <translation>استخدمه كاميرا لهذا الكمبيوتر باسم NectarLink Webcam.</translation>
+        <source>Use it as this PC&apos;s camera, as Mintaka Webcam.</source>
+        <translation>استخدمه كاميرا لهذا الكمبيوتر باسم Mintaka Webcam.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="179"/>
@@ -19299,8 +19299,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3104"/>
-        <source>Needs NectarLink signed with an Apple Developer ID, which this preview isn&apos;t yet. macOS only adds a camera from a signed app.</source>
-        <translation>يتطلب نسخة من NectarLink موقّعة بمعرّف Apple Developer ID، وهذه النسخة التجريبية ليست موقّعة بعد. لا يضيف macOS كاميرا إلا من تطبيق موقّع.</translation>
+        <source>Needs Mintaka signed with an Apple Developer ID, which this preview isn&apos;t yet. macOS only adds a camera from a signed app.</source>
+        <translation>يتطلب نسخة من Mintaka موقّعة بمعرّف Apple Developer ID، وهذه النسخة التجريبية ليست موقّعة بعد. لا يضيف macOS كاميرا إلا من تطبيق موقّع.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3106"/>
@@ -19453,8 +19453,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4028"/>
-        <source>Makes everything bigger, text included. Applies when you restart NectarLink.</source>
-        <translation>يكبّر كل شيء، بما في ذلك النص. يُطبَّق عند إعادة تشغيل NectarLink.</translation>
+        <source>Makes everything bigger, text included. Applies when you restart Mintaka.</source>
+        <translation>يكبّر كل شيء، بما في ذلك النص. يُطبَّق عند إعادة تشغيل Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4046"/>
@@ -19943,16 +19943,16 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6046"/>
-        <source>Applies when NectarLink restarts.</source>
-        <translation>يُطبَّق عند إعادة تشغيل NectarLink.</translation>
+        <source>Applies when Mintaka restarts.</source>
+        <translation>يُطبَّق عند إعادة تشغيل Mintaka.</translation>
     </message>
     <message>
         <source>Connect, pair, install the app and start Elevated over a USB cable. Your phone asks once to allow USB debugging.</source>
         <translation type="vanished">الاتصال والإقران وتثبيت التطبيق وبدء Elevated عبر كابل USB. يطلب هاتفك مرة واحدة السماح بتصحيح أخطاء USB.</translation>
     </message>
     <message>
-        <source>Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual.</source>
-        <translation type="vanished">عند الإيقاف: لا يطلب NectarLink أبدًا تصحيح أخطاء USB من هاتف متصل بكابل. يعمل Wi-Fi كالمعتاد.</translation>
+        <source>Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual.</source>
+        <translation type="vanished">عند الإيقاف: لا يطلب Mintaka أبدًا تصحيح أخطاء USB من هاتف متصل بكابل. يعمل Wi-Fi كالمعتاد.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6122"/>
@@ -20109,8 +20109,8 @@ What it needs
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6264"/>
         <location filename="../qml/pages/SettingsPage.qml" line="6452"/>
-        <source>NectarLink %1</source>
-        <translation>NectarLink %1</translation>
+        <source>Mintaka %1</source>
+        <translation>Mintaka %1</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6453"/>
@@ -20151,8 +20151,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6348"/>
-        <source>It&apos;s the same for everyone who uses NectarLink on this PC.</source>
-        <translation>هذا الإعداد واحد لكل من يستخدم NectarLink على هذا الكمبيوتر.</translation>
+        <source>It&apos;s the same for everyone who uses Mintaka on this PC.</source>
+        <translation>هذا الإعداد واحد لكل من يستخدم Mintaka على هذا الكمبيوتر.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6365"/>
@@ -20228,8 +20228,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6490"/>
-        <source>Follow me. I post what&apos;s coming to NectarLink and other things I make.</source>
-        <translation>تابعني. أنشر ما سيأتي إلى NectarLink وأشياء أخرى أصنعها.</translation>
+        <source>Follow me. I post what&apos;s coming to Mintaka and other things I make.</source>
+        <translation>تابعني. أنشر ما سيأتي إلى Mintaka وأشياء أخرى أصنعها.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6503"/>
@@ -20243,8 +20243,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6517"/>
-        <source>NectarLink is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!</source>
-        <translation>‏NectarLink مجاني ومفتوح المصدر. إذا كان يجعل أيامك أسهل قليلًا، يمكنك المساعدة في استمراره. شكرًا لك!</translation>
+        <source>Mintaka is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!</source>
+        <translation>‏Mintaka مجاني ومفتوح المصدر. إذا كان يجعل أيامك أسهل قليلًا، يمكنك المساعدة في استمراره. شكرًا لك!</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6522"/>
@@ -20288,8 +20288,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6829"/>
-        <source>The phone asks once to let this PC in. NectarLink there also needs All files access, or this folder under Selected folders only.</source>
-        <translation>يطلب الهاتف مرة واحدة السماح لهذا الكمبيوتر بالوصول. يحتاج NectarLink هناك أيضًا إلى إذن «الوصول إلى كل الملفات»، أو إلى هذا المجلد ضمن «المجلدات المحددة فقط».</translation>
+        <source>The phone asks once to let this PC in. Mintaka there also needs All files access, or this folder under Selected folders only.</source>
+        <translation>يطلب الهاتف مرة واحدة السماح لهذا الكمبيوتر بالوصول. يحتاج Mintaka هناك أيضًا إلى إذن «الوصول إلى كل الملفات»، أو إلى هذا المجلد ضمن «المجلدات المحددة فقط».</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6832"/>
@@ -20401,8 +20401,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7101"/>
-        <source>Wi-Fi networks this PC has joined before. Your system keeps their passwords; NectarLink never sees them.</source>
-        <translation>شبكات Wi-Fi التي اتصل بها هذا الكمبيوتر من قبل. يحتفظ نظامك بكلمات مرورها، ولا يراها NectarLink أبدًا.</translation>
+        <source>Wi-Fi networks this PC has joined before. Your system keeps their passwords; Mintaka never sees them.</source>
+        <translation>شبكات Wi-Fi التي اتصل بها هذا الكمبيوتر من قبل. يحتفظ نظامك بكلمات مرورها، ولا يراها Mintaka أبدًا.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7102"/>
@@ -20411,8 +20411,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7104"/>
-        <source>Wi-Fi networks this PC has joined before. Windows keeps their passwords; NectarLink never sees them.</source>
-        <translation>شبكات Wi-Fi التي اتصل بها هذا الكمبيوتر من قبل. يحتفظ Windows بكلمات مرورها، ولا يراها NectarLink أبدًا.</translation>
+        <source>Wi-Fi networks this PC has joined before. Windows keeps their passwords; Mintaka never sees them.</source>
+        <translation>شبكات Wi-Fi التي اتصل بها هذا الكمبيوتر من قبل. يحتفظ Windows بكلمات مرورها، ولا يراها Mintaka أبدًا.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7105"/>
@@ -20525,8 +20525,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6049"/>
-        <source>Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.</source>
-        <translation>عند الإيقاف: لا يطلب NectarLink أبدًا من هاتف متصل بكابل السماح بتصحيح أخطاء USB. تعمل شبكة Wi-Fi كالمعتاد، ولا يزال بإمكان Elevated أن يبدأ عبر تصحيح الأخطاء اللاسلكي على الهاتف.</translation>
+        <source>Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.</source>
+        <translation>عند الإيقاف: لا يطلب Mintaka أبدًا من هاتف متصل بكابل السماح بتصحيح أخطاء USB. تعمل شبكة Wi-Fi كالمعتاد، ولا يزال بإمكان Elevated أن يبدأ عبر تصحيح الأخطاء اللاسلكي على الهاتف.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6071"/>
@@ -20943,13 +20943,13 @@ What it needs
     <message>
         <location filename="../qml/components/UnlockExtra.qml" line="70"/>
         <location filename="../qml/pages/SettingsPage.qml" line="3102"/>
-        <source>Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
-        <translation>يحتاج إلى وجود NectarLink في مجلده الافتراضي، Program Files. أعد تثبيته هناك لاستخدام هذا، وتبقى إعداداتك وأجهزتك المقترنة.</translation>
+        <source>Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
+        <translation>يحتاج إلى وجود Mintaka في مجلده الافتراضي، Program Files. أعد تثبيته هناك لاستخدام هذا، وتبقى إعداداتك وأجهزتك المقترنة.</translation>
     </message>
     <message>
         <location filename="../qml/components/UnlockExtra.qml" line="151"/>
-        <source>Windows only loads this from NectarLink in Program Files. Reinstall it in its default folder, then turn this off and on.</source>
-        <translation>لا يحمّل Windows هذا إلا من NectarLink في Program Files. أعد تثبيته في مجلده الافتراضي، ثم أوقف هذا الخيار وشغّله.</translation>
+        <source>Windows only loads this from Mintaka in Program Files. Reinstall it in its default folder, then turn this off and on.</source>
+        <translation>لا يحمّل Windows هذا إلا من Mintaka في Program Files. أعد تثبيته في مجلده الافتراضي، ثم أوقف هذا الخيار وشغّله.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3508"/>
@@ -20959,8 +20959,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3510"/>
-        <source>Pressing Play in NectarLink pauses whatever else is playing on this PC and your phones.</source>
-        <translation>الضغط على «تشغيل» في NectarLink يوقف مؤقتًا أي شيء آخر قيد التشغيل على هذا الكمبيوتر وهواتفك.</translation>
+        <source>Pressing Play in Mintaka pauses whatever else is playing on this PC and your phones.</source>
+        <translation>الضغط على «تشغيل» في Mintaka يوقف مؤقتًا أي شيء آخر قيد التشغيل على هذا الكمبيوتر وهواتفك.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3522"/>
@@ -21038,8 +21038,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="308"/>
-        <source>Quit NectarLink</source>
-        <translation>إنهاء NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>إنهاء Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="309"/>
@@ -21094,8 +21094,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1794"/>
-        <source>Change this in NectarLink on %1</source>
-        <translation>غيّر هذا في NectarLink على %1</translation>
+        <source>Change this in Mintaka on %1</source>
+        <translation>غيّر هذا في Mintaka على %1</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1795"/>
@@ -21137,8 +21137,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="941"/>
-        <source>Couldn&apos;t uninstall NectarLink: %1</source>
-        <translation>تعذر إلغاء تثبيت NectarLink: %1</translation>
+        <source>Couldn&apos;t uninstall Mintaka: %1</source>
+        <translation>تعذر إلغاء تثبيت Mintaka: %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="946"/>
@@ -21167,8 +21167,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="952"/>
-        <source>The uninstaller is missing. Reinstall NectarLink, then uninstall it.</source>
-        <translation>برنامج إلغاء التثبيت مفقود. أعد تثبيت NectarLink، ثم ألغِ تثبيته.</translation>
+        <source>The uninstaller is missing. Reinstall Mintaka, then uninstall it.</source>
+        <translation>برنامج إلغاء التثبيت مفقود. أعد تثبيت Mintaka، ثم ألغِ تثبيته.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="953"/>
@@ -21202,8 +21202,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="938"/>
-        <source>Closing NectarLink</source>
-        <translation>إغلاق NectarLink</translation>
+        <source>Closing Mintaka</source>
+        <translation>إغلاق Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="939"/>
@@ -21250,18 +21250,18 @@ What it needs
     <name>SetupWindow</name>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="57"/>
-        <source>Uninstall NectarLink</source>
-        <translation>إلغاء تثبيت NectarLink</translation>
+        <source>Uninstall Mintaka</source>
+        <translation>إلغاء تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="57"/>
-        <source>NectarLink Setup</source>
-        <translation>إعداد NectarLink</translation>
+        <source>Mintaka Setup</source>
+        <translation>إعداد Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="73"/>
-        <source>Install NectarLink in</source>
-        <translation>تثبيت NectarLink في</translation>
+        <source>Install Mintaka in</source>
+        <translation>تثبيت Mintaka في</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="126"/>
@@ -21273,13 +21273,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="194"/>
-        <source>NectarLink</source>
-        <translation>NectarLink</translation>
+        <source>Mintaka</source>
+        <translation>Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="223"/>
-        <source>Couldn&apos;t uninstall NectarLink</source>
-        <translation>تعذر إلغاء تثبيت NectarLink</translation>
+        <source>Couldn&apos;t uninstall Mintaka</source>
+        <translation>تعذر إلغاء تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="223"/>
@@ -21288,28 +21288,28 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="225"/>
-        <source>Uninstalling NectarLink</source>
-        <translation>إلغاء تثبيت NectarLink</translation>
+        <source>Uninstalling Mintaka</source>
+        <translation>إلغاء تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="226"/>
-        <source>Updating NectarLink</source>
-        <translation>تحديث NectarLink</translation>
+        <source>Updating Mintaka</source>
+        <translation>تحديث Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="227"/>
-        <source>Installing NectarLink</source>
-        <translation>تثبيت NectarLink</translation>
+        <source>Installing Mintaka</source>
+        <translation>تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="228"/>
-        <source>Uninstall NectarLink?</source>
-        <translation>هل تريد إلغاء تثبيت NectarLink؟</translation>
+        <source>Uninstall Mintaka?</source>
+        <translation>هل تريد إلغاء تثبيت Mintaka؟</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="243"/>
-        <source>Sorry to see you go. This uninstalls NectarLink and deletes its settings and pairings on this PC. Files you received stay in %1.</source>
-        <translation>يؤسفنا رحيلك. يؤدي هذا إلى إلغاء تثبيت NectarLink وحذف إعداداته وأجهزته المقترنة على هذا الكمبيوتر. تبقى الملفات التي استلمتها في %1.</translation>
+        <source>Sorry to see you go. This uninstalls Mintaka and deletes its settings and pairings on this PC. Files you received stay in %1.</source>
+        <translation>يؤسفنا رحيلك. يؤدي هذا إلى إلغاء تثبيت Mintaka وحذف إعداداته وأجهزته المقترنة على هذا الكمبيوتر. تبقى الملفات التي استلمتها في %1.</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="245"/>
@@ -21358,8 +21358,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="305"/>
-        <source>Keep NectarLink</source>
-        <translation>الاحتفاظ بـ NectarLink</translation>
+        <source>Keep Mintaka</source>
+        <translation>الاحتفاظ بـ Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="363"/>
@@ -21389,13 +21389,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="476"/>
-        <source>NectarLink is uninstalled</source>
-        <translation>تم إلغاء تثبيت NectarLink</translation>
+        <source>Mintaka is uninstalled</source>
+        <translation>تم إلغاء تثبيت Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="476"/>
-        <source>NectarLink is ready</source>
-        <translation>‏NectarLink جاهز</translation>
+        <source>Mintaka is ready</source>
+        <translation>‏Mintaka جاهز</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="488"/>
@@ -21419,13 +21419,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="538"/>
-        <source>Open NectarLink</source>
-        <translation>فتح NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>فتح Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="598"/>
-        <source>NectarLink goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:</source>
-        <translation>يُثبَّت NectarLink في Program Files، أو في المجلد الذي تختاره، لكل المستخدمين على هذا الكمبيوتر. ويقوم الإعداد أيضًا بما يلي:</translation>
+        <source>Mintaka goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:</source>
+        <translation>يُثبَّت Mintaka في Program Files، أو في المجلد الذي تختاره، لكل المستخدمين على هذا الكمبيوتر. ويقوم الإعداد أيضًا بما يلي:</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="600"/>
@@ -21475,8 +21475,8 @@ What it needs
     <name>ShelfWindow</name>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="20"/>
-        <source>NectarLink Shelf</source>
-        <translation>NectarLink Shelf</translation>
+        <source>Mintaka Shelf</source>
+        <translation>Mintaka Shelf</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="385"/>
@@ -21827,8 +21827,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/StarPrompt.qml" line="317"/>
-        <source>Enjoying NectarLink?</source>
-        <translation>هل تستمتع بـ NectarLink؟</translation>
+        <source>Enjoying Mintaka?</source>
+        <translation>هل تستمتع بـ Mintaka؟</translation>
     </message>
     <message>
         <location filename="../qml/components/StarPrompt.qml" line="327"/>
@@ -21855,13 +21855,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="964"/>
-        <source>On the phone, allow All files access for NectarLink.</source>
-        <translation>على الهاتف، اسمح بـ «الوصول إلى كل الملفات» لـ NectarLink.</translation>
+        <source>On the phone, allow All files access for Mintaka.</source>
+        <translation>على الهاتف، اسمح بـ «الوصول إلى كل الملفات» لـ Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="965"/>
-        <source>On the phone, turn on Browse this phone&apos;s storage in File Explorer in NectarLink.</source>
-        <translation>على الهاتف، شغّل «تصفّح مساحة تخزين هذا الهاتف في مستكشف الملفات» في NectarLink.</translation>
+        <source>On the phone, turn on Browse this phone&apos;s storage in File Explorer in Mintaka.</source>
+        <translation>على الهاتف، شغّل «تصفّح مساحة تخزين هذا الهاتف في مستكشف الملفات» في Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="966"/>
@@ -21898,8 +21898,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="972"/>
-        <source>Call history was left out: the phone doesn&apos;t let NectarLink read it, or Calls is off for it.</source>
-        <translation>لم يُضمَّن سجل المكالمات: الهاتف لا يسمح لـ NectarLink بقراءته، أو أن المكالمات متوقفة له.</translation>
+        <source>Call history was left out: the phone doesn&apos;t let Mintaka read it, or Calls is off for it.</source>
+        <translation>لم يُضمَّن سجل المكالمات: الهاتف لا يسمح لـ Mintaka بقراءته، أو أن المكالمات متوقفة له.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="973"/>
@@ -21948,8 +21948,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="982"/>
-        <source>Texts were left out: the phone doesn&apos;t let NectarLink read them, or Messages is off for it.</source>
-        <translation>لم تُضمَّن الرسائل النصية: الهاتف لا يسمح لـ NectarLink بقراءتها، أو أن الرسائل متوقفة له.</translation>
+        <source>Texts were left out: the phone doesn&apos;t let Mintaka read them, or Messages is off for it.</source>
+        <translation>لم تُضمَّن الرسائل النصية: الهاتف لا يسمح لـ Mintaka بقراءتها، أو أن الرسائل متوقفة له.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="983"/>
@@ -22463,8 +22463,8 @@ What it needs
     <name>Transfers</name>
     <message>
         <location filename="rust_strings.h" line="1021"/>
-        <source>Accept in NectarLink to save to %1</source>
-        <translation>اقبل في NectarLink للحفظ في %1</translation>
+        <source>Accept in Mintaka to save to %1</source>
+        <translation>اقبل في Mintaka للحفظ في %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1023"/>
@@ -22554,8 +22554,8 @@ What it needs
     <name>TrayClickRows</name>
     <message>
         <location filename="../qml/components/TrayClickRows.qml" line="32"/>
-        <source>Open NectarLink</source>
-        <translation>فتح NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>فتح Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/TrayClickRows.qml" line="33"/>
@@ -22736,28 +22736,28 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1036"/>
-        <source>NectarLink %1 is available</source>
-        <translation>‏NectarLink %1 متاح</translation>
+        <source>Mintaka %1 is available</source>
+        <translation>‏Mintaka %1 متاح</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1037"/>
-        <source>NectarLink %1 is available.</source>
-        <translation>‏NectarLink %1 متاح.</translation>
+        <source>Mintaka %1 is available.</source>
+        <translation>‏Mintaka %1 متاح.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1038"/>
-        <source>NectarLink is still on the version you had. Try again from Settings.</source>
-        <translation>لا يزال NectarLink على الإصدار السابق نفسه. حاول مجددًا من الإعدادات.</translation>
+        <source>Mintaka is still on the version you had. Try again from Settings.</source>
+        <translation>لا يزال Mintaka على الإصدار السابق نفسه. حاول مجددًا من الإعدادات.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1039"/>
-        <source>NectarLink is up to date.</source>
-        <translation>‏NectarLink محدث.</translation>
+        <source>Mintaka is up to date.</source>
+        <translation>‏Mintaka محدث.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1040"/>
-        <source>NectarLink is updated to %1</source>
-        <translation>تم تحديث NectarLink إلى %1</translation>
+        <source>Mintaka is updated to %1</source>
+        <translation>تم تحديث Mintaka إلى %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1041"/>
@@ -22796,8 +22796,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1048"/>
-        <source>The update is installed. Restart NectarLink to use it.</source>
-        <translation>تم تثبيت التحديث. أعد تشغيل NectarLink لاستخدامه.</translation>
+        <source>The update is installed. Restart Mintaka to use it.</source>
+        <translation>تم تثبيت التحديث. أعد تشغيل Mintaka لاستخدامه.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1051"/>
@@ -23006,8 +23006,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1562"/>
-        <source>Keep NectarLink ready in the system tray when you sign in.</source>
-        <translation>إبقاء NectarLink جاهزًا في منطقة الإعلام عند تسجيل الدخول.</translation>
+        <source>Keep Mintaka ready in the system tray when you sign in.</source>
+        <translation>إبقاء Mintaka جاهزًا في منطقة الإعلام عند تسجيل الدخول.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1630"/>
@@ -23051,8 +23051,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="97"/>
-        <source>Welcome to NectarLink</source>
-        <translation>مرحبًا بك في NectarLink</translation>
+        <source>Welcome to Mintaka</source>
+        <translation>مرحبًا بك في Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="98"/>
@@ -23061,8 +23061,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="99"/>
-        <source>Install NectarLink on your phone</source>
-        <translation>ثبّت NectarLink على هاتفك</translation>
+        <source>Install Mintaka on your phone</source>
+        <translation>ثبّت Mintaka على هاتفك</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="100"/>
@@ -23101,8 +23101,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="110"/>
-        <source>Scan the QR code from the NectarLink Android app, or pick your phone from nearby devices.</source>
-        <translation>امسح رمز QR من تطبيق NectarLink على Android، أو اختر هاتفك من الأجهزة القريبة.</translation>
+        <source>Scan the QR code from the Mintaka Android app, or pick your phone from nearby devices.</source>
+        <translation>امسح رمز QR من تطبيق Mintaka على Android، أو اختر هاتفك من الأجهزة القريبة.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="111"/>
@@ -23261,8 +23261,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1478"/>
-        <source>macOS asks the first time NectarLink shows one. Change it any time in System Settings › Notifications.</source>
-        <translation>يسأل macOS في المرة الأولى التي يعرض فيها NectarLink إشعارًا. غيّر ذلك في أي وقت من إعدادات النظام › الإشعارات.</translation>
+        <source>macOS asks the first time Mintaka shows one. Change it any time in System Settings › Notifications.</source>
+        <translation>يسأل macOS في المرة الأولى التي يعرض فيها Mintaka إشعارًا. غيّر ذلك في أي وقت من إعدادات النظام › الإشعارات.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1481"/>
@@ -23281,8 +23281,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1485"/>
-        <source>Notifications are off for NectarLink in Windows Settings.</source>
-        <translation>الإشعارات متوقفة لـ NectarLink في إعدادات Windows.</translation>
+        <source>Notifications are off for Mintaka in Windows Settings.</source>
+        <translation>الإشعارات متوقفة لـ Mintaka في إعدادات Windows.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1500"/>
@@ -23296,8 +23296,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1561"/>
-        <source>Keep NectarLink ready in the menu bar when you log in.</source>
-        <translation>إبقاء NectarLink جاهزًا في شريط القوائم عند تسجيل الدخول.</translation>
+        <source>Keep Mintaka ready in the menu bar when you log in.</source>
+        <translation>إبقاء Mintaka جاهزًا في شريط القوائم عند تسجيل الدخول.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1629"/>
@@ -23326,8 +23326,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1672"/>
-        <source>Open the NectarLink Android app whenever you are ready to scan the QR code.</source>
-        <translation>افتح تطبيق NectarLink على Android عندما تكون مستعدًا لمسح رمز QR.</translation>
+        <source>Open the Mintaka Android app whenever you are ready to scan the QR code.</source>
+        <translation>افتح تطبيق Mintaka على Android عندما تكون مستعدًا لمسح رمز QR.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1677"/>
@@ -23336,8 +23336,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1682"/>
-        <source>Browse every feature in NectarLink, see what permissions it needs, and jump straight to it.</source>
-        <translation>تصفّح كل ميزات NectarLink، واعرف الأذونات التي تحتاجها كل منها، وانتقل إليها مباشرةً.</translation>
+        <source>Browse every feature in Mintaka, see what permissions it needs, and jump straight to it.</source>
+        <translation>تصفّح كل ميزات Mintaka، واعرف الأذونات التي تحتاجها كل منها، وانتقل إليها مباشرةً.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1758"/>
@@ -23589,8 +23589,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/WebShareSheet.qml" line="281"/>
-        <source>Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn&apos;t let NectarLink in.</source>
-        <translation>قد لا تتمكن الأجهزة الأخرى من فتح الرابط: يعامل Windows هذه الشبكة على أنها عامة، أو أن جداره الناري لا يسمح بمرور NectarLink.</translation>
+        <source>Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn&apos;t let Mintaka in.</source>
+        <translation>قد لا تتمكن الأجهزة الأخرى من فتح الرابط: يعامل Windows هذه الشبكة على أنها عامة، أو أن جداره الناري لا يسمح بمرور Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/WebShareSheet.qml" line="290"/>
@@ -23657,8 +23657,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1067"/>
-        <source>Allow NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions, then try again.</source>
-        <translation>اسمح بـ NectarLink Webcam في إعدادات النظام › عام › عناصر تسجيل الدخول والامتدادات › امتدادات الكاميرا، ثم حاول مرة أخرى.</translation>
+        <source>Allow Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions, then try again.</source>
+        <translation>اسمح بـ Mintaka Webcam في إعدادات النظام › عام › عناصر تسجيل الدخول والامتدادات › امتدادات الكاميرا، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1068"/>
@@ -23694,8 +23694,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1074"/>
-        <source>Move NectarLink.app to the Applications folder, then try again.</source>
-        <translation>انقل NectarLink.app إلى مجلد التطبيقات، ثم حاول مرة أخرى.</translation>
+        <source>Move Mintaka.app to the Applications folder, then try again.</source>
+        <translation>انقل Mintaka.app إلى مجلد التطبيقات، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1075"/>
@@ -23774,8 +23774,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1090"/>
-        <source>The camera extension isn&apos;t inside this copy of NectarLink.app.</source>
-        <translation>امتداد الكاميرا غير موجود داخل هذه النسخة من NectarLink.app.</translation>
+        <source>The camera extension isn&apos;t inside this copy of Mintaka.app.</source>
+        <translation>امتداد الكاميرا غير موجود داخل هذه النسخة من Mintaka.app.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1091"/>
@@ -23794,8 +23794,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1094"/>
-        <source>The camera extension wasn&apos;t approved in time. Click Set up again, then turn on NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
-        <translation>لم تتم الموافقة على امتداد الكاميرا في الوقت المحدد. انقر على «إعداد» مرة أخرى، ثم فعّل NectarLink Webcam في إعدادات النظام › عام › عناصر تسجيل الدخول والامتدادات › امتدادات الكاميرا.</translation>
+        <source>The camera extension wasn&apos;t approved in time. Click Set up again, then turn on Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
+        <translation>لم تتم الموافقة على امتداد الكاميرا في الوقت المحدد. انقر على «إعداد» مرة أخرى، ثم فعّل Mintaka Webcam في إعدادات النظام › عام › عناصر تسجيل الدخول والامتدادات › امتدادات الكاميرا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1095"/>
@@ -23829,18 +23829,18 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1101"/>
-        <source>This copy of NectarLink doesn&apos;t include the camera extension. Install NectarLink from its DMG into the Applications folder.</source>
-        <translation>لا تتضمن هذه النسخة من NectarLink امتداد الكاميرا. ثبّت NectarLink من ملف DMG الخاص به في مجلد التطبيقات.</translation>
+        <source>This copy of Mintaka doesn&apos;t include the camera extension. Install Mintaka from its DMG into the Applications folder.</source>
+        <translation>لا تتضمن هذه النسخة من Mintaka امتداد الكاميرا. ثبّت Mintaka من ملف DMG الخاص به في مجلد التطبيقات.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1102"/>
-        <source>This phone can&apos;t share its screen. Update NectarLink on the phone.</source>
-        <translation>لا يستطيع هذا الهاتف مشاركة شاشته. حدّث NectarLink على الهاتف.</translation>
+        <source>This phone can&apos;t share its screen. Update Mintaka on the phone.</source>
+        <translation>لا يستطيع هذا الهاتف مشاركة شاشته. حدّث Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1103"/>
-        <source>This phone&apos;s app doesn&apos;t support Webcam yet. Update NectarLink on the phone.</source>
-        <translation>تطبيق هذا الهاتف لا يدعم كاميرا الويب بعد. حدّث NectarLink على الهاتف.</translation>
+        <source>This phone&apos;s app doesn&apos;t support Webcam yet. Update Mintaka on the phone.</source>
+        <translation>تطبيق هذا الهاتف لا يدعم كاميرا الويب بعد. حدّث Mintaka على الهاتف.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1104"/>
@@ -23859,8 +23859,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1107"/>
-        <source>Waiting for your approval: turn on NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
-        <translation>في انتظار موافقتك: فعّل NectarLink Webcam في إعدادات النظام › عام › عناصر تسجيل الدخول والامتدادات › امتدادات الكاميرا.</translation>
+        <source>Waiting for your approval: turn on Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
+        <translation>في انتظار موافقتك: فعّل Mintaka Webcam في إعدادات النظام › عام › عناصر تسجيل الدخول والامتدادات › امتدادات الكاميرا.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1108"/>
@@ -23874,8 +23874,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1110"/>
-        <source>macOS didn&apos;t let this copy of NectarLink install the camera extension: its signature or provisioning profile doesn&apos;t allow system extensions.</source>
-        <translation>لم يسمح macOS لهذه النسخة من NectarLink بتثبيت امتداد الكاميرا: توقيعها أو ملف التزويد الخاص بها لا يسمح بامتدادات النظام.</translation>
+        <source>macOS didn&apos;t let this copy of Mintaka install the camera extension: its signature or provisioning profile doesn&apos;t allow system extensions.</source>
+        <translation>لم يسمح macOS لهذه النسخة من Mintaka بتثبيت امتداد الكاميرا: توقيعها أو ملف التزويد الخاص بها لا يسمح بامتدادات النظام.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1111"/>
@@ -23897,13 +23897,13 @@ What it needs
     <name>WelcomePage</name>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="36"/>
-        <source>Welcome to NectarLink</source>
-        <translation>مرحبًا بك في NectarLink</translation>
+        <source>Welcome to Mintaka</source>
+        <translation>مرحبًا بك في Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="46"/>
-        <source>NectarLink couldn&apos;t start.</source>
-        <translation>تعذر بدء تشغيل NectarLink.</translation>
+        <source>Mintaka couldn&apos;t start.</source>
+        <translation>تعذر بدء تشغيل Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="47"/>
@@ -23969,8 +23969,8 @@ What it needs
     <name>YourReportsSheet</name>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="27"/>
-        <source>NectarLink</source>
-        <translation>NectarLink</translation>
+        <source>Mintaka</source>
+        <translation>Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="28"/>
@@ -23994,8 +23994,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="77"/>
-        <source>Reports sent from NectarLink stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.</source>
-        <translation>تبقى التقارير المرسلة من NectarLink هنا لمدة 30 يومًا، مع الردود عليها. يمكنك الرد من هنا دون حساب GitHub. الردود علنية على GitHub، مثل التقرير.</translation>
+        <source>Reports sent from Mintaka stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.</source>
+        <translation>تبقى التقارير المرسلة من Mintaka هنا لمدة 30 يومًا، مع الردود عليها. يمكنك الرد من هنا دون حساب GitHub. الردود علنية على GitHub، مثل التقرير.</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="84"/>
@@ -24039,8 +24039,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="203"/>
-        <source>This report was sent before replies from NectarLink, so answer it on GitHub.</source>
-        <translation>أُرسل هذا التقرير قبل إتاحة الرد من NectarLink، لذا أجب عنه على GitHub.</translation>
+        <source>This report was sent before replies from Mintaka, so answer it on GitHub.</source>
+        <translation>أُرسل هذا التقرير قبل إتاحة الرد من Mintaka، لذا أجب عنه على GitHub.</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="228"/>

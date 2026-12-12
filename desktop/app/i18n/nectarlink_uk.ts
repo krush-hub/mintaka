@@ -168,8 +168,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="8"/>
-        <source>%1. Open NectarLink to allow or deny it.</source>
-        <translation>%1. Відкрийте NectarLink, щоб дозволити чи заборонити.</translation>
+        <source>%1. Open Mintaka to allow or deny it.</source>
+        <translation>%1. Відкрийте Mintaka, щоб дозволити чи заборонити.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="9"/>
@@ -344,8 +344,8 @@
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="105"/>
         <location filename="../qml/components/AgentsSection.qml" line="110"/>
-        <source>Let AI agents use NectarLink</source>
-        <translation>Дозволити ШІ-агентам користуватися NectarLink</translation>
+        <source>Let AI agents use Mintaka</source>
+        <translation>Дозволити ШІ-агентам користуватися Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="107"/>
@@ -354,8 +354,8 @@
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="108"/>
-        <source>AI assistants on this PC can read and act through NectarLink, with your approval.</source>
-        <translation>ШІ-асистенти на цьому ПК можуть читати й діяти через NectarLink за вашим дозволом.</translation>
+        <source>AI assistants on this PC can read and act through Mintaka, with your approval.</source>
+        <translation>ШІ-асистенти на цьому ПК можуть читати й діяти через Mintaka за вашим дозволом.</translation>
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="196"/>
@@ -616,28 +616,28 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="30"/>
-        <source>NectarLink · %1</source>
-        <translation>NectarLink · %1</translation>
+        <source>Mintaka · %1</source>
+        <translation>Mintaka · %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="31"/>
-        <source>NectarLink · %1 devices connected</source>
-        <translation>NectarLink · підключено пристроїв: %1</translation>
+        <source>Mintaka · %1 devices connected</source>
+        <translation>Mintaka · підключено пристроїв: %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="32"/>
-        <source>NectarLink · 1 device connected</source>
-        <translation>NectarLink · підключено 1 пристрій</translation>
+        <source>Mintaka · 1 device connected</source>
+        <translation>Mintaka · підключено 1 пристрій</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="33"/>
-        <source>NectarLink · no devices paired</source>
-        <translation>NectarLink · немає спарених пристроїв</translation>
+        <source>Mintaka · no devices paired</source>
+        <translation>Mintaka · немає спарених пристроїв</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="34"/>
-        <source>NectarLink · not connected</source>
-        <translation>NectarLink · не підключено</translation>
+        <source>Mintaka · not connected</source>
+        <translation>Mintaka · не підключено</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="36"/>
@@ -646,8 +646,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="38"/>
-        <source>Open NectarLink</source>
-        <translation>Відкрити NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>Відкрити Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="39"/>
@@ -661,8 +661,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="41"/>
-        <source>Quit NectarLink</source>
-        <translation>Вийти з NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>Вийти з Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="42"/>
@@ -761,8 +761,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="26"/>
-        <source>Installing. NectarLink reopens by itself.</source>
-        <translation>Встановлення. NectarLink відкриється знову сам.</translation>
+        <source>Installing. Mintaka reopens by itself.</source>
+        <translation>Встановлення. Mintaka відкриється знову сам.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="35"/>
@@ -914,13 +914,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="84"/>
-        <source>The phone lists all its apps here while Elevated runs on it, with NectarLink up to date.</source>
-        <translation>Телефон показує тут усі свої застосунки, поки на ньому працює Elevated, а NectarLink оновлено.</translation>
+        <source>The phone lists all its apps here while Elevated runs on it, with Mintaka up to date.</source>
+        <translation>Телефон показує тут усі свої застосунки, поки на ньому працює Elevated, а Mintaka оновлено.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="85"/>
-        <source>The phone needs %1, so NectarLink leaves it as it is.</source>
-        <translation>%1 потрібен телефону, тому NectarLink його не чіпає.</translation>
+        <source>The phone needs %1, so Mintaka leaves it as it is.</source>
+        <translation>%1 потрібен телефону, тому Mintaka його не чіпає.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="86"/>
@@ -991,8 +991,8 @@
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="112"/>
-        <source>Set up Wireless debugging in NectarLink on the phone to open its apps here.</source>
-        <translation>Налаштуйте бездротове налагодження в NectarLink на телефоні, щоб відкривати тут його застосунки.</translation>
+        <source>Set up Wireless debugging in Mintaka on the phone to open its apps here.</source>
+        <translation>Налаштуйте бездротове налагодження в Mintaka на телефоні, щоб відкривати тут його застосунки.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="299"/>
@@ -1259,8 +1259,8 @@
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="111"/>
-        <source>Opening apps in windows needs Elevated running on the phone. Set it up in NectarLink on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.</source>
-        <translation>Для відкриття застосунків у вікнах на телефоні має працювати Elevated. Налаштуйте його в NectarLink на телефоні або підключіть телефон до цього ПК з увімкненим налагодженням через USB. Для кабелю на цьому ПК також потрібен adb: його завантажить Налаштування › Встановити на телефон.</translation>
+        <source>Opening apps in windows needs Elevated running on the phone. Set it up in Mintaka on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.</source>
+        <translation>Для відкриття застосунків у вікнах на телефоні має працювати Elevated. Налаштуйте його в Mintaka на телефоні або підключіть телефон до цього ПК з увімкненим налагодженням через USB. Для кабелю на цьому ПК також потрібен adb: його завантажить Налаштування › Встановити на телефон.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="588"/>
@@ -1507,8 +1507,8 @@
     </message>
     <message>
         <location filename="../qml/components/CallAudioTestCard.qml" line="181"/>
-        <source>This PC only: the phone&apos;s NectarLink doesn&apos;t offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.</source>
-        <translation>Лише цей ПК: NectarLink на телефоні не підтримує цієї перевірки (оновіть його або переконайтеся, що дзвінки через цей ПК для нього ввімкнено). Записується 5 секунд, потім вони відтворюються.</translation>
+        <source>This PC only: the phone&apos;s Mintaka doesn&apos;t offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.</source>
+        <translation>Лише цей ПК: Mintaka на телефоні не підтримує цієї перевірки (оновіть його або переконайтеся, що дзвінки через цей ПК для нього ввімкнено). Записується 5 секунд, потім вони відтворюються.</translation>
     </message>
     <message>
         <location filename="../qml/components/CallAudioTestCard.qml" line="190"/>
@@ -1846,8 +1846,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="123"/>
-        <source>This phone doesn&apos;t let NectarLink reach its calls&apos; sound.</source>
-        <translation>Цей телефон не дає NectarLink доступу до звуку дзвінків.</translation>
+        <source>This phone doesn&apos;t let Mintaka reach its calls&apos; sound.</source>
+        <translation>Цей телефон не дає Mintaka доступу до звуку дзвінків.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="124"/>
@@ -1856,13 +1856,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="126"/>
-        <source>Windows keeps NectarLink off the microphone. Turn on Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone, then try again.</source>
-        <translation>Windows не дає NectarLink доступу до мікрофона. Увімкніть Параметри › Конфіденційність і захист › Мікрофон › Дозволити класичним програмам доступ до мікрофона й спробуйте ще раз.</translation>
+        <source>Windows keeps Mintaka off the microphone. Turn on Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone, then try again.</source>
+        <translation>Windows не дає Mintaka доступу до мікрофона. Увімкніть Параметри › Конфіденційність і захист › Мікрофон › Дозволити класичним програмам доступ до мікрофона й спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="127"/>
-        <source>macOS keeps NectarLink off the microphone. Turn on System Settings › Privacy &amp; Security › Microphone › NectarLink, then try again.</source>
-        <translation>macOS не дає NectarLink доступу до мікрофона. Увімкніть Системні параметри › Приватність і безпека › Мікрофон › NectarLink і спробуйте ще раз.</translation>
+        <source>macOS keeps Mintaka off the microphone. Turn on System Settings › Privacy &amp; Security › Microphone › Mintaka, then try again.</source>
+        <translation>macOS не дає Mintaka доступу до мікрофона. Увімкніть Системні параметри › Приватність і безпека › Мікрофон › Mintaka і спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="117"/>
@@ -1936,8 +1936,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="121"/>
-        <source>The phone doesn&apos;t place calls for this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>Телефон не здійснює дзвінки для цього ПК. Дозвольте це в застосунку NectarLink на телефоні.</translation>
+        <source>The phone doesn&apos;t place calls for this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>Телефон не здійснює дзвінки для цього ПК. Дозвольте це в застосунку Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="122"/>
@@ -2248,8 +2248,8 @@
     </message>
     <message>
         <location filename="../qml/CameraWindow.qml" line="35"/>
-        <source>Phone camera · NectarLink</source>
-        <translation>Камера телефона · NectarLink</translation>
+        <source>Phone camera · Mintaka</source>
+        <translation>Камера телефона · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/CameraWindow.qml" line="289"/>
@@ -2362,8 +2362,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="135"/>
-        <source>Update NectarLink on the device to chat.</source>
-        <translation>Оновіть NectarLink на пристрої, щоб листуватися.</translation>
+        <source>Update Mintaka on the device to chat.</source>
+        <translation>Оновіть Mintaka на пристрої, щоб листуватися.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="131"/>
@@ -2446,8 +2446,8 @@
     </message>
     <message>
         <location filename="../qml/pages/ChatPage.qml" line="22"/>
-        <source>Update NectarLink on %1 to chat</source>
-        <translation>Оновіть NectarLink на %1, щоб листуватися</translation>
+        <source>Update Mintaka on %1 to chat</source>
+        <translation>Оновіть Mintaka на %1, щоб листуватися</translation>
     </message>
     <message>
         <location filename="../qml/pages/ChatPage.qml" line="100"/>
@@ -2643,8 +2643,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="147"/>
-        <source>Update NectarLink on %1 to send it images.</source>
-        <translation>Оновіть NectarLink на %1, щоб надсилати туди зображення.</translation>
+        <source>Update Mintaka on %1 to send it images.</source>
+        <translation>Оновіть Mintaka на %1, щоб надсилати туди зображення.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="148"/>
@@ -2818,18 +2818,18 @@
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="21"/>
-        <source>Your desktop has no system tray, so closing the window quits NectarLink.</source>
-        <translation>У вашому робочому середовищі немає трею, тож закриття вікна завершує NectarLink.</translation>
+        <source>Your desktop has no system tray, so closing the window quits Mintaka.</source>
+        <translation>У вашому робочому середовищі немає трею, тож закриття вікна завершує Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="22"/>
-        <source>Keep NectarLink running in the menu bar, or quit it.</source>
-        <translation>Залишити NectarLink працювати в рядку меню або вийти з нього.</translation>
+        <source>Keep Mintaka running in the menu bar, or quit it.</source>
+        <translation>Залишити Mintaka працювати в рядку меню або вийти з нього.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="23"/>
-        <source>Keep NectarLink running in the tray, or quit it.</source>
-        <translation>Залишити NectarLink працювати в треї або вийти з нього.</translation>
+        <source>Keep Mintaka running in the tray, or quit it.</source>
+        <translation>Залишити Mintaka працювати в треї або вийти з нього.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="37"/>
@@ -3106,8 +3106,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="235"/>
-        <source>Opened Recordings folder. Start a voice note in NectarLink on %1 to send it here.</source>
-        <translation>Папку «Записи» відкрито. Почніть голосову нотатку в NectarLink на %1, щоб надіслати її сюди.</translation>
+        <source>Opened Recordings folder. Start a voice note in Mintaka on %1 to send it here.</source>
+        <translation>Папку «Записи» відкрито. Почніть голосову нотатку в Mintaka на %1, щоб надіслати її сюди.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="237"/>
@@ -3291,8 +3291,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="287"/>
-        <source>Stream %1&apos;s camera into the NectarLink virtual webcam</source>
-        <translation>Транслювати камеру %1 у віртуальну вебкамеру NectarLink</translation>
+        <source>Stream %1&apos;s camera into the Mintaka virtual webcam</source>
+        <translation>Транслювати камеру %1 у віртуальну вебкамеру Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="288"/>
@@ -3701,8 +3701,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="244"/>
-        <source>Quit NectarLink</source>
-        <translation>Вийти з NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>Вийти з Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="284"/>
@@ -3837,13 +3837,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="336"/>
-        <source>“%1” is no longer open, so NectarLink didn’t paste automatically. Switch to the window where you want your photo from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
-        <translation>«%1» більше не відкрито, тому NectarLink не вставив автоматично. Перейдіть у вікно, куди треба вставити фото з %2, і натисніть «Вставити в активне вікно» або натисніть Ctrl+V будь-де.</translation>
+        <source>“%1” is no longer open, so Mintaka didn’t paste automatically. Switch to the window where you want your photo from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
+        <translation>«%1» більше не відкрито, тому Mintaka не вставив автоматично. Перейдіть у вікно, куди треба вставити фото з %2, і натисніть «Вставити в активне вікно» або натисніть Ctrl+V будь-де.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="337"/>
-        <source>“%1” is no longer open, so NectarLink didn’t paste automatically. Switch to the window where you want your scanned document from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
-        <translation>«%1» більше не відкрито, тому NectarLink не вставив автоматично. Перейдіть у вікно, куди треба вставити відсканований документ з %2, і натисніть «Вставити в активне вікно» або натисніть Ctrl+V будь-де.</translation>
+        <source>“%1” is no longer open, so Mintaka didn’t paste automatically. Switch to the window where you want your scanned document from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
+        <translation>«%1» більше не відкрито, тому Mintaka не вставив автоматично. Перейдіть у вікно, куди треба вставити відсканований документ з %2, і натисніть «Вставити в активне вікно» або натисніть Ctrl+V будь-де.</translation>
     </message>
 </context>
 <context>
@@ -3863,13 +3863,13 @@
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="54"/>
-        <source>NectarLink closed unexpectedly</source>
-        <translation>NectarLink несподівано закрився</translation>
+        <source>Mintaka closed unexpectedly</source>
+        <translation>Mintaka несподівано закрився</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="63"/>
-        <source>This crash is fixed in NectarLink %1. Update to get the fix.</source>
-        <translation>Цей збій виправлено в NectarLink %1. Оновіться, щоб отримати виправлення.</translation>
+        <source>This crash is fixed in Mintaka %1. Update to get the fix.</source>
+        <translation>Цей збій виправлено в Mintaka %1. Оновіться, щоб отримати виправлення.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="65"/>
@@ -3877,13 +3877,13 @@
         <translation>Не вдалося надіслати звіт про збій. Натисніть «Спершу переглянути», щоб надіслати його іншим способом.</translation>
     </message>
     <message>
-        <source>A crash report helps fix it. It says where in NectarLink it happened and which versions you run, nothing personal.</source>
-        <translation type="vanished">Звіт про збій допоможе його виправити. У ньому лише місце в NectarLink, де стався збій, і версії, якими ви користуєтеся, нічого особистого.</translation>
+        <source>A crash report helps fix it. It says where in Mintaka it happened and which versions you run, nothing personal.</source>
+        <translation type="vanished">Звіт про збій допоможе його виправити. У ньому лише місце в Mintaka, де стався збій, і версії, якими ви користуєтеся, нічого особистого.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="66"/>
-        <source>A crash report helps fix it. It becomes a public issue on GitHub, with where in NectarLink it happened, your devices&apos; versions, systems and models, their checks and how features have been doing.</source>
-        <translation>Звіт про збій допоможе його виправити. Він стає публічним issue на GitHub: місце в NectarLink, де стався збій, версії, системи й моделі ваших пристроїв, результати їхніх перевірок і те, як працювали функції.</translation>
+        <source>A crash report helps fix it. It becomes a public issue on GitHub, with where in Mintaka it happened, your devices&apos; versions, systems and models, their checks and how features have been doing.</source>
+        <translation>Звіт про збій допоможе його виправити. Він стає публічним issue на GitHub: місце в Mintaka, де стався збій, версії, системи й моделі ваших пристроїв, результати їхніх перевірок і те, як працювали функції.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="74"/>
@@ -4811,8 +4811,8 @@
     <name>DiscordPresence</name>
     <message>
         <location filename="rust_strings.h" line="382"/>
-        <source>via NectarLink</source>
-        <translation>через NectarLink</translation>
+        <source>via Mintaka</source>
+        <translation>через Mintaka</translation>
     </message>
 </context>
 <context>
@@ -4855,13 +4855,13 @@
     <name>Doctor</name>
     <message>
         <location filename="rust_strings.h" line="384"/>
-        <source>%1 Open NectarLink on the phone and keep both on the same network. If the phone asks to run in the background, allow it.</source>
-        <translation>%1 Відкрийте NectarLink на телефоні й тримайте обидва пристрої в одній мережі. Якщо телефон попросить дозвіл на роботу у фоні, дозвольте.</translation>
+        <source>%1 Open Mintaka on the phone and keep both on the same network. If the phone asks to run in the background, allow it.</source>
+        <translation>%1 Відкрийте Mintaka на телефоні й тримайте обидва пристрої в одній мережі. Якщо телефон попросить дозвіл на роботу у фоні, дозвольте.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="385"/>
-        <source>%1 announces itself at %2, which isn&apos;t in a private range such as 192.168.x.x. NectarLink connects on such a network once both apps are up to date. Until then, turn on Connect over mobile data on both, or connect with a USB cable.</source>
-        <translation>%1 повідомляє адресу %2, яка не належить до приватних діапазонів на кшталт 192.168.x.x. NectarLink під&apos;єднається в такій мережі, щойно обидва застосунки оновляться. А доти увімкніть на обох «Підключатися через мобільний інтернет» або під&apos;єднайтеся USB-кабелем.</translation>
+        <source>%1 announces itself at %2, which isn&apos;t in a private range such as 192.168.x.x. Mintaka connects on such a network once both apps are up to date. Until then, turn on Connect over mobile data on both, or connect with a USB cable.</source>
+        <translation>%1 повідомляє адресу %2, яка не належить до приватних діапазонів на кшталт 192.168.x.x. Mintaka під&apos;єднається в такій мережі, щойно обидва застосунки оновляться. А доти увімкніть на обох «Підключатися через мобільний інтернет» або під&apos;єднайтеся USB-кабелем.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="386"/>
@@ -4930,8 +4930,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="400"/>
-        <source>A firewall rule blocks incoming NectarLink connections. Allow it, and your phone can connect.</source>
-        <translation>Правило брандмауера блокує вхідні з&apos;єднання NectarLink. Дозвольте їх, і телефон зможе під&apos;єднатися.</translation>
+        <source>A firewall rule blocks incoming Mintaka connections. Allow it, and your phone can connect.</source>
+        <translation>Правило брандмауера блокує вхідні з&apos;єднання Mintaka. Дозвольте їх, і телефон зможе під&apos;єднатися.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="401"/>
@@ -5010,23 +5010,23 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="417"/>
-        <source>NectarLink can&apos;t show its icon in the top bar</source>
-        <translation>NectarLink не може показати свій значок на верхній панелі</translation>
+        <source>Mintaka can&apos;t show its icon in the top bar</source>
+        <translation>Mintaka не може показати свій значок на верхній панелі</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="418"/>
-        <source>NectarLink is in the top bar</source>
-        <translation>NectarLink на верхній панелі</translation>
+        <source>Mintaka is in the top bar</source>
+        <translation>Mintaka на верхній панелі</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="419"/>
-        <source>NectarLink isn&apos;t allowed through Windows Firewall</source>
-        <translation>Брандмауер Windows не пропускає NectarLink</translation>
+        <source>Mintaka isn&apos;t allowed through Windows Firewall</source>
+        <translation>Брандмауер Windows не пропускає Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="420"/>
-        <source>NectarLink isn&apos;t allowed through the firewall</source>
-        <translation>Брандмауер не пропускає NectarLink</translation>
+        <source>Mintaka isn&apos;t allowed through the firewall</source>
+        <translation>Брандмауер не пропускає Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="421"/>
@@ -5050,28 +5050,28 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="425"/>
-        <source>On Huawei / Honor: open Settings → Battery → App launch, turn off Manage automatically for NectarLink, and keep Auto-launch, Secondary launch, and Run in background on.</source>
-        <translation>На Huawei / Honor: відкрийте Налаштування → Батарея → Запуск застосунків, вимкніть «Керувати автоматично» для NectarLink і залиште ввімкненими «Автозапуск», «Вторинний запуск» і «Робота у фоні».</translation>
+        <source>On Huawei / Honor: open Settings → Battery → App launch, turn off Manage automatically for Mintaka, and keep Auto-launch, Secondary launch, and Run in background on.</source>
+        <translation>На Huawei / Honor: відкрийте Налаштування → Батарея → Запуск застосунків, вимкніть «Керувати автоматично» для Mintaka і залиште ввімкненими «Автозапуск», «Вторинний запуск» і «Робота у фоні».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="426"/>
-        <source>On OnePlus / OxygenOS: open Settings → Apps → App management → NectarLink → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
-        <translation>На OnePlus / OxygenOS: відкрийте Налаштування → Застосунки → Керування застосунками → NectarLink → Використання батареї й увімкніть «Дозволити фонову активність» і «Дозволити автозапуск».</translation>
+        <source>On OnePlus / OxygenOS: open Settings → Apps → App management → Mintaka → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
+        <translation>На OnePlus / OxygenOS: відкрийте Налаштування → Застосунки → Керування застосунками → Mintaka → Використання батареї й увімкніть «Дозволити фонову активність» і «Дозволити автозапуск».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="427"/>
-        <source>On Oppo / Realme: open Settings → Apps → App management → NectarLink → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
-        <translation>На Oppo / Realme: відкрийте Налаштування → Застосунки → Керування застосунками → NectarLink → Використання батареї й увімкніть «Дозволити фонову активність» і «Дозволити автозапуск».</translation>
+        <source>On Oppo / Realme: open Settings → Apps → App management → Mintaka → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
+        <translation>На Oppo / Realme: відкрийте Налаштування → Застосунки → Керування застосунками → Mintaka → Використання батареї й увімкніть «Дозволити фонову активність» і «Дозволити автозапуск».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="428"/>
-        <source>On Pixel: open Settings → Apps → See all apps → NectarLink → App battery usage, tap Allow background usage, and choose Unrestricted.</source>
-        <translation>На Pixel: відкрийте Налаштування → Застосунки → Усі застосунки → NectarLink → Використання батареї застосунком, натисніть «Дозволити використання у фоні» й оберіть «Без обмежень».</translation>
+        <source>On Pixel: open Settings → Apps → See all apps → Mintaka → App battery usage, tap Allow background usage, and choose Unrestricted.</source>
+        <translation>На Pixel: відкрийте Налаштування → Застосунки → Усі застосунки → Mintaka → Використання батареї застосунком, натисніть «Дозволити використання у фоні» й оберіть «Без обмежень».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="429"/>
-        <source>On Samsung: open Settings → Apps → NectarLink → Battery and choose Unrestricted, then in Device care → Battery → Background usage limits make sure NectarLink is never put to sleep.</source>
-        <translation>На Samsung: відкрийте Налаштування → Застосунки → NectarLink → Батарея й оберіть «Без обмежень», а потім у Обслуговування пристрою → Батарея → Обмеження використання у фоні переконайтеся, що NectarLink ніколи не переводиться в сон.</translation>
+        <source>On Samsung: open Settings → Apps → Mintaka → Battery and choose Unrestricted, then in Device care → Battery → Background usage limits make sure Mintaka is never put to sleep.</source>
+        <translation>На Samsung: відкрийте Налаштування → Застосунки → Mintaka → Батарея й оберіть «Без обмежень», а потім у Обслуговування пристрою → Батарея → Обмеження використання у фоні переконайтеся, що Mintaka ніколи не переводиться в сон.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="430"/>
@@ -5080,13 +5080,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="431"/>
-        <source>On Vivo / OriginOS / Funtouch: open Settings → Battery → Background power consumption management → NectarLink and choose Unrestricted, and allow Autostart.</source>
-        <translation>На Vivo / OriginOS / Funtouch: відкрийте Налаштування → Батарея → Керування фоновим енергоспоживанням → NectarLink, оберіть «Без обмежень» і дозвольте автозапуск.</translation>
+        <source>On Vivo / OriginOS / Funtouch: open Settings → Battery → Background power consumption management → Mintaka and choose Unrestricted, and allow Autostart.</source>
+        <translation>На Vivo / OriginOS / Funtouch: відкрийте Налаштування → Батарея → Керування фоновим енергоспоживанням → Mintaka, оберіть «Без обмежень» і дозвольте автозапуск.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="432"/>
-        <source>On Xiaomi / HyperOS / MIUI: open Settings → Apps → Manage apps → NectarLink, turn on Autostart, and set Battery saver to No restrictions.</source>
-        <translation>На Xiaomi / HyperOS / MIUI: відкрийте Налаштування → Застосунки → Керування застосунками → NectarLink, увімкніть «Автозапуск» і встановіть для економії заряду «Без обмежень».</translation>
+        <source>On Xiaomi / HyperOS / MIUI: open Settings → Apps → Manage apps → Mintaka, turn on Autostart, and set Battery saver to No restrictions.</source>
+        <translation>На Xiaomi / HyperOS / MIUI: відкрийте Налаштування → Застосунки → Керування застосунками → Mintaka, увімкніть «Автозапуск» і встановіть для економії заряду «Без обмежень».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="433"/>
@@ -5135,8 +5135,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="444"/>
-        <source>Phones on a USB cable connect through adb. NectarLink starts it every minute or so; start it now if a phone on a cable isn&apos;t showing up.</source>
-        <translation>Телефони на USB-кабелі під&apos;єднуються через adb. NectarLink запускає його приблизно щохвилини; запустіть його зараз, якщо телефон на кабелі не з&apos;являється.</translation>
+        <source>Phones on a USB cable connect through adb. Mintaka starts it every minute or so; start it now if a phone on a cable isn&apos;t showing up.</source>
+        <translation>Телефони на USB-кабелі під&apos;єднуються через adb. Mintaka запускає його приблизно щохвилини; запустіть його зараз, якщо телефон на кабелі не з&apos;являється.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="445"/>
@@ -5175,13 +5175,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="452"/>
-        <source>Testing the speed needs a newer NectarLink on %1</source>
-        <translation>Для перевірки швидкості на %1 потрібна новіша версія NectarLink</translation>
+        <source>Testing the speed needs a newer Mintaka on %1</source>
+        <translation>Для перевірки швидкості на %1 потрібна новіша версія Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="453"/>
-        <source>The firewall blocks NectarLink</source>
-        <translation>Брандмауер блокує NectarLink</translation>
+        <source>The firewall blocks Mintaka</source>
+        <translation>Брандмауер блокує Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="454"/>
@@ -5220,8 +5220,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="461"/>
-        <source>This PC reaches %1, but reconnecting to this PC is off on it. On the phone, open NectarLink and tap Reconnect for this PC.</source>
-        <translation>Цей ПК досягає %1, але там перепідключення до цього ПК вимкнено. На телефоні відкрийте NectarLink і торкніться «Перепідключити» для цього ПК.</translation>
+        <source>This PC reaches %1, but reconnecting to this PC is off on it. On the phone, open Mintaka and tap Reconnect for this PC.</source>
+        <translation>Цей ПК досягає %1, але там перепідключення до цього ПК вимкнено. На телефоні відкрийте Mintaka і торкніться «Перепідключити» для цього ПК.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="462"/>
@@ -5235,8 +5235,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="464"/>
-        <source>To connect over a cable, NectarLink can get Android&apos;s USB tools from Google for you, and the phone needs USB debugging on. Wi-Fi works without them.</source>
-        <translation>Щоб під&apos;єднатися кабелем, NectarLink може завантажити для вас USB-інструменти Android від Google, а на телефоні має бути ввімкнено налагодження через USB. Wi-Fi працює і без них.</translation>
+        <source>To connect over a cable, Mintaka can get Android&apos;s USB tools from Google for you, and the phone needs USB debugging on. Wi-Fi works without them.</source>
+        <translation>Щоб під&apos;єднатися кабелем, Mintaka може завантажити для вас USB-інструменти Android від Google, а на телефоні має бути ввімкнено налагодження через USB. Wi-Fi працює і без них.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="465"/>
@@ -5250,8 +5250,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="467"/>
-        <source>Windows Firewall blocks NectarLink</source>
-        <translation>Брандмауер Windows блокує NectarLink</translation>
+        <source>Windows Firewall blocks Mintaka</source>
+        <translation>Брандмауер Windows блокує Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="468"/>
@@ -5441,8 +5441,8 @@
     <name>EdgeDropWindow</name>
     <message>
         <location filename="../qml/EdgeDropWindow.qml" line="16"/>
-        <source>NectarLink Drop</source>
-        <translation>NectarLink Drop</translation>
+        <source>Mintaka Drop</source>
+        <translation>Mintaka Drop</translation>
     </message>
     <message>
         <location filename="../qml/EdgeDropWindow.qml" line="52"/>
@@ -5537,8 +5537,8 @@
     </message>
     <message>
         <location filename="../qml/components/FeatureDeviceCards.qml" line="143"/>
-        <source>Open NectarLink on %1 to allow it.</source>
-        <translation>Відкрийте NectarLink на %1, щоб дозволити.</translation>
+        <source>Open Mintaka on %1 to allow it.</source>
+        <translation>Відкрийте Mintaka на %1, щоб дозволити.</translation>
     </message>
     <message>
         <location filename="../qml/components/FeatureDeviceCards.qml" line="179"/>
@@ -5708,8 +5708,8 @@
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="598"/>
-        <source>Every feature in NectarLink, what it needs, and where to find it.</source>
-        <translation>Усі функції NectarLink: що їм потрібно й де їх знайти.</translation>
+        <source>Every feature in Mintaka, what it needs, and where to find it.</source>
+        <translation>Усі функції Mintaka: що їм потрібно й де їх знайти.</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="636"/>
@@ -6002,8 +6002,8 @@
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="262"/>
-        <source>Use your phone camera as the NectarLink Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
-        <translation>Використовуйте камеру телефона як віртуальну камеру NectarLink у Zoom, Teams, Meet і OBS.</translation>
+        <source>Use your phone camera as the Mintaka Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
+        <translation>Використовуйте камеру телефона як віртуальну камеру Mintaka у Zoom, Teams, Meet і OBS.</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="263"/>
@@ -6355,8 +6355,8 @@
     <name>FirstCloseSheet</name>
     <message>
         <location filename="../qml/components/FirstCloseSheet.qml" line="38"/>
-        <source>Keep NectarLink running in the tray?</source>
-        <translation>Залишити NectarLink працювати в треї?</translation>
+        <source>Keep Mintaka running in the tray?</source>
+        <translation>Залишити Mintaka працювати в треї?</translation>
     </message>
     <message>
         <location filename="../qml/components/FirstCloseSheet.qml" line="46"/>
@@ -6421,15 +6421,15 @@
     <name>Guide</name>
     <message>
         <location filename="rust_strings.h" line="497"/>
-        <source>1. Install NectarLink on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).
+        <source>1. Install Mintaka on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).
 2. Connect both devices to the same Wi-Fi network, or plug your phone into your PC with a USB cable.
 3. Open the Pair step in the setup walkthrough, or click + (Pair a new device) at the bottom of the left rail.
-4. Scan the QR code from the NectarLink Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.
+4. Scan the QR code from the Mintaka Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.
 5. Choose which features to share for that phone and grant only the Android permissions you want to use.</source>
-        <translation>1. Встановіть NectarLink на ПК (Windows, macOS або Linux) і на телефон Android (Android 8.0 або новіший).
+        <translation>1. Встановіть Mintaka на ПК (Windows, macOS або Linux) і на телефон Android (Android 8.0 або новіший).
 2. Під&apos;єднайте обидва пристрої до однієї мережі Wi-Fi або підключіть телефон до ПК USB-кабелем.
 3. Відкрийте крок «Спарювання» в покроковому налаштуванні або натисніть + (Спарити новий пристрій) унизу бічної панелі.
-4. Відскануйте QR-код у застосунку NectarLink на Android або виберіть телефон зі списку пристроїв поблизу й переконайтеся, що 6-значний код однаковий на обох екранах.
+4. Відскануйте QR-код у застосунку Mintaka на Android або виберіть телефон зі списку пристроїв поблизу й переконайтеся, що 6-значний код однаковий на обох екранах.
 5. Оберіть, якими функціями ділитися з цим телефоном, і надайте лише ті дозволи Android, якими хочете користуватися.</translation>
     </message>
     <message>
@@ -6502,15 +6502,15 @@
         <source>If your phone and PC do not see each other:
 
 1. Open Connection Doctor from Settings › Connection &amp; About or the Command Palette.
-2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow NectarLink through Windows Firewall.
+2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow Mintaka through Windows Firewall.
 3. Verify that both devices are on the same subnet and that guest Wi-Fi client isolation is turned off on your router.
-4. You can also connect over a USB cable with USB debugging enabled; NectarLink automatically sets up a local tunnel.</source>
+4. You can also connect over a USB cable with USB debugging enabled; Mintaka automatically sets up a local tunnel.</source>
         <translation>Якщо телефон і ПК не бачать одне одного:
 
 1. Відкрийте «Діагностику з&apos;єднання» в Налаштування › З&apos;єднання й відомості або в палітрі команд.
-2. Переконайтеся, що профіль мережі Wi-Fi у Windows — «Приватна», а не «Загальнодоступна», або натисніть «Виправити» в «Діагностиці з&apos;єднання», щоб пропустити NectarLink через брандмауер Windows.
+2. Переконайтеся, що профіль мережі Wi-Fi у Windows — «Приватна», а не «Загальнодоступна», або натисніть «Виправити» в «Діагностиці з&apos;єднання», щоб пропустити Mintaka через брандмауер Windows.
 3. Переконайтеся, що обидва пристрої в одній підмережі, а ізоляцію клієнтів гостьової мережі Wi-Fi на роутері вимкнено.
-4. Також можна під&apos;єднатися USB-кабелем з увімкненим налагодженням через USB; NectarLink сам налаштує локальний тунель.</translation>
+4. Також можна під&apos;єднатися USB-кабелем з увімкненим налагодженням через USB; Mintaka сам налаштує локальний тунель.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="512"/>
@@ -6553,7 +6553,7 @@ Sensitive capabilities such as Share PC folders, Remote input, and Reverse PC sc
     </message>
     <message>
         <location filename="rust_strings.h" line="517"/>
-        <source>Most NectarLink features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:
+        <source>Most Mintaka features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:
 
 Elevated mode (Wireless debugging or root)
 - Captures the phone screen without showing the Android cast confirmation prompt every time.
@@ -6562,8 +6562,8 @@ Elevated mode (Wireless debugging or root)
 
 Assist mode (Android Accessibility Service)
 - Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.
-- NectarLink never reads screen text or logs keystrokes through the Accessibility service.</source>
-        <translation>Більшість функцій NectarLink працюють у режимі Standard зі звичайними дозволами Android. Два необов&apos;язкові режими дають глибшу інтеграцію з системою:
+- Mintaka never reads screen text or logs keystrokes through the Accessibility service.</source>
+        <translation>Більшість функцій Mintaka працюють у режимі Standard зі звичайними дозволами Android. Два необов&apos;язкові режими дають глибшу інтеграцію з системою:
 
 Режим Elevated (бездротове налагодження або root)
 - Захоплює екран телефона без запиту Android на трансляцію щоразу.
@@ -6572,7 +6572,7 @@ Assist mode (Android Accessibility Service)
 
 Режим Assist (служба спеціальних можливостей Android)
 - Передає клацання миші, прокручування й жести, коли ви керуєте телефоном з ПК.
-- NectarLink ніколи не читає текст з екрана й не записує натискання клавіш через службу спеціальних можливостей.</translation>
+- Mintaka ніколи не читає текст з екрана й не записує натискання клавіш через службу спеціальних можливостей.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="518"/>
@@ -6581,7 +6581,7 @@ Assist mode (Android Accessibility Service)
     </message>
     <message>
         <location filename="rust_strings.h" line="519"/>
-        <source>NectarLink links your Android phone and your PC directly on your local network or over a USB cable.
+        <source>Mintaka links your Android phone and your PC directly on your local network or over a USB cable.
 
 How it works
 - Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).
@@ -6592,7 +6592,7 @@ Capability tiers on Android
 - Standard mode: Works right after installation with standard Android permissions.
 - Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.
 - Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone.</source>
-        <translation>NectarLink з&apos;єднує телефон Android і ПК напряму через локальну мережу або USB-кабель.
+        <translation>Mintaka з&apos;єднує телефон Android і ПК напряму через локальну мережу або USB-кабель.
 
 Як це працює
 - Пристрої знаходять одне одного через локальну мережу Wi-Fi (mDNS) або USB (зворотний тунель ADB) і з&apos;єднуються через QUIC (TLS 1.3).
@@ -6606,14 +6606,14 @@ Capability tiers on Android
     </message>
     <message>
         <location filename="rust_strings.h" line="520"/>
-        <source>NectarLink never asks for every permission up front. Each feature works independently:
+        <source>Mintaka never asks for every permission up front. Each feature works independently:
 
 - Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.
 - SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.
 - Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.
 - Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.
 - Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note.</source>
-        <translation>NectarLink ніколи не просить усіх дозволів одразу. Кожна функція працює окремо:
+        <translation>Mintaka ніколи не просить усіх дозволів одразу. Кожна функція працює окремо:
 
 - Доступ до сповіщень: потрібен, лише якщо ви хочете бачити на ПК сповіщення телефона, відповідати на місці й читати чати зі сповіщень.
 - SMS і контакти: потрібні, лише якщо ви хочете читати й надсилати SMS/MMS або бачити імена контактів на ПК.
@@ -6623,8 +6623,8 @@ Capability tiers on Android
     </message>
     <message>
         <location filename="rust_strings.h" line="521"/>
-        <source>NectarLink overview</source>
-        <translation>Огляд NectarLink</translation>
+        <source>Mintaka overview</source>
+        <translation>Огляд Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="522"/>
@@ -6796,7 +6796,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="543"/>
         <source>What it does
-Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger NectarLink actions.
+Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger Mintaka actions.
 
 Where to find it
 - Settings › Connection &amp; About › Local automation API.
@@ -6804,7 +6804,7 @@ Where to find it
 What it needs
 - Turn on Local automation API in Settings › Connection &amp; About and read the bearer token from api-token.json.</source>
         <translation>Що робить
-Відкриває, якщо ввімкнути, локальний HTTP/JSON і Server-Sent Events API на 127.0.0.1 (типовий порт 53320), захищений токеном, щоб скрипти, утиліти командного рядка й плагіни Stream Deck могли запускати дії NectarLink.
+Відкриває, якщо ввімкнути, локальний HTTP/JSON і Server-Sent Events API на 127.0.0.1 (типовий порт 53320), захищений токеном, щоб скрипти, утиліти командного рядка й плагіни Stream Deck могли запускати дії Mintaka.
 
 Де знайти
 - Налаштування › З&apos;єднання й відомості › Локальний API автоматизації.
@@ -6951,7 +6951,7 @@ Where to find it
 - Settings › General › Copy one-time codes.
 
 What it needs
-- Notification Access permission enabled for NectarLink on your Android phone.
+- Notification Access permission enabled for Mintaka on your Android phone.
 - The per-device Notifications toggle enabled on your PC.</source>
         <translation>Що робить
 Дублює сповіщення телефона в стрічку на головній і спливні сповіщення Windows. Можна відповідати на повідомлення на місці, натискати кнопки дій, закривати окремі сповіщення чи групи й скасовувати нещодавнє закриття.
@@ -6962,7 +6962,7 @@ What it needs
 - Налаштування › Загальні › Копіювати одноразові коди.
 
 Що потрібно
-- Дозвіл на доступ до сповіщень для NectarLink на телефоні Android.
+- Дозвіл на доступ до сповіщень для Mintaka на телефоні Android.
 - Увімкнений перемикач «Сповіщення» для пристрою на ПК.</translation>
     </message>
     <message>
@@ -6971,7 +6971,7 @@ What it needs
 Opens a keyboard-first search bar over actions, contacts, message threads, mirrorable apps, phone quick toggles, clipboard history, and navigation pages.
 
 Where to find it
-- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the NectarLink window).
+- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the Mintaka window).
 - Commands in the top bar.
 
 What it needs
@@ -6980,7 +6980,7 @@ What it needs
 Відкриває рядок пошуку з клавіатури серед дій, контактів, розмов, застосунків для дублювання, швидких перемикачів телефона, історії буфера обміну й сторінок.
 
 Де знайти
-- Глобальна комбінація Ctrl+Alt+Space (або Ctrl+K у вікні NectarLink).
+- Глобальна комбінація Ctrl+Alt+Space (або Ctrl+K у вікні Mintaka).
 - «Команди» на верхній панелі.
 
 Що потрібно
@@ -7073,7 +7073,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="556"/>
         <source>What it does
-Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, NectarLink places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.
+Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, Mintaka places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.
 
 Where to find it
 - Home › Send files button, drag-and-drop anywhere on the window, Waiting to send card, and Transfers list.
@@ -7082,7 +7082,7 @@ Where to find it
 What it needs
 - Paired phone and the per-device Files toggle enabled.</source>
         <translation>Що робить
-Надсилає файли, папки, посилання й текст між телефоном і ПК зі швидкістю локальної мережі. Якщо телефон не в мережі, NectarLink ставить елемент у чергу «Очікує надсилання» й доставляє його, щойно телефон знову під&apos;єднається.
+Надсилає файли, папки, посилання й текст між телефоном і ПК зі швидкістю локальної мережі. Якщо телефон не в мережі, Mintaka ставить елемент у чергу «Очікує надсилання» й доставляє його, щойно телефон знову під&apos;єднається.
 
 Де знайти
 - Головна › кнопка «Надіслати файли», перетягування будь-куди у вікно, картка «Очікує надсилання» й список передач.
@@ -7121,7 +7121,7 @@ Where to find it
 
 What it needs
 - Automatic PC-to-phone clipboard send works whenever your phone is connected.
-- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the NectarLink quick tile, or Elevated mode.</source>
+- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the Mintaka quick tile, or Elevated mode.</source>
         <translation>Що робить
 Передає між ПК і телефоном скопійований текст, форматований HTML/RTF, зображення й невеликі набори файлів. Зберігає зашифровану локальну історію до 50 записів із закріпленням і розумними підказками для посилань, номерів телефонів, адрес і трек-номерів.
 
@@ -7131,7 +7131,7 @@ What it needs
 
 Що потрібно
 - Автоматичне надсилання буфера обміну з ПК на телефон працює, щойно телефон підключено.
-- Фонова синхронізація буфера обміну з телефона на ПК на Android 10+ використовує сповіщення, швидку плитку NectarLink або режим Elevated.</translation>
+- Фонова синхронізація буфера обміну з телефона на ПК на Android 10+ використовує сповіщення, швидку плитку Mintaka або режим Elevated.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="559"/>
@@ -7183,7 +7183,7 @@ What it needs
 Streams your PC&apos;s screen to your phone so you can view your desktop from across the room and use your phone as a trackpad or laser pointer.
 
 Where to find it
-- Started from the NectarLink app on your phone.
+- Started from the Mintaka app on your phone.
 - Settings › Devices › Share PC screen to phone.
 
 What it needs
@@ -7192,7 +7192,7 @@ What it needs
 Транслює екран ПК на телефон, щоб бачити робочий стіл з іншого кінця кімнати й використовувати телефон як тачпад чи лазерну указку.
 
 Де знайти
-- Запускається із застосунку NectarLink на телефоні.
+- Запускається із застосунку Mintaka на телефоні.
 - Налаштування › Пристрої › Показувати екран ПК на телефоні.
 
 Що потрібно
@@ -7201,7 +7201,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="562"/>
         <source>What it does
-Streams your phone camera into the NectarLink Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone&apos;s rear or front camera at up to 4K.
+Streams your phone camera into the Mintaka Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone&apos;s rear or front camera at up to 4K.
 
 Where to find it
 - Home › Phone as webcam.
@@ -7211,7 +7211,7 @@ What it needs
 - Camera permission on your phone.
 - For other apps to see it: Virtual camera add-on in Settings › Camera &amp; Audio.</source>
         <translation>Що робить
-Транслює камеру телефона у віртуальну камеру NectarLink у Windows, щоб Zoom, Teams, Meet, Discord і OBS могли використовувати задню чи фронтальну камеру телефона з роздільністю до 4K.
+Транслює камеру телефона у віртуальну камеру Mintaka у Windows, щоб Zoom, Teams, Meet, Discord і OBS могли використовувати задню чи фронтальну камеру телефона з роздільністю до 4K.
 
 Де знайти
 - Головна › Телефон як вебкамера.
@@ -9642,8 +9642,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/IslandWindow.qml" line="1103"/>
-        <source>Click to view in NectarLink</source>
-        <translation>Клацніть, щоб переглянути в NectarLink</translation>
+        <source>Click to view in Mintaka</source>
+        <translation>Клацніть, щоб переглянути в Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/IslandWindow.qml" line="1110"/>
@@ -9705,8 +9705,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="585"/>
-        <source>Open the chronological activity feed in NectarLink</source>
-        <translation>Відкрити хронологію дій у NectarLink</translation>
+        <source>Open the chronological activity feed in Mintaka</source>
+        <translation>Відкрити хронологію дій у Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="586"/>
@@ -9938,8 +9938,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="631"/>
-        <source>This isn&apos;t a key mapping NectarLink can read.</source>
-        <translation>NectarLink не може прочитати це призначення клавіш.</translation>
+        <source>This isn&apos;t a key mapping Mintaka can read.</source>
+        <translation>Mintaka не може прочитати це призначення клавіш.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="632"/>
@@ -10124,8 +10124,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="645"/>
-        <source>Update NectarLink on %1.</source>
-        <translation>Оновіть NectarLink на %1.</translation>
+        <source>Update Mintaka on %1.</source>
+        <translation>Оновіть Mintaka на %1.</translation>
     </message>
 </context>
 <context>
@@ -10202,51 +10202,51 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="60"/>
-        <source>On your phone, open NectarLink › Settings › Power and permissions and tap Allow under Assist.</source>
-        <translation>На телефоні відкрийте NectarLink › Налаштування › Потужність і дозволи й натисніть «Дозволити» під «Assist».</translation>
+        <source>On your phone, open Mintaka › Settings › Power and permissions and tap Allow under Assist.</source>
+        <translation>На телефоні відкрийте Mintaka › Налаштування › Потужність і дозволи й натисніть «Дозволити» під «Assist».</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="62"/>
-        <source>Needs Elevated: set it up in NectarLink › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.</source>
-        <translation>Потрібен Elevated: налаштуйте його в NectarLink › Налаштування › Потужність і дозволи › Elevated або під&apos;єднайте телефон через USB з дозволеним налагодженням через USB.</translation>
+        <source>Needs Elevated: set it up in Mintaka › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.</source>
+        <translation>Потрібен Elevated: налаштуйте його в Mintaka › Налаштування › Потужність і дозволи › Elevated або під&apos;єднайте телефон через USB з дозволеним налагодженням через USB.</translation>
     </message>
     <message>
-        <source>On your phone, open NectarLink › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
-        <translation type="vanished">На телефоні відкрийте NectarLink › Налаштування › Дозволи › Керування з ПК і ввімкніть службу спеціальних можливостей.</translation>
+        <source>On your phone, open Mintaka › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
+        <translation type="vanished">На телефоні відкрийте Mintaka › Налаштування › Дозволи › Керування з ПК і ввімкніть службу спеціальних можливостей.</translation>
     </message>
     <message>
-        <source>Needs Elevated: set it up in NectarLink › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
-        <translation type="vanished">Потрібен Elevated: налаштуйте його в NectarLink › Налаштування › Дозволи › Керування з ПК або під&apos;єднайте телефон через USB з дозволеним налагодженням через USB.</translation>
+        <source>Needs Elevated: set it up in Mintaka › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
+        <translation type="vanished">Потрібен Elevated: налаштуйте його в Mintaka › Налаштування › Дозволи › Керування з ПК або під&apos;єднайте телефон через USB з дозволеним налагодженням через USB.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="64"/>
-        <source>On your phone, set NectarLink as the default SMS/Caller ID app when prompted.</source>
-        <translation>Коли телефон запитає, зробіть NectarLink типовим застосунком для SMS / визначення номера.</translation>
+        <source>On your phone, set Mintaka as the default SMS/Caller ID app when prompted.</source>
+        <translation>Коли телефон запитає, зробіть Mintaka типовим застосунком для SMS / визначення номера.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="67"/>
-        <source>On your phone, open NectarLink and allow Notification access.</source>
-        <translation>На телефоні відкрийте NectarLink і дозвольте доступ до сповіщень.</translation>
+        <source>On your phone, open Mintaka and allow Notification access.</source>
+        <translation>На телефоні відкрийте Mintaka і дозвольте доступ до сповіщень.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="69"/>
-        <source>On your phone, open NectarLink and allow Do Not Disturb access.</source>
-        <translation>На телефоні відкрийте NectarLink і дозвольте доступ до «Не турбувати».</translation>
+        <source>On your phone, open Mintaka and allow Do Not Disturb access.</source>
+        <translation>На телефоні відкрийте Mintaka і дозвольте доступ до «Не турбувати».</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="71"/>
-        <source>On your phone, open NectarLink and allow Modify system settings.</source>
-        <translation>На телефоні відкрийте NectarLink і дозвольте змінювати системні налаштування.</translation>
+        <source>On your phone, open Mintaka and allow Modify system settings.</source>
+        <translation>На телефоні відкрийте Mintaka і дозвольте змінювати системні налаштування.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="72"/>
-        <source>Open NectarLink on your phone and grant this permission in Settings.</source>
-        <translation>Відкрийте NectarLink на телефоні й надайте цей дозвіл у налаштуваннях.</translation>
+        <source>Open Mintaka on your phone and grant this permission in Settings.</source>
+        <translation>Відкрийте Mintaka на телефоні й надайте цей дозвіл у налаштуваннях.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="74"/>
-        <source>Open Settings › Camera to set up the NectarLink virtual camera add-on.</source>
-        <translation>Відкрийте Налаштування › Камера, щоб налаштувати доповнення віртуальної камери NectarLink.</translation>
+        <source>Open Settings › Camera to set up the Mintaka virtual camera add-on.</source>
+        <translation>Відкрийте Налаштування › Камера, щоб налаштувати доповнення віртуальної камери Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="76"/>
@@ -10264,8 +10264,8 @@ What it needs
         <translation>Телефон ще не дозволив це для цього ПК. У Налаштування › Дозволи можна попросити.</translation>
     </message>
     <message>
-        <source>Open Settings › Camera &amp; Audio to set up the NectarLink virtual camera add-on.</source>
-        <translation type="vanished">Відкрийте Налаштування › Камера й звук, щоб налаштувати доповнення віртуальної камери NectarLink.</translation>
+        <source>Open Settings › Camera &amp; Audio to set up the Mintaka virtual camera add-on.</source>
+        <translation type="vanished">Відкрийте Налаштування › Камера й звук, щоб налаштувати доповнення віртуальної камери Mintaka.</translation>
     </message>
     <message>
         <source>Open Settings › Connection &amp; About and turn on Connect over mobile data.</source>
@@ -10559,8 +10559,8 @@ What it needs
     <name>MediaFlyoutWindow</name>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="18"/>
-        <source>NectarLink Now playing</source>
-        <translation>NectarLink Зараз грає</translation>
+        <source>Mintaka Now playing</source>
+        <translation>Mintaka Зараз грає</translation>
     </message>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="154"/>
@@ -10580,8 +10580,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="289"/>
-        <source>Open NectarLink</source>
-        <translation>Відкрити NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>Відкрити Mintaka</translation>
     </message>
 </context>
 <context>
@@ -10864,8 +10864,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="673"/>
-        <source>The phone doesn&apos;t send texts for this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>Телефон не надсилає SMS для цього ПК. Дозвольте це в застосунку NectarLink на телефоні.</translation>
+        <source>The phone doesn&apos;t send texts for this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>Телефон не надсилає SMS для цього ПК. Дозвольте це в застосунку Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="674"/>
@@ -10874,13 +10874,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="678"/>
-        <source>To reply to a group, update NectarLink on the phone.</source>
-        <translation>Щоб відповісти групі, оновіть NectarLink на телефоні.</translation>
+        <source>To reply to a group, update Mintaka on the phone.</source>
+        <translation>Щоб відповісти групі, оновіть Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="679"/>
-        <source>To text a group, update NectarLink on the phone.</source>
-        <translation>Щоб написати групі, оновіть NectarLink на телефоні.</translation>
+        <source>To text a group, update Mintaka on the phone.</source>
+        <translation>Щоб написати групі, оновіть Mintaka на телефоні.</translation>
     </message>
 </context>
 <context>
@@ -11411,13 +11411,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1491"/>
-        <source>Update NectarLink on the phone to text a group</source>
-        <translation>Оновіть NectarLink на телефоні, щоб писати групі</translation>
+        <source>Update Mintaka on the phone to text a group</source>
+        <translation>Оновіть Mintaka на телефоні, щоб писати групі</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1903"/>
-        <source>Update NectarLink on the phone to reply to a group</source>
-        <translation>Оновіть NectarLink на телефоні, щоб відповісти групі</translation>
+        <source>Update Mintaka on the phone to reply to a group</source>
+        <translation>Оновіть Mintaka на телефоні, щоб відповісти групі</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1907"/>
@@ -11557,13 +11557,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="700"/>
-        <source>Recording from %1, saved in Downloads/Nectarlink</source>
-        <translation>Запис з %1, збережено в Downloads/Nectarlink</translation>
+        <source>Recording from %1, saved in Downloads/Mintaka</source>
+        <translation>Запис з %1, збережено в Downloads/Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="701"/>
-        <source>Recording from %1, saved in Downloads\Nectarlink</source>
-        <translation>Запис з %1, збережено в Downloads\Nectarlink</translation>
+        <source>Recording from %1, saved in Downloads\Mintaka</source>
+        <translation>Запис з %1, збережено в Downloads\Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="703"/>
@@ -11572,13 +11572,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="704"/>
-        <source>Saved %1 to Downloads/Nectarlink.</source>
-        <translation>%1 збережено в Downloads/Nectarlink.</translation>
+        <source>Saved %1 to Downloads/Mintaka.</source>
+        <translation>%1 збережено в Downloads/Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="705"/>
-        <source>Saved %1 to Downloads\Nectarlink.</source>
-        <translation>%1 збережено в Downloads\Nectarlink.</translation>
+        <source>Saved %1 to Downloads\Mintaka.</source>
+        <translation>%1 збережено в Downloads\Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="707"/>
@@ -11587,13 +11587,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="708"/>
-        <source>Screenshot from %1, saved in Downloads/Nectarlink</source>
-        <translation>Знімок екрана з %1, збережено в Downloads/Nectarlink</translation>
+        <source>Screenshot from %1, saved in Downloads/Mintaka</source>
+        <translation>Знімок екрана з %1, збережено в Downloads/Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="709"/>
-        <source>Screenshot from %1, saved in Downloads\Nectarlink</source>
-        <translation>Знімок екрана з %1, збережено в Downloads\Nectarlink</translation>
+        <source>Screenshot from %1, saved in Downloads\Mintaka</source>
+        <translation>Знімок екрана з %1, збережено в Downloads\Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="710"/>
@@ -11607,8 +11607,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="712"/>
-        <source>Set up Wireless debugging in NectarLink on the phone to open its apps here.</source>
-        <translation>Налаштуйте бездротове налагодження в NectarLink на телефоні, щоб відкривати тут його застосунки.</translation>
+        <source>Set up Wireless debugging in Mintaka on the phone to open its apps here.</source>
+        <translation>Налаштуйте бездротове налагодження в Mintaka на телефоні, щоб відкривати тут його застосунки.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="713"/>
@@ -11617,8 +11617,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="715"/>
-        <source>The app didn&apos;t open on the phone. Try again, or open NectarLink on the phone to check Wireless debugging.</source>
-        <translation>Застосунок не відкрився на телефоні. Спробуйте ще раз або відкрийте NectarLink на телефоні й перевірте бездротове налагодження.</translation>
+        <source>The app didn&apos;t open on the phone. Try again, or open Mintaka on the phone to check Wireless debugging.</source>
+        <translation>Застосунок не відкрився на телефоні. Спробуйте ще раз або відкрийте Mintaka на телефоні й перевірте бездротове налагодження.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="717"/>
@@ -11657,8 +11657,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="724"/>
-        <source>This phone&apos;s app doesn&apos;t share its screen yet. Update NectarLink on the phone.</source>
-        <translation>Застосунок на цьому телефоні поки не ділиться екраном. Оновіть NectarLink на телефоні.</translation>
+        <source>This phone&apos;s app doesn&apos;t share its screen yet. Update Mintaka on the phone.</source>
+        <translation>Застосунок на цьому телефоні поки не ділиться екраном. Оновіть Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="725"/>
@@ -11717,8 +11717,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="695"/>
-        <source>On your phone, tap Allow / turn on Control from your PC in NectarLink</source>
-        <translation>На телефоні натисніть «Дозволити» або увімкніть «Керування з ПК» у NectarLink</translation>
+        <source>On your phone, tap Allow / turn on Control from your PC in Mintaka</source>
+        <translation>На телефоні натисніть «Дозволити» або увімкніть «Керування з ПК» у Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="697"/>
@@ -11785,8 +11785,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="732"/>
-        <source>The phone doesn&apos;t share that with this PC. Allow it in NectarLink on the phone.</source>
-        <translation>Телефон не надає цього доступу цьому ПК. Дозвольте його в NectarLink на телефоні.</translation>
+        <source>The phone doesn&apos;t share that with this PC. Allow it in Mintaka on the phone.</source>
+        <translation>Телефон не надає цього доступу цьому ПК. Дозвольте його в Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="733"/>
@@ -11863,8 +11863,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="563"/>
-        <source>Share a file with NectarLink from any app on the phone. It shows up here, ready to drag onto your PC.</source>
-        <translation>Поділіться файлом із NectarLink з будь-якого застосунку на телефоні. Він з&apos;явиться тут, і його можна буде перетягнути на ПК.</translation>
+        <source>Share a file with Mintaka from any app on the phone. It shows up here, ready to drag onto your PC.</source>
+        <translation>Поділіться файлом із Mintaka з будь-якого застосунку на телефоні. Він з&apos;явиться тут, і його можна буде перетягнути на ПК.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="564"/>
@@ -11878,13 +11878,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="565"/>
-        <source>Photos aren&apos;t shared with this PC. Turn them on for this phone in Settings, and allow them in NectarLink on the phone.</source>
-        <translation>Фото не надано цьому ПК. Увімкніть їх для цього телефона в налаштуваннях і дозвольте в NectarLink на телефоні.</translation>
+        <source>Photos aren&apos;t shared with this PC. Turn them on for this phone in Settings, and allow them in Mintaka on the phone.</source>
+        <translation>Фото не надано цьому ПК. Увімкніть їх для цього телефона в налаштуваннях і дозвольте в Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="566"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>Дозвольте цьому ПК переглядати файли в застосунку NectarLink на телефоні й спробуйте ще раз.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>Дозвольте цьому ПК переглядати файли в застосунку Mintaka на телефоні й спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="567"/>
@@ -11921,13 +11921,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="112"/>
-        <source>%1 · NectarLink</source>
-        <translation>%1 · NectarLink</translation>
+        <source>%1 · Mintaka</source>
+        <translation>%1 · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="112"/>
-        <source>Phone screen · NectarLink</source>
-        <translation>Екран телефона · NectarLink</translation>
+        <source>Phone screen · Mintaka</source>
+        <translation>Екран телефона · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="1302"/>
@@ -12197,13 +12197,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2067"/>
-        <source>%1 runs on HarmonyOS, which doesn&apos;t let NectarLink control its screen. You can still view it.</source>
-        <translation>%1 працює на HarmonyOS, яка не дозволяє NectarLink керувати екраном. Переглядати його все одно можна.</translation>
+        <source>%1 runs on HarmonyOS, which doesn&apos;t let Mintaka control its screen. You can still view it.</source>
+        <translation>%1 працює на HarmonyOS, яка не дозволяє Mintaka керувати екраном. Переглядати його все одно можна.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2068"/>
-        <source>This phone runs on HarmonyOS, which doesn&apos;t let NectarLink control its screen. You can still view it.</source>
-        <translation>Цей телефон працює на HarmonyOS, яка не дозволяє NectarLink керувати екраном. Переглядати його все одно можна.</translation>
+        <source>This phone runs on HarmonyOS, which doesn&apos;t let Mintaka control its screen. You can still view it.</source>
+        <translation>Цей телефон працює на HarmonyOS, яка не дозволяє Mintaka керувати екраном. Переглядати його все одно можна.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2070"/>
@@ -12212,8 +12212,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2071"/>
-        <source>To control the phone, turn on Control from your PC in NectarLink&apos;s settings on the phone.</source>
-        <translation>Щоб керувати телефоном, увімкніть «Керування з ПК» в налаштуваннях NectarLink на телефоні.</translation>
+        <source>To control the phone, turn on Control from your PC in Mintaka&apos;s settings on the phone.</source>
+        <translation>Щоб керувати телефоном, увімкніть «Керування з ПК» в налаштуваннях Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2083"/>
@@ -12756,8 +12756,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/NotificationsPage.qml" line="534"/>
-        <source>Turn on Notification access in NectarLink on your phone to see alerts here.</source>
-        <translation>Увімкніть Доступ до сповіщень у NectarLink на телефоні, щоб бачити сповіщення тут.</translation>
+        <source>Turn on Notification access in Mintaka on your phone to see alerts here.</source>
+        <translation>Увімкніть Доступ до сповіщень у Mintaka на телефоні, щоб бачити сповіщення тут.</translation>
     </message>
     <message>
         <location filename="../qml/pages/NotificationsPage.qml" line="536"/>
@@ -13100,8 +13100,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="118"/>
-        <source>Install NectarLink</source>
-        <translation>Встановіть NectarLink</translation>
+        <source>Install Mintaka</source>
+        <translation>Встановіть Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="118"/>
@@ -13133,8 +13133,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="200"/>
-        <source>Open NectarLink on your phone</source>
-        <translation>Відкрийте NectarLink на телефоні</translation>
+        <source>Open Mintaka on your phone</source>
+        <translation>Відкрийте Mintaka на телефоні</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="200"/>
@@ -13143,8 +13143,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="248"/>
-        <source>On your phone, open NectarLink and choose “Pair nearby”. It shows up here. To pair another PC, open this on that PC too.</source>
-        <translation>На телефоні відкрийте NectarLink і виберіть «Спарити поблизу». Він з&apos;явиться тут. Щоб спарити інший ПК, відкрийте це й на тому ПК.</translation>
+        <source>On your phone, open Mintaka and choose “Pair nearby”. It shows up here. To pair another PC, open this on that PC too.</source>
+        <translation>На телефоні відкрийте Mintaka і виберіть «Спарити поблизу». Він з&apos;явиться тут. Щоб спарити інший ПК, відкрийте це й на тому ПК.</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="278"/>
@@ -13267,8 +13267,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="53"/>
-        <source>Open NectarLink on %1 to allow it.</source>
-        <translation>Відкрийте NectarLink на %1, щоб дозволити.</translation>
+        <source>Open Mintaka on %1 to allow it.</source>
+        <translation>Відкрийте Mintaka на %1, щоб дозволити.</translation>
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="82"/>
@@ -13373,8 +13373,8 @@ What it needs
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="252"/>
         <location filename="../qml/components/PermissionsSection.qml" line="287"/>
-        <source>Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
-        <translation>Потрібно, щоб NectarLink був у типовій папці, Program Files. Перевстановіть його туди, щоб цим користуватися; налаштування й пари збережуться.</translation>
+        <source>Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
+        <translation>Потрібно, щоб Mintaka був у типовій папці, Program Files. Перевстановіть його туди, щоб цим користуватися; налаштування й пари збережуться.</translation>
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="297"/>
@@ -14129,13 +14129,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="137"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>Дозвольте цьому ПК переглядати файли в застосунку NectarLink на телефоні й спробуйте ще раз.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>Дозвольте цьому ПК переглядати файли в застосунку Mintaka на телефоні й спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="138"/>
-        <source>Grant access to files in the NectarLink app on the phone, then try again.</source>
-        <translation>Надайте доступ до файлів у застосунку NectarLink на телефоні й спробуйте ще раз.</translation>
+        <source>Grant access to files in the Mintaka app on the phone, then try again.</source>
+        <translation>Надайте доступ до файлів у застосунку Mintaka на телефоні й спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="139"/>
@@ -14192,8 +14192,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="794"/>
-        <source>Another build of NectarLink is on this phone</source>
-        <translation>На цьому телефоні інша збірка NectarLink</translation>
+        <source>Another build of Mintaka is on this phone</source>
+        <translation>На цьому телефоні інша збірка Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="795"/>
@@ -14232,8 +14232,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="802"/>
-        <source>NectarLink needs Android 8.0 or newer.</source>
-        <translation>NectarLink потребує Android 8.0 або новішого.</translation>
+        <source>Mintaka needs Android 8.0 or newer.</source>
+        <translation>Mintaka потребує Android 8.0 або новішого.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="803"/>
@@ -14277,8 +14277,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="811"/>
-        <source>There&apos;s nothing to install. Open NectarLink on the phone to pair it.</source>
-        <translation>Немає чого встановлювати. Відкрийте NectarLink на телефоні, щоб спарити його.</translation>
+        <source>There&apos;s nothing to install. Open Mintaka on the phone to pair it.</source>
+        <translation>Немає чого встановлювати. Відкрийте Mintaka на телефоні, щоб спарити його.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="812"/>
@@ -14290,13 +14290,13 @@ What it needs
     <name>PhoneInstallPane</name>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="149"/>
-        <source>Put NectarLink on a phone over USB</source>
-        <translation>Встановити NectarLink на телефон через USB</translation>
+        <source>Put Mintaka on a phone over USB</source>
+        <translation>Встановити Mintaka на телефон через USB</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="157"/>
-        <source>For phones that block installing from a browser, or when a cable is simply easier. NectarLink checks what&apos;s needed and walks you through the rest.</source>
-        <translation>Для телефонів, що блокують встановлення з браузера, або коли кабелем просто зручніше. NectarLink перевірить, що потрібно, і проведе вас через решту.</translation>
+        <source>For phones that block installing from a browser, or when a cable is simply easier. Mintaka checks what&apos;s needed and walks you through the rest.</source>
+        <translation>Для телефонів, що блокують встановлення з браузера, або коли кабелем просто зручніше. Mintaka перевірить, що потрібно, і проведе вас через решту.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="175"/>
@@ -14305,8 +14305,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="185"/>
-        <source>USB is turned off for this copy of NectarLink.</source>
-        <translation>USB вимкнено для цієї копії NectarLink.</translation>
+        <source>USB is turned off for this copy of Mintaka.</source>
+        <translation>USB вимкнено для цієї копії Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="186"/>
@@ -14320,18 +14320,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="197"/>
-        <source>Ready. NectarLink uses the copy it downloaded from Google.</source>
-        <translation>Готово. NectarLink використовує копію, завантажену з Google.</translation>
+        <source>Ready. Mintaka uses the copy it downloaded from Google.</source>
+        <translation>Готово. Mintaka використовує копію, завантажену з Google.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="198"/>
-        <source>Ready. NectarLink uses the ones already on this PC.</source>
-        <translation>Готово. NectarLink використовує ті, що вже є на цьому ПК.</translation>
+        <source>Ready. Mintaka uses the ones already on this PC.</source>
+        <translation>Готово. Mintaka використовує ті, що вже є на цьому ПК.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="209"/>
-        <source>This PC doesn&apos;t have them yet. NectarLink can get them from Google: about 8 MB, kept in NectarLink&apos;s own folder, and also used to connect phones over a cable.</source>
-        <translation>На цьому ПК їх ще немає. NectarLink може завантажити їх з Google: близько 8 МБ, зберігаються у власній папці NectarLink і також потрібні для підключення телефонів кабелем.</translation>
+        <source>This PC doesn&apos;t have them yet. Mintaka can get them from Google: about 8 MB, kept in Mintaka&apos;s own folder, and also used to connect phones over a cable.</source>
+        <translation>На цьому ПК їх ще немає. Mintaka може завантажити їх з Google: близько 8 МБ, зберігаються у власній папці Mintaka і також потрібні для підключення телефонів кабелем.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="217"/>
@@ -14436,18 +14436,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="337"/>
-        <source>Install NectarLink</source>
-        <translation>Встановіть NectarLink</translation>
+        <source>Install Mintaka</source>
+        <translation>Встановіть Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="347"/>
-        <source>NectarLink %1 comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
-        <translation>NectarLink %1 береться з його власних релізів на GitHub і перевіряється перед надсиланням на телефон.</translation>
+        <source>Mintaka %1 comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
+        <translation>Mintaka %1 береться з його власних релізів на GitHub і перевіряється перед надсиланням на телефон.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="348"/>
-        <source>NectarLink comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
-        <translation>NectarLink береться з його власних релізів на GitHub і перевіряється перед надсиланням на телефон.</translation>
+        <source>Mintaka comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
+        <translation>Mintaka береться з його власних релізів на GitHub і перевіряється перед надсиланням на телефон.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="625"/>
@@ -14461,18 +14461,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="630"/>
-        <source>NectarLink isn&apos;t on it yet</source>
-        <translation>NectarLink ще не встановлено</translation>
+        <source>Mintaka isn&apos;t on it yet</source>
+        <translation>Mintaka ще не встановлено</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="632"/>
-        <source>has NectarLink %1, %2 is newer</source>
-        <translation>має NectarLink %1, %2 новіша</translation>
+        <source>has Mintaka %1, %2 is newer</source>
+        <translation>має Mintaka %1, %2 новіша</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="634"/>
-        <source>has NectarLink %1</source>
-        <translation>має NectarLink %1</translation>
+        <source>has Mintaka %1</source>
+        <translation>має Mintaka %1</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="649"/>
@@ -14492,13 +14492,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="670"/>
-        <source>Downloading NectarLink… %1%</source>
-        <translation>Завантаження NectarLink… %1%</translation>
+        <source>Downloading Mintaka… %1%</source>
+        <translation>Завантаження Mintaka… %1%</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="671"/>
-        <source>Getting NectarLink…</source>
-        <translation>Отримуємо NectarLink…</translation>
+        <source>Getting Mintaka…</source>
+        <translation>Отримуємо Mintaka…</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="673"/>
@@ -14517,8 +14517,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="718"/>
-        <source>NectarLink %1 is installed and opening on the phone. Finish its setup there, then pair it with this PC from Home.</source>
-        <translation>NectarLink %1 встановлено, він відкривається на телефоні. Завершіть там налаштування, а потім спарте його з цим ПК на головній.</translation>
+        <source>Mintaka %1 is installed and opening on the phone. Finish its setup there, then pair it with this PC from Home.</source>
+        <translation>Mintaka %1 встановлено, він відкривається на телефоні. Завершіть там налаштування, а потім спарте його з цим ПК на головній.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="731"/>
@@ -14537,8 +14537,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="780"/>
-        <source>Remove the NectarLink on %1 with everything it keeps, including the PCs it&apos;s paired with? This can&apos;t be undone.</source>
-        <translation>Видалити NectarLink на %1 з усіма даними, зокрема спареними ПК? Це не можна скасувати.</translation>
+        <source>Remove the Mintaka on %1 with everything it keeps, including the PCs it&apos;s paired with? This can&apos;t be undone.</source>
+        <translation>Видалити Mintaka на %1 з усіма даними, зокрема спареними ПК? Це не можна скасувати.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="786"/>
@@ -14565,8 +14565,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="815"/>
-        <source>Update NectarLink on %1 to use its microphone.</source>
-        <translation>Оновіть NectarLink на %1, щоб використовувати його мікрофон.</translation>
+        <source>Update Mintaka on %1 to use its microphone.</source>
+        <translation>Оновіть Mintaka на %1, щоб використовувати його мікрофон.</translation>
     </message>
 </context>
 <context>
@@ -14593,8 +14593,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="820"/>
-        <source>The phone doesn&apos;t share that with this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>Телефон не відкриває до цього доступ для цього ПК. Дозвольте його в застосунку NectarLink на телефоні.</translation>
+        <source>The phone doesn&apos;t share that with this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>Телефон не відкриває до цього доступ для цього ПК. Дозвольте його в застосунку Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="821"/>
@@ -14732,13 +14732,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="428"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>Дозвольте цьому ПК переглядати файли в застосунку NectarLink на телефоні й спробуйте ще раз.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>Дозвольте цьому ПК переглядати файли в застосунку Mintaka на телефоні й спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="429"/>
-        <source>Grant access to files in the NectarLink app on %1.</source>
-        <translation>Надайте доступ до файлів у застосунку NectarLink на пристрої %1.</translation>
+        <source>Grant access to files in the Mintaka app on %1.</source>
+        <translation>Надайте доступ до файлів у застосунку Mintaka на пристрої %1.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="430"/>
@@ -14775,8 +14775,8 @@ What it needs
     <name>PhonePictureRow</name>
     <message>
         <location filename="../qml/components/PhonePictureRow.qml" line="44"/>
-        <source>Needs NectarLink 0.1.7 on the phone.</source>
-        <translation>Потрібен NectarLink 0.1.7 на телефоні.</translation>
+        <source>Needs Mintaka 0.1.7 on the phone.</source>
+        <translation>Потрібен Mintaka 0.1.7 на телефоні.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePictureRow.qml" line="45"/>
@@ -14903,9 +14903,9 @@ What it needs
     <name>PhoneSound</name>
     <message>
         <location filename="rust_strings.h" line="822"/>
-        <source>%1 couldn&apos;t ask to share its sound. Restart Elevated on the phone if it&apos;s running, or check that NectarLink can show notifications there.</source>
-        <oldsource>%1 couldn&apos;t ask to share its sound. Check that NectarLink can show notifications on the phone.</oldsource>
-        <translation>%1 не зміг запитати дозвіл на показ звуку. Перезапустіть Elevated на телефоні, якщо він працює, або перевірте, чи NectarLink може показувати там сповіщення.</translation>
+        <source>%1 couldn&apos;t ask to share its sound. Restart Elevated on the phone if it&apos;s running, or check that Mintaka can show notifications there.</source>
+        <oldsource>%1 couldn&apos;t ask to share its sound. Check that Mintaka can show notifications on the phone.</oldsource>
+        <translation>%1 не зміг запитати дозвіл на показ звуку. Перезапустіть Elevated на телефоні, якщо він працює, або перевірте, чи Mintaka може показувати там сповіщення.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="823"/>
@@ -14934,8 +14934,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="828"/>
-        <source>Update NectarLink on %1 to play its sound here.</source>
-        <translation>Оновіть NectarLink на %1, щоб відтворювати його звук тут.</translation>
+        <source>Update Mintaka on %1 to play its sound here.</source>
+        <translation>Оновіть Mintaka на %1, щоб відтворювати його звук тут.</translation>
     </message>
 </context>
 <context>
@@ -14997,8 +14997,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="840"/>
-        <source>Update NectarLink on %1 to back up its photos.</source>
-        <translation>Оновіть NectarLink на %1, щоб робити резервні копії його фото.</translation>
+        <source>Update Mintaka on %1 to back up its photos.</source>
+        <translation>Оновіть Mintaka на %1, щоб робити резервні копії його фото.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="841"/>
@@ -15101,8 +15101,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="874"/>
-        <source>Update NectarLink on the phone to move originals. You can still save a copy.</source>
-        <translation>Оновіть NectarLink на телефоні, щоб переміщувати оригінали. Ви й далі можете зберегти копію.</translation>
+        <source>Update Mintaka on the phone to move originals. You can still save a copy.</source>
+        <translation>Оновіть Mintaka на телефоні, щоб переміщувати оригінали. Ви й далі можете зберегти копію.</translation>
     </message>
     <message>
         <source>Saved %1 to %2.</source>
@@ -15169,12 +15169,12 @@ What it needs
         <translation>Не вдалося скопіювати фото. Воно в %1.</translation>
     </message>
     <message>
-        <source>%1 of %2 couldn&apos;t be moved to %3. They&apos;re in Downloads\Nectarlink.</source>
-        <translation type="vanished">Не вдалося перемістити %1 з %2 до %3. Вони в Downloads\Nectarlink.</translation>
+        <source>%1 of %2 couldn&apos;t be moved to %3. They&apos;re in Downloads\Mintaka.</source>
+        <translation type="vanished">Не вдалося перемістити %1 з %2 до %3. Вони в Downloads\Mintaka.</translation>
     </message>
     <message>
-        <source>The photo couldn&apos;t be copied. It&apos;s in Downloads\Nectarlink.</source>
-        <translation type="vanished">Не вдалося скопіювати фото. Воно в Downloads\Nectarlink.</translation>
+        <source>The photo couldn&apos;t be copied. It&apos;s in Downloads\Mintaka.</source>
+        <translation type="vanished">Не вдалося скопіювати фото. Воно в Downloads\Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="846"/>
@@ -15795,8 +15795,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="880"/>
-        <source>Update NectarLink on %1 to play on it.</source>
-        <translation>Оновіть NectarLink на %1, щоб відтворювати на ньому.</translation>
+        <source>Update Mintaka on %1 to play on it.</source>
+        <translation>Оновіть Mintaka на %1, щоб відтворювати на ньому.</translation>
     </message>
 </context>
 <context>
@@ -15904,8 +15904,8 @@ What it needs
     <message>
         <location filename="../qml/components/QuitRow.qml" line="31"/>
         <location filename="../qml/components/QuitRow.qml" line="59"/>
-        <source>Quit NectarLink</source>
-        <translation>Вийти з NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>Вийти з Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/QuitRow.qml" line="32"/>
@@ -15917,8 +15917,8 @@ What it needs
     <name>QuitSheet</name>
     <message>
         <location filename="../qml/components/QuitSheet.qml" line="23"/>
-        <source>Quit NectarLink?</source>
-        <translation>Вийти з NectarLink?</translation>
+        <source>Quit Mintaka?</source>
+        <translation>Вийти з Mintaka?</translation>
     </message>
     <message>
         <location filename="../qml/components/QuitSheet.qml" line="48"/>
@@ -16384,8 +16384,8 @@ What it needs
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="104"/>
         <location filename="../qml/components/ReportSheet.qml" line="120"/>
-        <source>What part of NectarLink?</source>
-        <translation>Яка частина NectarLink?</translation>
+        <source>What part of Mintaka?</source>
+        <translation>Яка частина Mintaka?</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="124"/>
@@ -16416,8 +16416,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="216"/>
-        <source>This is everything in the report. It will be public on GitHub. It has no names, messages, files, numbers or addresses from NectarLink, only what you wrote above.</source>
-        <translation>Це все, що є у звіті. Він буде публічним на GitHub. У ньому немає імен, повідомлень, файлів, номерів чи адрес з NectarLink, лише те, що ви написали вище.</translation>
+        <source>This is everything in the report. It will be public on GitHub. It has no names, messages, files, numbers or addresses from Mintaka, only what you wrote above.</source>
+        <translation>Це все, що є у звіті. Він буде публічним на GitHub. У ньому немає імен, повідомлень, файлів, номерів чи адрес з Mintaka, лише те, що ви написали вище.</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="224"/>
@@ -16476,8 +16476,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="315"/>
-        <source>NectarLink couldn&apos;t reach the report service. It will send the report later by itself.</source>
-        <translation>NectarLink не зміг зв&apos;язатися зі службою звітів. Він сам надішле звіт пізніше.</translation>
+        <source>Mintaka couldn&apos;t reach the report service. It will send the report later by itself.</source>
+        <translation>Mintaka не зміг зв&apos;язатися зі службою звітів. Він сам надішле звіт пізніше.</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="316"/>
@@ -16562,13 +16562,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="924"/>
-        <source>Send to %1 with NectarLink</source>
-        <translation>Надіслати на %1 через NectarLink</translation>
+        <source>Send to %1 with Mintaka</source>
+        <translation>Надіслати на %1 через Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="925"/>
-        <source>Send with NectarLink</source>
-        <translation>Надіслати через NectarLink</translation>
+        <source>Send with Mintaka</source>
+        <translation>Надіслати через Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="926"/>
@@ -16612,8 +16612,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="920"/>
-        <source>Files are turned off for this device. Turn them on in NectarLink.</source>
-        <translation>Файли для цього пристрою вимкнено. Увімкніть їх у NectarLink.</translation>
+        <source>Files are turned off for this device. Turn them on in Mintaka.</source>
+        <translation>Файли для цього пристрою вимкнено. Увімкніть їх у Mintaka.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="923"/>
@@ -16642,8 +16642,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="922"/>
-        <source>Pair your phone in NectarLink to share with it.</source>
-        <translation>Спарте телефон у NectarLink, щоб ділитися з ним.</translation>
+        <source>Pair your phone in Mintaka to share with it.</source>
+        <translation>Спарте телефон у Mintaka, щоб ділитися з ним.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="928"/>
@@ -16811,8 +16811,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/SettingsLogic.qml" line="136"/>
-        <source>Needs a newer NectarLink on %1</source>
-        <translation>Потрібна новіша версія NectarLink на %1</translation>
+        <source>Needs a newer Mintaka on %1</source>
+        <translation>Потрібна новіша версія Mintaka на %1</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsLogic.qml" line="138"/>
@@ -16941,8 +16941,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="5622"/>
-        <source>Keep NectarLink windows, mirrored screens, and popups out of screen shares and screenshots.</source>
-        <translation>Вікна NectarLink, віддзеркалені екрани та спливні вікна не потрапляють у показ екрана й на знімки екрана.</translation>
+        <source>Keep Mintaka windows, mirrored screens, and popups out of screen shares and screenshots.</source>
+        <translation>Вікна Mintaka, віддзеркалені екрани та спливні вікна не потрапляють у показ екрана й на знімки екрана.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="5968"/>
@@ -17416,13 +17416,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4602"/>
-        <source>NectarLink follows the system unless you pick one.</source>
-        <translation>NectarLink використовує мову системи, якщо ви не виберете іншу.</translation>
+        <source>Mintaka follows the system unless you pick one.</source>
+        <translation>Mintaka використовує мову системи, якщо ви не виберете іншу.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4601"/>
-        <source>NectarLink follows Windows unless you pick one.</source>
-        <translation>NectarLink використовує мову Windows, якщо ви не виберете іншу.</translation>
+        <source>Mintaka follows Windows unless you pick one.</source>
+        <translation>Mintaka використовує мову Windows, якщо ви не виберете іншу.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4080"/>
@@ -17666,8 +17666,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6516"/>
-        <source>Support NectarLink</source>
-        <translation>Підтримати NectarLink</translation>
+        <source>Support Mintaka</source>
+        <translation>Підтримати Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="124"/>
@@ -17699,8 +17699,8 @@ What it needs
         <translation>Розмір інтерфейсу</translation>
     </message>
     <message>
-        <source>Makes text and everything else bigger. Applies when you restart NectarLink.</source>
-        <translation type="vanished">Збільшує текст і все інше. Застосовується після перезапуску NectarLink.</translation>
+        <source>Makes text and everything else bigger. Applies when you restart Mintaka.</source>
+        <translation type="vanished">Збільшує текст і все інше. Застосовується після перезапуску Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2898"/>
@@ -18331,8 +18331,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1814"/>
-        <source>Pause pop-ups on Home stays on until you resume them, even when NectarLink or the PC restarts.</source>
-        <translation>«Призупинити спливні вікна» на головній діє, доки ви їх не відновите, навіть після перезапуску NectarLink чи ПК.</translation>
+        <source>Pause pop-ups on Home stays on until you resume them, even when Mintaka or the PC restarts.</source>
+        <translation>«Призупинити спливні вікна» на головній діє, доки ви їх не відновите, навіть після перезапуску Mintaka чи ПК.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1825"/>
@@ -18952,8 +18952,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="175"/>
-        <source>Use it as this PC&apos;s camera, as NectarLink Webcam.</source>
-        <translation>Використовуйте його як камеру цього ПК, як NectarLink Webcam.</translation>
+        <source>Use it as this PC&apos;s camera, as Mintaka Webcam.</source>
+        <translation>Використовуйте його як камеру цього ПК, як Mintaka Webcam.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="179"/>
@@ -19611,8 +19611,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3104"/>
-        <source>Needs NectarLink signed with an Apple Developer ID, which this preview isn&apos;t yet. macOS only adds a camera from a signed app.</source>
-        <translation>Потрібен NectarLink, підписаний Apple Developer ID, а ця попередня версія ще не підписана. macOS додає камеру лише з підписаної програми.</translation>
+        <source>Needs Mintaka signed with an Apple Developer ID, which this preview isn&apos;t yet. macOS only adds a camera from a signed app.</source>
+        <translation>Потрібен Mintaka, підписаний Apple Developer ID, а ця попередня версія ще не підписана. macOS додає камеру лише з підписаної програми.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3106"/>
@@ -19765,8 +19765,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4028"/>
-        <source>Makes everything bigger, text included. Applies when you restart NectarLink.</source>
-        <translation>Збільшує все, зокрема текст. Застосовується після перезапуску NectarLink.</translation>
+        <source>Makes everything bigger, text included. Applies when you restart Mintaka.</source>
+        <translation>Збільшує все, зокрема текст. Застосовується після перезапуску Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4046"/>
@@ -20259,16 +20259,16 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6046"/>
-        <source>Applies when NectarLink restarts.</source>
-        <translation>Застосовується після перезапуску NectarLink.</translation>
+        <source>Applies when Mintaka restarts.</source>
+        <translation>Застосовується після перезапуску Mintaka.</translation>
     </message>
     <message>
         <source>Connect, pair, install the app and start Elevated over a USB cable. Your phone asks once to allow USB debugging.</source>
         <translation type="vanished">Підключайте, спарюйте, встановлюйте застосунок і запускайте Elevated через USB-кабель. Телефон один раз попросить дозволити налагодження через USB.</translation>
     </message>
     <message>
-        <source>Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual.</source>
-        <translation type="vanished">Вимкнено: NectarLink ніколи не просить телефон на кабелі про налагодження через USB. Wi-Fi працює як завжди.</translation>
+        <source>Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual.</source>
+        <translation type="vanished">Вимкнено: Mintaka ніколи не просить телефон на кабелі про налагодження через USB. Wi-Fi працює як завжди.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6122"/>
@@ -20429,8 +20429,8 @@ What it needs
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6264"/>
         <location filename="../qml/pages/SettingsPage.qml" line="6452"/>
-        <source>NectarLink %1</source>
-        <translation>NectarLink %1</translation>
+        <source>Mintaka %1</source>
+        <translation>Mintaka %1</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6453"/>
@@ -20471,8 +20471,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6348"/>
-        <source>It&apos;s the same for everyone who uses NectarLink on this PC.</source>
-        <translation>Однаково для всіх, хто користується NectarLink на цьому ПК.</translation>
+        <source>It&apos;s the same for everyone who uses Mintaka on this PC.</source>
+        <translation>Однаково для всіх, хто користується Mintaka на цьому ПК.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6365"/>
@@ -20541,8 +20541,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6490"/>
-        <source>Follow me. I post what&apos;s coming to NectarLink and other things I make.</source>
-        <translation>Стежте за мною. Я пишу про те, що готується в NectarLink, і про інші свої проєкти.</translation>
+        <source>Follow me. I post what&apos;s coming to Mintaka and other things I make.</source>
+        <translation>Стежте за мною. Я пишу про те, що готується в Mintaka, і про інші свої проєкти.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6503"/>
@@ -20556,8 +20556,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6517"/>
-        <source>NectarLink is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!</source>
-        <translation>NectarLink безкоштовний і з відкритим кодом. Якщо він хоч трохи полегшує вам життя, ви можете допомогти йому розвиватися. Дякуємо!</translation>
+        <source>Mintaka is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!</source>
+        <translation>Mintaka безкоштовний і з відкритим кодом. Якщо він хоч трохи полегшує вам життя, ви можете допомогти йому розвиватися. Дякуємо!</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6522"/>
@@ -20601,8 +20601,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6829"/>
-        <source>The phone asks once to let this PC in. NectarLink there also needs All files access, or this folder under Selected folders only.</source>
-        <translation>Телефон один раз попросить впустити цей ПК. NectarLink там також потребує доступу до всіх файлів або цієї папки в «Лише вибрані папки».</translation>
+        <source>The phone asks once to let this PC in. Mintaka there also needs All files access, or this folder under Selected folders only.</source>
+        <translation>Телефон один раз попросить впустити цей ПК. Mintaka там також потребує доступу до всіх файлів або цієї папки в «Лише вибрані папки».</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6832"/>
@@ -20714,8 +20714,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7101"/>
-        <source>Wi-Fi networks this PC has joined before. Your system keeps their passwords; NectarLink never sees them.</source>
-        <translation>Мережі Wi-Fi, до яких цей ПК уже підключався. Їхні паролі зберігає система; NectarLink їх ніколи не бачить.</translation>
+        <source>Wi-Fi networks this PC has joined before. Your system keeps their passwords; Mintaka never sees them.</source>
+        <translation>Мережі Wi-Fi, до яких цей ПК уже підключався. Їхні паролі зберігає система; Mintaka їх ніколи не бачить.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7102"/>
@@ -20724,8 +20724,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7104"/>
-        <source>Wi-Fi networks this PC has joined before. Windows keeps their passwords; NectarLink never sees them.</source>
-        <translation>Мережі Wi-Fi, до яких цей ПК уже підключався. Їхні паролі зберігає Windows; NectarLink їх ніколи не бачить.</translation>
+        <source>Wi-Fi networks this PC has joined before. Windows keeps their passwords; Mintaka never sees them.</source>
+        <translation>Мережі Wi-Fi, до яких цей ПК уже підключався. Їхні паролі зберігає Windows; Mintaka їх ніколи не бачить.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7105"/>
@@ -20838,8 +20838,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6049"/>
-        <source>Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.</source>
-        <translation>Вимкнено: NectarLink ніколи не просить телефон на кабелі про налагодження через USB. Wi-Fi працює як завжди, а Elevated і далі запускається через бездротове налагодження на телефоні.</translation>
+        <source>Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.</source>
+        <translation>Вимкнено: Mintaka ніколи не просить телефон на кабелі про налагодження через USB. Wi-Fi працює як завжди, а Elevated і далі запускається через бездротове налагодження на телефоні.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6071"/>
@@ -21087,8 +21087,8 @@ What it needs
         <translation type="vanished">Правий клік і далі відкриває меню, де також є «Зараз грає».</translation>
     </message>
     <message>
-        <source>Open NectarLink</source>
-        <translation type="vanished">Відкрити NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation type="vanished">Відкрити Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4737"/>
@@ -21269,13 +21269,13 @@ What it needs
     <message>
         <location filename="../qml/components/UnlockExtra.qml" line="70"/>
         <location filename="../qml/pages/SettingsPage.qml" line="3102"/>
-        <source>Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
-        <translation>Потрібно, щоб NectarLink був у типовій папці, Program Files. Перевстановіть його туди, щоб цим користуватися; налаштування й пари збережуться.</translation>
+        <source>Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
+        <translation>Потрібно, щоб Mintaka був у типовій папці, Program Files. Перевстановіть його туди, щоб цим користуватися; налаштування й пари збережуться.</translation>
     </message>
     <message>
         <location filename="../qml/components/UnlockExtra.qml" line="151"/>
-        <source>Windows only loads this from NectarLink in Program Files. Reinstall it in its default folder, then turn this off and on.</source>
-        <translation>Windows завантажує це лише з NectarLink у Program Files. Перевстановіть його в типову папку, потім вимкніть і ввімкніть це.</translation>
+        <source>Windows only loads this from Mintaka in Program Files. Reinstall it in its default folder, then turn this off and on.</source>
+        <translation>Windows завантажує це лише з Mintaka у Program Files. Перевстановіть його в типову папку, потім вимкніть і ввімкніть це.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3508"/>
@@ -21285,8 +21285,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3510"/>
-        <source>Pressing Play in NectarLink pauses whatever else is playing on this PC and your phones.</source>
-        <translation>Натискання «Відтворити» в NectarLink призупиняє все інше, що грає на цьому ПК і ваших телефонах.</translation>
+        <source>Pressing Play in Mintaka pauses whatever else is playing on this PC and your phones.</source>
+        <translation>Натискання «Відтворити» в Mintaka призупиняє все інше, що грає на цьому ПК і ваших телефонах.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3522"/>
@@ -21368,8 +21368,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="308"/>
-        <source>Quit NectarLink</source>
-        <translation>Вийти з NectarLink</translation>
+        <source>Quit Mintaka</source>
+        <translation>Вийти з Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="309"/>
@@ -21424,8 +21424,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1794"/>
-        <source>Change this in NectarLink on %1</source>
-        <translation>Змінити можна в NectarLink на %1</translation>
+        <source>Change this in Mintaka on %1</source>
+        <translation>Змінити можна в Mintaka на %1</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1795"/>
@@ -21478,8 +21478,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="941"/>
-        <source>Couldn&apos;t uninstall NectarLink: %1</source>
-        <translation>Не вдалося видалити NectarLink: %1</translation>
+        <source>Couldn&apos;t uninstall Mintaka: %1</source>
+        <translation>Не вдалося видалити Mintaka: %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="946"/>
@@ -21508,8 +21508,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="952"/>
-        <source>The uninstaller is missing. Reinstall NectarLink, then uninstall it.</source>
-        <translation>Деінсталятора немає. Перевстановіть NectarLink, а потім видаліть його.</translation>
+        <source>The uninstaller is missing. Reinstall Mintaka, then uninstall it.</source>
+        <translation>Деінсталятора немає. Перевстановіть Mintaka, а потім видаліть його.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="953"/>
@@ -21543,8 +21543,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="938"/>
-        <source>Closing NectarLink</source>
-        <translation>Закриття NectarLink</translation>
+        <source>Closing Mintaka</source>
+        <translation>Закриття Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="939"/>
@@ -21591,18 +21591,18 @@ What it needs
     <name>SetupWindow</name>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="57"/>
-        <source>Uninstall NectarLink</source>
-        <translation>Видалити NectarLink</translation>
+        <source>Uninstall Mintaka</source>
+        <translation>Видалити Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="57"/>
-        <source>NectarLink Setup</source>
-        <translation>Встановлення NectarLink</translation>
+        <source>Mintaka Setup</source>
+        <translation>Встановлення Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="73"/>
-        <source>Install NectarLink in</source>
-        <translation>Встановити NectarLink у</translation>
+        <source>Install Mintaka in</source>
+        <translation>Встановити Mintaka у</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="126"/>
@@ -21614,13 +21614,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="194"/>
-        <source>NectarLink</source>
-        <translation>NectarLink</translation>
+        <source>Mintaka</source>
+        <translation>Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="223"/>
-        <source>Couldn&apos;t uninstall NectarLink</source>
-        <translation>Не вдалося видалити NectarLink</translation>
+        <source>Couldn&apos;t uninstall Mintaka</source>
+        <translation>Не вдалося видалити Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="223"/>
@@ -21629,28 +21629,28 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="225"/>
-        <source>Uninstalling NectarLink</source>
-        <translation>Видалення NectarLink</translation>
+        <source>Uninstalling Mintaka</source>
+        <translation>Видалення Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="226"/>
-        <source>Updating NectarLink</source>
-        <translation>Оновлення NectarLink</translation>
+        <source>Updating Mintaka</source>
+        <translation>Оновлення Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="227"/>
-        <source>Installing NectarLink</source>
-        <translation>Встановлення NectarLink</translation>
+        <source>Installing Mintaka</source>
+        <translation>Встановлення Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="228"/>
-        <source>Uninstall NectarLink?</source>
-        <translation>Видалити NectarLink?</translation>
+        <source>Uninstall Mintaka?</source>
+        <translation>Видалити Mintaka?</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="243"/>
-        <source>Sorry to see you go. This uninstalls NectarLink and deletes its settings and pairings on this PC. Files you received stay in %1.</source>
-        <translation>Шкода, що ви йдете. Це видалить NectarLink, його налаштування й спарювання на цьому ПК. Отримані файли лишаться в %1.</translation>
+        <source>Sorry to see you go. This uninstalls Mintaka and deletes its settings and pairings on this PC. Files you received stay in %1.</source>
+        <translation>Шкода, що ви йдете. Це видалить Mintaka, його налаштування й спарювання на цьому ПК. Отримані файли лишаться в %1.</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="245"/>
@@ -21699,8 +21699,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="305"/>
-        <source>Keep NectarLink</source>
-        <translation>Залишити NectarLink</translation>
+        <source>Keep Mintaka</source>
+        <translation>Залишити Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="363"/>
@@ -21730,13 +21730,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="476"/>
-        <source>NectarLink is uninstalled</source>
-        <translation>NectarLink видалено</translation>
+        <source>Mintaka is uninstalled</source>
+        <translation>Mintaka видалено</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="476"/>
-        <source>NectarLink is ready</source>
-        <translation>NectarLink готовий</translation>
+        <source>Mintaka is ready</source>
+        <translation>Mintaka готовий</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="488"/>
@@ -21760,13 +21760,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="538"/>
-        <source>Open NectarLink</source>
-        <translation>Відкрити NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>Відкрити Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="598"/>
-        <source>NectarLink goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:</source>
-        <translation>NectarLink встановлюється в Program Files або вибрану вами папку для всіх користувачів цього ПК. Інсталятор також:</translation>
+        <source>Mintaka goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:</source>
+        <translation>Mintaka встановлюється в Program Files або вибрану вами папку для всіх користувачів цього ПК. Інсталятор також:</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="600"/>
@@ -21816,8 +21816,8 @@ What it needs
     <name>ShelfWindow</name>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="20"/>
-        <source>NectarLink Shelf</source>
-        <translation>NectarLink Shelf</translation>
+        <source>Mintaka Shelf</source>
+        <translation>Mintaka Shelf</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="385"/>
@@ -22168,8 +22168,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/StarPrompt.qml" line="317"/>
-        <source>Enjoying NectarLink?</source>
-        <translation>Подобається NectarLink?</translation>
+        <source>Enjoying Mintaka?</source>
+        <translation>Подобається Mintaka?</translation>
     </message>
     <message>
         <location filename="../qml/components/StarPrompt.qml" line="327"/>
@@ -22196,13 +22196,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="964"/>
-        <source>On the phone, allow All files access for NectarLink.</source>
-        <translation>На телефоні дозвольте NectarLink доступ до всіх файлів.</translation>
+        <source>On the phone, allow All files access for Mintaka.</source>
+        <translation>На телефоні дозвольте Mintaka доступ до всіх файлів.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="965"/>
-        <source>On the phone, turn on Browse this phone&apos;s storage in File Explorer in NectarLink.</source>
-        <translation>На телефоні в NectarLink увімкніть «Переглядати сховище цього телефона у Провіднику».</translation>
+        <source>On the phone, turn on Browse this phone&apos;s storage in File Explorer in Mintaka.</source>
+        <translation>На телефоні в Mintaka увімкніть «Переглядати сховище цього телефона у Провіднику».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="966"/>
@@ -22239,8 +22239,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="972"/>
-        <source>Call history was left out: the phone doesn&apos;t let NectarLink read it, or Calls is off for it.</source>
-        <translation>Журнал дзвінків пропущено: телефон не дає NectarLink його читати, або для нього вимкнено Дзвінки.</translation>
+        <source>Call history was left out: the phone doesn&apos;t let Mintaka read it, or Calls is off for it.</source>
+        <translation>Журнал дзвінків пропущено: телефон не дає Mintaka його читати, або для нього вимкнено Дзвінки.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="973"/>
@@ -22289,8 +22289,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="982"/>
-        <source>Texts were left out: the phone doesn&apos;t let NectarLink read them, or Messages is off for it.</source>
-        <translation>SMS пропущено: телефон не дає NectarLink їх читати, або для нього вимкнено Повідомлення.</translation>
+        <source>Texts were left out: the phone doesn&apos;t let Mintaka read them, or Messages is off for it.</source>
+        <translation>SMS пропущено: телефон не дає Mintaka їх читати, або для нього вимкнено Повідомлення.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="983"/>
@@ -22804,8 +22804,8 @@ What it needs
     <name>Transfers</name>
     <message>
         <location filename="rust_strings.h" line="1021"/>
-        <source>Accept in NectarLink to save to %1</source>
-        <translation>Прийміть у NectarLink, щоб зберегти в %1</translation>
+        <source>Accept in Mintaka to save to %1</source>
+        <translation>Прийміть у Mintaka, щоб зберегти в %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1023"/>
@@ -22858,16 +22858,16 @@ What it needs
         <translation>Папка для отриманих файлів недоступна, тож вони зберігаються в %1. Перевірте Налаштування › Файли й синхронізація.</translation>
     </message>
     <message>
-        <source>Accept in NectarLink to save to Downloads\Nectarlink</source>
-        <translation type="vanished">Прийміть у NectarLink, щоб зберегти в Downloads\Nectarlink</translation>
+        <source>Accept in Mintaka to save to Downloads\Mintaka</source>
+        <translation type="vanished">Прийміть у Mintaka, щоб зберегти в Downloads\Mintaka</translation>
     </message>
     <message>
-        <source>From %1, opened from Downloads\Nectarlink</source>
-        <translation type="vanished">Від %1, відкрито з Downloads\Nectarlink</translation>
+        <source>From %1, opened from Downloads\Mintaka</source>
+        <translation type="vanished">Від %1, відкрито з Downloads\Mintaka</translation>
     </message>
     <message>
-        <source>From %1, saved in Downloads\Nectarlink</source>
-        <translation type="vanished">Від %1, збережено в Downloads\Nectarlink</translation>
+        <source>From %1, saved in Downloads\Mintaka</source>
+        <translation type="vanished">Від %1, збережено в Downloads\Mintaka</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1017"/>
@@ -22907,8 +22907,8 @@ What it needs
     <name>TrayClickRows</name>
     <message>
         <location filename="../qml/components/TrayClickRows.qml" line="32"/>
-        <source>Open NectarLink</source>
-        <translation>Відкрити NectarLink</translation>
+        <source>Open Mintaka</source>
+        <translation>Відкрити Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/TrayClickRows.qml" line="33"/>
@@ -23089,28 +23089,28 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1036"/>
-        <source>NectarLink %1 is available</source>
-        <translation>Доступний NectarLink %1</translation>
+        <source>Mintaka %1 is available</source>
+        <translation>Доступний Mintaka %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1037"/>
-        <source>NectarLink %1 is available.</source>
-        <translation>Доступний NectarLink %1.</translation>
+        <source>Mintaka %1 is available.</source>
+        <translation>Доступний Mintaka %1.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1038"/>
-        <source>NectarLink is still on the version you had. Try again from Settings.</source>
-        <translation>NectarLink досі на попередній версії. Спробуйте ще раз з налаштувань.</translation>
+        <source>Mintaka is still on the version you had. Try again from Settings.</source>
+        <translation>Mintaka досі на попередній версії. Спробуйте ще раз з налаштувань.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1039"/>
-        <source>NectarLink is up to date.</source>
-        <translation>NectarLink оновлено до останньої версії.</translation>
+        <source>Mintaka is up to date.</source>
+        <translation>Mintaka оновлено до останньої версії.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1040"/>
-        <source>NectarLink is updated to %1</source>
-        <translation>NectarLink оновлено до %1</translation>
+        <source>Mintaka is updated to %1</source>
+        <translation>Mintaka оновлено до %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1041"/>
@@ -23149,8 +23149,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1048"/>
-        <source>The update is installed. Restart NectarLink to use it.</source>
-        <translation>Оновлення встановлено. Перезапустіть NectarLink, щоб ним користуватися.</translation>
+        <source>The update is installed. Restart Mintaka to use it.</source>
+        <translation>Оновлення встановлено. Перезапустіть Mintaka, щоб ним користуватися.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1051"/>
@@ -23359,8 +23359,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1562"/>
-        <source>Keep NectarLink ready in the system tray when you sign in.</source>
-        <translation>Тримати NectarLink напоготові в системному треї після входу в систему.</translation>
+        <source>Keep Mintaka ready in the system tray when you sign in.</source>
+        <translation>Тримати Mintaka напоготові в системному треї після входу в систему.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1630"/>
@@ -23404,8 +23404,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="97"/>
-        <source>Welcome to NectarLink</source>
-        <translation>Вітаємо в NectarLink</translation>
+        <source>Welcome to Mintaka</source>
+        <translation>Вітаємо в Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="98"/>
@@ -23414,8 +23414,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="99"/>
-        <source>Install NectarLink on your phone</source>
-        <translation>Встановіть NectarLink на телефон</translation>
+        <source>Install Mintaka on your phone</source>
+        <translation>Встановіть Mintaka на телефон</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="100"/>
@@ -23454,8 +23454,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="110"/>
-        <source>Scan the QR code from the NectarLink Android app, or pick your phone from nearby devices.</source>
-        <translation>Відскануйте QR-код у застосунку NectarLink на Android або виберіть телефон серед пристроїв поблизу.</translation>
+        <source>Scan the QR code from the Mintaka Android app, or pick your phone from nearby devices.</source>
+        <translation>Відскануйте QR-код у застосунку Mintaka на Android або виберіть телефон серед пристроїв поблизу.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="111"/>
@@ -23614,8 +23614,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1478"/>
-        <source>macOS asks the first time NectarLink shows one. Change it any time in System Settings › Notifications.</source>
-        <translation>macOS запитає, коли NectarLink уперше покаже сповіщення. Змінити це можна будь-коли в Системні параметри › Сповіщення.</translation>
+        <source>macOS asks the first time Mintaka shows one. Change it any time in System Settings › Notifications.</source>
+        <translation>macOS запитає, коли Mintaka уперше покаже сповіщення. Змінити це можна будь-коли в Системні параметри › Сповіщення.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1481"/>
@@ -23634,8 +23634,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1485"/>
-        <source>Notifications are off for NectarLink in Windows Settings.</source>
-        <translation>Сповіщення для NectarLink вимкнено в налаштуваннях Windows.</translation>
+        <source>Notifications are off for Mintaka in Windows Settings.</source>
+        <translation>Сповіщення для Mintaka вимкнено в налаштуваннях Windows.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1500"/>
@@ -23649,8 +23649,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1561"/>
-        <source>Keep NectarLink ready in the menu bar when you log in.</source>
-        <translation>Тримати NectarLink напоготові в рядку меню після входу в систему.</translation>
+        <source>Keep Mintaka ready in the menu bar when you log in.</source>
+        <translation>Тримати Mintaka напоготові в рядку меню після входу в систему.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1629"/>
@@ -23679,8 +23679,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1672"/>
-        <source>Open the NectarLink Android app whenever you are ready to scan the QR code.</source>
-        <translation>Відкрийте застосунок NectarLink на Android, коли будете готові відсканувати QR-код.</translation>
+        <source>Open the Mintaka Android app whenever you are ready to scan the QR code.</source>
+        <translation>Відкрийте застосунок Mintaka на Android, коли будете готові відсканувати QR-код.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1677"/>
@@ -23689,8 +23689,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1682"/>
-        <source>Browse every feature in NectarLink, see what permissions it needs, and jump straight to it.</source>
-        <translation>Перегляньте всі функції NectarLink, які дозволи їм потрібні, і переходьте просто до них.</translation>
+        <source>Browse every feature in Mintaka, see what permissions it needs, and jump straight to it.</source>
+        <translation>Перегляньте всі функції Mintaka, які дозволи їм потрібні, і переходьте просто до них.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1758"/>
@@ -23939,8 +23939,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/WebShareSheet.qml" line="281"/>
-        <source>Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn&apos;t let NectarLink in.</source>
-        <translation>Інші пристрої можуть не відкрити посилання: Windows вважає цю мережу загальнодоступною, або брандмауер не пропускає NectarLink.</translation>
+        <source>Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn&apos;t let Mintaka in.</source>
+        <translation>Інші пристрої можуть не відкрити посилання: Windows вважає цю мережу загальнодоступною, або брандмауер не пропускає Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/components/WebShareSheet.qml" line="290"/>
@@ -24007,8 +24007,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1067"/>
-        <source>Allow NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions, then try again.</source>
-        <translation>Дозвольте NectarLink Webcam у розділі Системні параметри › Загальні › Елементи входу та розширення › Розширення камери і спробуйте ще раз.</translation>
+        <source>Allow Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions, then try again.</source>
+        <translation>Дозвольте Mintaka Webcam у розділі Системні параметри › Загальні › Елементи входу та розширення › Розширення камери і спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1068"/>
@@ -24044,8 +24044,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1074"/>
-        <source>Move NectarLink.app to the Applications folder, then try again.</source>
-        <translation>Перемістіть NectarLink.app у папку «Програми» і спробуйте ще раз.</translation>
+        <source>Move Mintaka.app to the Applications folder, then try again.</source>
+        <translation>Перемістіть Mintaka.app у папку «Програми» і спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1075"/>
@@ -24124,8 +24124,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1090"/>
-        <source>The camera extension isn&apos;t inside this copy of NectarLink.app.</source>
-        <translation>У цій копії NectarLink.app немає розширення камери.</translation>
+        <source>The camera extension isn&apos;t inside this copy of Mintaka.app.</source>
+        <translation>У цій копії Mintaka.app немає розширення камери.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1091"/>
@@ -24144,8 +24144,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1094"/>
-        <source>The camera extension wasn&apos;t approved in time. Click Set up again, then turn on NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
-        <translation>Розширення камери не схвалено вчасно. Натисніть «Налаштувати» ще раз, а потім увімкніть NectarLink Webcam у розділі Системні параметри › Загальні › Елементи входу та розширення › Розширення камери.</translation>
+        <source>The camera extension wasn&apos;t approved in time. Click Set up again, then turn on Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
+        <translation>Розширення камери не схвалено вчасно. Натисніть «Налаштувати» ще раз, а потім увімкніть Mintaka Webcam у розділі Системні параметри › Загальні › Елементи входу та розширення › Розширення камери.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1095"/>
@@ -24179,18 +24179,18 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1101"/>
-        <source>This copy of NectarLink doesn&apos;t include the camera extension. Install NectarLink from its DMG into the Applications folder.</source>
-        <translation>Ця копія NectarLink не містить розширення камери. Встановіть NectarLink з його DMG у папку «Програми».</translation>
+        <source>This copy of Mintaka doesn&apos;t include the camera extension. Install Mintaka from its DMG into the Applications folder.</source>
+        <translation>Ця копія Mintaka не містить розширення камери. Встановіть Mintaka з його DMG у папку «Програми».</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1102"/>
-        <source>This phone can&apos;t share its screen. Update NectarLink on the phone.</source>
-        <translation>Цей телефон не може показувати свій екран. Оновіть NectarLink на телефоні.</translation>
+        <source>This phone can&apos;t share its screen. Update Mintaka on the phone.</source>
+        <translation>Цей телефон не може показувати свій екран. Оновіть Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1103"/>
-        <source>This phone&apos;s app doesn&apos;t support Webcam yet. Update NectarLink on the phone.</source>
-        <translation>Застосунок на цьому телефоні ще не підтримує вебкамеру. Оновіть NectarLink на телефоні.</translation>
+        <source>This phone&apos;s app doesn&apos;t support Webcam yet. Update Mintaka on the phone.</source>
+        <translation>Застосунок на цьому телефоні ще не підтримує вебкамеру. Оновіть Mintaka на телефоні.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1104"/>
@@ -24209,8 +24209,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1107"/>
-        <source>Waiting for your approval: turn on NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
-        <translation>Очікування вашого схвалення: увімкніть NectarLink Webcam у розділі Системні параметри › Загальні › Елементи входу та розширення › Розширення камери.</translation>
+        <source>Waiting for your approval: turn on Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
+        <translation>Очікування вашого схвалення: увімкніть Mintaka Webcam у розділі Системні параметри › Загальні › Елементи входу та розширення › Розширення камери.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1108"/>
@@ -24224,8 +24224,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1110"/>
-        <source>macOS didn&apos;t let this copy of NectarLink install the camera extension: its signature or provisioning profile doesn&apos;t allow system extensions.</source>
-        <translation>macOS не дозволила цій копії NectarLink встановити розширення камери: її підпис або профіль забезпечення не дозволяє системні розширення.</translation>
+        <source>macOS didn&apos;t let this copy of Mintaka install the camera extension: its signature or provisioning profile doesn&apos;t allow system extensions.</source>
+        <translation>macOS не дозволила цій копії Mintaka встановити розширення камери: її підпис або профіль забезпечення не дозволяє системні розширення.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1111"/>
@@ -24247,13 +24247,13 @@ What it needs
     <name>WelcomePage</name>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="36"/>
-        <source>Welcome to NectarLink</source>
-        <translation>Вітаємо в NectarLink</translation>
+        <source>Welcome to Mintaka</source>
+        <translation>Вітаємо в Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="46"/>
-        <source>NectarLink couldn&apos;t start.</source>
-        <translation>Не вдалося запустити NectarLink.</translation>
+        <source>Mintaka couldn&apos;t start.</source>
+        <translation>Не вдалося запустити Mintaka.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="47"/>
@@ -24319,8 +24319,8 @@ What it needs
     <name>YourReportsSheet</name>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="27"/>
-        <source>NectarLink</source>
-        <translation>NectarLink</translation>
+        <source>Mintaka</source>
+        <translation>Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="28"/>
@@ -24344,8 +24344,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="77"/>
-        <source>Reports sent from NectarLink stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.</source>
-        <translation>Звіти, надіслані з NectarLink, лишаються тут 30 днів разом із відповідями. Відповідати можна звідси без облікового запису GitHub. Відповіді публічні на GitHub, як і звіт.</translation>
+        <source>Reports sent from Mintaka stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.</source>
+        <translation>Звіти, надіслані з Mintaka, лишаються тут 30 днів разом із відповідями. Відповідати можна звідси без облікового запису GitHub. Відповіді публічні на GitHub, як і звіт.</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="84"/>
@@ -24389,8 +24389,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="203"/>
-        <source>This report was sent before replies from NectarLink, so answer it on GitHub.</source>
-        <translation>Цей звіт надіслано до появи відповідей із NectarLink, тож відповідайте на GitHub.</translation>
+        <source>This report was sent before replies from Mintaka, so answer it on GitHub.</source>
+        <translation>Цей звіт надіслано до появи відповідей із Mintaka, тож відповідайте на GitHub.</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="228"/>

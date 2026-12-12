@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Packs the release CLI for this machine's architecture, with what running it
 # as a headless node needs (#731):
-#   dist/Nectarlink-<version>-linux-<x86_64|aarch64>-cli.tar.xz
+#   dist/Mintaka-<version>-linux-<x86_64|aarch64>-cli.tar.xz
 set -euo pipefail
 
 version="${1:?Usage: build-cli-tarball.sh VERSION}"
@@ -12,7 +12,7 @@ case "$arch" in
     x86_64|aarch64) ;;
     *) echo "No Linux CLI archive for $arch." >&2; exit 1 ;;
 esac
-archive="dist/Nectarlink-${version}-linux-${arch}-cli.tar.xz"
+archive="dist/Mintaka-${version}-linux-${arch}-cli.tar.xz"
 here="desktop/packaging/linux"
 
 if [[ ! -x "$binary" ]]; then

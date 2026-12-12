@@ -99,7 +99,7 @@ internal fun BankingPauseAccess(hideElevated: Boolean = false) {
             }
         }
     }
-    // Permissions can change in Settings while NectarLink is in the background.
+    // Permissions can change in Settings while Mintaka is in the background.
     LifecycleResumeEffect(Unit) {
         elevatedSetUp = Elevated.isSetUp()
         canChange = BankingPause.canChangeSettings(context)
@@ -211,7 +211,7 @@ internal fun BankingPauseAccess(hideElevated: Boolean = false) {
                     hasAppsNow = picked.isNotEmpty(),
                     hideElevated = hideElevated,
                 )
-                // Elevated can let NectarLink see the app in front right away.
+                // Elevated can let Mintaka see the app in front right away.
                 if (picked.isNotEmpty() && !BankingPause.hasUsageAccess(context)) {
                     Elevated.grantUsageAccess()
                     refreshUsageAccess()
@@ -399,7 +399,7 @@ private fun Note(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }
 
-/** Apps with a launcher icon, by name, NectarLink left out. */
+/** Apps with a launcher icon, by name, Mintaka left out. */
 private fun launchableApps(context: Context): List<Choosable> {
     val manager = context.packageManager
     val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

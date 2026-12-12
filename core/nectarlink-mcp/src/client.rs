@@ -34,16 +34,16 @@ pub enum ClientError {
 impl std::fmt::Display for ClientError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ClientError::AppNotRunning => write!(f, "NectarLink isn't running on this PC."),
-            ClientError::AccessOff => write!(f, "AI agent access is turned off in NectarLink."),
+            ClientError::AppNotRunning => write!(f, "Mintaka isn't running on this PC."),
+            ClientError::AccessOff => write!(f, "AI agent access is turned off in Mintaka."),
             ClientError::NotListening(e) => {
-                write!(f, "NectarLink is running, but agent access couldn't start: {e}")
+                write!(f, "Mintaka is running, but agent access couldn't start: {e}")
             }
             ClientError::UnknownAgent(a) => write!(
                 f,
-                "There's no agent named {a:?} in NectarLink. Add it in NectarLink: Settings > AI agents."
+                "There's no agent named {a:?} in Mintaka. Add it in Mintaka: Settings > AI agents."
             ),
-            ClientError::Io(e) => write!(f, "Couldn't reach NectarLink: {e}"),
+            ClientError::Io(e) => write!(f, "Couldn't reach Mintaka: {e}"),
         }
     }
 }
@@ -54,14 +54,14 @@ impl ClientError {
     /// The same shape the gateway answers with, so agents see one kind of error.
     pub fn to_json(&self) -> Value {
         let (code, user_action) = match self {
-            ClientError::AppNotRunning => ("APP_NOT_RUNNING", Some("Open NectarLink on this PC.")),
+            ClientError::AppNotRunning => ("APP_NOT_RUNNING", Some("Open Mintaka on this PC.")),
             ClientError::AccessOff => {
-                ("AGENT_ACCESS_OFF", Some("Turn it on in NectarLink: Settings > AI agents."))
+                ("AGENT_ACCESS_OFF", Some("Turn it on in Mintaka: Settings > AI agents."))
             }
             ClientError::NotListening(_) => (
                 "APP_NOT_READY",
                 Some(
-                    "Turn AI agent access off and on again in NectarLink (Settings > AI agents), or restart NectarLink.",
+                    "Turn AI agent access off and on again in Mintaka (Settings > AI agents), or restart Mintaka.",
                 ),
             ),
             ClientError::UnknownAgent(_) => ("UNAUTHENTICATED", None),
@@ -80,7 +80,7 @@ impl ClientError {
 pub fn app_dir() -> Option<PathBuf> {
     std::env::var_os("NECTARLINK_APP_DIR")
         .map(PathBuf::from)
-        .or_else(|| dirs::data_local_dir().map(|d| d.join("Nectarlink")))
+        .or_else(|| dirs::data_local_dir().map(|d| d.join("Mintaka")))
 }
 
 /// The gateway's port from `server.json`, which the running app keeps up to
@@ -169,7 +169,7 @@ impl AppClient {
             let mut stream = TcpStream::connect(("127.0.0.1", self.port)).await?;
             let body = body.map(|b| b.to_string()).unwrap_or_default();
             let head = format!(
-                "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer {}\r\nX-Nectarlink-Channel: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer {}\r\nX-Mintaka-Channel: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                 self.port,
                 self.token,
                 self.channel,

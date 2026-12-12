@@ -4,7 +4,7 @@ import QtQuick.Dialogs
 import app.nectarlink
 
 // Share by QR code (#1229): a phone or computer on the same network, with
-// no NectarLink on it, scans the code and opens a page this PC serves. It
+// no Mintaka on it, scans the code and opens a page this PC serves. It
 // can download the files picked here and send files back. Nothing leaves
 // the local network. Sharing runs while this sheet is open; Stop sharing
 // (or closing the sheet once the link has ended) ends it.
@@ -264,7 +264,7 @@ Sheet {
                   : qsTr("Anyone on this network with the link can use it until it ends, so share it on networks you trust.")
         }
         // Windows: a Public network, or a firewall that doesn't let
-        // NectarLink in, keeps other devices from opening the link.
+        // Mintaka in, keeps other devices from opening the link.
         Item {
             objectName: "webShareKeptOut"
             width: parent.width
@@ -279,7 +279,7 @@ Sheet {
                 role: "bodySmall"
                 color: Theme.error
                 wrapMode: Text.Wrap
-                text: qsTr("Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn't let NectarLink in.")
+                text: qsTr("Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn't let Mintaka in.")
             }
             Button {
                 id: doctorButton

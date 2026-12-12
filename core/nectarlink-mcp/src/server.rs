@@ -189,14 +189,14 @@ fn dispatch_tools() -> Vec<Tool> {
     vec![
         make(
             "actions_search",
-            "Lists what you may do on the user's phone and PC through NectarLink. Start here.",
+            "Lists what you may do on the user's phone and PC through Mintaka. Start here.",
             search,
             true,
         ),
         make("action_describe", "Shows one action's arguments.", describe, true),
         make(
             "action_run",
-            "Runs an action through NectarLink. Sensitive ones wait for the user to approve them.",
+            "Runs an action through Mintaka. Sensitive ones wait for the user to approve them.",
             run,
             false,
         ),
@@ -261,7 +261,7 @@ impl ServerHandler for Server {
         _context: RequestContext<RoleServer>,
     ) -> Result<ReadResourceResponse, ErrorData> {
         let Some((action, args)) = resources::resolve(&request.uri) else {
-            return Err(ErrorData::resource_not_found("No such NectarLink resource.", None));
+            return Err(ErrorData::resource_not_found("No such Mintaka resource.", None));
         };
         let reply = match (self.connect)() {
             Ok(c) => c.call(action, args).await.unwrap_or_else(|e| e),
@@ -355,7 +355,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_app_is_found_again_for_each_call() {
-        // An agent started before NectarLink, or before agent access was on,
+        // An agent started before Mintaka, or before agent access was on,
         // kept saying so; and one started before the app moved to another
         // port kept calling the old one (#1277).
         let dir = tempfile::tempdir().unwrap();

@@ -403,7 +403,7 @@ pub(super) async fn call(stream: Box<dyn Stream>, command: Forward) -> Result<i3
             }
             Reply::PairLink { link } => {
                 crate::print_qr(&link);
-                println!("\nScan this code in the NectarLink app, or run on another machine:");
+                println!("\nScan this code in the Mintaka app, or run on another machine:");
                 println!("  nectarlink join \"{link}\"\n");
                 println!("Waiting for a device (pairing mode ends in 5 minutes)…");
             }
@@ -450,7 +450,7 @@ fn print_status(status: &Status, shown: Shown) {
         return;
     }
     if shown == Shown::All {
-        println!("NectarLink daemon {} ({})", status.name, status.version);
+        println!("Mintaka daemon {} ({})", status.name, status.version);
         println!("Device ID:      {}", status.id);
         println!("Data folder:    {}", status.data_dir.display());
         println!("Received files: {}", status.folder.display());

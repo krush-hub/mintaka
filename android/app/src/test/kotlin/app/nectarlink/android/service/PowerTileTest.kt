@@ -9,7 +9,7 @@ import org.junit.Test
 
 class PowerTileTest {
     @Test
-    fun `a tap on a running NectarLink quits it, and a tap after Quit starts it again`() {
+    fun `a tap on a running Mintaka quits it, and a tap after Quit starts it again`() {
         assertEquals(PowerTile.Tap.QUIT, PowerTile.tap(quit = false))
         assertEquals(PowerTile.Tap.START, PowerTile.tap(quit = true))
     }

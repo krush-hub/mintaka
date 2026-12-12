@@ -90,7 +90,7 @@ object PhoneBatteryAlerts {
      * The rule, kept apart for tests:
      * - The upper alert comes once when a phone on a charger gets to [unplugAt], or is
      *   plugged in when it's there already, but not on the very first report (a phone
-     *   that was charging past its limit before NectarLink started isn't news). It
+     *   that was charging past its limit before Mintaka started isn't news). It
      *   clears when unplugged, or after dropping [UPPER_DROP] under the limit on the
      *   charger. A snoozed one reminds once at [Watch.remindAt] if it's still there.
      * - The lower alert comes once when a phone off the charger gets down to [plugInAt],

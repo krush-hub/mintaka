@@ -74,12 +74,12 @@ for f in /usr/bin/nectarlink /usr/lib/systemd/user/nectarlink-node.service /usr/
     test -f "${WORK}/deb-content${f}"
     grep -qx "${f}" "${WORK}/rpm-content"
 done
-tar -tzf "${DIST}/Nectarlink-9.9.9-linux-$(uname -m).tar.gz" > "${WORK}/tar-content"
-grep -q '^Nectarlink-9.9.9-linux-[^/]*/nectarlink_pt_BR.qm$' "${WORK}/tar-content"
-grep -q '^Nectarlink-9.9.9-linux-[^/]*/THIRD-PARTY-NOTICES.txt$' "${WORK}/tar-content"
-grep -q '^Nectarlink-9.9.9-linux-[^/]*/LICENSE$' "${WORK}/tar-content"
+tar -tzf "${DIST}/Mintaka-9.9.9-linux-$(uname -m).tar.gz" > "${WORK}/tar-content"
+grep -q '^Mintaka-9.9.9-linux-[^/]*/nectarlink_pt_BR.qm$' "${WORK}/tar-content"
+grep -q '^Mintaka-9.9.9-linux-[^/]*/THIRD-PARTY-NOTICES.txt$' "${WORK}/tar-content"
+grep -q '^Mintaka-9.9.9-linux-[^/]*/LICENSE$' "${WORK}/tar-content"
 for plugin in "${PLUGIN_FILES[@]}"; do
-    grep -qxF "Nectarlink-9.9.9-linux-$(uname -m)/plugins/${plugin}" "${WORK}/tar-content"
+    grep -qxF "Mintaka-9.9.9-linux-$(uname -m)/plugins/${plugin}" "${WORK}/tar-content"
 done
 if grep -q '/nectarlink_xx.qm$' "${WORK}/tar-content"; then
     echo "error: stale catalogue was included in the tarball" >&2
@@ -105,7 +105,7 @@ DIST_ARM="${WORK}/dist-arm64"
 mkdir -p "${DIST_ARM}/bin"
 cp "${DIST}/nectarlink_9.9.9_$(dpkg --print-architecture).deb" "${DIST_ARM}/nectarlink_9.9.9_arm64.deb"
 ARCH=aarch64 OUT_DIR="${DIST_ARM}" "${SCRIPT_DIR}/build-tarball.sh" >/dev/null
-test -f "${DIST_ARM}/Nectarlink-9.9.9-linux-aarch64.tar.gz"
+test -f "${DIST_ARM}/Mintaka-9.9.9-linux-aarch64.tar.gz"
 cp "${SCRIPT_DIR}/install.sh" "${DIST_ARM}/install.sh"
 (cd "${DIST_ARM}" && sha256sum ./*.deb ./*.tar.gz | sed 's| \./| |' > SHA256SUMS.txt)
 cat > "${DIST_ARM}/bin/uname" <<'STANDIN'
@@ -187,7 +187,7 @@ check arm64-home-folder docker.io/library/ubuntu:24.04 '
     su user -c "PATH=/dist/bin:\$PATH NECTARLINK_ASSETS_DIR=/dist sh /dist/install.sh" > /tmp/install.log 2>&1 \
         || { cat /tmp/install.log; exit 1; }
     cat /tmp/install.log
-    grep -F "Downloading Nectarlink-9.9.9-linux-aarch64.tar.gz" /tmp/install.log
+    grep -F "Downloading Mintaka-9.9.9-linux-aarch64.tar.gz" /tmp/install.log
     su user -c "~/.local/bin/nectarlink-desktop --version" >/dev/null' "${DIST_ARM}"
 # The container's shell expands these.
 # shellcheck disable=SC2016
@@ -198,7 +198,7 @@ check arm64-32-bit-system docker.io/library/ubuntu:24.04 '
         exit 1
     fi
     cat /tmp/install.log
-    grep -F "this is a 32-bit system, and NectarLink needs a 64-bit one." /tmp/install.log
+    grep -F "this is a 32-bit system, and Mintaka needs a 64-bit one." /tmp/install.log
     ! command -v nectarlink-desktop' "${DIST_ARM}"
 # The container's shell expands these.
 # shellcheck disable=SC2016

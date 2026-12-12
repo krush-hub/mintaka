@@ -1667,7 +1667,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     }
 
     /**
-     * The phone stopped letting NectarLink reach the call's sound while the call went on
+     * The phone stopped letting Mintaka reach the call's sound while the call went on
      * (#1183): the sound is back on this phone, and [pcId] is told why, so it says so.
      */
     fun callAudioLost(pcId: String) {
@@ -2332,7 +2332,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         }
     }
 
-    /** NectarLink was opened: look for PCs again, even after giving up or while backing off. */
+    /** Mintaka was opened: look for PCs again, even after giving up or while backing off. */
     fun retryReconnecting() {
         onDialing {
             if (reconnect.gaveUp) {
@@ -2722,7 +2722,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
     /**
      * Automatically sends non-sensitive text copied in the background while Elevated mode is running.
-     * Skips clips NectarLink itself wrote from a PC (`PhoneClipboard.isRecentEcho`).
+     * Skips clips Mintaka itself wrote from a PC (`PhoneClipboard.isRecentEcho`).
      */
     /** Tells [pcId] how loud to play this phone's sound (#577): the volume keys. */
     fun mirrorVolume(pcId: String, level: Int) {
@@ -3516,7 +3516,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             it.pairingJoin(link)
         } catch (e: NectarlinkException) {
             val failure = when (e) {
-                is NectarlinkException.InvalidPairingLink -> PairingFailure.Other("not a NectarLink code")
+                is NectarlinkException.InvalidPairingLink -> PairingFailure.Other("not a Mintaka code")
                 is NectarlinkException.Denied -> PairingFailure.Rejected
                 else -> PairingFailure.Unreachable
             }
@@ -4106,7 +4106,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     fun sendPcMirrorInput(id: String, input: app.nectarlink.core.MirrorInputEvent) {
         enqueueRemoteOp { node ->
             runCatching { node.sendPcMirrorInput(id, input) }
-                .onFailure { android.util.Log.w("Nectarlink", "screen input not sent", it) }
+                .onFailure { android.util.Log.w("Mintaka", "screen input not sent", it) }
         }
     }
 
@@ -4127,7 +4127,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             .onFailure {
                 if (!penFailureLogged) {
                     penFailureLogged = true
-                    android.util.Log.w("Nectarlink", "pen input not sent", it)
+                    android.util.Log.w("Mintaka", "pen input not sent", it)
                 }
             }
     }
@@ -4201,7 +4201,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     } else {
                         current.outputDevices + app.nectarlink.core.AudioOutputDevice(
                             id = PHONE_SPEAKER_OUTPUT,
-                            name = "Phone speaker (NectarLink)",
+                            name = "Phone speaker (Mintaka)",
                             isDefault = false,
                         )
                     }
@@ -4357,7 +4357,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
      * Blocks; call off the main thread.
      */
     fun readWatchFile(pcId: String, offset: Long, length: Long): ByteArray {
-        val running = node ?: throw java.io.IOException("NectarLink isn't running")
+        val running = node ?: throw java.io.IOException("Mintaka isn't running")
         return running.watchFileRead(pcId, offset.toULong(), length.toULong()).data
     }
 
@@ -4510,7 +4510,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
         /** How long setting up "Wake when PC is nearby" asks for the beacon: long enough for Android's search. */
         const val BEACON_SETUP_MS = 3 * 60_000L
-        const val TAG = "Nectarlink"
+        const val TAG = "Mintaka"
         /** Longest name a device gives itself (the core keeps 64). */
         const val OWN_NAME_MAX = 64
         /** How long a PC may be away before its running tasks come off this phone. */

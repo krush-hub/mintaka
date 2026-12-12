@@ -141,7 +141,7 @@ fn write_event(line: &mut String, event: &Event<'_>) {
     line.push_str(&fields.rest);
 }
 
-/// Whether `target` is NectarLink's own code, whose field names follow
+/// Whether `target` is Mintaka's own code, whose field names follow
 /// [`SAFE_FIELDS`].
 fn is_ours(target: &str) -> bool {
     target.starts_with("nectarlink")

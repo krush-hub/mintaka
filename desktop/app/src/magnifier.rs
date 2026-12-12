@@ -87,7 +87,7 @@ pub fn apply(action: MagnifyAction) -> Result<(), String> {
     imp::apply(action)
 }
 
-/// Puts the screen back to its normal size, as NectarLink quits.
+/// Puts the screen back to its normal size, as Mintaka quits.
 pub fn reset() {
     imp::reset();
 }

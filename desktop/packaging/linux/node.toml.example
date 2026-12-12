@@ -7,7 +7,7 @@
 # name = "Attic NAS"
 
 # Where the node keeps its identity and paired devices.
-# data_dir = "~/.local/share/Nectarlink/node"
+# data_dir = "~/.local/share/Mintaka/node"
 
 # A fixed UDP port, for a firewall rule (0: any).
 # port = 41641
@@ -20,7 +20,7 @@
 
 [files]
 # Where received files go.
-# folder = "~/NectarLink"
+# folder = "~/Mintaka"
 
 [clipboard]
 # Text other devices put on this one's clipboard:

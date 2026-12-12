@@ -95,7 +95,7 @@ def lower_first(text: str) -> str:
     return text[0].lower() + text[1:]
 
 
-NAMES = {"Android", "Windows", "Linux", "macOS", "NectarLink", "Bluetooth", "Wi-Fi", "Nectar", "Deck", "Shelf"}
+NAMES = {"Android", "Windows", "Linux", "macOS", "Mintaka", "Bluetooth", "Wi-Fi", "Nectar", "Deck", "Shelf"}
 
 
 def change_lines(changes: list[tuple[str, str]]) -> list[str]:
@@ -215,7 +215,7 @@ def changelog_summary(version: str, body: list[str]) -> str:
             continue
         one, many = words.get(heading.lower(), (f"{heading.lower()} change", f"{heading.lower()} changes"))
         parts.append(counted(n, one, many))
-    text = f"NectarLink {version} brings {joined(parts)}." if parts else f"NectarLink {version}."
+    text = f"Mintaka {version} brings {joined(parts)}." if parts else f"Mintaka {version}."
     if new:
         text += " Highlights: " + "; ".join(lower_first(t) for t in new[:HIGHLIGHTS]) + "."
     return text
@@ -242,7 +242,7 @@ def changelog_notes(version: str, changelog: str) -> str:
             shown.pop()
     items = sum(1 for line in body if line.startswith("- "))
     label = f"Everything in {version} ({counted(items, 'change', 'changes')})"
-    more = f"https://github.com/thtbee/nectarlink/blob/v{version}/CHANGELOG.md"
+    more = f"https://github.com/krush-hub/mintaka/blob/v{version}/CHANGELOG.md"
     return with_details(summary, body, label, shown, more)
 
 

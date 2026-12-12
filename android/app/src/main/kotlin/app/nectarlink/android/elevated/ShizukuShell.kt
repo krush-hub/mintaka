@@ -26,7 +26,7 @@ import kotlin.system.exitProcess
  * hold Wireless debugging itself, and keeps working away from Wi-Fi.
  *
  * Shizuku starts [ShizukuShell] in a process of its own, as its own user,
- * and hands NectarLink a Binder to it. Through that it runs the same grants
+ * and hands Mintaka a Binder to it. Through that it runs the same grants
  * and starts the same [InputServer] as the other ways do. Like root, it's
  * only used when that user is the shell (Shizuku started through Wireless
  * debugging or a PC), never when Shizuku runs as root. The helper outlives
@@ -58,7 +58,7 @@ object ShizukuElevated {
     /** Whether Shizuku's service is running and answering. */
     fun running(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
-    /** Whether Shizuku is running, new enough, and lets NectarLink use it. */
+    /** Whether Shizuku is running, new enough, and lets Mintaka use it. */
     fun allowed(): Boolean = running() && runCatching {
         !Shizuku.isPreV11() && Shizuku.getVersion() >= MIN_SERVER_VERSION &&
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
@@ -70,7 +70,7 @@ object ShizukuElevated {
     }
 
     /**
-     * Asks Shizuku to let NectarLink use it, if it hasn't yet; Shizuku shows
+     * Asks Shizuku to let Mintaka use it, if it hasn't yet; Shizuku shows
      * its own dialog. Null when Shizuku isn't usable at all.
      */
     suspend fun requestPermission(): Problem? {
@@ -100,7 +100,7 @@ object ShizukuElevated {
 
     /**
      * The helper's service, the same in every process of this install, so a
-     * NectarLink started again binds the one already running.
+     * Mintaka started again binds the one already running.
      */
     private fun serviceArgs(context: Context) =
         Shizuku.UserServiceArgs(ComponentName(context.packageName, ShizukuShell::class.java.name))
@@ -108,7 +108,7 @@ object ShizukuElevated {
             .tag("elevated")
             .version(ShizukuShellRules.serviceVersion(context))
             .debuggable(app.nectarlink.android.BuildConfig.DEBUG)
-            // Outlives NectarLink's process (#1246): Android may end the app in
+            // Outlives Mintaka's process (#1246): Android may end the app in
             // the background, and Shizuku won't tell the app started again that
             // it runs until it comes to the front. Elevated ends it when it stops.
             .daemon(true)
@@ -170,7 +170,7 @@ object ShizukuElevated {
 
     /**
      * Stops the helper and has Shizuku end the service's process, also one an
-     * earlier process of NectarLink started. Only while Shizuku answers: the
+     * earlier process of Mintaka started. Only while Shizuku answers: the
      * helper itself is told to stop first ([InputServer.QUIT]).
      */
     fun stop(context: Context) {
@@ -201,13 +201,13 @@ object ShizukuElevated {
 }
 
 /**
- * Runs in the process Shizuku starts for NectarLink (as Shizuku's user,
- * normally the shell), not in the app. Answers only NectarLink itself and
+ * Runs in the process Shizuku starts for Mintaka (as Shizuku's user,
+ * normally the shell), not in the app. Answers only Mintaka itself and
  * Shizuku, and only to: say which user it runs as, run a grant from
- * [ShizukuShellRules.isGrant], and start [InputServer] from NectarLink's own
+ * [ShizukuShellRules.isGrant], and start [InputServer] from Mintaka's own
  * APK with a token. Nothing it's given ends up in a shell command line.
  *
- * It runs as a daemon (#1246): when Android ends NectarLink in the
+ * It runs as a daemon (#1246): when Android ends Mintaka in the
  * background, Shizuku keeps this process and the helper going, and the app
  * started again reconnects to the helper ([ShizukuShellRules.KeptHelper])
  * without waiting for Shizuku, which only reaches an app when it comes to
@@ -322,7 +322,7 @@ object ShizukuShellRules {
 
     /**
      * One of the grants [Elevated] runs before the helper starts, for
-     * NectarLink's own package and nothing else: `pm grant`, `appops set …
+     * Mintaka's own package and nothing else: `pm grant`, `appops set …
      * allow` and `cmd notification allow_listener|allow_dnd`.
      */
     fun isGrant(command: String): Boolean {
@@ -357,7 +357,7 @@ object ShizukuShellRules {
 
     /**
      * The helper Shizuku keeps running, as the app saves it so a process of
-     * NectarLink started later reconnects to it (#1246): the [version] of the
+     * Mintaka started later reconnects to it (#1246): the [version] of the
      * service that started it, where it listens, and its token.
      */
     data class KeptHelper(val version: Int, val port: Int, val token: String) {

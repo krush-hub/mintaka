@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 <#
 .SYNOPSIS
-    Builds a single-ABI Android debug APK, installs it and tails NectarLink logs.
+    Builds a single-ABI Android debug APK, installs it and tails Mintaka logs.
 
 .PARAMETER Abi
     Android ABI to build. Defaults to arm64-v8a.
@@ -16,13 +16,13 @@
 .PARAMETER NoLogcat
     Skips the log tail. Otherwise press Ctrl+C to stop it.
 .PARAMETER Launch
-    Opens NectarLink on the device after any install.
+    Opens Mintaka on the device after any install.
 .PARAMETER DryRun
     Prints the commands without checking for a device or build tools.
 
 .NOTES
     A debug build is signed with the debug key, so it can't replace a
-    NectarLink installed from a release: the install fails and leaves that
+    Mintaka installed from a release: the install fails and leaves that
     one as it is. Use an emulator or a test phone.
 
 .EXAMPLE
@@ -103,12 +103,12 @@ if (-not $NoInstall) {
     Invoke-DevCommand adb ($adbTarget + @("install", "-r", $apk)) "APK installation failed"
 }
 if ($Launch) {
-    Invoke-DevCommand adb ($adbTarget + @("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", "app.nectarlink")) "NectarLink did not launch"
+    Invoke-DevCommand adb ($adbTarget + @("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", "app.nectarlink")) "Mintaka did not launch"
 }
 if (-not $NoLogcat) {
     # Everything the running app logs (its screens use many tags); before it
     # runs, the core's and unlock's own tags.
-    $filter = @("Nectarlink:V", "NectarLinkUnlock:V", "*:S")
+    $filter = @("Mintaka:V", "NectarLinkUnlock:V", "*:S")
     if (-not $DryRun) {
         $ErrorActionPreference = "Continue"
         $appPid = (& adb @adbTarget shell pidof -s app.nectarlink 2>$null | Out-String).Trim()

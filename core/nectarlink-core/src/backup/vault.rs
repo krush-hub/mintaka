@@ -218,7 +218,7 @@ impl Vault {
             }
         }
         let key = LessSafeKey::new(UnboundKey::new(&AES_256_GCM, &raw[..]).map_err(|_| VaultError::Locked)?);
-        let id_key = Zeroizing::new(blake3::derive_key("NectarLink backup row identity v1", &raw[..]));
+        let id_key = Zeroizing::new(blake3::derive_key("Mintaka backup row identity v1", &raw[..]));
         Ok(Vault { conn, key, id_key, path })
     }
 

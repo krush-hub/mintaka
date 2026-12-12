@@ -74,7 +74,7 @@ const TELL_AFTER: u32 = 3;
 #[serde(default, rename_all = "camelCase")]
 pub struct DeviceBackup {
     pub enabled: bool,
-    /// Where files go; `None` means the default (Pictures\NectarLink\<phone>).
+    /// Where files go; `None` means the default (Pictures\Mintaka\<phone>).
     pub folder: Option<PathBuf>,
     pub videos: bool,
     /// Items backed up, by the phone's ID, with their size.
@@ -288,7 +288,7 @@ pub fn default_folder(phone_name: &str) -> PathBuf {
     let pictures = dirs::picture_dir()
         .or_else(|| dirs::home_dir().map(|h| h.join("Pictures")))
         .unwrap_or_else(|| PathBuf::from("."));
-    pictures.join("NectarLink").join(folder_name(phone_name))
+    pictures.join("Mintaka").join(folder_name(phone_name))
 }
 
 /// A phone's name as a folder name: nothing Windows refuses in one.
@@ -494,7 +494,7 @@ fn tell_some_not_saved(device: DeviceId) {
         key: device.to_string(),
         title: tr!("PhotoBackup", "Photo backup couldn't save some items"),
         body: tr!("PhotoBackup", "They're still on %1. The backup tries them again later.", name),
-        attribution: "NectarLink".into(),
+        attribution: "Mintaka".into(),
         icon: None,
         image: None,
         actions: Vec::new(),
@@ -906,7 +906,7 @@ fn stopped(device: DeviceId, e: &Error) {
             Activity::Problem(tr!("PhotoBackup", "Photos are turned off for this PC on %1.", name))
         }
         Error::Unsupported => {
-            Activity::Problem(tr!("PhotoBackup", "Update NectarLink on %1 to back up its photos.", name))
+            Activity::Problem(tr!("PhotoBackup", "Update Mintaka on %1 to back up its photos.", name))
         }
         Error::Io(io) if io.kind() == std::io::ErrorKind::StorageFull => {
             Activity::Problem(tr!("PhotoBackup", "The backup folder's drive is full."))

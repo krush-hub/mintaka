@@ -14,7 +14,7 @@ import androidx.core.content.edit
 
 /**
  * Where files from a PC are, shown in the file manager the user picked
- * (#1162): Download/Nectarlink, or the folder that came, opened in that app.
+ * (#1162): Download/Mintaka, or the folder that came, opened in that app.
  * With none picked, or the picked one gone, it's Android's Downloads list.
  *
  * There's no one intent for "show this folder": file managers take a folder
@@ -38,24 +38,24 @@ internal object ReceivedFolder {
     internal data class App(val component: ComponentName, val type: String, val info: ResolveInfo)
 
     /**
-     * The external storage document of Download/Nectarlink, or [folder] in it.
+     * The external storage document of Download/Mintaka, or [folder] in it.
      * Android 8 and 9 keep received files in the app's own Downloads folder
      * ([ReceivedFiles]).
      */
     internal fun documentId(sdk: Int, packageName: String, folder: String?): String {
         val base = if (sdk >= Build.VERSION_CODES.Q) {
-            "Download/Nectarlink"
+            "Download/Mintaka"
         } else {
-            "Android/data/$packageName/files/Download/Nectarlink"
+            "Android/data/$packageName/files/Download/Mintaka"
         }
         val inside = folder?.trim('/')?.takeIf { it.isNotEmpty() }
         return "primary:" + if (inside == null) base else "$base/$inside"
     }
 
     /**
-     * The folder to show for files saved in these folders of Download/Nectarlink
+     * The folder to show for files saved in these folders of Download/Mintaka
      * (`null` for a file saved there directly): the one folder they all came in,
-     * or Download/Nectarlink itself.
+     * or Download/Mintaka itself.
      */
     internal fun commonFolder(folders: List<String?>): String? {
         val tops = folders.map { it?.trim('/')?.substringBefore('/')?.takeIf { top -> top.isNotEmpty() } }
@@ -82,7 +82,7 @@ internal object ReceivedFolder {
             context.packageManager.queryIntentActivities(viewIntent(uri, type), PackageManager.MATCH_DEFAULT_ONLY)
         }.getOrDefault(emptyList())
 
-    /** The apps that can show a folder, each once, NectarLink left out. */
+    /** The apps that can show a folder, each once, Mintaka left out. */
     fun apps(context: Context): List<App> {
         val uri = folderUri(context, null)
         return FOLDER_TYPES.flatMap { type ->
@@ -111,7 +111,7 @@ internal object ReceivedFolder {
     }
 
     /**
-     * What shows [folder] of Download/Nectarlink (`null`: Download/Nectarlink
+     * What shows [folder] of Download/Mintaka (`null`: Download/Mintaka
      * itself): the picked app, if it's still there and still takes folders,
      * or else Android's Downloads list.
      */
@@ -126,7 +126,7 @@ internal object ReceivedFolder {
         return viewIntent(uri, type).setComponent(chosen)
     }
 
-    /** Shows [folder] of Download/Nectarlink now (`null`: Download/Nectarlink itself). */
+    /** Shows [folder] of Download/Mintaka now (`null`: Download/Mintaka itself). */
     fun open(context: Context, folder: String? = null) {
         val shown = runCatching { context.startActivity(intent(context, folder).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         if (shown.isFailure) runCatching { context.startActivity(downloads().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

@@ -25,7 +25,7 @@ class WhereItPlaysTest {
 
     private val speakers = AudioOutputDevice("spk", "Built-in Audio", true)
     private val headphones = AudioOutputDevice("hp", "Headphones", false)
-    private val phoneSpeaker = AudioOutputDevice(PHONE_SPEAKER_OUTPUT, "Phone speaker (NectarLink)", false)
+    private val phoneSpeaker = AudioOutputDevice(PHONE_SPEAKER_OUTPUT, "Phone speaker (Mintaka)", false)
 
     @Test
     fun pcTargetsListHardwareOutputsAndThisPhone() {

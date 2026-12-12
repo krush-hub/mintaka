@@ -2,7 +2,7 @@
 
 <img src="assets/brand/icon.svg" alt="" width="96" height="96">
 
-# NectarLink
+# Mintaka
 
 **Your Android phone and your PC, working as one.**
 
@@ -10,54 +10,50 @@ Notifications, messages, calls, clipboard, files, photos, screen mirroring and
 phone apps in windows, between Android and Windows 10 (2004+), Windows 11, Linux or a Mac (preview). Free and open source.
 Local-first, end-to-end encrypted, no account and no cloud.
 
-Hi, I'm Bee, and yes, a bee built an app called NectarLink. I build cool stuff
-in the open on [𝕏 @thtbee_](https://x.com/thtbee_), so come see what's next.
-Feedback, bugs or ideas? DM me directly, or come hang out in the
-[Hive on Discord](https://discord.gg/nectarlink).
+**Mintaka is a fork of [NectarLink](https://github.com/thtbee/nectarlink) by
+thtbee**, renamed and maintained independently. All credit for the original
+app goes to the NectarLink contributors; Mintaka keeps the same licenses
+(apps GPL-3.0-or-later, core MPL-2.0) and aims to stay compatible with the
+original protocol while using much less memory.
 
-[![Latest release](https://img.shields.io/github/v/release/thtbee/nectarlink?label=download)](https://github.com/thtbee/nectarlink/releases/latest)
-[![CI](https://github.com/thtbee/nectarlink/actions/workflows/ci.yml/badge.svg)](https://github.com/thtbee/nectarlink/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/krush-hub/mintaka?label=download)](https://github.com/krush-hub/mintaka/releases/latest)
+[![CI](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml)
 [![Apps: GPL-3.0-or-later](https://img.shields.io/badge/apps-GPL--3.0--or--later-blue)](LICENSE)
 [![Core: MPL-2.0](https://img.shields.io/badge/core-MPL--2.0-blue)](LICENSE)
-[![Discord](https://img.shields.io/badge/Discord-the%20Hive-5865F2?logo=discord&logoColor=white)](https://discord.gg/nectarlink)
-
-<a href="https://buymeacoffee.com/thtbee_"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20some%20honey&emoji=%F0%9F%8D%AF&slug=thtbee_&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff&v=2" alt="Buy me some honey" height="40"></a>
 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-glass-home.png" alt="NectarLink for Windows: Home with the phone's notifications and music playing, Glass theme" width="880">
+  <img src="docs/screenshots/desktop-glass-home.png" alt="Mintaka for Windows: Home with the phone's notifications and music playing, Glass theme" width="880">
 </p>
 
-## Why NectarLink
+## Why Mintaka
 
-NectarLink came out of my own frustration. I kept juggling Phone Link for
+NectarLink came out of its author's frustration juggling Phone Link for
 notifications and messages, KDE Connect for the clipboard and LocalSend for
-files, and always wanted one app that did all of it. So I made one.
-
-It covers what those three did for me, with one app on each side, plus a lot
-of new features I wanted that I think you'll enjoy having too.
+files. Mintaka keeps that whole feature set — one app on each side — under
+its own name, icon and releases.
 
 ## Download
 
 | | Download | Needs |
 |---|---|---|
-| **Windows (x64)** | [Installer (.exe)](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/Nectarlink-0.1.6-x64-setup.exe) | Windows 10 (2004+) or 11, 64-bit Intel or AMD |
-| **Windows (ARM64)** | [Installer (.exe)](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/Nectarlink-0.1.6-arm64-setup.exe) | Windows 11 on ARM (Snapdragon) |
-| **Mac (preview)** | [Disk image (.dmg)](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/Nectarlink-0.1.6-macos-arm64.dmg) | macOS 14 or newer, Apple silicon. Not signed by Apple yet: see [Getting started](docs/guide/getting-started.md) to open it the first time |
-| **Linux (x86_64)** | [One command](#on-linux), or a [.deb](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/nectarlink_0.1.6_amd64.deb), [.rpm](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/nectarlink-0.1.6-1.x86_64.rpm), [AppImage](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/Nectarlink-0.1.6-x86_64.AppImage) or [.tar.gz](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/Nectarlink-0.1.6-linux-x86_64.tar.gz) | Ubuntu 24.04 or newer, Debian 13, Fedora 40 or newer, 64-bit Intel or AMD |
-| **Android** | [App (.apk)](https://github.com/thtbee/nectarlink/releases/download/v0.1.6/Nectarlink-0.1.6-android.apk) | Android 8.0 or newer |
+| **Windows (x64)** | [Installer (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x64-setup.exe) | Windows 10 (2004+) or 11, 64-bit Intel or AMD |
+| **Windows (ARM64)** | [Installer (.exe)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-arm64-setup.exe) | Windows 11 on ARM (Snapdragon) |
+| **Mac (preview)** | [Disk image (.dmg)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-macos-arm64.dmg) | macOS 14 or newer, Apple silicon. Not signed by Apple yet: see [Getting started](docs/guide/getting-started.md) to open it the first time |
+| **Linux (x86_64)** | [One command](#on-linux), or a [.deb](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink_0.1.6_amd64.deb), [.rpm](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/nectarlink-0.1.6-1.x86_64.rpm), [AppImage](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-x86_64.AppImage) or [.tar.gz](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-linux-x86_64.tar.gz) | Ubuntu 24.04 or newer, Debian 13, Fedora 40 or newer, 64-bit Intel or AMD |
+| **Android** | [App (.apk)](https://github.com/krush-hub/mintaka/releases/download/v0.1.6/Mintaka-0.1.6-android.apk) | Android 8.0 or newer |
 
 The apps update themselves from GitHub Releases and check every download
 against its SHA-256 sums.
 
 ### On Linux
 
-One command installs NectarLink with everything it needs, and shows each
+One command installs Mintaka with everything it needs, and shows each
 step as it goes:
 
 ```bash
-curl -fsSL https://github.com/thtbee/nectarlink/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/krush-hub/mintaka/releases/latest/download/install.sh | sh
 ```
 
 It picks the package for your system (.deb with apt, .rpm with dnf or zypper,
@@ -82,9 +78,9 @@ for the details.
 
 ## Get started
 
-1. Install NectarLink on your PC and on your phone.
+1. Install Mintaka on your PC and on your phone.
 2. On the PC, the setup walkthrough shows a QR code. Scan it with the phone
-   (from the NectarLink app or any camera app), or pick the PC from the phone's
+   (from the Mintaka app or any camera app), or pick the PC from the phone's
    list of nearby devices and compare a 6-digit code. A USB cable works too, with Android's `adb` running on the PC.
 3. Allow what you want to share. Every feature has its own switch per device,
    and the sensitive ones are off until you turn them on.
@@ -317,7 +313,7 @@ cd android && ./gradlew assembleGithubDebug                               # Andr
 ```
 
 ```powershell
-./scripts/package.ps1    # Windows installer: target\package\Nectarlink-<version>-x64-setup.exe
+./scripts/package.ps1    # Windows installer: target\package\Mintaka-<version>-x64-setup.exe
 ./scripts/check.ps1      # every check CI runs; add -Android and -Arm64 for the full set
 ```
 
@@ -333,10 +329,10 @@ Run the exports in the same Terminal tab as the build: a new tab forgets them, a
 ```sh
 export PATH="$HOME/Qt/6.12.1/macos/bin:$PATH"
 export QT_ROOT_DIR="$HOME/Qt/6.12.1/macos"
-git clone https://github.com/thtbee/nectarlink.git
+git clone https://github.com/krush-hub/mintaka.git
 cd nectarlink
 cargo run -p nectarlink-desktop                # run it
-./desktop/packaging/macos/build-dmg.sh         # dist/Nectarlink-<version>-macos-universal.dmg
+./desktop/packaging/macos/build-dmg.sh         # dist/Mintaka-<version>-macos-universal.dmg
 ```
 
 `ARCH=arm64` or `ARCH=x86_64` builds for one chip only, which Homebrew's Qt needs. Signing and
@@ -344,7 +340,7 @@ notarization are in [docs/technical/releasing.md](docs/technical/releasing.md).
 
 ### With Nix
 
-Run or develop NectarLink using Nix flakes:
+Run or develop Mintaka using Nix flakes:
 
 ```sh
 nix run                           # run desktop app
@@ -355,7 +351,7 @@ nix develop                       # enter development environment
 Stable releases and recent nightlies are built for x86_64 Linux and kept in the
 [`nectarlink` Cachix cache](https://nectarlink.cachix.org), so Nix downloads them instead of
 building for about twenty minutes. Run a release by its tag, such as
-`nix run github:thtbee/nectarlink/v0.1.6`, and use the cache one of two ways:
+`nix run github:krush-hub/mintaka/v0.1.6`, and use the cache one of two ways:
 
 - **Answer yes when Nix asks.** The flake names the cache in its `nixConfig`, and Nix asks once
   whether to trust it. Your user has to be in `trusted-users` for that, or pass
@@ -381,7 +377,7 @@ A build from a commit between nightlies isn't in the cache and still builds loca
 ## Questions and ideas
 
 Ask questions, share ideas and show your setup in
-[Discussions](https://github.com/thtbee/nectarlink/discussions). Issues are for
+[Discussions](https://github.com/krush-hub/mintaka/discussions). Issues are for
 bugs and agreed feature work. For quick help and chat, there's the
 [Hive on Discord](https://discord.gg/nectarlink).
 
@@ -392,7 +388,7 @@ for anything larger than a small fix, open an issue to agree on the approach.
 Contributions are accepted under the [Developer Certificate of Origin](DCO.txt),
 and everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-To translate NectarLink into your language, see
+To translate Mintaka into your language, see
 [docs/translating.md](docs/translating.md).
 
 To report a security issue, follow [SECURITY.md](SECURITY.md). Please don't
@@ -405,5 +401,5 @@ open a public issue.
 - Core libraries: [MPL-2.0](LICENSES/MPL-2.0.txt)
 - Protocol specification and documentation: [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
 
-See [LICENSE](LICENSE) for which license applies where. The NectarLink name and
+See [LICENSE](LICENSE) for which license applies where. The Mintaka name and
 logo are covered by the [trademark policy](TRADEMARKS.md).

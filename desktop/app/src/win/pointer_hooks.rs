@@ -770,7 +770,7 @@ struct Flow {
 }
 
 /// Gives the PC its mouse and keyboard back if the flow's thread panics:
-/// with `ON_PHONE` left set, the hooks would swallow them until NectarLink quit.
+/// with `ON_PHONE` left set, the hooks would swallow them until Mintaka quit.
 struct GiveBackOnPanic;
 
 impl Drop for GiveBackOnPanic {
@@ -1230,7 +1230,7 @@ mod tests {
     /// Windows hands a precision touchpad's two-finger scroll to the window
     /// under the cursor rather than to the low-level hook (#1329). While the
     /// mouse is on the phone, the window under the held cursor has to be
-    /// NectarLink's, and what it's given has to reach the phone.
+    /// Mintaka's, and what it's given has to reach the phone.
     #[test]
     fn touchpad_scrolling_over_the_held_cursor_goes_to_the_phone() {
         // SAFETY: this thread compares screen positions with the hook
@@ -1276,7 +1276,7 @@ mod tests {
         assert_eq!(
             process,
             unsafe { GetCurrentProcessId() },
-            "the window under the held cursor is NectarLink's"
+            "the window under the held cursor is Mintaka's"
         );
         assert_eq!(under, CATCHER.load(Ordering::Acquire));
 

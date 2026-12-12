@@ -67,7 +67,7 @@ class InputServerCommandsTest {
     }
 
     @Test
-    fun aPcMayUninstallOtherAppsButNeverNectarLink() {
+    fun aPcMayUninstallOtherAppsButNeverMintaka() {
         // The Google Play build never uninstalls through the shell: Android's own dialog asks.
         assertEquals(!BuildConfig.PLAY, InputServer.isAllowedCommand("pm uninstall com.example.app"))
         assertEquals(!BuildConfig.PLAY, InputServer.isAllowedCommand("pm uninstall org.Some_App.v2"))

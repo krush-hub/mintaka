@@ -88,7 +88,7 @@ mod system_seal;
 /// class key (so removing the provider removes it too).
 const PUBLIC_KEY_VALUE: &str = "UnlockKey";
 /// Application event log source for `nectarlink_credprov.dll`'s `%1` message table.
-const EVENT_LOG_KEY: &str = r"SYSTEM\CurrentControlSet\Services\EventLog\Application\NectarLink Unlock";
+const EVENT_LOG_KEY: &str = r"SYSTEM\CurrentControlSet\Services\EventLog\Application\Mintaka Unlock";
 /// `EVENTLOG_ERROR_TYPE | EVENTLOG_WARNING_TYPE | EVENTLOG_INFORMATION_TYPE`.
 const EVENT_LOG_TYPES_SUPPORTED: u32 = 7;
 
@@ -184,7 +184,7 @@ pub(crate) fn protected(path: &Path) -> bool {
 }
 
 /// Whether this copy of the app can register the provider: it sits next to
-/// it in Program Files ([`protected`]). Not when NectarLink was installed to
+/// it in Program Files ([`protected`]). Not when Mintaka was installed to
 /// a folder of its own choosing (#783).
 pub fn installed_in_program_files() -> bool {
     dll_path().is_some_and(|dll| protected(&dll))
@@ -562,7 +562,7 @@ pub fn register_hklm() -> Result<(), SetupError> {
     crate::platform::vcam::create_and_set(
         HKEY_LOCAL_MACHINE,
         &class,
-        &[(None, "NectarLink unlock with phone"), (Some(PUBLIC_KEY_VALUE), &public)],
+        &[(None, "Mintaka unlock with phone"), (Some(PUBLIC_KEY_VALUE), &public)],
     )
     .map_err(registry)?;
     crate::platform::vcam::create_and_set(
@@ -574,13 +574,13 @@ pub fn register_hklm() -> Result<(), SetupError> {
     crate::platform::vcam::create_and_set(
         HKEY_LOCAL_MACHINE,
         &format!(r"{PROVIDERS}\{CLSID_TEXT}"),
-        &[(None, "NectarLink")],
+        &[(None, "Mintaka")],
     )
     .map_err(registry)?;
     register_event_source(dll.as_ref()).map_err(registry)
 }
 
-/// Points Event Viewer's "NectarLink Unlock" source at `dll`'s message table so
+/// Points Event Viewer's "Mintaka Unlock" source at `dll`'s message table so
 /// log entries show our text without the "description cannot be found" prefix.
 /// Setup writes this too; doing it here keeps it registered even when the
 /// provider is enabled without re-running the installer. Left in place on
@@ -1019,7 +1019,7 @@ fn process_name(pid: u32) -> Option<String> {
 
 static SERVING: AtomicBool = AtomicBool::new(false);
 
-/// Whether this session has been unlocked, or was unlocked, since NectarLink started.
+/// Whether this session has been unlocked, or was unlocked, since Mintaka started.
 /// Windows can sign in by itself after an update and lock the session ("use my
 /// sign-in info to finish setting up"); then nobody has typed the password since
 /// the restart, and the phone mustn't stand in for it (ADR 0009: a restart always
@@ -1030,7 +1030,7 @@ static UNLOCKED_SINCE_START: AtomicBool = AtomicBool::new(false);
 /// few seconds until it is. Only Windows saying "unlocked" counts: a session
 /// whose state can't be read is treated as locked.
 ///
-/// A NectarLink restart inside the same Windows logon (an update installed
+/// A Mintaka restart inside the same Windows logon (an update installed
 /// while the PC was locked, a crash) isn't a Windows restart, so a logon that
 /// was already unlocked is noted in [`LOGON_MARKER`] and taken as unlocked again.
 fn watch_first_unlock(session: u32, user: &str) {
@@ -1077,7 +1077,7 @@ fn watch_first_unlock(session: u32, user: &str) {
 }
 
 /// Whether this locked session was unlocked earlier in the same logon, before
-/// NectarLink restarted; if so, it counts as unlocked now.
+/// Mintaka restarted; if so, it counts as unlocked now.
 fn same_logon_as_before(session: u32, logon: i64, user: &str) -> bool {
     if !read_marker().is_some_and(|marker| marker_accepted(&marker, session, logon, user)) {
         return false;
@@ -1105,7 +1105,7 @@ fn unlocked(session: u32, logon: i64, user: &str) {
 /// volatile key under it (gone at sign-out and at a restart, with nothing to
 /// clean up) and the value. The app runs as a plain Win32 app even with its
 /// package identity, so this is the user's real registry.
-const LOGON_MARKER: (&str, &str, &str) = (r"Software\Nectarlink", "Volatile", "UnlockedLogon");
+const LOGON_MARKER: (&str, &str, &str) = (r"Software\Mintaka", "Volatile", "UnlockedLogon");
 
 /// Only a positive "unlocked" with a real logon time is noted: an error or an
 /// unknown state must not turn the password-first rule off for a whole logon.
@@ -1436,7 +1436,7 @@ fn forget_rejected(user: &str) {
                     "Unlock",
                     "Windows didn't accept the password saved for it, so it was probably changed. Set it up again under Unlock this PC with the phone."
                 ),
-                attribution: "NectarLink".into(),
+                attribution: "Mintaka".into(),
                 icon: None,
                 image: None,
                 actions: Vec::new(),

@@ -190,7 +190,7 @@ class CallAudioService : Service() {
 
     /**
      * Says on the phone that the call's sound came back because this phone stopped letting
-     * NectarLink send it, and that the call stays here: the PC says so too, and a second
+     * Mintaka send it, and that the call stays here: the PC says so too, and a second
      * On PC for this call is refused rather than flipping back again (#1343).
      */
     @SuppressLint("MissingPermission")

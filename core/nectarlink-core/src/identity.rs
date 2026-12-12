@@ -196,7 +196,7 @@ mod dpapi {
             unsafe {
                 CryptProtectData(
                     &input,
-                    windows::core::w!("NectarLink device key"),
+                    windows::core::w!("Mintaka device key"),
                     Some(&entropy),
                     None,
                     None,
@@ -328,7 +328,7 @@ mod keychain {
     fn failure(what: &str, status: i32) -> io::Error {
         if matches!(status, ERR_AUTH_FAILED | ERR_INTERACTION_NOT_ALLOWED) {
             return io::Error::other(format!(
-                "macOS Keychain {what} was refused (OSStatus {status}); allow Nectarlink access to the login Keychain, then start it again"
+                "macOS Keychain {what} was refused (OSStatus {status}); allow Mintaka access to the login Keychain, then start it again"
             ));
         }
         io::Error::other(format!("macOS Keychain {what} failed (OSStatus {status})"))
@@ -577,7 +577,7 @@ mod keychain {
 /// `ANDROID_ID`, which is this app's own on that phone, Windows' `MachineGuid`, Linux's
 /// machine ID). It never leaves the device: the core takes it out of the description it
 /// sends ([`split_install_secret`]) and gives each peer its own install ID instead
-/// ([`InstallKey::id_for`]). The salt keeps it specific to NectarLink, and differs from
+/// ([`InstallKey::id_for`]). The salt keeps it specific to Mintaka, and differs from
 /// the one 0.1.6 and older used, whose value they sent to every peer.
 ///
 /// [`DeviceInfo::install_id`]: nectarlink_protocol::messages::DeviceInfo::install_id

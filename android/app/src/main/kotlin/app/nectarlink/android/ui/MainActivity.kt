@@ -306,7 +306,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        // Back in NectarLink on the way to turning Assist on, and off again:
+        // Back in Mintaka on the way to turning Assist on, and off again:
         // maybe back to Android's settings, so it stays listed a while (#892).
         AssistListing.onAppPaused(this)
     }

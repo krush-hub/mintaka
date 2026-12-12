@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 <#
 .SYNOPSIS
-    Captures desktop and Android logs for one NectarLink repro window.
+    Captures desktop and Android logs for one Mintaka repro window.
 .DESCRIPTION
     Start this before reproducing the bug. The desktop log is sliced by byte
     offset, including across a rotation. Logcat starts at the phone's own
     clock and displays UTC. Skim android.log before posting it publicly:
-    logcat can contain lines outside NectarLink's private logger. The
+    logcat can contain lines outside Mintaka's private logger. The
     phone's serial number isn't written anywhere.
 .PARAMETER Serial
     ADB device serial, as shown by adb devices.
@@ -15,9 +15,9 @@
 .PARAMETER DurationSeconds
     Captures for this many seconds. Omit to stop by pressing Enter.
 .PARAMETER DataDir
-    NectarLink desktop data folder (the parent of logs/). Defaults to
-    LocalAppData/Nectarlink on Windows, $XDG_DATA_HOME/Nectarlink or
-    ~/.local/share/Nectarlink on Linux, and ~/Library/Application Support/Nectarlink on macOS.
+    Mintaka desktop data folder (the parent of logs/). Defaults to
+    LocalAppData/Mintaka on Windows, $XDG_DATA_HOME/Mintaka or
+    ~/.local/share/Mintaka on Linux, and ~/Library/Application Support/Mintaka on macOS.
 .PARAMETER OutDir
     New or empty output folder. Defaults to target/repro/repro-<timestamp>.
 .PARAMETER DryRun
@@ -46,7 +46,7 @@ if (-not $DataDir) {
         [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
     }
     if (-not $base) { $base = [IO.Path]::GetTempPath() }
-    $DataDir = Join-Path $base "Nectarlink"
+    $DataDir = Join-Path $base "Mintaka"
 }
 if (-not $OutDir) { $OutDir = Join-Path $root ("target/repro/repro-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
 $DataDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($DataDir)
@@ -58,7 +58,7 @@ $adbTarget = @()
 if ($Serial) { $adbTarget = @("-s", $Serial) }
 $serialPattern = '^[\w.:%\[\]-]+$'
 $logcatOptions = @("-v", "threadtime", "-v", "UTC", "-v", "year")
-$logcatTags = @("Nectarlink:V", "NectarLinkUnlock:V", "*:S")
+$logcatTags = @("Mintaka:V", "NectarLinkUnlock:V", "*:S")
 $waitMessage = if ($DurationSeconds) { "Capture for $DurationSeconds second(s)." } else { "Press Enter to stop capturing" }
 
 if ($DryRun) {

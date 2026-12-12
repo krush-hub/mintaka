@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 //! Share by QR code (#1229): a phone or computer on the same network, with
-//! no NectarLink on it, opens a link in its browser to take files this
+//! no Mintaka on it, opens a link in its browser to take files this
 //! device offers and to send files back.
 //!
 //! Everything stays on the local network. This device serves the page

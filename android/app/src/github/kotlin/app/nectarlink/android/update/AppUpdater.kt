@@ -121,7 +121,7 @@ class AppUpdater(context: Context) {
         data object UpToDate : State
         data class Available(val update: Update) : State
 
-        /** Waiting for the user to let NectarLink install apps; continues when they have. */
+        /** Waiting for the user to let Mintaka install apps; continues when they have. */
         data class NeedsPermission(val update: Update) : State
 
         /** `total` is 0 until the size is known. */
@@ -205,7 +205,7 @@ class AppUpdater(context: Context) {
 
     /**
      * For the background: checks when due and, with automatic updates on, installs a newer
-     * release. Android 12 and later install it without asking once NectarLink has installed
+     * release. Android 12 and later install it without asking once Mintaka has installed
      * itself before; otherwise a notification asks for one tap. Nothing with automatic
      * checks off.
      */
@@ -379,7 +379,7 @@ class AppUpdater(context: Context) {
     /** Whether this app may install apps (the user allows it once, in Settings). */
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** Android's screen where the user lets NectarLink install updates. */
+    /** Android's screen where the user lets Mintaka install updates. */
     fun allowInstallsIntent(): Intent =
         Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -627,7 +627,7 @@ class AppUpdater(context: Context) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    /** "NectarLink 0.2.0 is ready", opening Android's install prompt when tapped. */
+    /** "Mintaka 0.2.0 is ready", opening Android's install prompt when tapped. */
     internal fun notifyReady(confirm: Intent) {
         val version = (_state.value as? State.Installing)?.update?.title(context).orEmpty()
         // Return to Available so UpdateCard shows an actionable Update button instead of
@@ -688,11 +688,11 @@ class AppUpdater(context: Context) {
     companion object {
         private const val TAG = "AppUpdater"
         /** The channels' signed feeds: `<FEEDS><channel>.sig.json`. */
-        private const val FEEDS = "https://raw.githubusercontent.com/thtbee/nectarlink/channels/"
+        private const val FEEDS = "https://raw.githubusercontent.com/krush-hub/mintaka/channels/"
 
         /** The only place an update is downloaded from. */
-        private const val RELEASE_DOWNLOADS = "https://github.com/thtbee/nectarlink/releases/download/"
-        private const val NOTES = "https://github.com/thtbee/nectarlink/"
+        private const val RELEASE_DOWNLOADS = "https://github.com/krush-hub/mintaka/releases/download/"
+        private const val NOTES = "https://github.com/krush-hub/mintaka/"
         private const val FEED_SCHEMA = 1
         /** The highest `seq` taken per channel: `feedSeq.<channel>`. */
         private const val FEED_SEQ = "feedSeq."
@@ -736,7 +736,7 @@ class AppUpdater(context: Context) {
                 // A stalled connection fails soon, so the download resumes on a fresh one.
                 readTimeout = 20_000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "Nectarlink/${BuildConfig.VERSION_NAME} (Android)")
+                setRequestProperty("User-Agent", "Mintaka/${BuildConfig.VERSION_NAME} (Android)")
                 setRequestProperty("Accept", "application/vnd.github+json, application/octet-stream")
                 if (from > 0) setRequestProperty("Range", "bytes=$from-")
                 if (etag != null && etag.length <= 200 && '\r' !in etag && '\n' !in etag) {
@@ -842,7 +842,7 @@ class AppUpdater(context: Context) {
             if (!isNewer(version, current)) return null
             val files = feed.getJSONArray("files")
             val apk = (0 until files.length()).map { files.getJSONObject(it) }
-                .firstOrNull { it.getString("name").endsWith("-android.apk") && it.getString("name").startsWith("Nectarlink-") }
+                .firstOrNull { it.getString("name").endsWith("-android.apk") && it.getString("name").startsWith("Mintaka-") }
                 ?: return null
             return Update(
                 version = version,

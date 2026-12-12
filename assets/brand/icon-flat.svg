@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
-  <rect x="4" y="4" width="92" height="92" rx="22" fill="#2C1600"/>
-  <rect x="4.75" y="4.75" width="90.5" height="90.5" rx="21.25" fill="none" stroke="#8A5100" stroke-opacity="0.45" stroke-width="1.5"/>
-  <g transform="rotate(-25 50 50)"><path d="M 41.5 42.5 C 26 24, 13.5 31, 13.5 50 C 13.5 69, 26 76, 41.5 57.5" fill="none" stroke="#FFF8F3" stroke-width="10.4" stroke-linecap="round"/><path d="M 58.5 42.5 C 74 24, 86.5 31, 86.5 50 C 86.5 69, 74 76, 58.5 57.5" fill="none" stroke="#FFDDB8" stroke-width="10.4" stroke-linecap="round"/><circle cx="50" cy="50" r="8.2" fill="#FFB95F"/></g>
+  <rect width="100" height="100" rx="22" fill="#0d1738"/>
+  <path d="M75.78,70.14 A32.71,32.71 0 1 1 68.76,23.21" fill="none" stroke="#37d8cf" stroke-width="0.5" stroke-linecap="round" opacity="0.65"/>
+  <path d="M50,20.2 Q53.28,46.72 79.8,50 Q53.28,53.28 50,79.8 Q46.72,53.28 20.2,50 Q46.72,46.72 50,20.2 Z" fill="#2fd8c8"/><path d="M75,20.11 Q76.2,29.85 85.94,31.05 Q76.2,32.25 75,41.99 Q73.8,32.25 64.06,31.05 Q73.8,29.85 75,20.11 Z" fill="#2fd8c8"/><path d="M31.05,59.37 Q32.17,68.41 41.21,69.53 Q32.17,70.65 31.05,79.69 Q29.93,70.65 20.89,69.53 Q29.93,68.41 31.05,59.37 Z" fill="#2fd8c8"/>
 </svg>

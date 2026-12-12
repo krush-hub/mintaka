@@ -16,7 +16,7 @@
   DLL that isn't staged or in this PC's System32 counts as missing.
 
   Run on its own to check a staged folder:
-    .\scripts\pe-imports.ps1 -CheckFolder target\package\Nectarlink
+    .\scripts\pe-imports.ps1 -CheckFolder target\package\Mintaka
 #>
 param(
     [string]$CheckFolder

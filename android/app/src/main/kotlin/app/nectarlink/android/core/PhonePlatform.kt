@@ -206,7 +206,7 @@ internal class PhonePlatform(
         contacts().list(query, offset.toInt(), limit.toInt())
 
     /**
-     * A PC asked to uninstall [pkg] (D349): through Elevated, never NectarLink
+     * A PC asked to uninstall [pkg] (D349): through Elevated, never Mintaka
      * itself. True once Android no longer has it (checked for 8 s, since the
      * helper runs the command on its own).
      */

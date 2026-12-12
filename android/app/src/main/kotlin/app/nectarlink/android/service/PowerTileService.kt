@@ -23,9 +23,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * The "NectarLink" Quick Settings tile: on while NectarLink runs. Tapping it when on
+ * The "Mintaka" Quick Settings tile: on while Mintaka runs. Tapping it when on
  * does what Quit does in the app (the service, the core and every connection stop);
- * tapping it when off starts NectarLink again, the same as opening the app after Quit.
+ * tapping it when off starts Mintaka again, the same as opening the app after Quit.
  * Long-pressing it opens the app (`QS_TILE_PREFERENCES` on [MainActivity]).
  */
 class PowerTileService : TileService() {
@@ -85,10 +85,10 @@ class PowerTileService : TileService() {
     }
 
     /**
-     * Starts NectarLink again from the tile. The connection service starts here, while
+     * Starts Mintaka again from the tile. The connection service starts here, while
      * Android lets a tile that was just tapped start one; where it can't run (background
      * service off in Settings, USB only with no cable, or Android refused it), the app opens
-     * instead, which is how NectarLink runs then.
+     * instead, which is how Mintaka runs then.
      */
     private fun start() {
         app.resumeAfterQuit()
@@ -118,11 +118,11 @@ class PowerTileService : TileService() {
     }
 }
 
-/** What the NectarLink tile shows and does, apart from Android (unit-tested). */
+/** What the Mintaka tile shows and does, apart from Android (unit-tested). */
 internal object PowerTile {
     /** What a tap does. */
     enum class Tap {
-        /** Stops NectarLink, as Quit does. */
+        /** Stops Mintaka, as Quit does. */
         QUIT,
 
         /** Starts it again, as opening the app after Quit does. */

@@ -43,7 +43,7 @@ import android.os.SystemClock
  *   count (canActivateLowLatencyLock, isAppForeground).
  *
  * So on Android 8 to 13 the radio stays awake with the screen on or off. On
- * Android 14 to 17 it does while NectarLink is on screen; with the screen
+ * Android 14 to 17 it does while Mintaka is on screen; with the screen
  * off or another app in front, no lock an app can hold keeps it out of power
  * save, and the CPU lock is what's left. A Wi-Fi lock does nothing while the
  * phone isn't on Wi-Fi (getStrongestLockMode needs a connected access point).

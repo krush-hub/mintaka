@@ -38,7 +38,7 @@ object AppManage {
     private const val TAG = "AppManage"
     private const val PREFS = "app_manage"
     private const val KEY = "pcs"
-    /** How long an app turned off or on gets to show its new state to NectarLink. */
+    /** How long an app turned off or on gets to show its new state to Mintaka. */
     private const val SETTLE_MS = 2_000L
     private const val SETTLE_POLL_MS = 100L
 
@@ -107,7 +107,7 @@ object AppManage {
 
     /**
      * Every app of the phone's main user for a PC's System apps, as the
-     * Elevated helper lists them: NectarLink itself left out, as the usual
+     * Elevated helper lists them: Mintaka itself left out, as the usual
      * list leaves it. Empty when the helper can't list them.
      */
     fun allApps(context: Context): List<app.nectarlink.core.PhoneApp> {
@@ -131,9 +131,9 @@ object AppManage {
     }
 
     /**
-     * Whether NectarLink sees the app in the state [action] left it in: off
+     * Whether Mintaka sees the app in the state [action] left it in: off
      * or on. Other actions leave nothing to see (the helper checked them), and
-     * an app NectarLink can't see goes by the helper's word.
+     * an app Mintaka can't see goes by the helper's word.
      */
     private fun settled(context: Context, pkg: String, action: String): Boolean {
         val wanted: (Int) -> Boolean = when (action) {

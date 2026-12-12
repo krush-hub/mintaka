@@ -44,7 +44,7 @@ enum class OemBrand {
 
 /**
  * Running unrestricted in the background. Without it, battery savers (and
- * OEM background app killers in particular) pause NectarLink between events,
+ * OEM background app killers in particular) pause Mintaka between events,
  * so a PC's requests (replies, dismissals, find my phone) time out.
  */
 object BackgroundAccess {
@@ -52,9 +52,9 @@ object BackgroundAccess {
         context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: true
 
     /**
-     * Android's prompt to let NectarLink run unrestricted. The Play build can't
+     * Android's prompt to let Mintaka run unrestricted. The Play build can't
      * ask (Play keeps that for apps whose core function needs it), so it opens
-     * the list of apps' battery settings, where the user picks NectarLink.
+     * the list of apps' battery settings, where the user picks Mintaka.
      */
     @SuppressLint("BatteryLife") // A companion that must stay reachable is the case this exists for.
     fun requestIntent(context: Context): Intent =
@@ -222,7 +222,7 @@ object BackgroundAccess {
 
     /**
      * Opens the first launchable OEM battery/autostart settings screen, falling
-     * back to NectarLink's App info screen (`ACTION_APPLICATION_DETAILS_SETTINGS`).
+     * back to Mintaka's App info screen (`ACTION_APPLICATION_DETAILS_SETTINGS`).
      *
      * Launches candidates directly rather than gating on `PackageManager.resolveActivity`:
      * on Android 11+, package visibility hides unqueried OEM system packages from
@@ -243,7 +243,7 @@ object BackgroundAccess {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
-     * Whether NectarLink was installed other than by an app store (from a
+     * Whether Mintaka was installed other than by an app store (from a
      * file, a browser download, or another installer). Android 13 and newer
      * may then hold back some settings ("restricted settings") until the user
      * allows them from App info. There is no public way to read that state

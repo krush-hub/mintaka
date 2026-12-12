@@ -172,7 +172,7 @@ internal fun PowerPageContent(env: SettingsEnv) {
     }
 }
 
-/** Every Android permission NectarLink uses, each opening Android's own screen for it. */
+/** Every Android permission Mintaka uses, each opening Android's own screen for it. */
 @Composable
 private fun SettingsCardScope.AndroidPermissionRows(env: SettingsEnv) {
     val state = env.state
@@ -226,7 +226,7 @@ private fun SettingsCardScope.AndroidPermissionRows(env: SettingsEnv) {
         onClick = asks::brightness,
     )
     BackgroundPermissionRow(state.backgroundUnrestricted, asks)
-    // Not on Play, which doesn't let NectarLink show over other apps.
+    // Not on Play, which doesn't let Mintaka show over other apps.
     if (!BuildConfig.PLAY) {
         PermissionRow(
             key = SettingRow.PERM_OVERLAY.key,
@@ -426,7 +426,7 @@ private fun SettingsCardScope.PowerStep(
 }
 
 /**
- * Assist: NectarLink's accessibility service, turned on in Android's settings. Where the
+ * Assist: Mintaka's accessibility service, turned on in Android's settings. Where the
  * system won't run it (HarmonyOS 5 and later, #541) it says so and offers nothing to tap.
  */
 @Composable

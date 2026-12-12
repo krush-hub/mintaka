@@ -168,8 +168,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="8"/>
-        <source>%1. Open NectarLink to allow or deny it.</source>
-        <translation>%1. 허용하거나 거부하려면 NectarLink를 여세요.</translation>
+        <source>%1. Open Mintaka to allow or deny it.</source>
+        <translation>%1. 허용하거나 거부하려면 Mintaka를 여세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="9"/>
@@ -344,8 +344,8 @@
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="105"/>
         <location filename="../qml/components/AgentsSection.qml" line="110"/>
-        <source>Let AI agents use NectarLink</source>
-        <translation>AI 에이전트가 NectarLink를 사용하도록 허용</translation>
+        <source>Let AI agents use Mintaka</source>
+        <translation>AI 에이전트가 Mintaka를 사용하도록 허용</translation>
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="107"/>
@@ -354,8 +354,8 @@
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="108"/>
-        <source>AI assistants on this PC can read and act through NectarLink, with your approval.</source>
-        <translation>이 PC의 AI 어시스턴트가 사용자의 승인을 받아 NectarLink를 통해 정보를 읽고 작업을 수행할 수 있습니다.</translation>
+        <source>AI assistants on this PC can read and act through Mintaka, with your approval.</source>
+        <translation>이 PC의 AI 어시스턴트가 사용자의 승인을 받아 Mintaka를 통해 정보를 읽고 작업을 수행할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/AgentsSection.qml" line="196"/>
@@ -616,28 +616,28 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="30"/>
-        <source>NectarLink · %1</source>
-        <translation>NectarLink · %1</translation>
+        <source>Mintaka · %1</source>
+        <translation>Mintaka · %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="31"/>
-        <source>NectarLink · %1 devices connected</source>
-        <translation>NectarLink · 기기 %1대 연결됨</translation>
+        <source>Mintaka · %1 devices connected</source>
+        <translation>Mintaka · 기기 %1대 연결됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="32"/>
-        <source>NectarLink · 1 device connected</source>
-        <translation>NectarLink · 기기 1대 연결됨</translation>
+        <source>Mintaka · 1 device connected</source>
+        <translation>Mintaka · 기기 1대 연결됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="33"/>
-        <source>NectarLink · no devices paired</source>
-        <translation>NectarLink · 페어링된 기기 없음</translation>
+        <source>Mintaka · no devices paired</source>
+        <translation>Mintaka · 페어링된 기기 없음</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="34"/>
-        <source>NectarLink · not connected</source>
-        <translation>NectarLink · 연결 안 됨</translation>
+        <source>Mintaka · not connected</source>
+        <translation>Mintaka · 연결 안 됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="36"/>
@@ -646,8 +646,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="38"/>
-        <source>Open NectarLink</source>
-        <translation>NectarLink 열기</translation>
+        <source>Open Mintaka</source>
+        <translation>Mintaka 열기</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="39"/>
@@ -661,8 +661,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="41"/>
-        <source>Quit NectarLink</source>
-        <translation>NectarLink 종료</translation>
+        <source>Quit Mintaka</source>
+        <translation>Mintaka 종료</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="42"/>
@@ -761,8 +761,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="26"/>
-        <source>Installing. NectarLink reopens by itself.</source>
-        <translation>설치 중입니다. NectarLink가 자동으로 다시 열립니다.</translation>
+        <source>Installing. Mintaka reopens by itself.</source>
+        <translation>설치 중입니다. Mintaka가 자동으로 다시 열립니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="35"/>
@@ -914,13 +914,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="84"/>
-        <source>The phone lists all its apps here while Elevated runs on it, with NectarLink up to date.</source>
-        <translation>휴대폰에서 Elevated가 실행 중이고 NectarLink가 최신 버전이면 여기에 모든 앱이 표시됩니다.</translation>
+        <source>The phone lists all its apps here while Elevated runs on it, with Mintaka up to date.</source>
+        <translation>휴대폰에서 Elevated가 실행 중이고 Mintaka가 최신 버전이면 여기에 모든 앱이 표시됩니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="85"/>
-        <source>The phone needs %1, so NectarLink leaves it as it is.</source>
-        <translation>%1은(는) 휴대폰에 필요하므로 NectarLink가 그대로 둡니다.</translation>
+        <source>The phone needs %1, so Mintaka leaves it as it is.</source>
+        <translation>%1은(는) 휴대폰에 필요하므로 Mintaka가 그대로 둡니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="86"/>
@@ -991,8 +991,8 @@
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="112"/>
-        <source>Set up Wireless debugging in NectarLink on the phone to open its apps here.</source>
-        <translation>여기에서 휴대폰 앱을 열려면 휴대폰의 NectarLink에서 무선 디버깅을 설정하세요.</translation>
+        <source>Set up Wireless debugging in Mintaka on the phone to open its apps here.</source>
+        <translation>여기에서 휴대폰 앱을 열려면 휴대폰의 Mintaka에서 무선 디버깅을 설정하세요.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="299"/>
@@ -1259,8 +1259,8 @@
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="111"/>
-        <source>Opening apps in windows needs Elevated running on the phone. Set it up in NectarLink on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.</source>
-        <translation>앱을 창으로 열려면 휴대폰에서 Elevated가 실행 중이어야 합니다. 휴대폰의 NectarLink에서 설정하거나, USB 디버깅을 켠 상태로 휴대폰을 이 PC에 연결하세요. 케이블로 연결하려면 이 PC에 adb도 필요합니다. 설정 › 휴대폰에 설치에서 받을 수 있습니다.</translation>
+        <source>Opening apps in windows needs Elevated running on the phone. Set it up in Mintaka on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.</source>
+        <translation>앱을 창으로 열려면 휴대폰에서 Elevated가 실행 중이어야 합니다. 휴대폰의 Mintaka에서 설정하거나, USB 디버깅을 켠 상태로 휴대폰을 이 PC에 연결하세요. 케이블로 연결하려면 이 PC에 adb도 필요합니다. 설정 › 휴대폰에 설치에서 받을 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/AppsPage.qml" line="588"/>
@@ -1500,8 +1500,8 @@
     </message>
     <message>
         <location filename="../qml/components/CallAudioTestCard.qml" line="181"/>
-        <source>This PC only: the phone&apos;s NectarLink doesn&apos;t offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.</source>
-        <translation>이 PC만: 휴대폰의 NectarLink가 이 테스트를 지원하지 않습니다(업데이트하거나, 이 PC를 통한 전화가 켜져 있는지 확인하세요). 5초 동안 녹음한 후 재생합니다.</translation>
+        <source>This PC only: the phone&apos;s Mintaka doesn&apos;t offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.</source>
+        <translation>이 PC만: 휴대폰의 Mintaka가 이 테스트를 지원하지 않습니다(업데이트하거나, 이 PC를 통한 전화가 켜져 있는지 확인하세요). 5초 동안 녹음한 후 재생합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/CallAudioTestCard.qml" line="190"/>
@@ -1839,8 +1839,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="123"/>
-        <source>This phone doesn&apos;t let NectarLink reach its calls&apos; sound.</source>
-        <translation>이 휴대폰에서는 NectarLink가 통화 소리에 접근할 수 없습니다.</translation>
+        <source>This phone doesn&apos;t let Mintaka reach its calls&apos; sound.</source>
+        <translation>이 휴대폰에서는 Mintaka가 통화 소리에 접근할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="124"/>
@@ -1849,13 +1849,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="126"/>
-        <source>Windows keeps NectarLink off the microphone. Turn on Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone, then try again.</source>
-        <translation>Windows에서 NectarLink의 마이크 사용을 막고 있습니다. 설정 › 개인 정보 및 보안 › 마이크 › 데스크톱 앱에서 마이크에 액세스하도록 허용을 켠 다음 다시 시도하세요.</translation>
+        <source>Windows keeps Mintaka off the microphone. Turn on Settings › Privacy &amp; security › Microphone › Let desktop apps access your microphone, then try again.</source>
+        <translation>Windows에서 Mintaka의 마이크 사용을 막고 있습니다. 설정 › 개인 정보 및 보안 › 마이크 › 데스크톱 앱에서 마이크에 액세스하도록 허용을 켠 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="127"/>
-        <source>macOS keeps NectarLink off the microphone. Turn on System Settings › Privacy &amp; Security › Microphone › NectarLink, then try again.</source>
-        <translation>macOS에서 NectarLink의 마이크 사용을 막고 있습니다. 시스템 설정 › 개인정보 보호 및 보안 › 마이크 › NectarLink를 켠 다음 다시 시도하세요.</translation>
+        <source>macOS keeps Mintaka off the microphone. Turn on System Settings › Privacy &amp; Security › Microphone › Mintaka, then try again.</source>
+        <translation>macOS에서 Mintaka의 마이크 사용을 막고 있습니다. 시스템 설정 › 개인정보 보호 및 보안 › 마이크 › Mintaka를 켠 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="117"/>
@@ -1929,8 +1929,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="121"/>
-        <source>The phone doesn&apos;t place calls for this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>휴대폰이 이 PC의 전화 걸기를 허용하지 않습니다. 휴대폰의 NectarLink 앱에서 허용하세요.</translation>
+        <source>The phone doesn&apos;t place calls for this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>휴대폰이 이 PC의 전화 걸기를 허용하지 않습니다. 휴대폰의 Mintaka 앱에서 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="122"/>
@@ -2241,8 +2241,8 @@
     </message>
     <message>
         <location filename="../qml/CameraWindow.qml" line="35"/>
-        <source>Phone camera · NectarLink</source>
-        <translation>휴대폰 카메라 · NectarLink</translation>
+        <source>Phone camera · Mintaka</source>
+        <translation>휴대폰 카메라 · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/CameraWindow.qml" line="289"/>
@@ -2355,8 +2355,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="135"/>
-        <source>Update NectarLink on the device to chat.</source>
-        <translation>채팅하려면 기기에서 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on the device to chat.</source>
+        <translation>채팅하려면 기기에서 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="131"/>
@@ -2439,8 +2439,8 @@
     </message>
     <message>
         <location filename="../qml/pages/ChatPage.qml" line="22"/>
-        <source>Update NectarLink on %1 to chat</source>
-        <translation>채팅하려면 %1에서 NectarLink를 업데이트하세요</translation>
+        <source>Update Mintaka on %1 to chat</source>
+        <translation>채팅하려면 %1에서 Mintaka를 업데이트하세요</translation>
     </message>
     <message>
         <location filename="../qml/pages/ChatPage.qml" line="100"/>
@@ -2636,8 +2636,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="147"/>
-        <source>Update NectarLink on %1 to send it images.</source>
-        <translation>이미지를 보내려면 %1에서 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on %1 to send it images.</source>
+        <translation>이미지를 보내려면 %1에서 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="148"/>
@@ -2807,18 +2807,18 @@
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="21"/>
-        <source>Your desktop has no system tray, so closing the window quits NectarLink.</source>
-        <translation>데스크톱에 시스템 트레이가 없으므로 창을 닫으면 NectarLink가 종료됩니다.</translation>
+        <source>Your desktop has no system tray, so closing the window quits Mintaka.</source>
+        <translation>데스크톱에 시스템 트레이가 없으므로 창을 닫으면 Mintaka가 종료됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="22"/>
-        <source>Keep NectarLink running in the menu bar, or quit it.</source>
-        <translation>NectarLink를 메뉴 막대에서 계속 실행하거나 종료합니다.</translation>
+        <source>Keep Mintaka running in the menu bar, or quit it.</source>
+        <translation>Mintaka를 메뉴 막대에서 계속 실행하거나 종료합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="23"/>
-        <source>Keep NectarLink running in the tray, or quit it.</source>
-        <translation>NectarLink를 트레이에서 계속 실행하거나 종료합니다.</translation>
+        <source>Keep Mintaka running in the tray, or quit it.</source>
+        <translation>Mintaka를 트레이에서 계속 실행하거나 종료합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/CloseChoiceRow.qml" line="37"/>
@@ -3095,8 +3095,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="235"/>
-        <source>Opened Recordings folder. Start a voice note in NectarLink on %1 to send it here.</source>
-        <translation>녹음 폴더를 열었습니다. %1의 NectarLink에서 음성 메모를 시작하면 여기로 전송됩니다.</translation>
+        <source>Opened Recordings folder. Start a voice note in Mintaka on %1 to send it here.</source>
+        <translation>녹음 폴더를 열었습니다. %1의 Mintaka에서 음성 메모를 시작하면 여기로 전송됩니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="237"/>
@@ -3280,8 +3280,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="287"/>
-        <source>Stream %1&apos;s camera into the NectarLink virtual webcam</source>
-        <translation>%1의 카메라를 NectarLink 가상 웹캠으로 스트리밍</translation>
+        <source>Stream %1&apos;s camera into the Mintaka virtual webcam</source>
+        <translation>%1의 카메라를 Mintaka 가상 웹캠으로 스트리밍</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="288"/>
@@ -3690,8 +3690,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="244"/>
-        <source>Quit NectarLink</source>
-        <translation>NectarLink 종료</translation>
+        <source>Quit Mintaka</source>
+        <translation>Mintaka 종료</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="284"/>
@@ -3826,13 +3826,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="336"/>
-        <source>“%1” is no longer open, so NectarLink didn’t paste automatically. Switch to the window where you want your photo from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
-        <translation>“%1” 창이 닫혀 NectarLink가 자동으로 붙여넣지 않았습니다. %2의 사진을 붙여넣을 창으로 전환한 후 활성 창에 붙여넣기를 클릭하거나, 아무 곳에서나 Ctrl+V를 누르세요.</translation>
+        <source>“%1” is no longer open, so Mintaka didn’t paste automatically. Switch to the window where you want your photo from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
+        <translation>“%1” 창이 닫혀 Mintaka가 자동으로 붙여넣지 않았습니다. %2의 사진을 붙여넣을 창으로 전환한 후 활성 창에 붙여넣기를 클릭하거나, 아무 곳에서나 Ctrl+V를 누르세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="337"/>
-        <source>“%1” is no longer open, so NectarLink didn’t paste automatically. Switch to the window where you want your scanned document from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
-        <translation>“%1” 창이 닫혀 NectarLink가 자동으로 붙여넣지 않았습니다. %2에서 스캔한 문서를 붙여넣을 창으로 전환한 후 활성 창에 붙여넣기를 클릭하거나, 아무 곳에서나 Ctrl+V를 누르세요.</translation>
+        <source>“%1” is no longer open, so Mintaka didn’t paste automatically. Switch to the window where you want your scanned document from %2 and click Paste into active window, or press Ctrl+V anywhere.</source>
+        <translation>“%1” 창이 닫혀 Mintaka가 자동으로 붙여넣지 않았습니다. %2에서 스캔한 문서를 붙여넣을 창으로 전환한 후 활성 창에 붙여넣기를 클릭하거나, 아무 곳에서나 Ctrl+V를 누르세요.</translation>
     </message>
 </context>
 <context>
@@ -3852,13 +3852,13 @@
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="54"/>
-        <source>NectarLink closed unexpectedly</source>
-        <translation>NectarLink가 예기치 않게 종료됨</translation>
+        <source>Mintaka closed unexpectedly</source>
+        <translation>Mintaka가 예기치 않게 종료됨</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="63"/>
-        <source>This crash is fixed in NectarLink %1. Update to get the fix.</source>
-        <translation>이 오류는 NectarLink %1에서 수정되었습니다. 업데이트하여 수정 사항을 적용하세요.</translation>
+        <source>This crash is fixed in Mintaka %1. Update to get the fix.</source>
+        <translation>이 오류는 Mintaka %1에서 수정되었습니다. 업데이트하여 수정 사항을 적용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="65"/>
@@ -3866,13 +3866,13 @@
         <translation>오류 보고서를 보낼 수 없습니다. 먼저 보기를 눌러 다른 방법으로 보내세요.</translation>
     </message>
     <message>
-        <source>A crash report helps fix it. It says where in NectarLink it happened and which versions you run, nothing personal.</source>
-        <translation type="vanished">오류 보고서는 문제 해결에 도움이 됩니다. NectarLink의 어느 부분에서 오류가 발생했는지와 사용 중인 버전만 포함되며, 개인 정보는 포함되지 않습니다.</translation>
+        <source>A crash report helps fix it. It says where in Mintaka it happened and which versions you run, nothing personal.</source>
+        <translation type="vanished">오류 보고서는 문제 해결에 도움이 됩니다. Mintaka의 어느 부분에서 오류가 발생했는지와 사용 중인 버전만 포함되며, 개인 정보는 포함되지 않습니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="66"/>
-        <source>A crash report helps fix it. It becomes a public issue on GitHub, with where in NectarLink it happened, your devices&apos; versions, systems and models, their checks and how features have been doing.</source>
-        <translation>비정상 종료 보고서는 문제 해결에 도움이 됩니다. GitHub에 공개 이슈로 올라가며, NectarLink의 어느 부분에서 발생했는지, 기기의 버전·시스템·모델, 점검 결과와 기능 동작 상태가 포함됩니다.</translation>
+        <source>A crash report helps fix it. It becomes a public issue on GitHub, with where in Mintaka it happened, your devices&apos; versions, systems and models, their checks and how features have been doing.</source>
+        <translation>비정상 종료 보고서는 문제 해결에 도움이 됩니다. GitHub에 공개 이슈로 올라가며, Mintaka의 어느 부분에서 발생했는지, 기기의 버전·시스템·모델, 점검 결과와 기능 동작 상태가 포함됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/CrashCard.qml" line="74"/>
@@ -4784,8 +4784,8 @@
     <name>DiscordPresence</name>
     <message>
         <location filename="rust_strings.h" line="382"/>
-        <source>via NectarLink</source>
-        <translation>NectarLink를 통해</translation>
+        <source>via Mintaka</source>
+        <translation>Mintaka를 통해</translation>
     </message>
 </context>
 <context>
@@ -4828,13 +4828,13 @@
     <name>Doctor</name>
     <message>
         <location filename="rust_strings.h" line="384"/>
-        <source>%1 Open NectarLink on the phone and keep both on the same network. If the phone asks to run in the background, allow it.</source>
-        <translation>%1 휴대폰에서 NectarLink를 열고 두 기기를 같은 네트워크에 연결해 두세요. 휴대폰에서 백그라운드 실행 허용을 요청하면 허용하세요.</translation>
+        <source>%1 Open Mintaka on the phone and keep both on the same network. If the phone asks to run in the background, allow it.</source>
+        <translation>%1 휴대폰에서 Mintaka를 열고 두 기기를 같은 네트워크에 연결해 두세요. 휴대폰에서 백그라운드 실행 허용을 요청하면 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="385"/>
-        <source>%1 announces itself at %2, which isn&apos;t in a private range such as 192.168.x.x. NectarLink connects on such a network once both apps are up to date. Until then, turn on Connect over mobile data on both, or connect with a USB cable.</source>
-        <translation>%1은(는) %2 주소를 사용하고 있으며, 이 주소는 192.168.x.x 같은 사설 범위가 아닙니다. 두 앱이 모두 최신 버전이면 NectarLink는 이런 네트워크에서도 연결됩니다. 그때까지는 양쪽에서 모바일 데이터로 연결을 켜거나 USB 케이블로 연결하세요.</translation>
+        <source>%1 announces itself at %2, which isn&apos;t in a private range such as 192.168.x.x. Mintaka connects on such a network once both apps are up to date. Until then, turn on Connect over mobile data on both, or connect with a USB cable.</source>
+        <translation>%1은(는) %2 주소를 사용하고 있으며, 이 주소는 192.168.x.x 같은 사설 범위가 아닙니다. 두 앱이 모두 최신 버전이면 Mintaka는 이런 네트워크에서도 연결됩니다. 그때까지는 양쪽에서 모바일 데이터로 연결을 켜거나 USB 케이블로 연결하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="386"/>
@@ -4903,8 +4903,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="400"/>
-        <source>A firewall rule blocks incoming NectarLink connections. Allow it, and your phone can connect.</source>
-        <translation>방화벽 규칙이 NectarLink로 들어오는 연결을 차단합니다. 허용하면 휴대폰이 연결할 수 있습니다.</translation>
+        <source>A firewall rule blocks incoming Mintaka connections. Allow it, and your phone can connect.</source>
+        <translation>방화벽 규칙이 Mintaka로 들어오는 연결을 차단합니다. 허용하면 휴대폰이 연결할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="401"/>
@@ -4983,23 +4983,23 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="417"/>
-        <source>NectarLink can&apos;t show its icon in the top bar</source>
-        <translation>NectarLink 아이콘을 상단 바에 표시할 수 없음</translation>
+        <source>Mintaka can&apos;t show its icon in the top bar</source>
+        <translation>Mintaka 아이콘을 상단 바에 표시할 수 없음</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="418"/>
-        <source>NectarLink is in the top bar</source>
-        <translation>NectarLink가 상단 바에 있음</translation>
+        <source>Mintaka is in the top bar</source>
+        <translation>Mintaka가 상단 바에 있음</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="419"/>
-        <source>NectarLink isn&apos;t allowed through Windows Firewall</source>
-        <translation>Windows 방화벽에서 NectarLink가 허용되지 않음</translation>
+        <source>Mintaka isn&apos;t allowed through Windows Firewall</source>
+        <translation>Windows 방화벽에서 Mintaka가 허용되지 않음</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="420"/>
-        <source>NectarLink isn&apos;t allowed through the firewall</source>
-        <translation>방화벽에서 NectarLink가 허용되지 않음</translation>
+        <source>Mintaka isn&apos;t allowed through the firewall</source>
+        <translation>방화벽에서 Mintaka가 허용되지 않음</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="421"/>
@@ -5023,28 +5023,28 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="425"/>
-        <source>On Huawei / Honor: open Settings → Battery → App launch, turn off Manage automatically for NectarLink, and keep Auto-launch, Secondary launch, and Run in background on.</source>
-        <translation>Huawei / Honor: 설정 → 배터리 → 앱 실행을 열고 NectarLink의 자동 관리를 끈 다음, 자동 실행, 보조 실행, 백그라운드에서 실행을 켜 두세요.</translation>
+        <source>On Huawei / Honor: open Settings → Battery → App launch, turn off Manage automatically for Mintaka, and keep Auto-launch, Secondary launch, and Run in background on.</source>
+        <translation>Huawei / Honor: 설정 → 배터리 → 앱 실행을 열고 Mintaka의 자동 관리를 끈 다음, 자동 실행, 보조 실행, 백그라운드에서 실행을 켜 두세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="426"/>
-        <source>On OnePlus / OxygenOS: open Settings → Apps → App management → NectarLink → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
-        <translation>OnePlus / OxygenOS: 설정 → 앱 → 앱 관리 → NectarLink → 배터리 사용량을 열고 백그라운드 활동 허용과 자동 실행 허용을 켜세요.</translation>
+        <source>On OnePlus / OxygenOS: open Settings → Apps → App management → Mintaka → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
+        <translation>OnePlus / OxygenOS: 설정 → 앱 → 앱 관리 → Mintaka → 배터리 사용량을 열고 백그라운드 활동 허용과 자동 실행 허용을 켜세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="427"/>
-        <source>On Oppo / Realme: open Settings → Apps → App management → NectarLink → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
-        <translation>Oppo / Realme: 설정 → 앱 → 앱 관리 → NectarLink → 배터리 사용량을 열고 백그라운드 활동 허용과 자동 실행 허용을 켜세요.</translation>
+        <source>On Oppo / Realme: open Settings → Apps → App management → Mintaka → Battery usage and turn on Allow background activity and Allow auto-launch.</source>
+        <translation>Oppo / Realme: 설정 → 앱 → 앱 관리 → Mintaka → 배터리 사용량을 열고 백그라운드 활동 허용과 자동 실행 허용을 켜세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="428"/>
-        <source>On Pixel: open Settings → Apps → See all apps → NectarLink → App battery usage, tap Allow background usage, and choose Unrestricted.</source>
-        <translation>Pixel: 설정 → 앱 → 모든 앱 보기 → NectarLink → 앱 배터리 사용량을 열고 백그라운드 사용 허용을 탭한 다음 제한 없음을 선택하세요.</translation>
+        <source>On Pixel: open Settings → Apps → See all apps → Mintaka → App battery usage, tap Allow background usage, and choose Unrestricted.</source>
+        <translation>Pixel: 설정 → 앱 → 모든 앱 보기 → Mintaka → 앱 배터리 사용량을 열고 백그라운드 사용 허용을 탭한 다음 제한 없음을 선택하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="429"/>
-        <source>On Samsung: open Settings → Apps → NectarLink → Battery and choose Unrestricted, then in Device care → Battery → Background usage limits make sure NectarLink is never put to sleep.</source>
-        <translation>Samsung: 설정 → 애플리케이션 → NectarLink → 배터리를 열고 제한 없음을 선택한 다음, 디바이스 케어 → 배터리 → 백그라운드 사용 제한에서 NectarLink가 절대 절전 상태로 전환되지 않도록 하세요.</translation>
+        <source>On Samsung: open Settings → Apps → Mintaka → Battery and choose Unrestricted, then in Device care → Battery → Background usage limits make sure Mintaka is never put to sleep.</source>
+        <translation>Samsung: 설정 → 애플리케이션 → Mintaka → 배터리를 열고 제한 없음을 선택한 다음, 디바이스 케어 → 배터리 → 백그라운드 사용 제한에서 Mintaka가 절대 절전 상태로 전환되지 않도록 하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="430"/>
@@ -5053,13 +5053,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="431"/>
-        <source>On Vivo / OriginOS / Funtouch: open Settings → Battery → Background power consumption management → NectarLink and choose Unrestricted, and allow Autostart.</source>
-        <translation>Vivo / OriginOS / Funtouch: 설정 → 배터리 → 백그라운드 전력 소비 관리 → NectarLink를 열고 제한 없음을 선택한 다음 자동 실행을 허용하세요.</translation>
+        <source>On Vivo / OriginOS / Funtouch: open Settings → Battery → Background power consumption management → Mintaka and choose Unrestricted, and allow Autostart.</source>
+        <translation>Vivo / OriginOS / Funtouch: 설정 → 배터리 → 백그라운드 전력 소비 관리 → Mintaka를 열고 제한 없음을 선택한 다음 자동 실행을 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="432"/>
-        <source>On Xiaomi / HyperOS / MIUI: open Settings → Apps → Manage apps → NectarLink, turn on Autostart, and set Battery saver to No restrictions.</source>
-        <translation>Xiaomi / HyperOS / MIUI: 설정 → 앱 → 앱 관리 → NectarLink를 열고 자동 실행을 켠 다음 배터리 세이버를 제한 없음으로 설정하세요.</translation>
+        <source>On Xiaomi / HyperOS / MIUI: open Settings → Apps → Manage apps → Mintaka, turn on Autostart, and set Battery saver to No restrictions.</source>
+        <translation>Xiaomi / HyperOS / MIUI: 설정 → 앱 → 앱 관리 → Mintaka를 열고 자동 실행을 켠 다음 배터리 세이버를 제한 없음으로 설정하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="433"/>
@@ -5108,8 +5108,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="444"/>
-        <source>Phones on a USB cable connect through adb. NectarLink starts it every minute or so; start it now if a phone on a cable isn&apos;t showing up.</source>
-        <translation>USB 케이블로 연결된 휴대폰은 adb를 통해 연결됩니다. NectarLink는 약 1분마다 adb를 시작합니다. 케이블로 연결된 휴대폰이 표시되지 않으면 지금 시작하세요.</translation>
+        <source>Phones on a USB cable connect through adb. Mintaka starts it every minute or so; start it now if a phone on a cable isn&apos;t showing up.</source>
+        <translation>USB 케이블로 연결된 휴대폰은 adb를 통해 연결됩니다. Mintaka는 약 1분마다 adb를 시작합니다. 케이블로 연결된 휴대폰이 표시되지 않으면 지금 시작하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="445"/>
@@ -5148,13 +5148,13 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="452"/>
-        <source>Testing the speed needs a newer NectarLink on %1</source>
-        <translation>속도를 테스트하려면 %1에 최신 NectarLink가 필요합니다</translation>
+        <source>Testing the speed needs a newer Mintaka on %1</source>
+        <translation>속도를 테스트하려면 %1에 최신 Mintaka가 필요합니다</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="453"/>
-        <source>The firewall blocks NectarLink</source>
-        <translation>방화벽이 NectarLink를 차단합니다</translation>
+        <source>The firewall blocks Mintaka</source>
+        <translation>방화벽이 Mintaka를 차단합니다</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="454"/>
@@ -5193,8 +5193,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="461"/>
-        <source>This PC reaches %1, but reconnecting to this PC is off on it. On the phone, open NectarLink and tap Reconnect for this PC.</source>
-        <translation>이 PC에서 %1에 연결할 수 있지만, 휴대폰에서 이 PC로 다시 연결하는 기능이 꺼져 있습니다. 휴대폰에서 NectarLink를 열고 이 PC의 다시 연결을 탭하세요.</translation>
+        <source>This PC reaches %1, but reconnecting to this PC is off on it. On the phone, open Mintaka and tap Reconnect for this PC.</source>
+        <translation>이 PC에서 %1에 연결할 수 있지만, 휴대폰에서 이 PC로 다시 연결하는 기능이 꺼져 있습니다. 휴대폰에서 Mintaka를 열고 이 PC의 다시 연결을 탭하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="462"/>
@@ -5208,8 +5208,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="464"/>
-        <source>To connect over a cable, NectarLink can get Android&apos;s USB tools from Google for you, and the phone needs USB debugging on. Wi-Fi works without them.</source>
-        <translation>케이블로 연결하려면 NectarLink가 Google에서 Android USB 도구를 받아올 수 있으며, 휴대폰에서 USB 디버깅을 켜야 합니다. Wi-Fi는 이 도구 없이도 작동합니다.</translation>
+        <source>To connect over a cable, Mintaka can get Android&apos;s USB tools from Google for you, and the phone needs USB debugging on. Wi-Fi works without them.</source>
+        <translation>케이블로 연결하려면 Mintaka가 Google에서 Android USB 도구를 받아올 수 있으며, 휴대폰에서 USB 디버깅을 켜야 합니다. Wi-Fi는 이 도구 없이도 작동합니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="465"/>
@@ -5223,8 +5223,8 @@
     </message>
     <message>
         <location filename="rust_strings.h" line="467"/>
-        <source>Windows Firewall blocks NectarLink</source>
-        <translation>Windows 방화벽이 NectarLink를 차단하고 있습니다</translation>
+        <source>Windows Firewall blocks Mintaka</source>
+        <translation>Windows 방화벽이 Mintaka를 차단하고 있습니다</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="468"/>
@@ -5414,8 +5414,8 @@
     <name>EdgeDropWindow</name>
     <message>
         <location filename="../qml/EdgeDropWindow.qml" line="16"/>
-        <source>NectarLink Drop</source>
-        <translation>NectarLink Drop</translation>
+        <source>Mintaka Drop</source>
+        <translation>Mintaka Drop</translation>
     </message>
     <message>
         <location filename="../qml/EdgeDropWindow.qml" line="52"/>
@@ -5510,8 +5510,8 @@
     </message>
     <message>
         <location filename="../qml/components/FeatureDeviceCards.qml" line="143"/>
-        <source>Open NectarLink on %1 to allow it.</source>
-        <translation>허용하려면 %1에서 NectarLink를 여세요.</translation>
+        <source>Open Mintaka on %1 to allow it.</source>
+        <translation>허용하려면 %1에서 Mintaka를 여세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/FeatureDeviceCards.qml" line="179"/>
@@ -5681,8 +5681,8 @@
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="598"/>
-        <source>Every feature in NectarLink, what it needs, and where to find it.</source>
-        <translation>NectarLink의 모든 기능과 필요 조건, 찾는 위치를 안내합니다.</translation>
+        <source>Every feature in Mintaka, what it needs, and where to find it.</source>
+        <translation>Mintaka의 모든 기능과 필요 조건, 찾는 위치를 안내합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="636"/>
@@ -5975,8 +5975,8 @@
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="262"/>
-        <source>Use your phone camera as the NectarLink Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
-        <translation>휴대폰 카메라를 Zoom, Teams, Meet, OBS에서 NectarLink 가상 카메라로 사용합니다.</translation>
+        <source>Use your phone camera as the Mintaka Virtual Camera in Zoom, Teams, Meet, and OBS.</source>
+        <translation>휴대폰 카메라를 Zoom, Teams, Meet, OBS에서 Mintaka 가상 카메라로 사용합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/FeaturesGuidePage.qml" line="263"/>
@@ -6324,8 +6324,8 @@
     <name>FirstCloseSheet</name>
     <message>
         <location filename="../qml/components/FirstCloseSheet.qml" line="38"/>
-        <source>Keep NectarLink running in the tray?</source>
-        <translation>NectarLink를 트레이에서 계속 실행할까요?</translation>
+        <source>Keep Mintaka running in the tray?</source>
+        <translation>Mintaka를 트레이에서 계속 실행할까요?</translation>
     </message>
     <message>
         <location filename="../qml/components/FirstCloseSheet.qml" line="46"/>
@@ -6390,15 +6390,15 @@
     <name>Guide</name>
     <message>
         <location filename="rust_strings.h" line="497"/>
-        <source>1. Install NectarLink on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).
+        <source>1. Install Mintaka on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).
 2. Connect both devices to the same Wi-Fi network, or plug your phone into your PC with a USB cable.
 3. Open the Pair step in the setup walkthrough, or click + (Pair a new device) at the bottom of the left rail.
-4. Scan the QR code from the NectarLink Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.
+4. Scan the QR code from the Mintaka Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.
 5. Choose which features to share for that phone and grant only the Android permissions you want to use.</source>
-        <translation>1. PC(Windows, Mac 또는 Linux)와 Android 휴대폰(Android 8.0 이상)에 NectarLink를 설치하세요.
+        <translation>1. PC(Windows, Mac 또는 Linux)와 Android 휴대폰(Android 8.0 이상)에 Mintaka를 설치하세요.
 2. 두 기기를 같은 Wi-Fi 네트워크에 연결하거나, USB 케이블로 휴대폰을 PC에 연결하세요.
 3. 초기 설정 안내에서 페어링 단계를 열거나, 왼쪽 탐색 메뉴 아래쪽의 +(새 기기 페어링)를 클릭하세요.
-4. NectarLink Android 앱에서 QR 코드를 스캔하거나, 근처 기기 목록에서 휴대폰을 선택하고 두 화면의 6자리 코드가 일치하는지 확인하세요.
+4. Mintaka Android 앱에서 QR 코드를 스캔하거나, 근처 기기 목록에서 휴대폰을 선택하고 두 화면의 6자리 코드가 일치하는지 확인하세요.
 5. 해당 휴대폰과 공유할 기능을 선택하고, 사용하려는 Android 권한만 허용하세요.</translation>
     </message>
     <message>
@@ -6471,15 +6471,15 @@
         <source>If your phone and PC do not see each other:
 
 1. Open Connection Doctor from Settings › Connection &amp; About or the Command Palette.
-2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow NectarLink through Windows Firewall.
+2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow Mintaka through Windows Firewall.
 3. Verify that both devices are on the same subnet and that guest Wi-Fi client isolation is turned off on your router.
-4. You can also connect over a USB cable with USB debugging enabled; NectarLink automatically sets up a local tunnel.</source>
+4. You can also connect over a USB cable with USB debugging enabled; Mintaka automatically sets up a local tunnel.</source>
         <translation>휴대폰과 PC가 서로를 찾지 못하는 경우:
 
 1. 설정 › 연결 및 정보 또는 명령 팔레트에서 연결 진단을 여세요.
-2. Windows의 Wi-Fi 네트워크 프로필이 공용이 아닌 개인으로 설정되어 있는지 확인하거나, 연결 진단에서 해결을 클릭해 Windows 방화벽에서 NectarLink를 허용하세요.
+2. Windows의 Wi-Fi 네트워크 프로필이 공용이 아닌 개인으로 설정되어 있는지 확인하거나, 연결 진단에서 해결을 클릭해 Windows 방화벽에서 Mintaka를 허용하세요.
 3. 두 기기가 같은 서브넷에 있고 라우터에서 게스트 Wi-Fi 클라이언트 격리가 꺼져 있는지 확인하세요.
-4. USB 디버깅을 켠 상태에서 USB 케이블로 연결할 수도 있습니다. NectarLink가 로컬 터널을 자동으로 설정합니다.</translation>
+4. USB 디버깅을 켠 상태에서 USB 케이블로 연결할 수도 있습니다. Mintaka가 로컬 터널을 자동으로 설정합니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="512"/>
@@ -6522,7 +6522,7 @@ PC 폴더 공유, 원격 입력, PC 화면 역미러링 같은 민감한 기능�
     </message>
     <message>
         <location filename="rust_strings.h" line="517"/>
-        <source>Most NectarLink features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:
+        <source>Most Mintaka features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:
 
 Elevated mode (Wireless debugging or root)
 - Captures the phone screen without showing the Android cast confirmation prompt every time.
@@ -6531,8 +6531,8 @@ Elevated mode (Wireless debugging or root)
 
 Assist mode (Android Accessibility Service)
 - Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.
-- NectarLink never reads screen text or logs keystrokes through the Accessibility service.</source>
-        <translation>대부분의 NectarLink 기능은 일반 Android 권한만으로 표준 모드에서 작동합니다. 두 가지 선택 모드를 사용하면 시스템과 더 깊이 통합할 수 있습니다:
+- Mintaka never reads screen text or logs keystrokes through the Accessibility service.</source>
+        <translation>대부분의 Mintaka 기능은 일반 Android 권한만으로 표준 모드에서 작동합니다. 두 가지 선택 모드를 사용하면 시스템과 더 깊이 통합할 수 있습니다:
 
 Elevated 모드(무선 디버깅 또는 Root)
 - 매번 Android 화면 공유 확인 메시지를 표시하지 않고 휴대폰 화면을 캡처합니다.
@@ -6541,7 +6541,7 @@ Elevated 모드(무선 디버깅 또는 Root)
 
 Assist 모드(Android 접근성 서비스)
 - PC에서 휴대폰을 제어할 때 마우스 클릭, 스크롤, 터치 동작을 입력합니다.
-- NectarLink는 접근성 서비스를 통해 화면 텍스트를 읽거나 키 입력을 기록하지 않습니다.</translation>
+- Mintaka는 접근성 서비스를 통해 화면 텍스트를 읽거나 키 입력을 기록하지 않습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="518"/>
@@ -6550,7 +6550,7 @@ Assist 모드(Android 접근성 서비스)
     </message>
     <message>
         <location filename="rust_strings.h" line="519"/>
-        <source>NectarLink links your Android phone and your PC directly on your local network or over a USB cable.
+        <source>Mintaka links your Android phone and your PC directly on your local network or over a USB cable.
 
 How it works
 - Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).
@@ -6561,7 +6561,7 @@ Capability tiers on Android
 - Standard mode: Works right after installation with standard Android permissions.
 - Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.
 - Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone.</source>
-        <translation>NectarLink는 로컬 네트워크나 USB 케이블을 통해 Android 휴대폰과 PC를 직접 연결합니다.
+        <translation>Mintaka는 로컬 네트워크나 USB 케이블을 통해 Android 휴대폰과 PC를 직접 연결합니다.
 
 작동 방식
 - 기기는 로컬 Wi-Fi(mDNS) 또는 USB(ADB 역방향 터널)를 통해 서로를 찾고 QUIC(TLS 1.3)로 연결합니다.
@@ -6575,14 +6575,14 @@ Android 기능 단계
     </message>
     <message>
         <location filename="rust_strings.h" line="520"/>
-        <source>NectarLink never asks for every permission up front. Each feature works independently:
+        <source>Mintaka never asks for every permission up front. Each feature works independently:
 
 - Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.
 - SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.
 - Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.
 - Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.
 - Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note.</source>
-        <translation>NectarLink는 처음부터 모든 권한을 요청하지 않습니다. 각 기능은 독립적으로 작동합니다:
+        <translation>Mintaka는 처음부터 모든 권한을 요청하지 않습니다. 각 기능은 독립적으로 작동합니다:
 
 - 알림 접근 권한: PC에서 휴대폰 알림, 인라인 답장, 알림 기반 채팅 대화를 사용하려는 경우에만 필요합니다.
 - SMS 및 연락처: PC에서 SMS/MMS 메시지를 읽고 보내거나 연락처 이름을 조회하려는 경우에만 필요합니다.
@@ -6592,8 +6592,8 @@ Android 기능 단계
     </message>
     <message>
         <location filename="rust_strings.h" line="521"/>
-        <source>NectarLink overview</source>
-        <translation>NectarLink 개요</translation>
+        <source>Mintaka overview</source>
+        <translation>Mintaka 개요</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="522"/>
@@ -6765,7 +6765,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="543"/>
         <source>What it does
-Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger NectarLink actions.
+Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger Mintaka actions.
 
 Where to find it
 - Settings › Connection &amp; About › Local automation API.
@@ -6773,7 +6773,7 @@ Where to find it
 What it needs
 - Turn on Local automation API in Settings › Connection &amp; About and read the bearer token from api-token.json.</source>
         <translation>기능
-127.0.0.1(기본 포트 53320)에서 베어러 토큰으로 보호되는 선택형 localhost HTTP/JSON 및 Server-Sent Events API를 제공하여 스크립트, CLI 도구, Stream Deck 플러그인이 NectarLink 작업을 실행할 수 있게 합니다.
+127.0.0.1(기본 포트 53320)에서 베어러 토큰으로 보호되는 선택형 localhost HTTP/JSON 및 Server-Sent Events API를 제공하여 스크립트, CLI 도구, Stream Deck 플러그인이 Mintaka 작업을 실행할 수 있게 합니다.
 
 찾는 위치
 - 설정 › 연결 및 정보 › 로컬 자동화 API.
@@ -6920,7 +6920,7 @@ Where to find it
 - Settings › General › Copy one-time codes.
 
 What it needs
-- Notification Access permission enabled for NectarLink on your Android phone.
+- Notification Access permission enabled for Mintaka on your Android phone.
 - The per-device Notifications toggle enabled on your PC.</source>
         <translation>기능
 휴대폰 알림을 홈 피드와 Windows 알림 팝업에 미러링합니다. 메시지에 인라인으로 답장하고, 작업 버튼을 클릭하고, 개별 알림이나 그룹을 닫고, 최근에 닫은 알림을 되돌릴 수 있습니다.
@@ -6931,7 +6931,7 @@ What it needs
 - 설정 › 일반 › 일회용 코드 복사.
 
 필요 조건
-- Android 휴대폰에서 NectarLink의 알림 접근 권한 허용.
+- Android 휴대폰에서 Mintaka의 알림 접근 권한 허용.
 - PC에서 기기별 알림 토글 켜기.</translation>
     </message>
     <message>
@@ -6940,7 +6940,7 @@ What it needs
 Opens a keyboard-first search bar over actions, contacts, message threads, mirrorable apps, phone quick toggles, clipboard history, and navigation pages.
 
 Where to find it
-- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the NectarLink window).
+- Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the Mintaka window).
 - Commands in the top bar.
 
 What it needs
@@ -6949,7 +6949,7 @@ What it needs
 작업, 연락처, 메시지 대화, 미러링 가능한 앱, 휴대폰 빠른 토글, 클립보드 기록, 탐색 페이지를 키보드 중심으로 검색하는 검색창을 엽니다.
 
 찾는 위치
-- 전역 단축키 Ctrl+Alt+Space(또는 NectarLink 창 안에서 Ctrl+K).
+- 전역 단축키 Ctrl+Alt+Space(또는 Mintaka 창 안에서 Ctrl+K).
 - 상단 바의 명령.
 
 필요 조건
@@ -7042,7 +7042,7 @@ What it needs
     <message>
         <location filename="rust_strings.h" line="556"/>
         <source>What it does
-Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, NectarLink places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.
+Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, Mintaka places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.
 
 Where to find it
 - Home › Send files button, drag-and-drop anywhere on the window, Waiting to send card, and Transfers list.
@@ -7051,7 +7051,7 @@ Where to find it
 What it needs
 - Paired phone and the per-device Files toggle enabled.</source>
         <translation>기능
-휴대폰과 PC 간에 파일, 폴더, 링크, 텍스트를 로컬 네트워크 속도로 보냅니다. 보낼 때 휴대폰이 오프라인이면 NectarLink가 항목을 전송 대기 중 대기열에 넣고, 휴대폰이 다시 연결되는 즉시 자동으로 전달합니다.
+휴대폰과 PC 간에 파일, 폴더, 링크, 텍스트를 로컬 네트워크 속도로 보냅니다. 보낼 때 휴대폰이 오프라인이면 Mintaka가 항목을 전송 대기 중 대기열에 넣고, 휴대폰이 다시 연결되는 즉시 자동으로 전달합니다.
 
 찾는 위치
 - 홈 › 파일 보내기 버튼, 창의 아무 곳에나 끌어다 놓기, 전송 대기 중 카드, 전송 목록.
@@ -7090,7 +7090,7 @@ Where to find it
 
 What it needs
 - Automatic PC-to-phone clipboard send works whenever your phone is connected.
-- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the NectarLink quick tile, or Elevated mode.</source>
+- Background phone-to-PC clipboard sync on Android 10+ uses notifications, the Mintaka quick tile, or Elevated mode.</source>
         <translation>기능
 복사한 텍스트, 서식 있는 HTML/RTF 텍스트, 이미지, 소량의 복사한 파일을 PC와 휴대폰 간에 공유합니다. 최대 50개 항목의 암호화된 로컬 기록을 보관하며, 고정 기능과 링크, 전화번호, 주소, 배송 조회 번호를 위한 스마트 컨텍스트 칩을 제공합니다.
 
@@ -7100,7 +7100,7 @@ What it needs
 
 필요 조건
 - PC에서 휴대폰으로의 자동 클립보드 전송은 휴대폰이 연결되어 있으면 언제나 작동합니다.
-- Android 10 이상에서 휴대폰에서 PC로의 백그라운드 클립보드 동기화는 알림, NectarLink 빠른 설정 타일 또는 Elevated 모드를 사용합니다.</translation>
+- Android 10 이상에서 휴대폰에서 PC로의 백그라운드 클립보드 동기화는 알림, Mintaka 빠른 설정 타일 또는 Elevated 모드를 사용합니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="559"/>
@@ -7152,7 +7152,7 @@ What it needs
 Streams your PC&apos;s screen to your phone so you can view your desktop from across the room and use your phone as a trackpad or laser pointer.
 
 Where to find it
-- Started from the NectarLink app on your phone.
+- Started from the Mintaka app on your phone.
 - Settings › Devices › Share PC screen to phone.
 
 What it needs
@@ -7161,7 +7161,7 @@ What it needs
 PC 화면을 휴대폰으로 스트리밍하여 방 건너편에서도 데스크톱을 보고, 휴대폰을 트랙패드나 레이저 포인터로 사용할 수 있습니다.
 
 찾는 위치
-- 휴대폰의 NectarLink 앱에서 시작.
+- 휴대폰의 Mintaka 앱에서 시작.
 - 설정 › 기기 › 휴대폰으로 PC 화면 공유.
 
 필요 조건
@@ -7170,7 +7170,7 @@ PC 화면을 휴대폰으로 스트리밍하여 방 건너편에서도 데스크
     <message>
         <location filename="rust_strings.h" line="562"/>
         <source>What it does
-Streams your phone camera into the NectarLink Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone&apos;s rear or front camera at up to 4K.
+Streams your phone camera into the Mintaka Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone&apos;s rear or front camera at up to 4K.
 
 Where to find it
 - Home › Phone as webcam.
@@ -7180,7 +7180,7 @@ What it needs
 - Camera permission on your phone.
 - For other apps to see it: Virtual camera add-on in Settings › Camera &amp; Audio.</source>
         <translation>기능
-휴대폰 카메라를 Windows의 NectarLink 가상 카메라로 스트리밍하여 Zoom, Teams, Meet, Discord, OBS에서 휴대폰의 후면 또는 전면 카메라를 최대 4K로 사용할 수 있습니다.
+휴대폰 카메라를 Windows의 Mintaka 가상 카메라로 스트리밍하여 Zoom, Teams, Meet, Discord, OBS에서 휴대폰의 후면 또는 전면 카메라를 최대 4K로 사용할 수 있습니다.
 
 찾는 위치
 - 홈 › 휴대폰을 웹캠으로.
@@ -9455,8 +9455,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/IslandWindow.qml" line="1103"/>
-        <source>Click to view in NectarLink</source>
-        <translation>클릭하여 NectarLink에서 보기</translation>
+        <source>Click to view in Mintaka</source>
+        <translation>클릭하여 Mintaka에서 보기</translation>
     </message>
     <message>
         <location filename="../qml/IslandWindow.qml" line="1110"/>
@@ -9518,8 +9518,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="585"/>
-        <source>Open the chronological activity feed in NectarLink</source>
-        <translation>NectarLink에서 시간순 활동 피드를 엽니다</translation>
+        <source>Open the chronological activity feed in Mintaka</source>
+        <translation>Mintaka에서 시간순 활동 피드를 엽니다</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="586"/>
@@ -9751,8 +9751,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="631"/>
-        <source>This isn&apos;t a key mapping NectarLink can read.</source>
-        <translation>NectarLink가 읽을 수 있는 키 매핑이 아닙니다.</translation>
+        <source>This isn&apos;t a key mapping Mintaka can read.</source>
+        <translation>Mintaka가 읽을 수 있는 키 매핑이 아닙니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="632"/>
@@ -9937,8 +9937,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="645"/>
-        <source>Update NectarLink on %1.</source>
-        <translation>%1에서 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on %1.</source>
+        <translation>%1에서 Mintaka를 업데이트하세요.</translation>
     </message>
 </context>
 <context>
@@ -10015,51 +10015,51 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="60"/>
-        <source>On your phone, open NectarLink › Settings › Power and permissions and tap Allow under Assist.</source>
-        <translation>휴대폰에서 NectarLink › 설정 › 파워 및 권한을 열고 Assist 아래의 허용을 탭하세요.</translation>
+        <source>On your phone, open Mintaka › Settings › Power and permissions and tap Allow under Assist.</source>
+        <translation>휴대폰에서 Mintaka › 설정 › 파워 및 권한을 열고 Assist 아래의 허용을 탭하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="62"/>
-        <source>Needs Elevated: set it up in NectarLink › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.</source>
-        <translation>Elevated 필요: NectarLink › 설정 › 파워 및 권한 › Elevated에서 설정하거나, USB 디버깅을 허용한 상태로 휴대폰을 USB로 연결하세요.</translation>
+        <source>Needs Elevated: set it up in Mintaka › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.</source>
+        <translation>Elevated 필요: Mintaka › 설정 › 파워 및 권한 › Elevated에서 설정하거나, USB 디버깅을 허용한 상태로 휴대폰을 USB로 연결하세요.</translation>
     </message>
     <message>
-        <source>On your phone, open NectarLink › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
-        <translation type="vanished">휴대폰에서 NectarLink › 설정 › 권한 › PC에서 제어를 열고 접근성 서비스를 켜세요.</translation>
+        <source>On your phone, open Mintaka › Settings › Permissions › Control from your PC and turn on the Accessibility service.</source>
+        <translation type="vanished">휴대폰에서 Mintaka › 설정 › 권한 › PC에서 제어를 열고 접근성 서비스를 켜세요.</translation>
     </message>
     <message>
-        <source>Needs Elevated: set it up in NectarLink › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
-        <translation type="vanished">Elevated 필요: NectarLink › 설정 › 권한 › PC에서 제어에서 설정하거나, USB 디버깅을 허용한 상태로 휴대폰을 USB로 연결하세요.</translation>
+        <source>Needs Elevated: set it up in Mintaka › Settings › Permissions › Control from your PC, or connect the phone over USB with USB debugging allowed.</source>
+        <translation type="vanished">Elevated 필요: Mintaka › 설정 › 권한 › PC에서 제어에서 설정하거나, USB 디버깅을 허용한 상태로 휴대폰을 USB로 연결하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="64"/>
-        <source>On your phone, set NectarLink as the default SMS/Caller ID app when prompted.</source>
-        <translation>휴대폰에 요청이 표시되면 NectarLink를 기본 SMS/발신자 표시 앱으로 설정하세요.</translation>
+        <source>On your phone, set Mintaka as the default SMS/Caller ID app when prompted.</source>
+        <translation>휴대폰에 요청이 표시되면 Mintaka를 기본 SMS/발신자 표시 앱으로 설정하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="67"/>
-        <source>On your phone, open NectarLink and allow Notification access.</source>
-        <translation>휴대폰에서 NectarLink를 열고 알림 접근 권한을 허용하세요.</translation>
+        <source>On your phone, open Mintaka and allow Notification access.</source>
+        <translation>휴대폰에서 Mintaka를 열고 알림 접근 권한을 허용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="69"/>
-        <source>On your phone, open NectarLink and allow Do Not Disturb access.</source>
-        <translation>휴대폰에서 NectarLink를 열고 방해 금지 접근 권한을 허용하세요.</translation>
+        <source>On your phone, open Mintaka and allow Do Not Disturb access.</source>
+        <translation>휴대폰에서 Mintaka를 열고 방해 금지 접근 권한을 허용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="71"/>
-        <source>On your phone, open NectarLink and allow Modify system settings.</source>
-        <translation>휴대폰에서 NectarLink를 열고 시스템 설정 변경을 허용하세요.</translation>
+        <source>On your phone, open Mintaka and allow Modify system settings.</source>
+        <translation>휴대폰에서 Mintaka를 열고 시스템 설정 변경을 허용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="72"/>
-        <source>Open NectarLink on your phone and grant this permission in Settings.</source>
-        <translation>휴대폰에서 NectarLink를 열고 설정에서 이 권한을 허용하세요.</translation>
+        <source>Open Mintaka on your phone and grant this permission in Settings.</source>
+        <translation>휴대폰에서 Mintaka를 열고 설정에서 이 권한을 허용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="74"/>
-        <source>Open Settings › Camera to set up the NectarLink virtual camera add-on.</source>
-        <translation>설정 › 카메라를 열어 NectarLink 가상 카메라 애드온을 설정하세요.</translation>
+        <source>Open Settings › Camera to set up the Mintaka virtual camera add-on.</source>
+        <translation>설정 › 카메라를 열어 Mintaka 가상 카메라 애드온을 설정하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/LockChip.qml" line="76"/>
@@ -10358,8 +10358,8 @@ What it needs
     <name>MediaFlyoutWindow</name>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="18"/>
-        <source>NectarLink Now playing</source>
-        <translation>NectarLink 지금 재생 중</translation>
+        <source>Mintaka Now playing</source>
+        <translation>Mintaka 지금 재생 중</translation>
     </message>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="154"/>
@@ -10379,8 +10379,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MediaFlyoutWindow.qml" line="289"/>
-        <source>Open NectarLink</source>
-        <translation>NectarLink 열기</translation>
+        <source>Open Mintaka</source>
+        <translation>Mintaka 열기</translation>
     </message>
 </context>
 <context>
@@ -10647,8 +10647,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="673"/>
-        <source>The phone doesn&apos;t send texts for this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>휴대폰에서 이 PC의 문자 메시지 보내기를 허용하지 않았습니다. 휴대폰의 NectarLink 앱에서 허용하세요.</translation>
+        <source>The phone doesn&apos;t send texts for this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>휴대폰에서 이 PC의 문자 메시지 보내기를 허용하지 않았습니다. 휴대폰의 Mintaka 앱에서 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="674"/>
@@ -10657,13 +10657,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="678"/>
-        <source>To reply to a group, update NectarLink on the phone.</source>
-        <translation>그룹에 답장하려면 휴대폰에서 NectarLink를 업데이트하세요.</translation>
+        <source>To reply to a group, update Mintaka on the phone.</source>
+        <translation>그룹에 답장하려면 휴대폰에서 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="679"/>
-        <source>To text a group, update NectarLink on the phone.</source>
-        <translation>그룹에 문자를 보내려면 휴대폰에서 NectarLink를 업데이트하세요.</translation>
+        <source>To text a group, update Mintaka on the phone.</source>
+        <translation>그룹에 문자를 보내려면 휴대폰에서 Mintaka를 업데이트하세요.</translation>
     </message>
 </context>
 <context>
@@ -10900,8 +10900,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1491"/>
-        <source>Update NectarLink on the phone to text a group</source>
-        <translation>그룹에 문자를 보내려면 휴대폰에서 NectarLink를 업데이트하세요</translation>
+        <source>Update Mintaka on the phone to text a group</source>
+        <translation>그룹에 문자를 보내려면 휴대폰에서 Mintaka를 업데이트하세요</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1685"/>
@@ -11167,8 +11167,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1903"/>
-        <source>Update NectarLink on the phone to reply to a group</source>
-        <translation>그룹에 답장하려면 휴대폰에서 NectarLink를 업데이트하세요</translation>
+        <source>Update Mintaka on the phone to reply to a group</source>
+        <translation>그룹에 답장하려면 휴대폰에서 Mintaka를 업데이트하세요</translation>
     </message>
     <message>
         <location filename="../qml/pages/MessagesPage.qml" line="1907"/>
@@ -11304,13 +11304,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="700"/>
-        <source>Recording from %1, saved in Downloads/Nectarlink</source>
-        <translation>%1의 녹화, Downloads/Nectarlink에 저장됨</translation>
+        <source>Recording from %1, saved in Downloads/Mintaka</source>
+        <translation>%1의 녹화, Downloads/Mintaka에 저장됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="701"/>
-        <source>Recording from %1, saved in Downloads\Nectarlink</source>
-        <translation>%1의 녹화, Downloads\Nectarlink에 저장됨</translation>
+        <source>Recording from %1, saved in Downloads\Mintaka</source>
+        <translation>%1의 녹화, Downloads\Mintaka에 저장됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="703"/>
@@ -11319,13 +11319,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="704"/>
-        <source>Saved %1 to Downloads/Nectarlink.</source>
-        <translation>%1을(를) Downloads/Nectarlink에 저장했습니다.</translation>
+        <source>Saved %1 to Downloads/Mintaka.</source>
+        <translation>%1을(를) Downloads/Mintaka에 저장했습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="705"/>
-        <source>Saved %1 to Downloads\Nectarlink.</source>
-        <translation>%1을(를) Downloads\Nectarlink에 저장했습니다.</translation>
+        <source>Saved %1 to Downloads\Mintaka.</source>
+        <translation>%1을(를) Downloads\Mintaka에 저장했습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="707"/>
@@ -11334,13 +11334,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="708"/>
-        <source>Screenshot from %1, saved in Downloads/Nectarlink</source>
-        <translation>%1의 스크린샷, Downloads/Nectarlink에 저장됨</translation>
+        <source>Screenshot from %1, saved in Downloads/Mintaka</source>
+        <translation>%1의 스크린샷, Downloads/Mintaka에 저장됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="709"/>
-        <source>Screenshot from %1, saved in Downloads\Nectarlink</source>
-        <translation>%1의 스크린샷, Downloads\Nectarlink에 저장됨</translation>
+        <source>Screenshot from %1, saved in Downloads\Mintaka</source>
+        <translation>%1의 스크린샷, Downloads\Mintaka에 저장됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="710"/>
@@ -11354,8 +11354,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="712"/>
-        <source>Set up Wireless debugging in NectarLink on the phone to open its apps here.</source>
-        <translation>여기에서 휴대폰 앱을 열려면 휴대폰의 NectarLink에서 무선 디버깅을 설정하세요.</translation>
+        <source>Set up Wireless debugging in Mintaka on the phone to open its apps here.</source>
+        <translation>여기에서 휴대폰 앱을 열려면 휴대폰의 Mintaka에서 무선 디버깅을 설정하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="713"/>
@@ -11364,8 +11364,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="715"/>
-        <source>The app didn&apos;t open on the phone. Try again, or open NectarLink on the phone to check Wireless debugging.</source>
-        <translation>휴대폰에서 앱이 열리지 않았습니다. 다시 시도하거나 휴대폰에서 NectarLink를 열어 무선 디버깅을 확인하세요.</translation>
+        <source>The app didn&apos;t open on the phone. Try again, or open Mintaka on the phone to check Wireless debugging.</source>
+        <translation>휴대폰에서 앱이 열리지 않았습니다. 다시 시도하거나 휴대폰에서 Mintaka를 열어 무선 디버깅을 확인하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="717"/>
@@ -11404,8 +11404,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="724"/>
-        <source>This phone&apos;s app doesn&apos;t share its screen yet. Update NectarLink on the phone.</source>
-        <translation>이 휴대폰의 앱은 아직 화면 공유를 지원하지 않습니다. 휴대폰에서 NectarLink를 업데이트하세요.</translation>
+        <source>This phone&apos;s app doesn&apos;t share its screen yet. Update Mintaka on the phone.</source>
+        <translation>이 휴대폰의 앱은 아직 화면 공유를 지원하지 않습니다. 휴대폰에서 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="725"/>
@@ -11464,8 +11464,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="695"/>
-        <source>On your phone, tap Allow / turn on Control from your PC in NectarLink</source>
-        <translation>휴대폰에서 허용을 탭하거나 NectarLink에서 PC에서 제어를 켜세요</translation>
+        <source>On your phone, tap Allow / turn on Control from your PC in Mintaka</source>
+        <translation>휴대폰에서 허용을 탭하거나 Mintaka에서 PC에서 제어를 켜세요</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="697"/>
@@ -11532,8 +11532,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="732"/>
-        <source>The phone doesn&apos;t share that with this PC. Allow it in NectarLink on the phone.</source>
-        <translation>휴대폰에서 이 항목을 이 PC와 공유하지 않습니다. 휴대폰의 NectarLink에서 허용하세요.</translation>
+        <source>The phone doesn&apos;t share that with this PC. Allow it in Mintaka on the phone.</source>
+        <translation>휴대폰에서 이 항목을 이 PC와 공유하지 않습니다. 휴대폰의 Mintaka에서 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="733"/>
@@ -11610,8 +11610,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="563"/>
-        <source>Share a file with NectarLink from any app on the phone. It shows up here, ready to drag onto your PC.</source>
-        <translation>휴대폰의 아무 앱에서나 NectarLink로 파일을 공유하세요. 여기에 표시되며 바로 PC로 드래그할 수 있습니다.</translation>
+        <source>Share a file with Mintaka from any app on the phone. It shows up here, ready to drag onto your PC.</source>
+        <translation>휴대폰의 아무 앱에서나 Mintaka로 파일을 공유하세요. 여기에 표시되며 바로 PC로 드래그할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="564"/>
@@ -11625,13 +11625,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="565"/>
-        <source>Photos aren&apos;t shared with this PC. Turn them on for this phone in Settings, and allow them in NectarLink on the phone.</source>
-        <translation>사진이 이 PC와 공유되지 않습니다. 설정에서 이 휴대폰의 사진을 켜고 휴대폰의 NectarLink에서 허용하세요.</translation>
+        <source>Photos aren&apos;t shared with this PC. Turn them on for this phone in Settings, and allow them in Mintaka on the phone.</source>
+        <translation>사진이 이 PC와 공유되지 않습니다. 설정에서 이 휴대폰의 사진을 켜고 휴대폰의 Mintaka에서 허용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="566"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>휴대폰의 NectarLink 앱에서 이 PC의 파일 탐색을 허용한 다음 다시 시도하세요.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>휴대폰의 Mintaka 앱에서 이 PC의 파일 탐색을 허용한 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/MirrorDragTray.qml" line="567"/>
@@ -11668,13 +11668,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="112"/>
-        <source>%1 · NectarLink</source>
-        <translation>%1 · NectarLink</translation>
+        <source>%1 · Mintaka</source>
+        <translation>%1 · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="112"/>
-        <source>Phone screen · NectarLink</source>
-        <translation>휴대폰 화면 · NectarLink</translation>
+        <source>Phone screen · Mintaka</source>
+        <translation>휴대폰 화면 · Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="1302"/>
@@ -11944,13 +11944,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2067"/>
-        <source>%1 runs on HarmonyOS, which doesn&apos;t let NectarLink control its screen. You can still view it.</source>
-        <translation>%1은(는) HarmonyOS에서 실행되므로 NectarLink로 화면을 제어할 수 없습니다. 화면 보기는 계속 가능합니다.</translation>
+        <source>%1 runs on HarmonyOS, which doesn&apos;t let Mintaka control its screen. You can still view it.</source>
+        <translation>%1은(는) HarmonyOS에서 실행되므로 Mintaka로 화면을 제어할 수 없습니다. 화면 보기는 계속 가능합니다.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2068"/>
-        <source>This phone runs on HarmonyOS, which doesn&apos;t let NectarLink control its screen. You can still view it.</source>
-        <translation>이 휴대폰은 HarmonyOS에서 실행되므로 NectarLink로 화면을 제어할 수 없습니다. 화면 보기는 계속 가능합니다.</translation>
+        <source>This phone runs on HarmonyOS, which doesn&apos;t let Mintaka control its screen. You can still view it.</source>
+        <translation>이 휴대폰은 HarmonyOS에서 실행되므로 Mintaka로 화면을 제어할 수 없습니다. 화면 보기는 계속 가능합니다.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2070"/>
@@ -11959,8 +11959,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2071"/>
-        <source>To control the phone, turn on Control from your PC in NectarLink&apos;s settings on the phone.</source>
-        <translation>휴대폰을 제어하려면 휴대폰의 NectarLink 설정에서 PC에서 제어를 켜세요.</translation>
+        <source>To control the phone, turn on Control from your PC in Mintaka&apos;s settings on the phone.</source>
+        <translation>휴대폰을 제어하려면 휴대폰의 Mintaka 설정에서 PC에서 제어를 켜세요.</translation>
     </message>
     <message>
         <location filename="../qml/MirrorWindow.qml" line="2083"/>
@@ -12499,8 +12499,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/NotificationsPage.qml" line="534"/>
-        <source>Turn on Notification access in NectarLink on your phone to see alerts here.</source>
-        <translation>여기에서 알림을 보려면 휴대폰의 NectarLink에서 알림 접근 권한을 켜세요.</translation>
+        <source>Turn on Notification access in Mintaka on your phone to see alerts here.</source>
+        <translation>여기에서 알림을 보려면 휴대폰의 Mintaka에서 알림 접근 권한을 켜세요.</translation>
     </message>
     <message>
         <location filename="../qml/pages/NotificationsPage.qml" line="536"/>
@@ -12843,8 +12843,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="118"/>
-        <source>Install NectarLink</source>
-        <translation>NectarLink 설치</translation>
+        <source>Install Mintaka</source>
+        <translation>Mintaka 설치</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="118"/>
@@ -12876,8 +12876,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="200"/>
-        <source>Open NectarLink on your phone</source>
-        <translation>휴대폰에서 NectarLink를 여세요</translation>
+        <source>Open Mintaka on your phone</source>
+        <translation>휴대폰에서 Mintaka를 여세요</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="200"/>
@@ -12886,8 +12886,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="248"/>
-        <source>On your phone, open NectarLink and choose “Pair nearby”. It shows up here. To pair another PC, open this on that PC too.</source>
-        <translation>휴대폰에서 NectarLink를 열고 “근처 기기와 페어링”을 선택하면 여기에 표시됩니다. 다른 PC와 페어링하려면 그 PC에서도 이 화면을 여세요.</translation>
+        <source>On your phone, open Mintaka and choose “Pair nearby”. It shows up here. To pair another PC, open this on that PC too.</source>
+        <translation>휴대폰에서 Mintaka를 열고 “근처 기기와 페어링”을 선택하면 여기에 표시됩니다. 다른 PC와 페어링하려면 그 PC에서도 이 화면을 여세요.</translation>
     </message>
     <message>
         <location filename="../qml/pages/PairingPanel.qml" line="278"/>
@@ -13010,8 +13010,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="53"/>
-        <source>Open NectarLink on %1 to allow it.</source>
-        <translation>허용하려면 %1에서 NectarLink를 여세요.</translation>
+        <source>Open Mintaka on %1 to allow it.</source>
+        <translation>허용하려면 %1에서 Mintaka를 여세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="82"/>
@@ -13116,8 +13116,8 @@ What it needs
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="252"/>
         <location filename="../qml/components/PermissionsSection.qml" line="287"/>
-        <source>Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
-        <translation>NectarLink가 기본 폴더인 Program Files에 설치되어 있어야 합니다. 이 기능을 사용하려면 해당 폴더에 다시 설치하세요. 설정과 페어링은 유지됩니다.</translation>
+        <source>Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
+        <translation>Mintaka가 기본 폴더인 Program Files에 설치되어 있어야 합니다. 이 기능을 사용하려면 해당 폴더에 다시 설치하세요. 설정과 페어링은 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PermissionsSection.qml" line="297"/>
@@ -13872,13 +13872,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="137"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>휴대폰의 NectarLink 앱에서 이 PC의 파일 탐색을 허용한 다음 다시 시도하세요.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>휴대폰의 Mintaka 앱에서 이 PC의 파일 탐색을 허용한 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="138"/>
-        <source>Grant access to files in the NectarLink app on the phone, then try again.</source>
-        <translation>휴대폰의 NectarLink 앱에서 파일 접근 권한을 허용한 다음 다시 시도하세요.</translation>
+        <source>Grant access to files in the Mintaka app on the phone, then try again.</source>
+        <translation>휴대폰의 Mintaka 앱에서 파일 접근 권한을 허용한 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneFolderBrowser.qml" line="139"/>
@@ -13935,8 +13935,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="794"/>
-        <source>Another build of NectarLink is on this phone</source>
-        <translation>이 휴대폰에 다른 빌드의 NectarLink가 설치되어 있습니다</translation>
+        <source>Another build of Mintaka is on this phone</source>
+        <translation>이 휴대폰에 다른 빌드의 Mintaka가 설치되어 있습니다</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="795"/>
@@ -13975,8 +13975,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="802"/>
-        <source>NectarLink needs Android 8.0 or newer.</source>
-        <translation>NectarLink를 사용하려면 Android 8.0 이상이 필요합니다.</translation>
+        <source>Mintaka needs Android 8.0 or newer.</source>
+        <translation>Mintaka를 사용하려면 Android 8.0 이상이 필요합니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="803"/>
@@ -14020,8 +14020,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="811"/>
-        <source>There&apos;s nothing to install. Open NectarLink on the phone to pair it.</source>
-        <translation>설치할 항목이 없습니다. 휴대폰에서 NectarLink를 열어 페어링하세요.</translation>
+        <source>There&apos;s nothing to install. Open Mintaka on the phone to pair it.</source>
+        <translation>설치할 항목이 없습니다. 휴대폰에서 Mintaka를 열어 페어링하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="812"/>
@@ -14033,13 +14033,13 @@ What it needs
     <name>PhoneInstallPane</name>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="149"/>
-        <source>Put NectarLink on a phone over USB</source>
-        <translation>USB로 휴대폰에 NectarLink 설치</translation>
+        <source>Put Mintaka on a phone over USB</source>
+        <translation>USB로 휴대폰에 Mintaka 설치</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="157"/>
-        <source>For phones that block installing from a browser, or when a cable is simply easier. NectarLink checks what&apos;s needed and walks you through the rest.</source>
-        <translation>브라우저에서 설치하는 것을 차단하는 휴대폰이거나 케이블이 더 간편할 때 사용하세요. NectarLink가 필요한 항목을 확인하고 나머지 과정을 안내합니다.</translation>
+        <source>For phones that block installing from a browser, or when a cable is simply easier. Mintaka checks what&apos;s needed and walks you through the rest.</source>
+        <translation>브라우저에서 설치하는 것을 차단하는 휴대폰이거나 케이블이 더 간편할 때 사용하세요. Mintaka가 필요한 항목을 확인하고 나머지 과정을 안내합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="175"/>
@@ -14048,8 +14048,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="185"/>
-        <source>USB is turned off for this copy of NectarLink.</source>
-        <translation>이 NectarLink에서는 USB가 꺼져 있습니다.</translation>
+        <source>USB is turned off for this copy of Mintaka.</source>
+        <translation>이 Mintaka에서는 USB가 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="186"/>
@@ -14063,18 +14063,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="197"/>
-        <source>Ready. NectarLink uses the copy it downloaded from Google.</source>
-        <translation>준비되었습니다. NectarLink가 Google에서 다운로드한 도구를 사용합니다.</translation>
+        <source>Ready. Mintaka uses the copy it downloaded from Google.</source>
+        <translation>준비되었습니다. Mintaka가 Google에서 다운로드한 도구를 사용합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="198"/>
-        <source>Ready. NectarLink uses the ones already on this PC.</source>
-        <translation>준비되었습니다. NectarLink가 이 PC에 이미 있는 도구를 사용합니다.</translation>
+        <source>Ready. Mintaka uses the ones already on this PC.</source>
+        <translation>준비되었습니다. Mintaka가 이 PC에 이미 있는 도구를 사용합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="209"/>
-        <source>This PC doesn&apos;t have them yet. NectarLink can get them from Google: about 8 MB, kept in NectarLink&apos;s own folder, and also used to connect phones over a cable.</source>
-        <translation>이 PC에 아직 도구가 없습니다. NectarLink가 Google에서 받아올 수 있습니다. 약 8 MB이며 NectarLink 전용 폴더에 보관되고, 케이블로 휴대폰을 연결할 때도 사용됩니다.</translation>
+        <source>This PC doesn&apos;t have them yet. Mintaka can get them from Google: about 8 MB, kept in Mintaka&apos;s own folder, and also used to connect phones over a cable.</source>
+        <translation>이 PC에 아직 도구가 없습니다. Mintaka가 Google에서 받아올 수 있습니다. 약 8 MB이며 Mintaka 전용 폴더에 보관되고, 케이블로 휴대폰을 연결할 때도 사용됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="217"/>
@@ -14179,18 +14179,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="337"/>
-        <source>Install NectarLink</source>
-        <translation>NectarLink 설치</translation>
+        <source>Install Mintaka</source>
+        <translation>Mintaka 설치</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="347"/>
-        <source>NectarLink %1 comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
-        <translation>NectarLink %1은(는) GitHub의 공식 릴리스에서 받아 오며, 휴대폰으로 보내기 전에 검증합니다.</translation>
+        <source>Mintaka %1 comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
+        <translation>Mintaka %1은(는) GitHub의 공식 릴리스에서 받아 오며, 휴대폰으로 보내기 전에 검증합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="348"/>
-        <source>NectarLink comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
-        <translation>NectarLink는 GitHub의 공식 릴리스에서 받아 오며, 휴대폰으로 보내기 전에 검증합니다.</translation>
+        <source>Mintaka comes from its own releases on GitHub and is checked before it&apos;s sent to the phone.</source>
+        <translation>Mintaka는 GitHub의 공식 릴리스에서 받아 오며, 휴대폰으로 보내기 전에 검증합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="625"/>
@@ -14204,18 +14204,18 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="630"/>
-        <source>NectarLink isn&apos;t on it yet</source>
-        <translation>NectarLink가 아직 설치되지 않음</translation>
+        <source>Mintaka isn&apos;t on it yet</source>
+        <translation>Mintaka가 아직 설치되지 않음</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="632"/>
-        <source>has NectarLink %1, %2 is newer</source>
-        <translation>NectarLink %1 설치됨, 최신 버전은 %2</translation>
+        <source>has Mintaka %1, %2 is newer</source>
+        <translation>Mintaka %1 설치됨, 최신 버전은 %2</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="634"/>
-        <source>has NectarLink %1</source>
-        <translation>NectarLink %1 설치됨</translation>
+        <source>has Mintaka %1</source>
+        <translation>Mintaka %1 설치됨</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="649"/>
@@ -14235,13 +14235,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="670"/>
-        <source>Downloading NectarLink… %1%</source>
-        <translation>NectarLink 다운로드 중… %1%</translation>
+        <source>Downloading Mintaka… %1%</source>
+        <translation>Mintaka 다운로드 중… %1%</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="671"/>
-        <source>Getting NectarLink…</source>
-        <translation>NectarLink 가져오는 중…</translation>
+        <source>Getting Mintaka…</source>
+        <translation>Mintaka 가져오는 중…</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="673"/>
@@ -14260,8 +14260,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="718"/>
-        <source>NectarLink %1 is installed and opening on the phone. Finish its setup there, then pair it with this PC from Home.</source>
-        <translation>NectarLink %1이(가) 설치되었으며 휴대폰에서 열리는 중입니다. 휴대폰에서 설정을 완료한 후 홈에서 이 PC와 페어링하세요.</translation>
+        <source>Mintaka %1 is installed and opening on the phone. Finish its setup there, then pair it with this PC from Home.</source>
+        <translation>Mintaka %1이(가) 설치되었으며 휴대폰에서 열리는 중입니다. 휴대폰에서 설정을 완료한 후 홈에서 이 PC와 페어링하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="731"/>
@@ -14280,8 +14280,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="780"/>
-        <source>Remove the NectarLink on %1 with everything it keeps, including the PCs it&apos;s paired with? This can&apos;t be undone.</source>
-        <translation>%1의 NectarLink를 페어링된 PC를 포함한 모든 데이터와 함께 삭제할까요? 이 작업은 되돌릴 수 없습니다.</translation>
+        <source>Remove the Mintaka on %1 with everything it keeps, including the PCs it&apos;s paired with? This can&apos;t be undone.</source>
+        <translation>%1의 Mintaka를 페어링된 PC를 포함한 모든 데이터와 함께 삭제할까요? 이 작업은 되돌릴 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhoneInstallPane.qml" line="786"/>
@@ -14308,8 +14308,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="815"/>
-        <source>Update NectarLink on %1 to use its microphone.</source>
-        <translation>마이크를 사용하려면 %1의 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on %1 to use its microphone.</source>
+        <translation>마이크를 사용하려면 %1의 Mintaka를 업데이트하세요.</translation>
     </message>
 </context>
 <context>
@@ -14336,8 +14336,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="820"/>
-        <source>The phone doesn&apos;t share that with this PC. Allow it in the NectarLink app on the phone.</source>
-        <translation>휴대폰에서 이 PC와 해당 항목을 공유하지 않습니다. 휴대폰의 NectarLink 앱에서 허용하세요.</translation>
+        <source>The phone doesn&apos;t share that with this PC. Allow it in the Mintaka app on the phone.</source>
+        <translation>휴대폰에서 이 PC와 해당 항목을 공유하지 않습니다. 휴대폰의 Mintaka 앱에서 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="821"/>
@@ -14475,13 +14475,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="428"/>
-        <source>Allow this PC to browse files in the NectarLink app on the phone, then try again.</source>
-        <translation>휴대폰의 NectarLink 앱에서 이 PC의 파일 탐색을 허용한 다음 다시 시도하세요.</translation>
+        <source>Allow this PC to browse files in the Mintaka app on the phone, then try again.</source>
+        <translation>휴대폰의 Mintaka 앱에서 이 PC의 파일 탐색을 허용한 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="429"/>
-        <source>Grant access to files in the NectarLink app on %1.</source>
-        <translation>%1의 NectarLink 앱에서 파일 접근을 허용하세요.</translation>
+        <source>Grant access to files in the Mintaka app on %1.</source>
+        <translation>%1의 Mintaka 앱에서 파일 접근을 허용하세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePickerSheet.qml" line="430"/>
@@ -14518,8 +14518,8 @@ What it needs
     <name>PhonePictureRow</name>
     <message>
         <location filename="../qml/components/PhonePictureRow.qml" line="44"/>
-        <source>Needs NectarLink 0.1.7 on the phone.</source>
-        <translation>휴대폰에 NectarLink 0.1.7이 필요합니다.</translation>
+        <source>Needs Mintaka 0.1.7 on the phone.</source>
+        <translation>휴대폰에 Mintaka 0.1.7이 필요합니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/PhonePictureRow.qml" line="45"/>
@@ -14646,9 +14646,9 @@ What it needs
     <name>PhoneSound</name>
     <message>
         <location filename="rust_strings.h" line="822"/>
-        <source>%1 couldn&apos;t ask to share its sound. Restart Elevated on the phone if it&apos;s running, or check that NectarLink can show notifications there.</source>
-        <oldsource>%1 couldn&apos;t ask to share its sound. Check that NectarLink can show notifications on the phone.</oldsource>
-        <translation>%1에서 소리 공유를 요청하지 못했습니다. 휴대폰에서 Elevated가 실행 중이면 다시 시작하거나, NectarLink가 알림을 표시할 수 있는지 확인하세요.</translation>
+        <source>%1 couldn&apos;t ask to share its sound. Restart Elevated on the phone if it&apos;s running, or check that Mintaka can show notifications there.</source>
+        <oldsource>%1 couldn&apos;t ask to share its sound. Check that Mintaka can show notifications on the phone.</oldsource>
+        <translation>%1에서 소리 공유를 요청하지 못했습니다. 휴대폰에서 Elevated가 실행 중이면 다시 시작하거나, Mintaka가 알림을 표시할 수 있는지 확인하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="823"/>
@@ -14677,8 +14677,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="828"/>
-        <source>Update NectarLink on %1 to play its sound here.</source>
-        <translation>이 PC에서 소리를 재생하려면 %1의 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on %1 to play its sound here.</source>
+        <translation>이 PC에서 소리를 재생하려면 %1의 Mintaka를 업데이트하세요.</translation>
     </message>
 </context>
 <context>
@@ -14740,8 +14740,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="840"/>
-        <source>Update NectarLink on %1 to back up its photos.</source>
-        <translation>사진을 백업하려면 %1의 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on %1 to back up its photos.</source>
+        <translation>사진을 백업하려면 %1의 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="841"/>
@@ -14833,8 +14833,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="874"/>
-        <source>Update NectarLink on the phone to move originals. You can still save a copy.</source>
-        <translation>원본을 이동하려면 휴대폰의 NectarLink를 업데이트하세요. 사본 저장은 계속 가능합니다.</translation>
+        <source>Update Mintaka on the phone to move originals. You can still save a copy.</source>
+        <translation>원본을 이동하려면 휴대폰의 Mintaka를 업데이트하세요. 사본 저장은 계속 가능합니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="871"/>
@@ -15521,8 +15521,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="880"/>
-        <source>Update NectarLink on %1 to play on it.</source>
-        <translation>재생하려면 %1의 NectarLink를 업데이트하세요.</translation>
+        <source>Update Mintaka on %1 to play on it.</source>
+        <translation>재생하려면 %1의 Mintaka를 업데이트하세요.</translation>
     </message>
 </context>
 <context>
@@ -15626,8 +15626,8 @@ What it needs
     <message>
         <location filename="../qml/components/QuitRow.qml" line="31"/>
         <location filename="../qml/components/QuitRow.qml" line="59"/>
-        <source>Quit NectarLink</source>
-        <translation>NectarLink 종료</translation>
+        <source>Quit Mintaka</source>
+        <translation>Mintaka 종료</translation>
     </message>
     <message>
         <location filename="../qml/components/QuitRow.qml" line="32"/>
@@ -15639,8 +15639,8 @@ What it needs
     <name>QuitSheet</name>
     <message>
         <location filename="../qml/components/QuitSheet.qml" line="23"/>
-        <source>Quit NectarLink?</source>
-        <translation>NectarLink를 종료할까요?</translation>
+        <source>Quit Mintaka?</source>
+        <translation>Mintaka를 종료할까요?</translation>
     </message>
     <message>
         <location filename="../qml/components/QuitSheet.qml" line="48"/>
@@ -16100,8 +16100,8 @@ What it needs
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="104"/>
         <location filename="../qml/components/ReportSheet.qml" line="120"/>
-        <source>What part of NectarLink?</source>
-        <translation>NectarLink의 어느 부분인가요?</translation>
+        <source>What part of Mintaka?</source>
+        <translation>Mintaka의 어느 부분인가요?</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="124"/>
@@ -16132,8 +16132,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="216"/>
-        <source>This is everything in the report. It will be public on GitHub. It has no names, messages, files, numbers or addresses from NectarLink, only what you wrote above.</source>
-        <translation>보고서에 포함되는 전체 내용입니다. GitHub에 공개됩니다. NectarLink의 이름, 메시지, 파일, 번호, 주소는 포함되지 않으며 위에 작성한 내용만 포함됩니다.</translation>
+        <source>This is everything in the report. It will be public on GitHub. It has no names, messages, files, numbers or addresses from Mintaka, only what you wrote above.</source>
+        <translation>보고서에 포함되는 전체 내용입니다. GitHub에 공개됩니다. Mintaka의 이름, 메시지, 파일, 번호, 주소는 포함되지 않으며 위에 작성한 내용만 포함됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="224"/>
@@ -16192,8 +16192,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="315"/>
-        <source>NectarLink couldn&apos;t reach the report service. It will send the report later by itself.</source>
-        <translation>NectarLink가 보고 서비스에 연결하지 못했습니다. 나중에 자동으로 보고서를 보냅니다.</translation>
+        <source>Mintaka couldn&apos;t reach the report service. It will send the report later by itself.</source>
+        <translation>Mintaka가 보고 서비스에 연결하지 못했습니다. 나중에 자동으로 보고서를 보냅니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/ReportSheet.qml" line="316"/>
@@ -16278,13 +16278,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="924"/>
-        <source>Send to %1 with NectarLink</source>
-        <translation>NectarLink로 %1에 보내기</translation>
+        <source>Send to %1 with Mintaka</source>
+        <translation>Mintaka로 %1에 보내기</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="925"/>
-        <source>Send with NectarLink</source>
-        <translation>NectarLink로 보내기</translation>
+        <source>Send with Mintaka</source>
+        <translation>Mintaka로 보내기</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="926"/>
@@ -16328,8 +16328,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="920"/>
-        <source>Files are turned off for this device. Turn them on in NectarLink.</source>
-        <translation>이 기기의 파일 기능이 꺼져 있습니다. NectarLink에서 켜세요.</translation>
+        <source>Files are turned off for this device. Turn them on in Mintaka.</source>
+        <translation>이 기기의 파일 기능이 꺼져 있습니다. Mintaka에서 켜세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="923"/>
@@ -16358,8 +16358,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="922"/>
-        <source>Pair your phone in NectarLink to share with it.</source>
-        <translation>공유하려면 NectarLink에서 휴대폰을 페어링하세요.</translation>
+        <source>Pair your phone in Mintaka to share with it.</source>
+        <translation>공유하려면 Mintaka에서 휴대폰을 페어링하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="928"/>
@@ -16527,8 +16527,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/SettingsLogic.qml" line="136"/>
-        <source>Needs a newer NectarLink on %1</source>
-        <translation>%1에 최신 NectarLink 필요</translation>
+        <source>Needs a newer Mintaka on %1</source>
+        <translation>%1에 최신 Mintaka 필요</translation>
     </message>
     <message>
         <location filename="../qml/components/SettingsLogic.qml" line="138"/>
@@ -16657,8 +16657,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="5622"/>
-        <source>Keep NectarLink windows, mirrored screens, and popups out of screen shares and screenshots.</source>
-        <translation>NectarLink 창, 미러링 화면, 팝업이 화면 공유 및 스크린샷에 표시되지 않게 합니다.</translation>
+        <source>Keep Mintaka windows, mirrored screens, and popups out of screen shares and screenshots.</source>
+        <translation>Mintaka 창, 미러링 화면, 팝업이 화면 공유 및 스크린샷에 표시되지 않게 합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="5968"/>
@@ -17056,13 +17056,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4602"/>
-        <source>NectarLink follows the system unless you pick one.</source>
-        <translation>따로 선택하지 않으면 NectarLink는 시스템 언어를 따릅니다.</translation>
+        <source>Mintaka follows the system unless you pick one.</source>
+        <translation>따로 선택하지 않으면 Mintaka는 시스템 언어를 따릅니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4601"/>
-        <source>NectarLink follows Windows unless you pick one.</source>
-        <translation>따로 선택하지 않으면 NectarLink는 Windows 언어를 따릅니다.</translation>
+        <source>Mintaka follows Windows unless you pick one.</source>
+        <translation>따로 선택하지 않으면 Mintaka는 Windows 언어를 따릅니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4080"/>
@@ -17270,8 +17270,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6516"/>
-        <source>Support NectarLink</source>
-        <translation>NectarLink 후원</translation>
+        <source>Support Mintaka</source>
+        <translation>Mintaka 후원</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="124"/>
@@ -17896,8 +17896,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1814"/>
-        <source>Pause pop-ups on Home stays on until you resume them, even when NectarLink or the PC restarts.</source>
-        <translation>홈의 팝업 일시중지는 NectarLink나 PC를 다시 시작해도 재개할 때까지 유지됩니다.</translation>
+        <source>Pause pop-ups on Home stays on until you resume them, even when Mintaka or the PC restarts.</source>
+        <translation>홈의 팝업 일시중지는 Mintaka나 PC를 다시 시작해도 재개할 때까지 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1825"/>
@@ -18501,8 +18501,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="175"/>
-        <source>Use it as this PC&apos;s camera, as NectarLink Webcam.</source>
-        <translation>NectarLink Webcam이라는 이름으로 이 PC의 카메라로 사용합니다.</translation>
+        <source>Use it as this PC&apos;s camera, as Mintaka Webcam.</source>
+        <translation>Mintaka Webcam이라는 이름으로 이 PC의 카메라로 사용합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="179"/>
@@ -19158,8 +19158,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3104"/>
-        <source>Needs NectarLink signed with an Apple Developer ID, which this preview isn&apos;t yet. macOS only adds a camera from a signed app.</source>
-        <translation>Apple Developer ID로 서명된 NectarLink가 필요한데, 이 미리보기 버전은 아직 서명되지 않았습니다. macOS는 서명된 앱에서만 카메라를 추가합니다.</translation>
+        <source>Needs Mintaka signed with an Apple Developer ID, which this preview isn&apos;t yet. macOS only adds a camera from a signed app.</source>
+        <translation>Apple Developer ID로 서명된 Mintaka가 필요한데, 이 미리보기 버전은 아직 서명되지 않았습니다. macOS는 서명된 앱에서만 카메라를 추가합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3106"/>
@@ -19312,8 +19312,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4028"/>
-        <source>Makes everything bigger, text included. Applies when you restart NectarLink.</source>
-        <translation>텍스트를 포함한 모든 요소를 크게 표시합니다. NectarLink를 다시 시작하면 적용됩니다.</translation>
+        <source>Makes everything bigger, text included. Applies when you restart Mintaka.</source>
+        <translation>텍스트를 포함한 모든 요소를 크게 표시합니다. Mintaka를 다시 시작하면 적용됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4046"/>
@@ -19806,16 +19806,16 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6046"/>
-        <source>Applies when NectarLink restarts.</source>
-        <translation>NectarLink를 다시 시작하면 적용됩니다.</translation>
+        <source>Applies when Mintaka restarts.</source>
+        <translation>Mintaka를 다시 시작하면 적용됩니다.</translation>
     </message>
     <message>
         <source>Connect, pair, install the app and start Elevated over a USB cable. Your phone asks once to allow USB debugging.</source>
         <translation type="vanished">USB 케이블로 연결, 페어링, 앱 설치, Elevated 시작을 할 수 있습니다. 휴대폰에서 USB 디버깅 허용을 한 번 요청합니다.</translation>
     </message>
     <message>
-        <source>Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual.</source>
-        <translation type="vanished">끄기: NectarLink는 케이블로 연결된 휴대폰에 USB 디버깅을 요청하지 않습니다. Wi-Fi는 평소처럼 작동합니다.</translation>
+        <source>Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual.</source>
+        <translation type="vanished">끄기: Mintaka는 케이블로 연결된 휴대폰에 USB 디버깅을 요청하지 않습니다. Wi-Fi는 평소처럼 작동합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6122"/>
@@ -19972,8 +19972,8 @@ What it needs
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6264"/>
         <location filename="../qml/pages/SettingsPage.qml" line="6452"/>
-        <source>NectarLink %1</source>
-        <translation>NectarLink %1</translation>
+        <source>Mintaka %1</source>
+        <translation>Mintaka %1</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6453"/>
@@ -20014,8 +20014,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6348"/>
-        <source>It&apos;s the same for everyone who uses NectarLink on this PC.</source>
-        <translation>이 PC에서 NectarLink를 사용하는 모든 사용자에게 동일하게 적용됩니다.</translation>
+        <source>It&apos;s the same for everyone who uses Mintaka on this PC.</source>
+        <translation>이 PC에서 Mintaka를 사용하는 모든 사용자에게 동일하게 적용됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6365"/>
@@ -20091,8 +20091,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6490"/>
-        <source>Follow me. I post what&apos;s coming to NectarLink and other things I make.</source>
-        <translation>팔로우하세요. NectarLink의 새 소식과 제가 만드는 다른 것들을 올립니다.</translation>
+        <source>Follow me. I post what&apos;s coming to Mintaka and other things I make.</source>
+        <translation>팔로우하세요. Mintaka의 새 소식과 제가 만드는 다른 것들을 올립니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6503"/>
@@ -20106,8 +20106,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6517"/>
-        <source>NectarLink is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!</source>
-        <translation>NectarLink는 무료 오픈 소스입니다. 일상이 조금이라도 편해졌다면 프로젝트가 계속될 수 있도록 도와주세요. 감사합니다!</translation>
+        <source>Mintaka is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!</source>
+        <translation>Mintaka는 무료 오픈 소스입니다. 일상이 조금이라도 편해졌다면 프로젝트가 계속될 수 있도록 도와주세요. 감사합니다!</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6522"/>
@@ -20151,8 +20151,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6829"/>
-        <source>The phone asks once to let this PC in. NectarLink there also needs All files access, or this folder under Selected folders only.</source>
-        <translation>휴대폰에서 이 PC의 접근 허용을 한 번 요청합니다. 휴대폰의 NectarLink에도 모든 파일 접근 권한이 있거나, 선택한 폴더만 허용에서 이 폴더가 선택되어 있어야 합니다.</translation>
+        <source>The phone asks once to let this PC in. Mintaka there also needs All files access, or this folder under Selected folders only.</source>
+        <translation>휴대폰에서 이 PC의 접근 허용을 한 번 요청합니다. 휴대폰의 Mintaka에도 모든 파일 접근 권한이 있거나, 선택한 폴더만 허용에서 이 폴더가 선택되어 있어야 합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6832"/>
@@ -20264,8 +20264,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7101"/>
-        <source>Wi-Fi networks this PC has joined before. Your system keeps their passwords; NectarLink never sees them.</source>
-        <translation>이 PC가 이전에 연결한 Wi-Fi 네트워크입니다. 비밀번호는 시스템이 보관하며 NectarLink는 볼 수 없습니다.</translation>
+        <source>Wi-Fi networks this PC has joined before. Your system keeps their passwords; Mintaka never sees them.</source>
+        <translation>이 PC가 이전에 연결한 Wi-Fi 네트워크입니다. 비밀번호는 시스템이 보관하며 Mintaka는 볼 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7102"/>
@@ -20274,8 +20274,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7104"/>
-        <source>Wi-Fi networks this PC has joined before. Windows keeps their passwords; NectarLink never sees them.</source>
-        <translation>이 PC가 이전에 연결한 Wi-Fi 네트워크입니다. 비밀번호는 Windows가 보관하며 NectarLink는 볼 수 없습니다.</translation>
+        <source>Wi-Fi networks this PC has joined before. Windows keeps their passwords; Mintaka never sees them.</source>
+        <translation>이 PC가 이전에 연결한 Wi-Fi 네트워크입니다. 비밀번호는 Windows가 보관하며 Mintaka는 볼 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="7105"/>
@@ -20388,8 +20388,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6049"/>
-        <source>Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.</source>
-        <translation>끄기: NectarLink는 케이블로 연결된 휴대폰에 USB 디버깅을 요청하지 않습니다. Wi-Fi는 평소처럼 작동하며, Elevated는 휴대폰의 무선 디버깅으로 계속 시작할 수 있습니다.</translation>
+        <source>Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.</source>
+        <translation>끄기: Mintaka는 케이블로 연결된 휴대폰에 USB 디버깅을 요청하지 않습니다. Wi-Fi는 평소처럼 작동하며, Elevated는 휴대폰의 무선 디버깅으로 계속 시작할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="6071"/>
@@ -20806,13 +20806,13 @@ What it needs
     <message>
         <location filename="../qml/components/UnlockExtra.qml" line="70"/>
         <location filename="../qml/pages/SettingsPage.qml" line="3102"/>
-        <source>Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
-        <translation>NectarLink가 기본 폴더인 Program Files에 설치되어 있어야 합니다. 이 기능을 사용하려면 해당 폴더에 다시 설치하세요. 설정과 페어링은 유지됩니다.</translation>
+        <source>Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.</source>
+        <translation>Mintaka가 기본 폴더인 Program Files에 설치되어 있어야 합니다. 이 기능을 사용하려면 해당 폴더에 다시 설치하세요. 설정과 페어링은 유지됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/UnlockExtra.qml" line="151"/>
-        <source>Windows only loads this from NectarLink in Program Files. Reinstall it in its default folder, then turn this off and on.</source>
-        <translation>Windows는 Program Files에 설치된 NectarLink에서만 이 기능을 불러옵니다. 기본 폴더에 다시 설치한 후 이 옵션을 껐다가 다시 켜세요.</translation>
+        <source>Windows only loads this from Mintaka in Program Files. Reinstall it in its default folder, then turn this off and on.</source>
+        <translation>Windows는 Program Files에 설치된 Mintaka에서만 이 기능을 불러옵니다. 기본 폴더에 다시 설치한 후 이 옵션을 껐다가 다시 켜세요.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3508"/>
@@ -20822,8 +20822,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3510"/>
-        <source>Pressing Play in NectarLink pauses whatever else is playing on this PC and your phones.</source>
-        <translation>NectarLink에서 재생을 누르면 이 PC와 휴대폰에서 재생 중인 다른 미디어가 일시중지됩니다.</translation>
+        <source>Pressing Play in Mintaka pauses whatever else is playing on this PC and your phones.</source>
+        <translation>Mintaka에서 재생을 누르면 이 PC와 휴대폰에서 재생 중인 다른 미디어가 일시중지됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3522"/>
@@ -20901,8 +20901,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="308"/>
-        <source>Quit NectarLink</source>
-        <translation>NectarLink 종료</translation>
+        <source>Quit Mintaka</source>
+        <translation>Mintaka 종료</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="309"/>
@@ -20957,8 +20957,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1794"/>
-        <source>Change this in NectarLink on %1</source>
-        <translation>%1의 NectarLink에서 변경하세요</translation>
+        <source>Change this in Mintaka on %1</source>
+        <translation>%1의 Mintaka에서 변경하세요</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1795"/>
@@ -21000,8 +21000,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="941"/>
-        <source>Couldn&apos;t uninstall NectarLink: %1</source>
-        <translation>NectarLink를 제거할 수 없습니다: %1</translation>
+        <source>Couldn&apos;t uninstall Mintaka: %1</source>
+        <translation>Mintaka를 제거할 수 없습니다: %1</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="946"/>
@@ -21030,8 +21030,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="952"/>
-        <source>The uninstaller is missing. Reinstall NectarLink, then uninstall it.</source>
-        <translation>제거 프로그램이 없습니다. NectarLink를 다시 설치한 후 제거하세요.</translation>
+        <source>The uninstaller is missing. Reinstall Mintaka, then uninstall it.</source>
+        <translation>제거 프로그램이 없습니다. Mintaka를 다시 설치한 후 제거하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="953"/>
@@ -21065,8 +21065,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="938"/>
-        <source>Closing NectarLink</source>
-        <translation>NectarLink 종료 중</translation>
+        <source>Closing Mintaka</source>
+        <translation>Mintaka 종료 중</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="939"/>
@@ -21113,18 +21113,18 @@ What it needs
     <name>SetupWindow</name>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="57"/>
-        <source>Uninstall NectarLink</source>
-        <translation>NectarLink 제거</translation>
+        <source>Uninstall Mintaka</source>
+        <translation>Mintaka 제거</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="57"/>
-        <source>NectarLink Setup</source>
-        <translation>NectarLink 설치</translation>
+        <source>Mintaka Setup</source>
+        <translation>Mintaka 설치</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="73"/>
-        <source>Install NectarLink in</source>
-        <translation>NectarLink 설치 위치</translation>
+        <source>Install Mintaka in</source>
+        <translation>Mintaka 설치 위치</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="126"/>
@@ -21136,13 +21136,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="194"/>
-        <source>NectarLink</source>
-        <translation>NectarLink</translation>
+        <source>Mintaka</source>
+        <translation>Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="223"/>
-        <source>Couldn&apos;t uninstall NectarLink</source>
-        <translation>NectarLink를 제거하지 못함</translation>
+        <source>Couldn&apos;t uninstall Mintaka</source>
+        <translation>Mintaka를 제거하지 못함</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="223"/>
@@ -21151,28 +21151,28 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="225"/>
-        <source>Uninstalling NectarLink</source>
-        <translation>NectarLink 제거 중</translation>
+        <source>Uninstalling Mintaka</source>
+        <translation>Mintaka 제거 중</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="226"/>
-        <source>Updating NectarLink</source>
-        <translation>NectarLink 업데이트 중</translation>
+        <source>Updating Mintaka</source>
+        <translation>Mintaka 업데이트 중</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="227"/>
-        <source>Installing NectarLink</source>
-        <translation>NectarLink 설치 중</translation>
+        <source>Installing Mintaka</source>
+        <translation>Mintaka 설치 중</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="228"/>
-        <source>Uninstall NectarLink?</source>
-        <translation>NectarLink를 제거할까요?</translation>
+        <source>Uninstall Mintaka?</source>
+        <translation>Mintaka를 제거할까요?</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="243"/>
-        <source>Sorry to see you go. This uninstalls NectarLink and deletes its settings and pairings on this PC. Files you received stay in %1.</source>
-        <translation>떠나신다니 아쉽습니다. NectarLink를 제거하고 이 PC에 있는 설정과 페어링 정보를 삭제합니다. 받은 파일은 %1에 그대로 남습니다.</translation>
+        <source>Sorry to see you go. This uninstalls Mintaka and deletes its settings and pairings on this PC. Files you received stay in %1.</source>
+        <translation>떠나신다니 아쉽습니다. Mintaka를 제거하고 이 PC에 있는 설정과 페어링 정보를 삭제합니다. 받은 파일은 %1에 그대로 남습니다.</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="245"/>
@@ -21221,8 +21221,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="305"/>
-        <source>Keep NectarLink</source>
-        <translation>NectarLink 유지</translation>
+        <source>Keep Mintaka</source>
+        <translation>Mintaka 유지</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="363"/>
@@ -21252,13 +21252,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="476"/>
-        <source>NectarLink is uninstalled</source>
-        <translation>NectarLink가 제거되었습니다</translation>
+        <source>Mintaka is uninstalled</source>
+        <translation>Mintaka가 제거되었습니다</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="476"/>
-        <source>NectarLink is ready</source>
-        <translation>NectarLink 준비 완료</translation>
+        <source>Mintaka is ready</source>
+        <translation>Mintaka 준비 완료</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="488"/>
@@ -21282,13 +21282,13 @@ What it needs
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="538"/>
-        <source>Open NectarLink</source>
-        <translation>NectarLink 열기</translation>
+        <source>Open Mintaka</source>
+        <translation>Mintaka 열기</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="598"/>
-        <source>NectarLink goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:</source>
-        <translation>NectarLink는 이 PC의 모든 사용자를 위해 Program Files 또는 선택한 폴더에 설치됩니다. 설치 프로그램은 다음 작업도 수행합니다:</translation>
+        <source>Mintaka goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:</source>
+        <translation>Mintaka는 이 PC의 모든 사용자를 위해 Program Files 또는 선택한 폴더에 설치됩니다. 설치 프로그램은 다음 작업도 수행합니다:</translation>
     </message>
     <message>
         <location filename="../qml/setup/SetupWindow.qml" line="600"/>
@@ -21338,8 +21338,8 @@ What it needs
     <name>ShelfWindow</name>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="20"/>
-        <source>NectarLink Shelf</source>
-        <translation>NectarLink Shelf</translation>
+        <source>Mintaka Shelf</source>
+        <translation>Mintaka Shelf</translation>
     </message>
     <message>
         <location filename="../qml/ShelfWindow.qml" line="385"/>
@@ -21690,8 +21690,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/StarPrompt.qml" line="317"/>
-        <source>Enjoying NectarLink?</source>
-        <translation>NectarLink를 잘 사용하고 계신가요?</translation>
+        <source>Enjoying Mintaka?</source>
+        <translation>Mintaka를 잘 사용하고 계신가요?</translation>
     </message>
     <message>
         <location filename="../qml/components/StarPrompt.qml" line="327"/>
@@ -21718,13 +21718,13 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="964"/>
-        <source>On the phone, allow All files access for NectarLink.</source>
-        <translation>휴대폰에서 NectarLink에 모든 파일 접근 권한을 허용하세요.</translation>
+        <source>On the phone, allow All files access for Mintaka.</source>
+        <translation>휴대폰에서 Mintaka에 모든 파일 접근 권한을 허용하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="965"/>
-        <source>On the phone, turn on Browse this phone&apos;s storage in File Explorer in NectarLink.</source>
-        <translation>휴대폰의 NectarLink에서 &apos;파일 탐색기에서 이 휴대폰 저장공간 보기&apos;를 켜세요.</translation>
+        <source>On the phone, turn on Browse this phone&apos;s storage in File Explorer in Mintaka.</source>
+        <translation>휴대폰의 Mintaka에서 &apos;파일 탐색기에서 이 휴대폰 저장공간 보기&apos;를 켜세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="966"/>
@@ -21761,8 +21761,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="972"/>
-        <source>Call history was left out: the phone doesn&apos;t let NectarLink read it, or Calls is off for it.</source>
-        <translation>통화 기록이 제외되었습니다: 휴대폰이 NectarLink의 읽기를 허용하지 않거나 이 휴대폰의 전화가 꺼져 있습니다.</translation>
+        <source>Call history was left out: the phone doesn&apos;t let Mintaka read it, or Calls is off for it.</source>
+        <translation>통화 기록이 제외되었습니다: 휴대폰이 Mintaka의 읽기를 허용하지 않거나 이 휴대폰의 전화가 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="973"/>
@@ -21811,8 +21811,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="982"/>
-        <source>Texts were left out: the phone doesn&apos;t let NectarLink read them, or Messages is off for it.</source>
-        <translation>문자가 제외되었습니다: 휴대폰이 NectarLink의 읽기를 허용하지 않거나 이 휴대폰의 메시지가 꺼져 있습니다.</translation>
+        <source>Texts were left out: the phone doesn&apos;t let Mintaka read them, or Messages is off for it.</source>
+        <translation>문자가 제외되었습니다: 휴대폰이 Mintaka의 읽기를 허용하지 않거나 이 휴대폰의 메시지가 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="983"/>
@@ -22326,8 +22326,8 @@ What it needs
     <name>Transfers</name>
     <message>
         <location filename="rust_strings.h" line="1021"/>
-        <source>Accept in NectarLink to save to %1</source>
-        <translation>NectarLink에서 수락하면 %1에 저장됩니다</translation>
+        <source>Accept in Mintaka to save to %1</source>
+        <translation>Mintaka에서 수락하면 %1에 저장됩니다</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1023"/>
@@ -22417,8 +22417,8 @@ What it needs
     <name>TrayClickRows</name>
     <message>
         <location filename="../qml/components/TrayClickRows.qml" line="32"/>
-        <source>Open NectarLink</source>
-        <translation>NectarLink 열기</translation>
+        <source>Open Mintaka</source>
+        <translation>Mintaka 열기</translation>
     </message>
     <message>
         <location filename="../qml/components/TrayClickRows.qml" line="33"/>
@@ -22599,28 +22599,28 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1036"/>
-        <source>NectarLink %1 is available</source>
-        <translation>NectarLink %1 사용 가능</translation>
+        <source>Mintaka %1 is available</source>
+        <translation>Mintaka %1 사용 가능</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1037"/>
-        <source>NectarLink %1 is available.</source>
-        <translation>NectarLink %1을(를) 사용할 수 있습니다.</translation>
+        <source>Mintaka %1 is available.</source>
+        <translation>Mintaka %1을(를) 사용할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1038"/>
-        <source>NectarLink is still on the version you had. Try again from Settings.</source>
-        <translation>NectarLink가 이전 버전 그대로입니다. 설정에서 다시 시도하세요.</translation>
+        <source>Mintaka is still on the version you had. Try again from Settings.</source>
+        <translation>Mintaka가 이전 버전 그대로입니다. 설정에서 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1039"/>
-        <source>NectarLink is up to date.</source>
-        <translation>NectarLink가 최신 버전입니다.</translation>
+        <source>Mintaka is up to date.</source>
+        <translation>Mintaka가 최신 버전입니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1040"/>
-        <source>NectarLink is updated to %1</source>
-        <translation>NectarLink가 %1(으)로 업데이트됨</translation>
+        <source>Mintaka is updated to %1</source>
+        <translation>Mintaka가 %1(으)로 업데이트됨</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1041"/>
@@ -22659,8 +22659,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1048"/>
-        <source>The update is installed. Restart NectarLink to use it.</source>
-        <translation>업데이트가 설치되었습니다. 적용하려면 NectarLink를 다시 시작하세요.</translation>
+        <source>The update is installed. Restart Mintaka to use it.</source>
+        <translation>업데이트가 설치되었습니다. 적용하려면 Mintaka를 다시 시작하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1051"/>
@@ -22869,8 +22869,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1562"/>
-        <source>Keep NectarLink ready in the system tray when you sign in.</source>
-        <translation>로그인하면 NectarLink가 시스템 트레이에서 대기합니다.</translation>
+        <source>Keep Mintaka ready in the system tray when you sign in.</source>
+        <translation>로그인하면 Mintaka가 시스템 트레이에서 대기합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1630"/>
@@ -22914,8 +22914,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="97"/>
-        <source>Welcome to NectarLink</source>
-        <translation>NectarLink에 오신 것을 환영합니다</translation>
+        <source>Welcome to Mintaka</source>
+        <translation>Mintaka에 오신 것을 환영합니다</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="98"/>
@@ -22924,8 +22924,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="99"/>
-        <source>Install NectarLink on your phone</source>
-        <translation>휴대폰에 NectarLink 설치</translation>
+        <source>Install Mintaka on your phone</source>
+        <translation>휴대폰에 Mintaka 설치</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="100"/>
@@ -22964,8 +22964,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="110"/>
-        <source>Scan the QR code from the NectarLink Android app, or pick your phone from nearby devices.</source>
-        <translation>NectarLink Android 앱에서 QR 코드를 스캔하거나 근처 기기에서 휴대폰을 선택하세요.</translation>
+        <source>Scan the QR code from the Mintaka Android app, or pick your phone from nearby devices.</source>
+        <translation>Mintaka Android 앱에서 QR 코드를 스캔하거나 근처 기기에서 휴대폰을 선택하세요.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="111"/>
@@ -23124,8 +23124,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1478"/>
-        <source>macOS asks the first time NectarLink shows one. Change it any time in System Settings › Notifications.</source>
-        <translation>NectarLink가 처음 알림을 표시할 때 macOS에서 허용 여부를 묻습니다. 시스템 설정 › 알림에서 언제든지 변경할 수 있습니다.</translation>
+        <source>macOS asks the first time Mintaka shows one. Change it any time in System Settings › Notifications.</source>
+        <translation>Mintaka가 처음 알림을 표시할 때 macOS에서 허용 여부를 묻습니다. 시스템 설정 › 알림에서 언제든지 변경할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1481"/>
@@ -23144,8 +23144,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1485"/>
-        <source>Notifications are off for NectarLink in Windows Settings.</source>
-        <translation>Windows 설정에서 NectarLink 알림이 꺼져 있습니다.</translation>
+        <source>Notifications are off for Mintaka in Windows Settings.</source>
+        <translation>Windows 설정에서 Mintaka 알림이 꺼져 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1500"/>
@@ -23159,8 +23159,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1561"/>
-        <source>Keep NectarLink ready in the menu bar when you log in.</source>
-        <translation>로그인하면 NectarLink가 메뉴 막대에서 대기합니다.</translation>
+        <source>Keep Mintaka ready in the menu bar when you log in.</source>
+        <translation>로그인하면 Mintaka가 메뉴 막대에서 대기합니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1629"/>
@@ -23189,8 +23189,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1672"/>
-        <source>Open the NectarLink Android app whenever you are ready to scan the QR code.</source>
-        <translation>QR 코드를 스캔할 준비가 되면 NectarLink Android 앱을 여세요.</translation>
+        <source>Open the Mintaka Android app whenever you are ready to scan the QR code.</source>
+        <translation>QR 코드를 스캔할 준비가 되면 Mintaka Android 앱을 여세요.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1677"/>
@@ -23199,8 +23199,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1682"/>
-        <source>Browse every feature in NectarLink, see what permissions it needs, and jump straight to it.</source>
-        <translation>NectarLink의 모든 기능을 둘러보고, 필요한 권한을 확인하고, 바로 이동할 수 있습니다.</translation>
+        <source>Browse every feature in Mintaka, see what permissions it needs, and jump straight to it.</source>
+        <translation>Mintaka의 모든 기능을 둘러보고, 필요한 권한을 확인하고, 바로 이동할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WalkthroughPage.qml" line="1758"/>
@@ -23447,8 +23447,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/WebShareSheet.qml" line="281"/>
-        <source>Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn&apos;t let NectarLink in.</source>
-        <translation>다른 기기에서 링크를 열지 못할 수 있습니다: Windows가 이 네트워크를 공용으로 취급하거나 방화벽이 NectarLink를 허용하지 않습니다.</translation>
+        <source>Other devices may not be able to open the link: Windows treats this network as public, or its firewall doesn&apos;t let Mintaka in.</source>
+        <translation>다른 기기에서 링크를 열지 못할 수 있습니다: Windows가 이 네트워크를 공용으로 취급하거나 방화벽이 Mintaka를 허용하지 않습니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/WebShareSheet.qml" line="290"/>
@@ -23515,8 +23515,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1067"/>
-        <source>Allow NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions, then try again.</source>
-        <translation>시스템 설정 › 일반 › 로그인 항목 및 확장 프로그램 › 카메라 확장 프로그램에서 NectarLink Webcam을 허용한 다음 다시 시도하세요.</translation>
+        <source>Allow Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions, then try again.</source>
+        <translation>시스템 설정 › 일반 › 로그인 항목 및 확장 프로그램 › 카메라 확장 프로그램에서 Mintaka Webcam을 허용한 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1068"/>
@@ -23552,8 +23552,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1074"/>
-        <source>Move NectarLink.app to the Applications folder, then try again.</source>
-        <translation>NectarLink.app을 응용 프로그램 폴더로 옮긴 다음 다시 시도하세요.</translation>
+        <source>Move Mintaka.app to the Applications folder, then try again.</source>
+        <translation>Mintaka.app을 응용 프로그램 폴더로 옮긴 다음 다시 시도하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1075"/>
@@ -23632,8 +23632,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1090"/>
-        <source>The camera extension isn&apos;t inside this copy of NectarLink.app.</source>
-        <translation>이 NectarLink.app 안에 카메라 확장 프로그램이 없습니다.</translation>
+        <source>The camera extension isn&apos;t inside this copy of Mintaka.app.</source>
+        <translation>이 Mintaka.app 안에 카메라 확장 프로그램이 없습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1091"/>
@@ -23652,8 +23652,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1094"/>
-        <source>The camera extension wasn&apos;t approved in time. Click Set up again, then turn on NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
-        <translation>카메라 확장 프로그램이 제시간에 허용되지 않았습니다. 설정을 다시 클릭한 다음 시스템 설정 › 일반 › 로그인 항목 및 확장 프로그램 › 카메라 확장 프로그램에서 NectarLink Webcam을 켜세요.</translation>
+        <source>The camera extension wasn&apos;t approved in time. Click Set up again, then turn on Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
+        <translation>카메라 확장 프로그램이 제시간에 허용되지 않았습니다. 설정을 다시 클릭한 다음 시스템 설정 › 일반 › 로그인 항목 및 확장 프로그램 › 카메라 확장 프로그램에서 Mintaka Webcam을 켜세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1095"/>
@@ -23687,18 +23687,18 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1101"/>
-        <source>This copy of NectarLink doesn&apos;t include the camera extension. Install NectarLink from its DMG into the Applications folder.</source>
-        <translation>이 NectarLink에는 카메라 확장 프로그램이 들어 있지 않습니다. DMG에서 응용 프로그램 폴더로 NectarLink를 설치하세요.</translation>
+        <source>This copy of Mintaka doesn&apos;t include the camera extension. Install Mintaka from its DMG into the Applications folder.</source>
+        <translation>이 Mintaka에는 카메라 확장 프로그램이 들어 있지 않습니다. DMG에서 응용 프로그램 폴더로 Mintaka를 설치하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1102"/>
-        <source>This phone can&apos;t share its screen. Update NectarLink on the phone.</source>
-        <translation>이 휴대폰은 화면을 공유할 수 없습니다. 휴대폰의 NectarLink를 업데이트하세요.</translation>
+        <source>This phone can&apos;t share its screen. Update Mintaka on the phone.</source>
+        <translation>이 휴대폰은 화면을 공유할 수 없습니다. 휴대폰의 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1103"/>
-        <source>This phone&apos;s app doesn&apos;t support Webcam yet. Update NectarLink on the phone.</source>
-        <translation>이 휴대폰의 앱은 아직 웹캠을 지원하지 않습니다. 휴대폰의 NectarLink를 업데이트하세요.</translation>
+        <source>This phone&apos;s app doesn&apos;t support Webcam yet. Update Mintaka on the phone.</source>
+        <translation>이 휴대폰의 앱은 아직 웹캠을 지원하지 않습니다. 휴대폰의 Mintaka를 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1104"/>
@@ -23717,8 +23717,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1107"/>
-        <source>Waiting for your approval: turn on NectarLink Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
-        <translation>허용을 기다리는 중: 시스템 설정 › 일반 › 로그인 항목 및 확장 프로그램 › 카메라 확장 프로그램에서 NectarLink Webcam을 켜세요.</translation>
+        <source>Waiting for your approval: turn on Mintaka Webcam in System Settings › General › Login Items &amp; Extensions › Camera Extensions.</source>
+        <translation>허용을 기다리는 중: 시스템 설정 › 일반 › 로그인 항목 및 확장 프로그램 › 카메라 확장 프로그램에서 Mintaka Webcam을 켜세요.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1108"/>
@@ -23732,8 +23732,8 @@ What it needs
     </message>
     <message>
         <location filename="rust_strings.h" line="1110"/>
-        <source>macOS didn&apos;t let this copy of NectarLink install the camera extension: its signature or provisioning profile doesn&apos;t allow system extensions.</source>
-        <translation>macOS에서 이 NectarLink가 카메라 확장 프로그램을 설치하도록 허용하지 않았습니다: 서명이나 프로비저닝 프로파일이 시스템 확장 프로그램을 허용하지 않습니다.</translation>
+        <source>macOS didn&apos;t let this copy of Mintaka install the camera extension: its signature or provisioning profile doesn&apos;t allow system extensions.</source>
+        <translation>macOS에서 이 Mintaka가 카메라 확장 프로그램을 설치하도록 허용하지 않았습니다: 서명이나 프로비저닝 프로파일이 시스템 확장 프로그램을 허용하지 않습니다.</translation>
     </message>
     <message>
         <location filename="rust_strings.h" line="1111"/>
@@ -23755,13 +23755,13 @@ What it needs
     <name>WelcomePage</name>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="36"/>
-        <source>Welcome to NectarLink</source>
-        <translation>NectarLink에 오신 것을 환영합니다</translation>
+        <source>Welcome to Mintaka</source>
+        <translation>Mintaka에 오신 것을 환영합니다</translation>
     </message>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="46"/>
-        <source>NectarLink couldn&apos;t start.</source>
-        <translation>NectarLink를 시작할 수 없습니다.</translation>
+        <source>Mintaka couldn&apos;t start.</source>
+        <translation>Mintaka를 시작할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="../qml/pages/WelcomePage.qml" line="47"/>
@@ -23827,8 +23827,8 @@ What it needs
     <name>YourReportsSheet</name>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="27"/>
-        <source>NectarLink</source>
-        <translation>NectarLink</translation>
+        <source>Mintaka</source>
+        <translation>Mintaka</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="28"/>
@@ -23852,8 +23852,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="77"/>
-        <source>Reports sent from NectarLink stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.</source>
-        <translation>NectarLink에서 보낸 문제 보고는 답변과 함께 30일 동안 여기에 보관됩니다. GitHub 계정 없이도 여기에서 답글을 달 수 있습니다. 답글은 문제 보고와 마찬가지로 GitHub에 공개됩니다.</translation>
+        <source>Reports sent from Mintaka stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.</source>
+        <translation>Mintaka에서 보낸 문제 보고는 답변과 함께 30일 동안 여기에 보관됩니다. GitHub 계정 없이도 여기에서 답글을 달 수 있습니다. 답글은 문제 보고와 마찬가지로 GitHub에 공개됩니다.</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="84"/>
@@ -23897,8 +23897,8 @@ What it needs
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="203"/>
-        <source>This report was sent before replies from NectarLink, so answer it on GitHub.</source>
-        <translation>이 문제 보고는 NectarLink에서 답글을 달 수 있게 되기 전에 보낸 것이므로 GitHub에서 답글을 다세요.</translation>
+        <source>This report was sent before replies from Mintaka, so answer it on GitHub.</source>
+        <translation>이 문제 보고는 Mintaka에서 답글을 달 수 있게 되기 전에 보낸 것이므로 GitHub에서 답글을 다세요.</translation>
     </message>
     <message>
         <location filename="../qml/components/YourReportsSheet.qml" line="228"/>

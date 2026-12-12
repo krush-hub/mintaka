@@ -16,7 +16,7 @@ import app.nectarlink
 // it another size or position, for example Windows while the displays come
 // up after a restart. A bound size isn't enough: the binding only runs again
 // when the trigger moves, so a bar resized from outside stayed a large grey
-// window until NectarLink quit.
+// window until Mintaka quit.
 Instantiator {
     id: indicator
 

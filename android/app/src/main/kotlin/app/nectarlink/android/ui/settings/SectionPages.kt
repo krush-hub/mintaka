@@ -621,7 +621,7 @@ private fun BatteryPage(env: SettingsEnv) {
     }
 }
 
-/** Companion Device association, so Android wakes NectarLink when a PC's beacon is near. */
+/** Companion Device association, so Android wakes Mintaka when a PC's beacon is near. */
 @Composable
 private fun SettingsCardScope.CompanionRow(env: SettingsEnv) {
     val context = LocalContext.current

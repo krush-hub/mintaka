@@ -25,8 +25,8 @@ exclude = ["third_party"]
 version = "0.1.6"
 edition = "2024"
 rust-version = "1.97"
-authors = ["The NectarLink contributors"]
-repository = "https://github.com/thtbee/nectarlink"
+authors = ["The NectarLink contributors", "Mintaka contributors"]
+repository = "https://github.com/krush-hub/mintaka"
 
 # Each release's name, from a bee's life (0.1 Pollen, …); the release
 # workflow puts it in the release's title.

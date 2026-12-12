@@ -406,7 +406,7 @@ class SendActivity : ComponentActivity() {
 
     /**
      * Removes our standalone task from Recents when launched with [Intent.FLAG_ACTIVITY_NEW_TASK]
-     * (MIUI/HyperOS otherwise keeps a blank "Send with NectarLink" card, #1146), while leaving
+     * (MIUI/HyperOS otherwise keeps a blank "Send with Mintaka" card, #1146), while leaving
      * another app's task intact when started from the system share sheet.
      */
     private fun closeActivity() {

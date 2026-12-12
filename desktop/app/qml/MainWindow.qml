@@ -132,7 +132,7 @@ NativeWindow {
         }
         if (targetId.indexOf("settings:") === 0) {
             // Settings opens the section, and the row when the link names one
-            // (settings:quit focuses Quit NectarLink).
+            // (settings:quit focuses Quit Mintaka).
             window.pendingSettingsSection = targetId
             window.page = "settings"
             const settings = pageHost.itemFor("settings")
@@ -248,7 +248,7 @@ NativeWindow {
 
     width: normalWidth
     height: normalHeight
-    title: "NectarLink"
+    title: "Mintaka"
 
     function screenKey(s) {
         if (!s) return ""
@@ -1964,7 +1964,7 @@ NativeWindow {
             window.closeAfterAll()
     }
 
-    // Closes for real: App.onMainClosed() keeps NectarLink in the tray.
+    // Closes for real: App.onMainClosed() keeps Mintaka in the tray.
     // handleClose() runs inside the close event that was held back, and Qt
     // ignores a close() made during that one, so close once it has returned.
     function closeAfterAll() {

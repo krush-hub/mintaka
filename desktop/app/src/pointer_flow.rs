@@ -150,7 +150,7 @@ pub fn return_point(edge: (i32, i32), fraction: Option<f32>, screen: Bounds) -> 
 /// Nothing system-wide changes for it. The cursor is hidden only while it's
 /// over that window of ours, so it shows again whenever that's no longer
 /// so: the mouse coming back (the cursor goes to the edge first, then the
-/// window goes), the phone going away, the hook thread ending, NectarLink
+/// window goes), the phone going away, the hook thread ending, Mintaka
 /// quitting or crashing (the window goes with it), Windows dropping a
 /// hook that was slow to answer (the mouse moves the cursor off the window
 /// again), and the secure desktop or the lock screen, which draw their own.

@@ -36,8 +36,8 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Pause for banking apps: many banking apps refuse to run while Developer
  * options, USB or Wireless debugging are on, or while an accessibility
- * service is enabled, all of which NectarLink's Elevated and Assist use.
- * While an app the user chose is in front, NectarLink turns those off, and
+ * service is enabled, all of which Mintaka's Elevated and Assist use.
+ * While an app the user chose is in front, Mintaka turns those off, and
  * turns back on exactly what it turned off once the user leaves.
  *
  * Changing them needs WRITE_SECURE_SETTINGS (Elevated grants it once), and
@@ -194,11 +194,11 @@ object BankingPause {
         }
     }
 
-    /** Whether NectarLink may change these settings (granted when Elevated first starts). */
+    /** Whether Mintaka may change these settings (granted when Elevated first starts). */
     fun canChangeSettings(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
-    /** Whether NectarLink can see which app is in front (Settings › Usage access). */
+    /** Whether Mintaka can see which app is in front (Settings › Usage access). */
     fun hasUsageAccess(context: Context): Boolean {
         val ops = context.getSystemService(AppOpsManager::class.java) ?: return false
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -215,7 +215,7 @@ object BankingPause {
         apps(context).isNotEmpty() && canChangeSettings(context) && hasUsageAccess(context)
 
     /**
-     * Turns off Wireless and USB debugging, Developer options and NectarLink's
+     * Turns off Wireless and USB debugging, Developer options and Mintaka's
      * accessibility service, saving what was on first. Does nothing if
      * already paused or not allowed. Each setting is turned off and checked on
      * its own, so one Android refuses doesn't keep the rest on; when settings
@@ -511,7 +511,7 @@ object BankingPause {
     /**
      * The notification while paused. For a pause the app in front started
      * ([bank]), and no shortcut for that app yet, it also says to use one: many
-     * banking apps check before NectarLink can see them open.
+     * banking apps check before Mintaka can see them open.
      */
     private fun showNotification(context: Context, bank: String?) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

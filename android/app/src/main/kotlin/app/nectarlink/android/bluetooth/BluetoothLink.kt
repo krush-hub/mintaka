@@ -35,7 +35,7 @@ import java.util.UUID
  * same encrypted session, only light messages over it).
  *
  * Secure RFCOMM only: the PC has to be paired in Android's Bluetooth
- * settings, and NectarLink's own pairing still decides who's let in.
+ * settings, and Mintaka's own pairing still decides who's let in.
  *
  * When Bluetooth refuses to listen (it was only just turned on, or the
  * listener ended by itself), it tries again after a few seconds, then longer
@@ -242,7 +242,7 @@ class BluetoothLink(context: Context, private val onChange: () -> Unit = {}) {
 
     companion object {
         private const val TAG = "BluetoothLink"
-        private const val SERVICE_NAME = "NectarLink"
+        private const val SERVICE_NAME = "Mintaka"
         private const val BUFFER_BYTES = 16 * 1024
 
         private val serviceUuid: UUID by lazy { UUID.fromString(bluetoothServiceUuid()) }

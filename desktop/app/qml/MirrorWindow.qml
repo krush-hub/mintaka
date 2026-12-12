@@ -109,7 +109,7 @@ Window {
     // Recording and a dark phone screen show in the title, where they cover
     // nothing of the app (#340).
     title: [info.app ? qsTr("%1 · %2").arg(info.title).arg(deviceName)
-                     : deviceName.length > 0 ? qsTr("%1 · NectarLink").arg(deviceName) : qsTr("Phone screen · NectarLink"),
+                     : deviceName.length > 0 ? qsTr("%1 · Mintaka").arg(deviceName) : qsTr("Phone screen · Mintaka"),
             info.recording === true ? qsTr("Recording") : "",
             info.screenOff === true ? qsTr("Phone screen off") : ""].filter(t => t.length > 0).join(" · ")
     color: "black"
@@ -635,7 +635,7 @@ Window {
             fragmentShader: "qrc:/shaders/darken.frag.qsb"
         }
         windowAppId: win.info.app && (win.info.appKey || win.info.pkg || "").length > 0
-            ? "Nectarlink.App." + (win.info.device || "").slice(0, 8) + "." + (win.info.appKey || win.info.pkg)
+            ? "Mintaka.App." + (win.info.device || "").slice(0, 8) + "." + (win.info.appKey || win.info.pkg)
             : ""
         // Pinned to the taskbar, it opens this app again (#465).
         windowRelaunch: {
@@ -2064,11 +2064,11 @@ Window {
             color: "white"
             text: win.inputBlocked
                 ? (win.deviceName.length > 0
-                    ? qsTr("%1 runs on HarmonyOS, which doesn't let NectarLink control its screen. You can still view it.").arg(win.deviceName)
-                    : qsTr("This phone runs on HarmonyOS, which doesn't let NectarLink control its screen. You can still view it."))
+                    ? qsTr("%1 runs on HarmonyOS, which doesn't let Mintaka control its screen. You can still view it.").arg(win.deviceName)
+                    : qsTr("This phone runs on HarmonyOS, which doesn't let Mintaka control its screen. You can still view it."))
                   // Huawei's HDC tool can do it instead (#541).
                   + " " + qsTr("To control it through Huawei's HDC tool, see Settings › Control.")
-                : qsTr("To control the phone, turn on Control from your PC in NectarLink's settings on the phone.")
+                : qsTr("To control the phone, turn on Control from your PC in Mintaka's settings on the phone.")
         }
         Button {
             id: notifyPhoneBtn

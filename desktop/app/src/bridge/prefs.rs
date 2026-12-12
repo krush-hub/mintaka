@@ -106,7 +106,7 @@ pub mod qobject {
         #[qproperty(QString, call_media, cxx_name = "callMedia")]
         /// Leave PC media alone while a call rings that the phone keeps quiet (#1090).
         #[qproperty(bool, call_media_skip_quiet, cxx_name = "callMediaSkipQuiet")]
-        /// Play one at a time: Play in NectarLink pauses the other players (#867).
+        /// Play one at a time: Play in Mintaka pauses the other players (#867).
         #[qproperty(bool, exclusive_playback, cxx_name = "exclusivePlayback")]
         /// What's playing as the Discord status (#925).
         #[qproperty(bool, discord_presence, cxx_name = "discordPresence")]
@@ -211,7 +211,7 @@ pub mod qobject {
         #[qproperty(QString, system_font, cxx_name = "systemFont")]
         /// Folder where voice recordings from phones are saved.
         #[qproperty(QString, recordings_folder)]
-        /// Whether `recordings_folder` is the default (`Documents\Nectarlink Recordings`).
+        /// Whether `recordings_folder` is the default (`Documents\Mintaka Recordings`).
         #[qproperty(bool, recordings_folder_is_default)]
         /// "m4a", "mp3", "wav" or "flac".
         #[qproperty(QString, recordings_format)]
@@ -221,10 +221,10 @@ pub mod qobject {
         #[qproperty(bool, ring_sound_missing)]
         /// Folder where files received from devices are saved now.
         #[qproperty(QString, received_folder)]
-        /// Whether no folder was chosen for received files (`Downloads\Nectarlink`).
+        /// Whether no folder was chosen for received files (`Downloads\Mintaka`).
         #[qproperty(bool, received_folder_is_default)]
         /// The folder chosen for received files can't take files, so they
-        /// go to `Downloads\Nectarlink` for now.
+        /// go to `Downloads\Mintaka` for now.
         #[qproperty(bool, received_folder_unavailable)]
         /// Timeline retention in days (`0` means keep up to 5,000 entries regardless of age).
         #[qproperty(i32, timeline_retention_days)]
@@ -245,7 +245,7 @@ pub mod qobject {
         #[qproperty(bool, type_otp_hotkey_on, cxx_name = "typeOtpHotkeyOn")]
         /// Its keys (e.g. `"Ctrl+Alt+O"`).
         #[qproperty(QString, type_otp_hotkey, cxx_name = "typeOtpHotkey")]
-        /// AI agents may use NectarLink (MCP, the CLI, the v2 API). Off by default.
+        /// AI agents may use Mintaka (MCP, the CLI, the v2 API). Off by default.
         #[qproperty(bool, agent_access_enabled)]
         /// Every agent is read-only.
         #[qproperty(bool, agent_read_only)]
@@ -371,9 +371,9 @@ pub mod qobject {
         #[qproperty(i32, window_height)]
         /// Whether the main window was maximized when last open.
         #[qproperty(bool, window_maximized)]
-        /// Whether this OS build supports hiding NectarLink windows from screen capture.
+        /// Whether this OS build supports hiding Mintaka windows from screen capture.
         #[qproperty(bool, hide_from_screen_capture_supported)]
-        /// Exclude NectarLink windows, mirrored screens, and popups from screen sharing and screenshots.
+        /// Exclude Mintaka windows, mirrored screens, and popups from screen sharing and screenshots.
         #[qproperty(bool, hide_from_screen_capture)]
         /// Remove cached photo thumbnails and viewer previews as soon as a phone disconnects.
         #[qproperty(bool, clear_photo_thumbnails_on_disconnect)]
@@ -443,7 +443,7 @@ pub mod qobject {
         /// Connects to OBS with the saved settings and shows the result as a message.
         #[qinvokable]
         fn test_obs(self: &Preferences);
-        /// Use USB debugging as NectarLink started with it, which is what's in
+        /// Use USB debugging as Mintaka started with it, which is what's in
         /// effect until it restarts (#439).
         #[qinvokable]
         #[cxx_name = "usbDebuggingAtStart"]
@@ -457,7 +457,7 @@ pub mod qobject {
         /// Sets the folder where voice recordings are saved (from a `file:` URL or path).
         #[qinvokable]
         fn choose_recordings_folder(self: Pin<&mut Preferences>, url: &QString);
-        /// Resets the recordings folder to `Documents\Nectarlink Recordings`.
+        /// Resets the recordings folder to `Documents\Mintaka Recordings`.
         #[qinvokable]
         fn reset_recordings_folder(self: Pin<&mut Preferences>);
         /// Rings this PC with a sound file (from a `file:` URL or path).
@@ -478,7 +478,7 @@ pub mod qobject {
         /// Sets the folder where received files are saved (from a `file:` URL or path).
         #[qinvokable]
         fn choose_received_folder(self: Pin<&mut Preferences>, url: &QString);
-        /// Saves received files in `Downloads\Nectarlink` again.
+        /// Saves received files in `Downloads\Mintaka` again.
         #[qinvokable]
         fn reset_received_folder(self: Pin<&mut Preferences>);
         /// Adds a folder sync rule between a phone folder and a PC folder.

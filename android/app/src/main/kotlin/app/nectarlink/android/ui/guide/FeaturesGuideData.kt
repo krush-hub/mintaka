@@ -121,7 +121,7 @@ data class FeatureGuideEntry(
 )
 
 /**
- * Full catalog of NectarLink features for the Android Features Guide.
+ * Full catalog of Mintaka features for the Android Features Guide.
  */
 object FeaturesGuideCatalog {
     val entries: List<FeatureGuideEntry> = listOf(

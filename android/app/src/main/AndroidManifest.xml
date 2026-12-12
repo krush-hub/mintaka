@@ -28,7 +28,7 @@
          phone's sound while mirrored (playback capture, with the screen share's consent). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Elevated: turning wireless debugging back on after a reboot or a new
-         Wi-Fi network. Not grantable to apps; NectarLink grants it to itself
+         Wi-Fi network. Not grantable to apps; Mintaka grants it to itself
          through the shell once the user has paired it with wireless debugging. -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -58,7 +58,7 @@
     <!-- Asking to run unrestricted in the background: phones such as Samsung's
          otherwise freeze the app, and PCs can't reach it. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Companion Device Manager association: lets Android wake NectarLink when
+    <!-- Companion Device Manager association: lets Android wake Mintaka when
          a paired PC's BLE proximity beacon appears nearby. -->
     <uses-feature
         android:name="android.software.companion_device_setup"
@@ -175,10 +175,10 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="NectarLink"
+        android:label="Mintaka"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Nectarlink">
+        android:theme="@style/Theme.Mintaka">
 
         <activity
             android:name=".ui.MainActivity"
@@ -197,7 +197,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="nectarlink" android:host="pair" />
             </intent-filter>
-            <!-- Long-pressing a Quick Settings tile (Send clipboard, NectarLink, USB only) opens the app. -->
+            <!-- Long-pressing a Quick Settings tile (Send clipboard, Mintaka, USB only) opens the app. -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
@@ -234,7 +234,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
-            <!-- Map locations (geo: URIs) opened with NectarLink go straight to the PC. -->
+            <!-- Map locations (geo: URIs) opened with Mintaka go straight to the PC. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -280,7 +280,7 @@
             android:name=".notifications.PhoneBatteryAlerts$ActionReceiver"
             android:exported="false" />
 
-        <!-- Reconnects after the phone restarts or NectarLink updates. -->
+        <!-- Reconnects after the phone restarts or Mintaka updates. -->
         <receiver
             android:name=".service.StartupReceiver"
             android:exported="false">
@@ -295,7 +295,7 @@
             android:name=".media.PcMedia$CommandReceiver"
             android:exported="false" />
 
-        <!-- Shizuku hands NectarLink its Binder through this (Elevated through
+        <!-- Shizuku hands Mintaka its Binder through this (Elevated through
              Shizuku, #110). Only callers that may act across users (Shizuku,
              the system) can reach it. -->
         <provider
@@ -329,7 +329,7 @@
             </intent-filter>
         </service>
 
-        <!-- NectarLink on and off: off does what Quit does, on starts it again. -->
+        <!-- Mintaka on and off: off does what Quit does, on starts it again. -->
         <service
             android:name=".service.PowerTileService"
             android:exported="true"
@@ -517,14 +517,14 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
             android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Nectarlink" />
+            android:theme="@style/Theme.Mintaka" />
 
         <activity
             android:name=".camera.ContinuityCameraActivity"
             android:exported="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
-            android:theme="@style/Theme.Nectarlink" />
+            android:theme="@style/Theme.Mintaka" />
 
         <!-- Exported for a PC's adb to start it while the phone is plugged in with USB only on
              (usb.rs). DUMP keeps ordinary apps out, but a user can grant it to any app that

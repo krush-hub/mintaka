@@ -2,7 +2,7 @@
 import QtQuick
 import app.nectarlink
 
-// Quit NectarLink, as Settings shows it (#814): at the foot of General, away
+// Quit Mintaka, as Settings shows it (#814): at the foot of General, away
 // from the sidebar category list. A quiet button, never red, with the keyboard
 // shortcut beside it.
 Rectangle {
@@ -28,7 +28,7 @@ Rectangle {
     border.color: Theme.primary
 
     Accessible.role: Accessible.Button
-    Accessible.name: qsTr("Quit NectarLink")
+    Accessible.name: qsTr("Quit Mintaka")
     Accessible.description: qsTr("Stop running on this PC until you open it again")
     Accessible.onPressAction: AppController.quitApp()
     Keys.onPressed: (event) => {
@@ -56,7 +56,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             role: "label"
             size: 13
-            text: qsTr("Quit NectarLink")
+            text: qsTr("Quit Mintaka")
             color: quitRow.fg
             elide: Text.ElideRight
         }

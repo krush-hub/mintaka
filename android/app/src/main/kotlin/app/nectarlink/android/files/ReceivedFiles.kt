@@ -15,10 +15,10 @@ import java.nio.file.Files
 
 /**
  * Files from a PC land in the app's cache first (the core writes them
- * there); this puts them where the user finds them: Download/Nectarlink.
+ * there); this puts them where the user finds them: Download/Mintaka.
  */
 object ReceivedFiles {
-    /** A received file where the user can open it, and its [folder] in Download/Nectarlink (`Trip/Day 1`). */
+    /** A received file where the user can open it, and its [folder] in Download/Mintaka (`Trip/Day 1`). */
     data class Published(val uri: Uri, val name: String, val mime: String, val shareUri: Uri? = null, val folder: String? = null)
 
     internal const val SHARE_CACHE = "received-share"
@@ -55,7 +55,7 @@ object ReceivedFiles {
         }
 
     /**
-     * Saves a downloaded or temporary [file] into `Download/Nectarlink` under [fileName]
+     * Saves a downloaded or temporary [file] into `Download/Mintaka` under [fileName]
      * and returns its content [Uri], or `null` if saving failed.
      */
     fun saveToDownloads(
@@ -73,7 +73,7 @@ object ReceivedFiles {
         }
     }.getOrNull()
 
-    /** `folder`: where it goes in Download/Nectarlink (`Trip/Day 1`). */
+    /** `folder`: where it goes in Download/Mintaka (`Trip/Day 1`). */
     private fun publishFile(context: Context, file: File, folder: String?, forSharing: Boolean): Published? = runCatching {
         if (!file.isFile) return null
         val mime = mimeOf(file.name)
@@ -113,7 +113,7 @@ object ReceivedFiles {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, listOfNotNull(Environment.DIRECTORY_DOWNLOADS, "Nectarlink", folder).joinToString("/"))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, listOfNotNull(Environment.DIRECTORY_DOWNLOADS, "Mintaka", folder).joinToString("/"))
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
@@ -130,7 +130,7 @@ object ReceivedFiles {
 
     /** Android 8–9: the app's own Downloads folder, shared through a FileProvider. */
     private fun toAppDownloads(context: Context, file: File, displayName: String, folder: String?): Uri {
-        val base = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Nectarlink")
+        val base = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Mintaka")
         val dir = (if (folder == null) base else File(base, folder)).apply { mkdirs() }
         val baseFile = File(displayName)
         var target = File(dir, baseFile.name)

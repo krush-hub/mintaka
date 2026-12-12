@@ -96,7 +96,7 @@ internal class ScreenEncoder(
                     val current = display
                     if (current == null) {
                         display = projection.createVirtualDisplay(
-                            "Nectarlink", active.width, active.height, size.dpi,
+                            "Mintaka", active.width, active.height, size.dpi,
                             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, active.surface, null, null,
                         )
                     } else {

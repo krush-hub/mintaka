@@ -630,7 +630,7 @@ pub enum Event {
         id: String,
         battery: Battery,
     },
-    /// A device heard of a new NectarLink build on `channel` ("stable" or
+    /// A device heard of a new Mintaka build on `channel` ("stable" or
     /// "nightly"): check that channel's feed now.
     UpdateHint {
         id: String,
@@ -1570,7 +1570,7 @@ impl From<MirrorEndReason> for core::MirrorEndReason {
 #[derive(Debug, uniffi::Object)]
 pub struct MirrorStream(core::MirrorStream);
 
-/// The RFCOMM service UUID NectarLink listens on.
+/// The RFCOMM service UUID Mintaka listens on.
 #[uniffi::export]
 pub fn bluetooth_service_uuid() -> String {
     core::bluetooth::SERVICE_UUID.to_owned()
@@ -2568,7 +2568,7 @@ pub enum PcUnlockRefusal {
     Away,
     /// The PC isn't locked.
     NotLocked,
-    /// The PC needs its password typed once since NectarLink started there.
+    /// The PC needs its password typed once since Mintaka started there.
     PasswordFirst,
     /// The account on the PC isn't set up to unlock with this phone.
     NotEnrolled,
@@ -4645,7 +4645,7 @@ impl LinuxUnlockAttempt {
     }
 }
 
-/// The NectarLink engine. One per app process.
+/// The Mintaka engine. One per app process.
 #[derive(uniffi::Object)]
 pub struct NectarlinkNode {
     runtime: Runtime,
@@ -6735,7 +6735,7 @@ pub fn init_logging(filter: String, diag_dir: String, data_dir: String, version:
     // The platform log gets what the activity log keeps, hidden and redacted
     // the same way: other apps with log access, and adb, can read logcat.
     #[cfg(target_os = "android")]
-    let layer = RedactedLayer::new(paranoid_android::AndroidLogMakeWriter::new("Nectarlink".to_owned()));
+    let layer = RedactedLayer::new(paranoid_android::AndroidLogMakeWriter::new("Mintaka".to_owned()));
     #[cfg(not(target_os = "android"))]
     let layer = RedactedLayer::new(std::io::stderr);
     let ring = RingLog::open(&diag_dir.join("logs"), PHONE_LOG_SEGMENT_BYTES)
@@ -6855,7 +6855,7 @@ pub enum ReportPeer {
     Busy,
     /// It's offline, or didn't answer in time.
     Offline,
-    /// It runs a NectarLink that doesn't answer yet.
+    /// It runs a Mintaka that doesn't answer yet.
     Unsupported,
 }
 

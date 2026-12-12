@@ -138,7 +138,7 @@ class NectarlinkServiceClient(
                 val ok = runCatching {
                     val apiVersion = api.apiVersion
                     if (!NectarlinkServiceContract.isSupportedApiVersion(apiVersion)) {
-                        Log.w(TAG, "Refusing Nectarlink Services with unsupported API version $apiVersion")
+                        Log.w(TAG, "Refusing Mintaka Services with unsupported API version $apiVersion")
                         refuseBinding("unsupported api version $apiVersion")
                         return@runCatching false
                     }
@@ -154,7 +154,7 @@ class NectarlinkServiceClient(
                         true
                     }
                 }.getOrElse { e ->
-                    Log.w(TAG, "Failed to handshake with Nectarlink Services", e)
+                    Log.w(TAG, "Failed to handshake with Mintaka Services", e)
                     refuseBinding(e.message ?: "handshake failed")
                     false
                 }

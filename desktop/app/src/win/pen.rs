@@ -431,7 +431,7 @@ impl Alarm for PlatformAlarm {
 }
 
 /// Whether this PC can show the phone's pen (`mirror.pen`). Every Windows
-/// NectarLink runs on (10 version 2004 and newer) makes synthetic pens
+/// Mintaka runs on (10 version 2004 and newer) makes synthetic pens
 /// (1809 and newer), so none is made here just to ask: a pen Windows won't
 /// make when it's wanted is tried again a while later (`pen_player`).
 pub fn is_available() -> bool {

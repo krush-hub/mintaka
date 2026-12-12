@@ -127,7 +127,7 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
                 tracing::info!("the call's sound stays on the phone: it was lost once this call");
                 Envelope::error(
                     ErrorCode::Unsupported,
-                    "this phone stopped letting NectarLink reach this call's sound",
+                    "this phone stopped letting Mintaka reach this call's sound",
                 )
             } else {
                 // A call's sound comes first: a test in progress ends.

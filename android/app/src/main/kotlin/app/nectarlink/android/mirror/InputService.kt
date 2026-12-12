@@ -640,7 +640,7 @@ class InputService : AccessibilityService() {
             android.content.Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
 
         /**
-         * Opens [settingsIntent]. NectarLink keeps the service hidden from
+         * Opens [settingsIntent]. Mintaka keeps the service hidden from
          * Android while it's off (#931), so it's listed first: Android's
          * settings only show a listed one. On HarmonyOS the visit is noted, so
          * coming back with it still off counts towards "the system won't run

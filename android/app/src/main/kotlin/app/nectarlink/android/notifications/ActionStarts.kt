@@ -6,7 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Display
 
-/** How NectarLink presses another app's notification button for a PC. */
+/** How Mintaka presses another app's notification button for a PC. */
 internal object ActionStarts {
     /**
      * Lets the button open its app's screen, as tapping it on the phone would

@@ -240,9 +240,9 @@ jobs:
       - name: Check the packaged QML modules have what they import, and the notices Qt's code
         shell: pwsh
         run: |
-          python scripts/check-qml-modules.py --qml target/package/Nectarlink/qml --os windows --app-qml desktop/app/qml
+          python scripts/check-qml-modules.py --qml target/package/Mintaka/qml --os windows --app-qml desktop/app/qml
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (-not (Select-String -Path target/package/Nectarlink/THIRD-PARTY-NOTICES.txt -Pattern '^Third-party code inside Qt$' -Quiet)) { exit 1 }
+          if (-not (Select-String -Path target/package/Mintaka/THIRD-PARTY-NOTICES.txt -Pattern '^Third-party code inside Qt$' -Quiet)) { exit 1 }
       - name: Open the main window, with no QML warnings
         shell: pwsh
         run: ./scripts/ui-check.ps1
@@ -287,9 +287,9 @@ jobs:
       - name: Check the packaged QML modules have what they import, and the notices Qt's code
         shell: pwsh
         run: |
-          python scripts/check-qml-modules.py --qml target/package/Nectarlink/qml --os windows --app-qml desktop/app/qml
+          python scripts/check-qml-modules.py --qml target/package/Mintaka/qml --os windows --app-qml desktop/app/qml
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (-not (Select-String -Path target/package/Nectarlink/THIRD-PARTY-NOTICES.txt -Pattern '^Third-party code inside Qt$' -Quiet)) { exit 1 }
+          if (-not (Select-String -Path target/package/Mintaka/THIRD-PARTY-NOTICES.txt -Pattern '^Third-party code inside Qt$' -Quiet)) { exit 1 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: nectarlink-windows-arm64
@@ -356,17 +356,17 @@ jobs:
         run: |
           MNT=$(mktemp -d)
           hdiutil attach dist/*.dmg -mountpoint "$MNT" -nobrowse -quiet
-          "$MNT/NectarLink.app/Contents/MacOS/nectarlink-desktop" --version
-          ls "$MNT/NectarLink.app/Contents/Resources/"nectarlink_*.qm
-          test -s "$MNT/NectarLink.app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
-          grep -q '^Third-party code inside Qt$' "$MNT/NectarLink.app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
-          test -s "$MNT/NectarLink.app/Contents/Resources/LICENSE"
+          "$MNT/Mintaka.app/Contents/MacOS/nectarlink-desktop" --version
+          ls "$MNT/Mintaka.app/Contents/Resources/"nectarlink_*.qm
+          test -s "$MNT/Mintaka.app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
+          grep -q '^Third-party code inside Qt$' "$MNT/Mintaka.app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
+          test -s "$MNT/Mintaka.app/Contents/Resources/LICENSE"
           ls -l dist/*.dmg
-          du -sk "$MNT/NectarLink.app"
-          codesign --verify --deep --strict "$MNT/NectarLink.app"
-          test -x "$MNT/NectarLink.app/Contents/MacOS/nectarlink-agent"
+          du -sk "$MNT/Mintaka.app"
+          codesign --verify --deep --strict "$MNT/Mintaka.app"
+          test -x "$MNT/Mintaka.app/Contents/MacOS/nectarlink-agent"
           # The phone-as-webcam camera extension, for this runner's chip like the app.
-          EXT="$MNT/NectarLink.app/Contents/Library/SystemExtensions/app.nectarlink.desktop.camera-extension.systemextension"
+          EXT="$MNT/Mintaka.app/Contents/Library/SystemExtensions/app.nectarlink.desktop.camera-extension.systemextension"
           test -d "$EXT"
           codesign --verify --strict "$EXT"
           [ "$(lipo -archs "$EXT/Contents/MacOS/app.nectarlink.desktop.camera-extension")" = "arm64" ]
@@ -573,7 +573,7 @@ jobs:
           ls -l dist
           # Docker's Ubuntu leaves /usr/share/doc out, so the notices are checked here.
           dpkg-deb -c dist/*.deb | grep -F ./usr/share/doc/nectarlink/THIRD-PARTY-NOTICES.txt
-          tar -tzf dist/*.tar.gz | grep -E '^Nectarlink-[^/]+/THIRD-PARTY-NOTICES.txt$'
+          tar -tzf dist/*.tar.gz | grep -E '^Mintaka-[^/]+/THIRD-PARTY-NOTICES.txt$'
           # Typing through IBus and Fcitx 5 (qt-bundle.sh).
           dpkg-deb -c dist/*.deb | grep -F ./usr/lib/nectarlink/plugins/platforminputcontexts/libibusplatforminputcontextplugin.so
           # The CLI and the headless node's units (#731).
@@ -591,9 +591,9 @@ jobs:
             du -sk /usr/lib/nectarlink /usr/share/nectarlink
             bash /scripts/check-libraries.sh /usr/lib/nectarlink
             mkdir /tarball && tar -xzf /dist/*.tar.gz -C /tarball
-            bash /scripts/check-libraries.sh /tarball/Nectarlink-*
-            test -s /tarball/Nectarlink-*/THIRD-PARTY-NOTICES.txt
-            grep -q "^Third-party code inside Qt$" /tarball/Nectarlink-*/THIRD-PARTY-NOTICES.txt'
+            bash /scripts/check-libraries.sh /tarball/Mintaka-*
+            test -s /tarball/Mintaka-*/THIRD-PARTY-NOTICES.txt
+            grep -q "^Third-party code inside Qt$" /tarball/Mintaka-*/THIRD-PARTY-NOTICES.txt'
 
   linux-install:
     name: Linux packages and install.sh
@@ -727,8 +727,8 @@ jobs:
       - name: Check the Google Play bundle without banking pause
         run: |
           mkdir -p out/play-without-banking-pause
-          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab out/play-without-banking-pause/Nectarlink-play-without-banking-pause.aab
-          python3 android/scripts/check-store-build.py play out/play-without-banking-pause/Nectarlink-play-without-banking-pause.aab \
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab out/play-without-banking-pause/Mintaka-play-without-banking-pause.aab
+          python3 android/scripts/check-store-build.py play out/play-without-banking-pause/Mintaka-play-without-banking-pause.aab \
             --readelf "$READELF" --without-banking-pause
       - name: Google Play bundle
         working-directory: android
@@ -742,12 +742,12 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
           mkdir -p out/play
-          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab out/play/Nectarlink-play.aab
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab out/play/Mintaka-play.aab
           "$BUILD_TOOLS/apksigner" sign --ks "$ks" --ks-pass pass:android \
-            --out out/play/Nectarlink-play-debugsigned.apk android/app/build/outputs/apk/play/release/app-play-release-unsigned.apk
+            --out out/play/Mintaka-play-debugsigned.apk android/app/build/outputs/apk/play/release/app-play-release-unsigned.apk
       - name: Check the Google Play build
         run: |
-          python3 android/scripts/check-store-build.py play out/play/Nectarlink-play.aab out/play/Nectarlink-play-debugsigned.apk \
+          python3 android/scripts/check-store-build.py play out/play/Mintaka-play.aab out/play/Mintaka-play-debugsigned.apk \
             --readelf "$READELF" --aapt2 "$BUILD_TOOLS/aapt2"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name != 'push'

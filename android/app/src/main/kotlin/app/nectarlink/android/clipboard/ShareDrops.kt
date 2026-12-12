@@ -2,7 +2,7 @@
 package app.nectarlink.android.clipboard
 
 /**
- * What text, links, pictures and files dropped onto NectarLink from another
+ * What text, links, pictures and files dropped onto Mintaka from another
  * app (#1237), or text sent from another app's selection menu, hand to the
  * share path in [SendActivity]. Decided here without Android types, so it can
  * be tested; [U] is the content URI type.
@@ -26,7 +26,7 @@ internal object ShareDrops {
         data class Text(val text: String, val html: String?) : Plan<Nothing>
     }
 
-    /** Whether a drag holding [mimeTypes] has anything NectarLink could send. */
+    /** Whether a drag holding [mimeTypes] has anything Mintaka could send. */
     fun accepts(mimeTypes: Collection<String>): Boolean =
         mimeTypes.any { it.isNotBlank() && !it.equals(MIME_INTENT, ignoreCase = true) }
 

@@ -4,7 +4,7 @@ package app.nectarlink.android.clipboard
 import java.security.MessageDigest
 
 /**
- * Decides whether a clip already on the phone's clipboard before NectarLink
+ * Decides whether a clip already on the phone's clipboard before Mintaka
  * started (or while the Elevated helper wasn't connected) should be synced
  * once when the app starts or the helper connects (#1315).
  *
@@ -12,7 +12,7 @@ import java.security.MessageDigest
  * and HyperOS hides pre-launch clips from the app itself. With Elevated
  * running and clipboard sharing on, the current clip is read once through the
  * shell helper and synced like a fresh copy only when it is newer than what
- * was last synced, never looping a clip NectarLink already synced or wrote.
+ * was last synced, never looping a clip Mintaka already synced or wrote.
  */
 object StartupClipboardSync {
     /** How long after start or helper connect a newly-connecting PC still receives the startup clip. */

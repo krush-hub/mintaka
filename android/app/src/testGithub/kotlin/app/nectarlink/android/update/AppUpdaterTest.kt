@@ -36,11 +36,11 @@ class AppUpdaterTest {
 
     private fun feed(channel: String, version: String, files: String): org.json.JSONObject = org.json.JSONObject(
         """{"schema":1,"channel":"$channel","version":"$version","name":"Amber Clover",
-            "notes":"https://github.com/thtbee/nectarlink/releases/tag/v$version","files":[$files]}""",
+            "notes":"https://github.com/krush-hub/mintaka/releases/tag/v$version","files":[$files]}""",
     )
 
-    private fun apk(version: String, url: String = "https://github.com/thtbee/nectarlink/releases/download/v$version/Nectarlink-$version-android.apk") =
-        """{"name":"Nectarlink-$version-android.apk","url":"$url","sha256":"${"A".repeat(64)}","size":1}"""
+    private fun apk(version: String, url: String = "https://github.com/krush-hub/mintaka/releases/download/v$version/Mintaka-$version-android.apk") =
+        """{"name":"Mintaka-$version-android.apk","url":"$url","sha256":"${"A".repeat(64)}","size":1}"""
 
     @Test
     fun aGoodFeedGivesAnUpdateWithItsHashAndName() {
@@ -65,8 +65,8 @@ class AppUpdaterTest {
     @Test
     fun filesFromElsewhereAreDropped() {
         val files = listOf(
-            apk("0.1.5", url = "https://evil.example/Nectarlink-0.1.5-android.apk"),
-            apk("0.1.5", url = "https://github.com/thtbee/nectarlink/releases/download/../../x.apk"),
+            apk("0.1.5", url = "https://evil.example/Mintaka-0.1.5-android.apk"),
+            apk("0.1.5", url = "https://github.com/krush-hub/mintaka/releases/download/../../x.apk"),
         ).joinToString(",")
         val checked = AppUpdater.checkedFeed(feed("stable", "0.1.5", files), AppUpdater.Channel.Stable)
         assertEquals(0, checked.getJSONArray("files").length())
@@ -92,7 +92,7 @@ class AppUpdaterTest {
         assertEquals(AppUpdater.Channel.Nightly, AppUpdater.channelOf("0.1.5-nightly.3"))
         assertEquals(AppUpdater.Channel.Stable, AppUpdater.channelOf("0.1.5"))
         assertFalse(AppUpdater.isPlainName("../x.apk"))
-        assertTrue(AppUpdater.isPlainName("Nectarlink-0.1.5-android.apk"))
+        assertTrue(AppUpdater.isPlainName("Mintaka-0.1.5-android.apk"))
     }
 
     @Test

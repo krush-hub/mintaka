@@ -48,7 +48,7 @@ import kotlin.concurrent.thread
  * [allAppLine]).
  */
 /**
- * Compiles NectarLink ahead of time from its startup profile, as Android does
+ * Compiles Mintaka ahead of time from its startup profile, as Android does
  * on its own only during idle maintenance. Asked once per version by
  * [Elevated]; allowed by name in the helper.
  */
@@ -182,10 +182,10 @@ object InputServer {
         setOf(app.nectarlink.android.service.PcAutoStart.OPEN_COMMAND)
     }
 
-    /** NectarLink granting itself WRITE_SECURE_SETTINGS through the helper (the Play build). */
+    /** Mintaka granting itself WRITE_SECURE_SETTINGS through the helper (the Play build). */
     internal const val SECURE_SETTINGS_GRANT = "pm grant $PKG android.permission.WRITE_SECURE_SETTINGS"
 
-    /** NectarLink giving WRITE_SECURE_SETTINGS back once nothing it does needs it (the Play build). */
+    /** Mintaka giving WRITE_SECURE_SETTINGS back once nothing it does needs it (the Play build). */
     internal const val SECURE_SETTINGS_REVOKE = "pm revoke $PKG android.permission.WRITE_SECURE_SETTINGS"
 
     /**
@@ -214,7 +214,7 @@ object InputServer {
     /**
      * Whether the app may run [cmd] through the helper: one of [allowedCommands],
      * a screen brightness, the screen's rotation, or uninstalling another app (a PC asked, D349), never
-     * NectarLink itself.
+     * Mintaka itself.
      */
     internal fun isAllowedCommand(cmd: String): Boolean {
         if (cmd in allowedCommands) return true
@@ -572,7 +572,7 @@ object InputServer {
     }
 
     /**
-     * What the helper grants NectarLink as it starts. The Play build leaves out
+     * What the helper grants Mintaka as it starts. The Play build leaves out
      * what Play would read as working around Android's own protections: the
      * sensitive-notification access Android 15 keeps for itself (one-time codes
      * in texts still reach PCs through Messages), which it sets back to Android's
@@ -640,7 +640,7 @@ object InputServer {
             val clip = get.invoke(service, *buildClipboardArgs(get.parameterTypes, null, null))
                 as? android.content.ClipData ?: return
             if (clip.itemCount == 0 || clip.getItemAt(0).text?.toString() != text) return
-            val empty = android.content.ClipData.newPlainText("Nectarlink", "")
+            val empty = android.content.ClipData.newPlainText("Mintaka", "")
             set.invoke(service, *buildClipboardArgs(set.parameterTypes, null, empty))
         }.onFailure { System.err.println("can't clear the clipboard: $it") }
     }
@@ -662,9 +662,9 @@ object InputServer {
             val text = decode(parts[0])
             val html = parts.getOrNull(1)?.takeIf(String::isNotEmpty)?.let(decode)
             val clip = if (html != null) {
-                android.content.ClipData.newHtmlText("Nectarlink", text, html)
+                android.content.ClipData.newHtmlText("Mintaka", text, html)
             } else {
-                android.content.ClipData.newPlainText("Nectarlink", text)
+                android.content.ClipData.newPlainText("Mintaka", text)
             }
             clip.description.extras = android.os.PersistableBundle().apply {
                 putBoolean("com.android.systemui.SUPPRESS_CLIPBOARD_OVERLAY", true)
@@ -792,11 +792,11 @@ object InputServer {
     /**
      * The phone clipboard's copy of [clip], from an app window: its text and
      * HTML only, since the shell may not pass on another app's content links.
-     * Null for NectarLink's own paste into the window (#713) or no text.
+     * Null for Mintaka's own paste into the window (#713) or no text.
      */
     private fun phoneCopyOf(clip: android.content.ClipData): android.content.ClipData? {
         val desc = clip.description
-        if (desc?.label?.toString() == "Nectarlink" || desc?.extras?.getBoolean("android.content.extra.IS_REMOTE_DEVICE") == true) {
+        if (desc?.label?.toString() == "Mintaka" || desc?.extras?.getBoolean("android.content.extra.IS_REMOTE_DEVICE") == true) {
             return null
         }
         val item = (0 until clip.itemCount).map(clip::getItemAt).firstOrNull { !it.text.isNullOrBlank() } ?: return null
@@ -861,7 +861,7 @@ object InputServer {
     private fun isOwnClip(desc: android.content.ClipDescription?): Boolean {
         val label = desc?.label?.toString()
         val extras = desc?.extras
-        return label == "Nectarlink" ||
+        return label == "Mintaka" ||
             label == "host clipboard" ||
             extras?.getBoolean("com.android.systemui.SUPPRESS_CLIPBOARD_OVERLAY") == true ||
             extras?.getBoolean("android.content.extra.IS_REMOTE_DEVICE") == true
@@ -961,7 +961,7 @@ object InputServer {
     }
 
     /**
-     * A helper that [STAY]s ends once the APK it runs from is gone: NectarLink
+     * A helper that [STAY]s ends once the APK it runs from is gone: Mintaka
      * was uninstalled or updated, and nothing will connect to it again.
      */
     private fun stopWithOwnApk() {
@@ -970,7 +970,7 @@ object InputServer {
             while (true) {
                 Thread.sleep(APK_CHECK_MS)
                 if (!apk.exists()) {
-                    System.err.println("NectarLink's APK is gone: stopping")
+                    System.err.println("Mintaka's APK is gone: stopping")
                     if (displayTurnedOff) runCatching { setDisplayPower(true) }
                     shutdown()
                 }
@@ -2748,7 +2748,7 @@ object InputServer {
         fun sendGamepadReport(buttons: Int, lx: Int, ly: Int, rx: Int, ry: Int, lt: Int, rt: Int): Boolean {
             if (!gamepadAttempted) {
                 gamepadAttempted = true
-                gamepadFd = openDevice("NectarLink Virtual Gamepad", 0x4EE8, GAMEPAD_RD)
+                gamepadFd = openDevice("Mintaka Virtual Gamepad", 0x4EE8, GAMEPAD_RD)
             }
             val fd = gamepadFd ?: return false
             val report = java.nio.ByteBuffer.allocate(13).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
@@ -2803,7 +2803,7 @@ object InputServer {
         )
 
         /** The device name, to find its pointer in `dumpsys input`. */
-        const val MOUSE_NAME = "NectarLink Virtual Mouse"
+        const val MOUSE_NAME = "Mintaka Virtual Mouse"
 
         @Volatile private var mouseFd: java.io.RandomAccessFile? = null
 

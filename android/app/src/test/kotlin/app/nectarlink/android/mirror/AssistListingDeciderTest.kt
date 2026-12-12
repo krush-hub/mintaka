@@ -49,7 +49,7 @@ class AssistListingDeciderTest {
 
     @Test
     fun alwaysListedWhereTheSystemNeverRunsIt() {
-        // HarmonyOS 5 and later: the listing is how NectarLink tells it won't run.
+        // HarmonyOS 5 and later: the listing is how Mintaka tells it won't run.
         assertEquals(Listing.SHOW, decide(turnedOn = false, neverRuns = true))
         assertEquals(Listing.SHOW, decide(turnedOn = null, neverRuns = true))
     }
@@ -152,7 +152,7 @@ class AssistListingDeciderTest {
     @Test
     fun comingBackWithAssistOffKeepsItListedAShortWhile() {
         // #892: Samsung's restricted settings send the user through App info,
-        // and they may pass through NectarLink before going back to the list.
+        // and they may pass through Mintaka before going back to the list.
         val start = 1_000_000L
         val back = start + 30_000L
         assertTrue(AssistListingDecider.settingUp(start, back, backAtMs = back))

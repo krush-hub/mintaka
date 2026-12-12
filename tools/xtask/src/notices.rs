@@ -159,11 +159,11 @@ pub fn run(args: &[&str]) -> Result<()> {
     };
 
     let mut text = String::new();
-    let title = format!("NectarLink for {}: third-party notices", os.name());
+    let title = format!("Mintaka for {}: third-party notices", os.name());
     writeln!(text, "{title}\n{}", "=".repeat(title.chars().count()))?;
     writeln!(
         text,
-        "\nNectarLink is free software under the GNU General Public License, version 3\n\
+        "\nMintaka is free software under the GNU General Public License, version 3\n\
          or later ({}). It includes the software below, under these terms.\n",
         match os {
             Os::Windows => "LICENSE.txt",
@@ -313,7 +313,7 @@ fn env_cargo() -> String {
 }
 
 /// The crates in the normal dependency graphs of `roots`, workspace crates
-/// left out (they're NectarLink's own).
+/// left out (they're Mintaka's own).
 fn shipped_crates(metadata: &Value, roots: &[&str]) -> Result<Vec<Crate>> {
     let packages: BTreeMap<&str, &Value> = metadata["packages"]
         .as_array()
@@ -475,7 +475,7 @@ fn write_qt(text: &mut String, root: &Path, os: Os) -> Result<()> {
         }
         Os::Mac => {
             "Qt's libraries are the\n\
-             separate Qt*.framework bundles and plugins inside NectarLink.app\n\
+             separate Qt*.framework bundles and plugins inside Mintaka.app\n\
              (Contents/Frameworks, Contents/PlugIns); you may replace them with your own\n\
              builds of the same version."
         }

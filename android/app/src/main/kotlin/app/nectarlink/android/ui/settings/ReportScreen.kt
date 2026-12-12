@@ -386,10 +386,10 @@ private fun issueUrl(issue: ULong): String? = StoreLinks.ISSUES.takeIf { it.isNo
 
 /**
  * Puts the report on the clipboard, marked sensitive so it isn't shown in
- * the copy preview, and so NectarLink doesn't send it to the PC as a copy.
+ * the copy preview, and so Mintaka doesn't send it to the PC as a copy.
  */
 private fun copyReport(context: Context, text: String) {
-    val clip = ClipData.newPlainText("NectarLink report", text).apply {
+    val clip = ClipData.newPlainText("Mintaka report", text).apply {
         description.extras = PersistableBundle().apply {
             // ClipDescription.EXTRA_IS_SENSITIVE, from Android 13; older ones ignore it.
             putBoolean("android.content.extra.IS_SENSITIVE", true)
@@ -403,7 +403,7 @@ enum class CrashSend { Idle, Sending, Sent, Failed }
 
 /**
  * After a crash: a card on Home offering to send a crash report (where in
- * NectarLink it happened, versions, checks and feature health, never the
+ * Mintaka it happened, versions, checks and feature health, never the
  * log). Once per crash per version; "Don't ask about crashes" turns it off.
  */
 @OptIn(ExperimentalLayoutApi::class)

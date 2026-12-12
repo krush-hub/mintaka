@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a Debian/Ubuntu .deb package for NectarLink Desktop:
+# Builds a Debian/Ubuntu .deb package for Mintaka Desktop:
 #   dist/nectarlink_<version>_<arch>.deb
 
 set -euo pipefail
@@ -65,7 +65,7 @@ install -m 0755 "${BIN_PATH}" "${PKG_ROOT}/usr/lib/nectarlink/nectarlink-desktop
 # What AI agents run (Settings > AI agents), next to the app so its setup lines find it.
 AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/nectarlink-agent}"
 [[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${PKG_ROOT}/usr/lib/nectarlink/nectarlink-agent"
-# The command-line client, which also runs NectarLink on a computer without a
+# The command-line client, which also runs Mintaka on a computer without a
 # screen (`nectarlink daemon`, #731), and its systemd units (not enabled).
 CLI_PATH="${CLI_PATH:-$(dirname "${BIN_PATH}")/nectarlink}"
 if [[ -f "${CLI_PATH}" ]]; then
@@ -165,10 +165,10 @@ Installed-Size: ${INSTALLED_SIZE}
 Depends: ${BASE_DEPENDS}${QT_DEPENDS}
 Recommends: fuse3, curl | wget, libavcodec62 | libavcodec61 | libavcodec60, libopenh264-8 | libopenh264-7 | libopenh264-6, gstreamer1.0-tools, gstreamer1.0-pipewire, gstreamer1.0-plugins-base, pulseaudio-utils, pipewire-bin, libxtst6, wl-clipboard, xclip, xdg-utils, bluez, pkexec | policykit-1
 Suggests: v4l2loopback-dkms, ffmpeg, network-manager
-Maintainer: thtbee <https://github.com/thtbee/nectarlink>
-Homepage: https://github.com/thtbee/nectarlink
+Maintainer: thtbee <https://github.com/krush-hub/mintaka>
+Homepage: https://github.com/krush-hub/mintaka
 Description: Connect your Android phone and Linux PC over LAN
- NectarLink links your Android phone and Linux desktop over your local
+ Mintaka links your Android phone and Linux desktop over your local
  network with end-to-end encryption, clipboard sync, notification
  mirroring, file transfer, screen/camera/audio streaming, and SMS/calls.
 EOF

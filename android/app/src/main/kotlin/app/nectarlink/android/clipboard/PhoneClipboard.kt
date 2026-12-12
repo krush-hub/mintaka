@@ -71,7 +71,7 @@ object PhoneClipboard {
         data object Unreadable : ImageResult
     }
 
-    /** True when `(text, html)` was written to the phone clipboard by NectarLink itself within the last few seconds. */
+    /** True when `(text, html)` was written to the phone clipboard by Mintaka itself within the last few seconds. */
     fun isRecentEcho(text: String, html: String? = null): Boolean {
         val last = lastWrittenText ?: return false
         if (normalizeClipText(last) != normalizeClipText(text)) return false
@@ -80,7 +80,7 @@ object PhoneClipboard {
         return true
     }
 
-    /** True when `uri` was placed on the phone clipboard by NectarLink itself within the last few seconds. */
+    /** True when `uri` was placed on the phone clipboard by Mintaka itself within the last few seconds. */
     fun isRecentUriEcho(uri: Uri): Boolean {
         val last = lastWrittenUri ?: return false
         if (last != uri) return false
@@ -326,7 +326,7 @@ object PhoneClipboard {
         if (app.nectarlink.android.elevated.Elevated.setClipboard(text, null, sensitive = true)) {
             return@runCatching true
         }
-        val clip = ClipData.newPlainText("Nectarlink", text)
+        val clip = ClipData.newPlainText("Mintaka", text)
         clip.description.extras = android.os.PersistableBundle().apply {
             putBoolean("com.android.systemui.SUPPRESS_CLIPBOARD_OVERLAY", true)
             putBoolean("android.content.extra.IS_REMOTE_DEVICE", true)
@@ -350,7 +350,7 @@ object PhoneClipboard {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 mgr.clearPrimaryClip()
             } else {
-                mgr.setPrimaryClip(ClipData.newPlainText("Nectarlink", ""))
+                mgr.setPrimaryClip(ClipData.newPlainText("Mintaka", ""))
             }
         }
     }
@@ -375,9 +375,9 @@ object PhoneClipboard {
         // The shell's copy can ask SystemUI not to show it; the app's can't.
         if (app.nectarlink.android.elevated.Elevated.setClipboard(text, cleanHtml)) return@runCatching true
         val clip = if (cleanHtml != null) {
-            ClipData.newHtmlText("Nectarlink", text, cleanHtml)
+            ClipData.newHtmlText("Mintaka", text, cleanHtml)
         } else {
-            ClipData.newPlainText("Nectarlink", text)
+            ClipData.newPlainText("Mintaka", text)
         }
         runCatching {
             val extras = (clip.description.extras ?: android.os.PersistableBundle()).apply {
@@ -408,7 +408,7 @@ object PhoneClipboard {
         lastWrittenText = uri.toString()
         lastWrittenHtml = null
         lastWrittenAtMs = android.os.SystemClock.elapsedRealtime()
-        val clip = ClipData.newUri(context.contentResolver, "Nectarlink", uri)
+        val clip = ClipData.newUri(context.contentResolver, "Mintaka", uri)
         manager(context)?.setPrimaryClip(clip) != null
     }.getOrElse {
         Log.w(TAG, "can't put an image on the clipboard", it)
@@ -420,14 +420,14 @@ object PhoneClipboard {
      * immediately paste it into chat or email apps, while recording the URI to suppress
      * clipboard echo back to the PC.
      */
-    fun setFileUri(context: Context, uri: Uri, label: String = "NectarLink file"): Boolean = runCatching {
+    fun setFileUri(context: Context, uri: Uri, label: String = "Mintaka file"): Boolean = runCatching {
         appContext = context.applicationContext
         lastWrittenUri = uri
         lastWrittenText = uri.toString()
         lastWrittenHtml = null
         lastWrittenAtMs = android.os.SystemClock.elapsedRealtime()
         val mgr = manager(context) ?: return false
-        val clip = ClipData.newUri(context.contentResolver, label.ifBlank { "NectarLink file" }, uri)
+        val clip = ClipData.newUri(context.contentResolver, label.ifBlank { "Mintaka file" }, uri)
         mgr.setPrimaryClip(clip)
         true
     }.getOrElse {
@@ -436,7 +436,7 @@ object PhoneClipboard {
     }
 
     /** Overload using the cached application [Context] when available. */
-    fun setFileUri(uri: Uri, label: String = "NectarLink file"): Boolean {
+    fun setFileUri(uri: Uri, label: String = "Mintaka file"): Boolean {
         val ctx = appContext ?: return false
         return setFileUri(ctx, uri, label)
     }

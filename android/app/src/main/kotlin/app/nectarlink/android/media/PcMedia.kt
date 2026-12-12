@@ -322,7 +322,7 @@ class PcMedia(
         }
         if (action == RenderAction.HideNotification) return hideNotification()
         shown = pc to player
-        val session = session ?: MediaSession(context, "NectarLink PC media").also {
+        val session = session ?: MediaSession(context, "Mintaka PC media").also {
             it.setCallback(callback, main)
             it.setSessionActivity(openApp())
             session = it

@@ -31,7 +31,7 @@ pub const MAX_BYTES: usize = 60 * 1024;
 pub const MAX_TEXT: usize = 4000;
 /// How much of the log the report takes from each device.
 const MAX_LOG_BYTES: usize = 24 * 1024;
-const REPO: &str = "https://github.com/thtbee/nectarlink";
+const REPO: &str = "https://github.com/krush-hub/mintaka";
 
 /// What the problem is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -219,7 +219,7 @@ impl Report {
     /// first, then each device, logs last so that's what's cut if too long.
     pub fn render(&self) -> String {
         let mut out = String::new();
-        let _ = writeln!(out, "NectarLink problem report (format {SCHEMA}, id {})", self.id);
+        let _ = writeln!(out, "Mintaka problem report (format {SCHEMA}, id {})", self.id);
         let _ = writeln!(out, "Area: {}", self.area_line());
         let _ = writeln!(out, "Happened just now: {}", if self.just_now { "yes" } else { "no" });
         out.push_str("\n## What happened\n\n");
@@ -232,7 +232,7 @@ impl Report {
                 let f = &device.facts;
                 let _ = write!(out, "\n## About the {}\n\n", role.to_ascii_lowercase());
                 if !f.app_version.is_empty() {
-                    let _ = writeln!(out, "- NectarLink {} ({}, {})", f.app_version, f.channel, f.install);
+                    let _ = writeln!(out, "- Mintaka {} ({}, {})", f.app_version, f.channel, f.install);
                 }
                 let _ = writeln!(out, "- {}", format!("{} {}", f.os, f.arch).trim());
                 for h in &f.hardware {
@@ -570,10 +570,10 @@ mod tests {
     #[test]
     fn a_report_reads_top_to_bottom() {
         let text = report().render();
-        assert!(text.starts_with("NectarLink problem report (format 1, id "), "{text}");
+        assert!(text.starts_with("Mintaka problem report (format 1, id "), "{text}");
         assert!(text.contains("Area: Files and photos"));
         assert!(text.contains("## What happened\n\nSending a big video fails at 90%.\nEvery time."));
-        assert!(text.contains("## About the pc\n\n- NectarLink 0.1.6 (stable, setup)"));
+        assert!(text.contains("## About the pc\n\n- Mintaka 0.1.6 (stable, setup)"));
         assert!(text.contains("- firewall: ok"));
         assert!(text.contains("## Recent activity log (PC)"));
     }
@@ -709,7 +709,7 @@ mod tests {
         let mut r = report();
         r.text = format!("a&b=c#d {}", "long ".repeat(1000));
         let url = r.issue_url();
-        assert!(url.starts_with("https://github.com/thtbee/nectarlink/issues/new?template=app-report.yml&"));
+        assert!(url.starts_with("https://github.com/krush-hub/mintaka/issues/new?template=app-report.yml&"));
         assert!(url.contains("a%26b%3Dc%23d"), "{url}");
         assert!(url.len() < 8000, "{}", url.len());
         assert!(!url.contains("send failed"));

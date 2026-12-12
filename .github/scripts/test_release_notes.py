@@ -85,7 +85,7 @@ class ChangelogNotes(unittest.TestCase):
         first, rest = out.split("\n", 1)
         self.assertEqual(
             first,
-            "NectarLink 0.1.6 brings 2 new features and 1 fix. Highlights: mirror toolbar layouts;"
+            "Mintaka 0.1.6 brings 2 new features and 1 fix. Highlights: mirror toolbar layouts;"
             " swipe between screens.",
         )
         self.assertIn("<summary>Everything in 0.1.6 (3 changes)</summary>", rest)
@@ -122,7 +122,7 @@ class ChangelogNotes(unittest.TestCase):
         kept = out.count("\n- **")
         self.assertGreater(kept, 100)
         self.assertIn(
-            f"And {601 - kept} more changes in [CHANGELOG.md](https://github.com/thtbee/nectarlink/blob/v0.1.6/CHANGELOG.md).",
+            f"And {601 - kept} more changes in [CHANGELOG.md](https://github.com/krush-hub/mintaka/blob/v0.1.6/CHANGELOG.md).",
             out,
         )
         self.assertTrue(out.rstrip().endswith("</details>"))

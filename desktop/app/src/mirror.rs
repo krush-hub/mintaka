@@ -747,7 +747,7 @@ pub fn screenshot_clipboard(window: Window) {
     }
 }
 
-/// Saves the current mirror frame for `window` to `Downloads\Nectarlink` as a PNG file.
+/// Saves the current mirror frame for `window` to `Downloads\Mintaka` as a PNG file.
 pub fn screenshot_file(window: Window) {
     let Some(bitmap) = latest_bitmap(&window) else {
         set_notice(window, tr!("Mirror", "Wait for the screen to appear first"));
@@ -767,7 +767,7 @@ pub fn screenshot_file(window: Window) {
     // Not a received file: it stays where its messages say.
     let dir = core_host::default_downloads_dir();
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        let subdir = if cfg!(windows) { "Downloads\\Nectarlink" } else { "Downloads/Nectarlink" };
+        let subdir = if cfg!(windows) { "Downloads\\Mintaka" } else { "Downloads/Mintaka" };
         tracing::warn!(error = %e, path = %subdir, "can't create the folder");
         set_notice(window, tr!("Mirror", "Couldn't save screenshot"));
         show_message(tr!("Mirror", "The screenshot couldn't be saved."));
@@ -797,16 +797,16 @@ pub fn screenshot_file(window: Window) {
     let device_name =
         core_host::host().hub.read(|s| s.name_of(&window.device)).unwrap_or_else(|| tr!("App", "your phone"));
     let toast_body = if cfg!(windows) {
-        tr!("Mirror", "Screenshot from %1, saved in Downloads\\Nectarlink", device_name)
+        tr!("Mirror", "Screenshot from %1, saved in Downloads\\Mintaka", device_name)
     } else {
-        tr!("Mirror", "Screenshot from %1, saved in Downloads/Nectarlink", device_name)
+        tr!("Mirror", "Screenshot from %1, saved in Downloads/Mintaka", device_name)
     };
     toast::show(Toast {
         device: TOAST_GROUP.into(),
         key: path.to_string_lossy().into_owned(),
         title: file_name.clone(),
         body: toast_body,
-        attribution: "NectarLink".into(),
+        attribution: "Mintaka".into(),
         icon: None,
         image: Some(path),
         actions: vec![
@@ -821,9 +821,9 @@ pub fn screenshot_file(window: Window) {
     });
     set_notice(window, tr!("Mirror", "Saved %1", file_name));
     let saved_msg = if cfg!(windows) {
-        tr!("Mirror", "Saved %1 to Downloads\\Nectarlink.", file_name)
+        tr!("Mirror", "Saved %1 to Downloads\\Mintaka.", file_name)
     } else {
-        tr!("Mirror", "Saved %1 to Downloads/Nectarlink.", file_name)
+        tr!("Mirror", "Saved %1 to Downloads/Mintaka.", file_name)
     };
     show_message(saved_msg);
 }
@@ -866,7 +866,7 @@ pub fn toggle_recording(window: Window) {
     // Not a received file: it stays where its messages say.
     let dir = core_host::default_downloads_dir();
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        let subdir = if cfg!(windows) { "Downloads\\Nectarlink" } else { "Downloads/Nectarlink" };
+        let subdir = if cfg!(windows) { "Downloads\\Mintaka" } else { "Downloads/Mintaka" };
         tracing::warn!(error = %e, path = %subdir, "can't create the folder");
         set_notice(window, tr!("Mirror", "Couldn't start recording"));
         show_message(tr!("Mirror", "Couldn't start recording."));
@@ -964,16 +964,16 @@ pub fn stop_recording(window: Window) {
                     .read(|s| s.name_of(&window.device))
                     .unwrap_or_else(|| tr!("App", "your phone"));
                 let toast_body = if cfg!(windows) {
-                    tr!("Mirror", "Recording from %1, saved in Downloads\\Nectarlink", device_name)
+                    tr!("Mirror", "Recording from %1, saved in Downloads\\Mintaka", device_name)
                 } else {
-                    tr!("Mirror", "Recording from %1, saved in Downloads/Nectarlink", device_name)
+                    tr!("Mirror", "Recording from %1, saved in Downloads/Mintaka", device_name)
                 };
                 toast::show(Toast {
                     device: TOAST_GROUP.into(),
                     key: path.to_string_lossy().into_owned(),
                     title: file_name.clone(),
                     body: toast_body,
-                    attribution: "NectarLink".into(),
+                    attribution: "Mintaka".into(),
                     icon: None,
                     image: None,
                     actions: vec![
@@ -988,9 +988,9 @@ pub fn stop_recording(window: Window) {
                 });
                 set_notice(window, tr!("Mirror", "Saved %1", file_name));
                 let saved_msg = if cfg!(windows) {
-                    tr!("Mirror", "Saved %1 to Downloads\\Nectarlink.", file_name)
+                    tr!("Mirror", "Saved %1 to Downloads\\Mintaka.", file_name)
                 } else {
-                    tr!("Mirror", "Saved %1 to Downloads/Nectarlink.", file_name)
+                    tr!("Mirror", "Saved %1 to Downloads/Mintaka.", file_name)
                 };
                 show_message(saved_msg);
             }
@@ -1700,12 +1700,12 @@ fn request(window: Window, mut options: MirrorStart) {
                 }
                 Error::Unsupported if app => tr!(
                     "Mirror",
-                    "Set up Wireless debugging in NectarLink on the phone to open its apps here."
+                    "Set up Wireless debugging in Mintaka on the phone to open its apps here."
                 ),
                 Error::Unsupported => {
                     tr!(
                         "Mirror",
-                        "This phone's app doesn't share its screen yet. Update NectarLink on the phone."
+                        "This phone's app doesn't share its screen yet. Update Mintaka on the phone."
                     )
                 }
                 Error::Offline | Error::NotPaired => tr!("Mirror", "The phone isn't connected."),
@@ -1727,7 +1727,7 @@ fn request(window: Window, mut options: MirrorStart) {
                     window,
                     Phase::Ended(Some(tr!(
                         "Mirror",
-                        "The app didn't open on the phone. Try again, or open NectarLink on the phone to check Wireless debugging."
+                        "The app didn't open on the phone. Try again, or open Mintaka on the phone to check Wireless debugging."
                     ))),
                 );
             }
@@ -2128,7 +2128,7 @@ pub fn load_apps(device: DeviceId) {
             }
             Err(Error::Unsupported) => Apps::Failed(tr!(
                 "Mirror",
-                "Set up Wireless debugging in NectarLink on the phone to open its apps here."
+                "Set up Wireless debugging in Mintaka on the phone to open its apps here."
             )),
             Err(e) => Apps::Failed(describe(&e)),
         };
@@ -2180,7 +2180,7 @@ pub fn load_all_apps(device: DeviceId) {
             }
             Err(Error::Unsupported) => AllApps::Failed(tr!(
                 "Apps",
-                "The phone lists all its apps here while Elevated runs on it, with NectarLink up to date."
+                "The phone lists all its apps here while Elevated runs on it, with Mintaka up to date."
             )),
             Err(e) => AllApps::Failed(describe(&e)),
         };
@@ -2503,7 +2503,7 @@ pub fn request_control(key: &str) {
     }
     set_notice_for(
         window,
-        tr!("Mirror", "On your phone, tap Allow / turn on Control from your PC in NectarLink"),
+        tr!("Mirror", "On your phone, tap Allow / turn on Control from your PC in Mintaka"),
         CONTROL_NOTICE_DURATION,
     );
     // Ask through `perm.ask` so Android posts a high-priority notification

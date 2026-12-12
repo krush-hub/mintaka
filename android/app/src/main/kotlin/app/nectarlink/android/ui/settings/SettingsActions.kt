@@ -38,7 +38,7 @@ internal fun openAppInfoSettings(context: Context) {
     }
 }
 
-/** Shizuku's app, where it's started and where NectarLink is allowed. */
+/** Shizuku's app, where it's started and where Mintaka is allowed. */
 internal fun openShizuku(context: Context) {
     context.packageManager.getLaunchIntentForPackage(ShizukuElevated.PACKAGE)
         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -41,7 +41,7 @@ import app.nectarlink.android.ui.finishOverlay
 import app.nectarlink.android.ui.theme.NectarlinkTheme
 
 /**
- * The pairing code typed in NectarLink itself, for phones whose notification
+ * The pairing code typed in Mintaka itself, for phones whose notification
  * shows no reply field for it (MIUI 13 on a Xiaomi Pad 5, #669). Wireless
  * debugging drops its code once Settings is covered, so this opens beside
  * Settings where Android can (split screen on a tablet), and offers to open

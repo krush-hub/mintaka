@@ -1,12 +1,12 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ;
-; The NectarLink installer for Windows (built by scripts/package.ps1).
+; The Mintaka installer for Windows (built by scripts/package.ps1).
 ;
 ; Two ways to run it:
 ;
 ; - Opened by the user: no NSIS pages. It unpacks the app to a temporary
-;   folder and runs it there, as "Nectarlink Setup.exe" with --setup, which
-;   draws NectarLink's own setup window (desktop/app/src/setup.rs). That
+;   folder and runs it there, as "Mintaka Setup.exe" with --setup, which
+;   draws Mintaka's own setup window (desktop/app/src/setup.rs). That
 ;   window runs this installer again, elevated, as below.
 ; - With /S (that window, or the app's updater): installs into Program Files
 ;   for every user of the PC, without a window. /PROGRESS=<file> writes each
@@ -48,22 +48,22 @@ SetCompressorDictSize 32
 
 ; APP names the install folder and registry keys; DISPLAY is the name people
 ; see.
-!define APP "Nectarlink"
-!define DISPLAY "NectarLink"
+!define APP "Mintaka"
+!define DISPLAY "Mintaka"
 !define EXE "nectarlink-desktop.exe"
-!define SETUP_EXE "Nectarlink Setup.exe"
+!define SETUP_EXE "Mintaka Setup.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
-; Not NectarLink or Nectarlink: Windows names the rules it makes from its
-; "allow access" prompt NectarLink, after the app, and netsh may match names
+; Not Mintaka or Mintaka: Windows names the rules it makes from its
+; "allow access" prompt Mintaka, after the app, and netsh may match names
 ; regardless of case, so replacing a rule by that name could take the
 ; person's own answers with it (#782).
-; Setups before 0.1.6 named it Nectarlink.
-!define FIREWALL_RULE "NectarLink phone connections"
+; Setups before 0.1.6 named it Mintaka.
+!define FIREWALL_RULE "Mintaka phone connections"
 !define CAPABILITIES_KEY "Software\${APP}\Capabilities"
-!define TEL_PROGID "NectarLink.Tel"
+!define TEL_PROGID "Mintaka.Tel"
 !define THUMBPROV_CLSID "{256B36F7-F365-48E4-BF7D-070585F2E415}"
 !define SYNC_ROOT_MANAGER_KEY "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager"
-!define EVENT_LOG_KEY "SYSTEM\CurrentControlSet\Services\EventLog\Application\NectarLink Unlock"
+!define EVENT_LOG_KEY "SYSTEM\CurrentControlSet\Services\EventLog\Application\Mintaka Unlock"
 
 Name "${DISPLAY}"
 OutFile "${OUTFILE}"
@@ -80,12 +80,12 @@ ShowUninstDetails nevershow
 VIProductVersion "${VERSION}.${BUILD}"
 VIAddVersionKey "ProductName" "${DISPLAY}"
 VIAddVersionKey "FileDescription" "${DISPLAY} Setup"
-VIAddVersionKey "CompanyName" "The NectarLink contributors"
+VIAddVersionKey "CompanyName" "Mintaka (fork of NectarLink by thtbee)"
 VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${DISPLAY_VERSION}"
 
-; 1: show NectarLink's own setup window. 0: install now (/S).
+; 1: show Mintaka's own setup window. 0: install now (/S).
 Var Interactive
 ; Where each step is written, for the setup window (/PROGRESS=<file>).
 Var ProgressFile
@@ -152,7 +152,7 @@ Function .onInit
     ${EndIf}
   ${Else}
     StrCpy $Interactive 1
-    ; No NSIS window: the window is NectarLink's own.
+    ; No NSIS window: the window is Mintaka's own.
     SetSilent silent
   ${EndIf}
 FunctionEnd
@@ -386,7 +386,7 @@ Section "Install"
       ${If} $INSTDIR != $PreviousDir
         Call CreateLockedInstallDir
         ${If} ${Errors}
-          !insertmacro Progress "error Setup couldn't make that folder safe for NectarLink. Choose another folder."
+          !insertmacro Progress "error Setup couldn't make that folder safe for Mintaka. Choose another folder."
           SetErrorLevel 2
           Quit
         ${EndIf}
@@ -421,11 +421,11 @@ Section "Install"
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
   ; Phones reach this PC over UDP (QUIC) and find it with mDNS. An older
-  ; setup's rule (Nectarlink) stays until uninstall: removing it by name could
+  ; setup's rule (Mintaka) stays until uninstall: removing it by name could
   ; remove the prompt's rules too.
   !insertmacro Progress "step firewall"
   nsExec::Exec 'netsh advfirewall firewall delete rule name="${FIREWALL_RULE}" dir=in'
-  nsExec::Exec 'netsh advfirewall firewall add rule name="${FIREWALL_RULE}" dir=in action=allow program="$INSTDIR\${EXE}" enable=yes profile=private,domain description="Lets paired phones connect to NectarLink."'
+  nsExec::Exec 'netsh advfirewall firewall add rule name="${FIREWALL_RULE}" dir=in action=allow program="$INSTDIR\${EXE}" enable=yes profile=private,domain description="Lets paired phones connect to Mintaka."'
 
   ; Updates without an administrator prompt: a task that runs this app as
   ; SYSTEM to install a newer release (desktop/app/src/updater.rs). Only
@@ -455,7 +455,7 @@ Section "Install"
   nsExec::Exec 'icacls "$APPDATA\${APP}\updates" /L /inheritance:r /grant *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F *S-1-5-32-545:(RX,WD,AD) *S-1-5-32-545:(OI)(CI)(IO)M'
   ${If} $AdminOnly != 1
     ; Updates ask for permission in this folder (see the top of this file).
-    nsExec::Exec 'schtasks /Delete /TN "Nectarlink Update" /F'
+    nsExec::Exec 'schtasks /Delete /TN "Mintaka Update" /F'
     Goto updates_done
   ${EndIf}
   InitPluginsDir
@@ -464,7 +464,7 @@ Section "Install"
   FileWriteUTF16LE /BOM $0 '<?xml version="1.0" encoding="UTF-16"?>$\r$\n'
   FileWriteUTF16LE $0 '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">$\r$\n'
   FileWriteUTF16LE $0 '  <RegistrationInfo>$\r$\n'
-  FileWriteUTF16LE $0 '    <Description>Installs new versions of NectarLink from its GitHub releases.</Description>$\r$\n'
+  FileWriteUTF16LE $0 '    <Description>Installs new versions of Mintaka from its GitHub releases.</Description>$\r$\n'
   FileWriteUTF16LE $0 '    <SecurityDescriptor>D:(A;;FA;;;SY)(A;;FA;;;BA)(A;;GRGX;;;AU)</SecurityDescriptor>$\r$\n'
   FileWriteUTF16LE $0 '  </RegistrationInfo>$\r$\n'
   FileWriteUTF16LE $0 '  <Principals>$\r$\n'
@@ -483,7 +483,7 @@ Section "Install"
   FileWriteUTF16LE $0 '  </Actions>$\r$\n'
   FileWriteUTF16LE $0 '</Task>$\r$\n'
   FileClose $0
-  nsExec::Exec 'schtasks /Create /TN "Nectarlink Update" /XML "$PLUGINSDIR\update-task.xml" /F'
+  nsExec::Exec 'schtasks /Create /TN "Mintaka Update" /XML "$PLUGINSDIR\update-task.xml" /F'
   ; Where each account keeps its "off" for updates that install by
   ; themselves: HKLM\Software\${APP}\UpdateOff, to which every account may
   ; add a key of its own that only it and administrators can delete
@@ -530,20 +530,20 @@ Section "Install"
   ; our text without the "description cannot be found" prefix.
   WriteRegExpandStr HKLM "${EVENT_LOG_KEY}" "EventMessageFile" "$INSTDIR\nectarlink_credprov.dll"
   WriteRegDWORD HKLM "${EVENT_LOG_KEY}" "TypesSupported" 7
-  ; Offer NectarLink in the Windows tel: picker without selecting a default.
+  ; Offer Mintaka in the Windows tel: picker without selecting a default.
   WriteRegStr HKLM "Software\Classes\${TEL_PROGID}" "" "${DISPLAY}"
   WriteRegStr HKLM "Software\Classes\${TEL_PROGID}" "URL Protocol" ""
   WriteRegStr HKLM "Software\Classes\${TEL_PROGID}\DefaultIcon" "" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\${TEL_PROGID}\shell\open\command" "" '"$INSTDIR\${EXE}" --tel "%1"'
   WriteRegStr HKLM "${CAPABILITIES_KEY}" "ApplicationName" "${DISPLAY}"
-  WriteRegStr HKLM "${CAPABILITIES_KEY}" "ApplicationDescription" "Open telephone links in the NectarLink dialer."
+  WriteRegStr HKLM "${CAPABILITIES_KEY}" "ApplicationDescription" "Open telephone links in the Mintaka dialer."
   WriteRegStr HKLM "${CAPABILITIES_KEY}\UrlAssociations" "tel" "${TEL_PROGID}"
   WriteRegStr HKLM "Software\RegisteredApplications" "${DISPLAY}" "${CAPABILITIES_KEY}"
   ; Cloud Files thumbnail provider for phone storage in File Explorer (#1333).
   ; Registered globally only when the install folder and its parents are admin-only,
   ; since Explorer loads this DLL for every signed-in user.
   ${If} $AdminOnly == 1
-    WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}" "" "NectarLink Phone Storage Thumbnail Provider"
+    WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}" "" "Mintaka Phone Storage Thumbnail Provider"
     WriteRegDWORD HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}" "DisableProcessIsolation" 1
     WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}\InprocServer32" "" "$INSTDIR\nectarlink_thumbprov.dll"
     WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}\InprocServer32" "ThreadingModel" "Both"
@@ -554,11 +554,11 @@ Section "Install"
 
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "${DISPLAY}"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayVersion" "${DISPLAY_VERSION}"
-  WriteRegStr HKLM "${UNINSTALL_KEY}" "Publisher" "The NectarLink contributors"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "Publisher" "Mintaka (fork of NectarLink by thtbee)"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${EXE}"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKLM "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/thtbee/nectarlink"
-  ; Windows Settings > Apps opens NectarLink's own uninstall window.
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/krush-hub/mintaka"
+  ; Windows Settings > Apps opens Mintaka's own uninstall window.
   WriteRegStr HKLM "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\${EXE}" --remove'
   WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoModify" 1
@@ -588,12 +588,12 @@ Section "Uninstall"
   ${EndIf}
 
   !insertmacro Progress "step cleanup"
-  nsExec::Exec 'powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "try { Get-AppxPackage -Name \"Nectarlink.Desktop\" -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue } catch {}"'
+  nsExec::Exec 'powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "try { Get-AppxPackage -Name \"Mintaka.Desktop\" -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue } catch {}"'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="${FIREWALL_RULE}" dir=in'
   ; With the app gone, every other rule for it goes too: an older setup's
-  ; (Nectarlink) and the ones Windows made from its prompt.
+  ; (Mintaka) and the ones Windows made from its prompt.
   nsExec::Exec 'netsh advfirewall firewall delete rule name=all dir=in program="$INSTDIR\${EXE}"'
-  nsExec::Exec 'schtasks /Delete /TN "Nectarlink Update" /F'
+  nsExec::Exec 'schtasks /Delete /TN "Mintaka Update" /F'
   ; Users can write here, so only our own files go, and the folders only
   ; when empty: a recursive delete as administrator could follow a junction.
   ; A link in place of either folder is removed rather than followed.
@@ -632,7 +632,7 @@ Section "Uninstall"
   DeleteRegValue HKLM "Software\RegisteredApplications" "${DISPLAY}"
   DeleteRegKey HKLM "Software\Classes\${TEL_PROGID}"
   ; File Explorer thumbnail provider: remove its COM class and any leftover
-  ; ThumbnailProvider value on NectarLink sync roots (even for other users).
+  ; ThumbnailProvider value on Mintaka sync roots (even for other users).
   DeleteRegKey HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}"
   StrCpy $0 0
   ${Do}
@@ -641,7 +641,7 @@ Section "Uninstall"
       ${Break}
     ${EndIf}
     StrCpy $2 $1 11
-    ${If} $2 == "Nectarlink!"
+    ${If} $2 == "Mintaka!"
       ReadRegStr $3 HKLM "${SYNC_ROOT_MANAGER_KEY}\$1" "ThumbnailProvider"
       ${If} $3 == "${THUMBPROV_CLSID}"
         DeleteRegValue HKLM "${SYNC_ROOT_MANAGER_KEY}\$1" "ThumbnailProvider"

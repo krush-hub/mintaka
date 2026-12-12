@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Share by QR code (#1229): this PC's side of
 //! [`nectarlink_core::web_share`]. A phone or computer on the same network,
-//! with no NectarLink on it, scans the code and takes the files picked here
+//! with no Mintaka on it, scans the code and takes the files picked here
 //! in its browser, or sends files back into the received-files folder.
 //!
 //! One share at a time. It runs while its sheet is open: closing the sheet
 //! stops it, and it ends by itself after ten minutes unless given more time.
 //!
 //! On Windows the sheet also says when other devices may be kept out: the
-//! network is Public (the installer lets NectarLink in on Private and domain
-//! networks only) or the firewall doesn't let NectarLink in (a portable copy
+//! network is Public (the installer lets Mintaka in on Private and domain
+//! networks only) or the firewall doesn't let Mintaka in (a portable copy
 //! has no rule of its own), and points to the Connection Doctor.
 
 use std::{
@@ -149,7 +149,7 @@ fn may_be_kept_out() -> bool {
     false
 }
 
-/// What the firewall says about NectarLink, for [`kept_out`].
+/// What the firewall says about Mintaka, for [`kept_out`].
 #[derive(Debug, Clone, Copy)]
 #[cfg_attr(not(windows), allow(dead_code))]
 struct FirewallView {
@@ -160,7 +160,7 @@ struct FirewallView {
 
 /// Whether other devices may be kept out: one of the networks this PC is on
 /// is Public (`trusted` lists each one's answer), or the firewall is on and
-/// doesn't let NectarLink in. What can't be read says nothing.
+/// doesn't let Mintaka in. What can't be read says nothing.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn kept_out(trusted: &[bool], firewall: Option<FirewallView>) -> bool {
     let public = trusted.iter().any(|t| !t);

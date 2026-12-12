@@ -29,7 +29,7 @@ CHECKED_BOTS = {"nectarlink-reports[bot]"}
 MARKER = "<!-- comment-guard -->"
 WARNING = (
     "**Warning:** a comment here, now deleted, told people to paste a command that downloads "
-    "and runs a program from the internet. It was malware and has nothing to do with NectarLink, "
+    "and runs a program from the internet. It was malware and has nothing to do with Mintaka, "
     "which never asks you to run commands like that. If you ran it, disconnect the PC from the "
     "network, run a full Microsoft Defender offline scan, and change your important passwords "
     "from another device.\n\n" + MARKER

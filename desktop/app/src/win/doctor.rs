@@ -268,10 +268,10 @@ pub fn adapters() -> Adapters {
     found
 }
 
-/// NectarLink's own firewall rule, named as setup names it
-/// (desktop/installer/nectarlink.nsi). Never NectarLink itself: that's what
+/// Mintaka's own firewall rule, named as setup names it
+/// (desktop/installer/nectarlink.nsi). Never Mintaka itself: that's what
 /// Windows names the rules it makes from its "allow access" prompt.
-const FIREWALL_RULE: &str = "NectarLink phone connections";
+const FIREWALL_RULE: &str = "Mintaka phone connections";
 
 /// Lets `exe` through the firewall on all network profiles, removing any
 /// rules that block it. Asks for administrator rights (the UAC prompt) and
@@ -316,7 +316,7 @@ pub fn fix_firewall(exe: &Path) -> windows::core::Result<bool> {
 }
 
 /// Opens Windows Defender Firewall's Control Panel / settings page so the user
-/// can inspect or toggle NectarLink directly.
+/// can inspect or toggle Mintaka directly.
 pub fn open_firewall_settings() -> bool {
     let mut info = SHELLEXECUTEINFOW {
         cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,

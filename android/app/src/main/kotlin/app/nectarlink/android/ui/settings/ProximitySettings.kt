@@ -82,7 +82,7 @@ internal fun ProximitySection(
     val scope = rememberCoroutineScope()
     val name = device.name
     var scanAllowed by remember { mutableStateOf(ProximityMonitor.hasScanPermission(context)) }
-    // Nearby devices can change in Android's settings while NectarLink is in the background.
+    // Nearby devices can change in Android's settings while Mintaka is in the background.
     LifecycleResumeEffect(Unit) {
         val now = ProximityMonitor.hasScanPermission(context)
         if (now != scanAllowed) {

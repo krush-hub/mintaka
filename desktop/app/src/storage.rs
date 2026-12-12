@@ -2,7 +2,7 @@
 //! Phone storage in File Explorer (`docs/protocol/storage.md`, `PLAN.md` §3.6).
 //!
 //! Registers a Windows Cloud Files (`cfapi`) sync root per paired phone under
-//! `%USERPROFILE%\Nectarlink\<Phone name>` when the phone's `storage` toggle is
+//! `%USERPROFILE%\Mintaka\<Phone name>` when the phone's `storage` toggle is
 //! enabled. Placeholders are populated on demand when folders are opened
 //! (`CF_CALLBACK_TYPE_FETCH_PLACEHOLDERS`) and hydrated on open via ranged
 //! reads (`CF_CALLBACK_TYPE_FETCH_DATA`). Renames, deletes, and new or modified
@@ -88,9 +88,9 @@ mod imp {
     use crate::state::{Changes, CoreStatus};
     use crate::{core_host, platform};
 
-    /// Provider prefix for sync root IDs (`NectarLink!<device_id>`).
+    /// Provider prefix for sync root IDs (`Mintaka!<device_id>`).
     #[cfg(windows)]
-    const PROVIDER_PREFIX: &str = "Nectarlink!";
+    const PROVIDER_PREFIX: &str = "Mintaka!";
 
     /// Whether this PC has the Cloud Files API. Some trimmed Windows builds
     /// remove `cldapi.dll`, so build.rs delay-loads it: without it the phone
@@ -472,7 +472,7 @@ mod imp {
         platform::storage::shutdown();
     }
 
-    /// Unregisters all `NectarLink!*` sync roots from Windows (`--uninstall`).
+    /// Unregisters all `Mintaka!*` sync roots from Windows (`--uninstall`).
     #[cfg(windows)]
     pub fn unregister_all() {
         shutdown();
@@ -509,7 +509,7 @@ mod imp {
         platform::storage::unregister_all();
     }
 
-    /// Returns the local sync root path for a paired phone (`%USERPROFILE%\Nectarlink\<Phone name>`).
+    /// Returns the local sync root path for a paired phone (`%USERPROFILE%\Mintaka\<Phone name>`).
     pub fn sync_root_path_for(device: DeviceId) -> Option<PathBuf> {
         #[cfg(windows)]
         if let Some(active) = get_active_root(&device) {
@@ -525,7 +525,7 @@ mod imp {
         Some(base_sync_dir()?.join(folders.remove(&device)?))
     }
 
-    /// Each phone's folder under `Nectarlink`: its name, or its name and
+    /// Each phone's folder under `Mintaka`: its name, or its name and
     /// short ID when another paired phone has the same name, so two phones
     /// of the same model never share one folder (or remove each other's).
     pub fn folder_names<'a>(
@@ -561,7 +561,7 @@ mod imp {
     }
 
     pub(crate) fn base_sync_dir() -> Option<PathBuf> {
-        dirs::home_dir().map(|h| h.join("Nectarlink"))
+        dirs::home_dir().map(|h| h.join("Mintaka"))
     }
 
     #[cfg(windows)]
@@ -1117,7 +1117,7 @@ mod imp {
 
     /// What Explorer is told when the phone couldn't list or read something.
     /// A refusal (storage access off, or no All files access) isn't a network
-    /// problem: it's "access denied", and NectarLink says what to turn on.
+    /// problem: it's "access denied", and Mintaka says what to turn on.
     #[cfg(windows)]
     fn failure_status(device: DeviceId, error: &nectarlink_core::Error) -> NTSTATUS {
         match error {
@@ -1146,11 +1146,11 @@ mod imp {
         let name =
             core_host::host().hub.read(|s| s.name_of(&device)).unwrap_or_else(|| tr!("App", "your phone"));
         let body = if no_all_files_access {
-            tr!("Storage", "On the phone, allow All files access for NectarLink.")
+            tr!("Storage", "On the phone, allow All files access for Mintaka.")
         } else {
             tr!(
                 "Storage",
-                "On the phone, turn on Browse this phone's storage in File Explorer in NectarLink."
+                "On the phone, turn on Browse this phone's storage in File Explorer in Mintaka."
             )
         };
         crate::platform::toast::show(crate::platform::toast::Toast {
@@ -1158,7 +1158,7 @@ mod imp {
             key: format!("storage-refused-{device}"),
             title: tr!("Storage", "%1's files aren't shared with this PC", name),
             body,
-            attribution: "NectarLink".into(),
+            attribution: "Mintaka".into(),
             icon: None,
             image: None,
             actions: Vec::new(),
@@ -1461,7 +1461,7 @@ mod imp {
 
     /// Lets a file or folder move out of the phone's folder: it's deleted on
     /// the phone, and what leaves is made of plain files, so it opens and can
-    /// be restored without NectarLink. On success the item stays marked as
+    /// be restored without Mintaka. On success the item stays marked as
     /// being removed until Windows has moved it ([`Leaving::end_once_moved`]).
     ///
     /// Explorer deletes for good what's only on the phone and sends the rest
@@ -1819,7 +1819,7 @@ mod imp {
     }
 
     /// Turns placeholders back into plain files and folders, contents first.
-    /// Out of the phone's folder a placeholder still needs NectarLink, and
+    /// Out of the phone's folder a placeholder still needs Mintaka, and
     /// one put back would pass for a copy of the phone's and never be sent.
     /// Fails if any can't be turned. A file among those is marked as changed
     /// here, so the app sends it to the phone again rather than taking it
@@ -2570,25 +2570,25 @@ mod imp {
 
         #[test]
         fn normalizes_relative_paths_and_sanitizes_folder_names() {
-            let root = Path::new(r"C:\Users\alice\Nectarlink\Pixel 9");
+            let root = Path::new(r"C:\Users\alice\Mintaka\Pixel 9");
             assert_eq!(relative_path_under_root(root, root), Some(String::new()));
             assert_eq!(
                 relative_path_under_root(
                     root,
-                    Path::new(r"C:\Users\alice\Nectarlink\Pixel 9\DCIM\Camera\a.jpg")
+                    Path::new(r"C:\Users\alice\Mintaka\Pixel 9\DCIM\Camera\a.jpg")
                 ),
                 Some("DCIM/Camera/a.jpg".into())
             );
             assert_eq!(
-                relative_path_under_root(root, Path::new(r"C:\Users\alice\Nectarlink\Pixel 9 Pro\DCIM")),
+                relative_path_under_root(root, Path::new(r"C:\Users\alice\Mintaka\Pixel 9 Pro\DCIM")),
                 None
             );
             // "İ" lowercases to two characters: the path still splits in the right place.
-            let turkish = Path::new(r"C:\Users\alice\Nectarlink\İpek's Phone");
+            let turkish = Path::new(r"C:\Users\alice\Mintaka\İpek's Phone");
             assert_eq!(
                 relative_path_under_root(
                     turkish,
-                    Path::new(r"C:\Users\alice\Nectarlink\İpek's Phone\DCIM\a.jpg")
+                    Path::new(r"C:\Users\alice\Mintaka\İpek's Phone\DCIM\a.jpg")
                 ),
                 Some("DCIM/a.jpg".into())
             );

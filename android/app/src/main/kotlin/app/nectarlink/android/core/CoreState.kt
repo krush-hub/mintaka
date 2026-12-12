@@ -210,13 +210,13 @@ data class CoreState(
     /** ID of the device making this phone ring, or null. */
     val ringingPeer: String? = null,
     val ringingDevices: Set<String> = emptySet(),
-    /** Whether the user let NectarLink read notifications (to mirror them). */
+    /** Whether the user let Mintaka read notifications (to mirror them). */
     val notificationAccess: Boolean = false,
-    /** Whether Android lets NectarLink reach the local network (Android 17). */
+    /** Whether Android lets Mintaka reach the local network (Android 17). */
     val localNetwork: Boolean = true,
     /** Whether the Elevated helper (`InputServer` via ADB, root, or Shizuku) runs. */
     val elevated: Boolean = false,
-    /** Whether Nectarlink Services completed a verified handshake and is currently connected. */
+    /** Whether Mintaka Services completed a verified handshake and is currently connected. */
     val romServiceAvailable: Boolean = false,
     /** Bitmask of [NectarlinkServiceContract].CAP_* reported by the connected system service. */
     val romServiceCapabilities: Long = 0L,
@@ -231,19 +231,19 @@ data class CoreState(
     val assistBlocked: Boolean = false,
     /** Whether the phone runs HarmonyOS 5 or later, where Elevated can't be set up either. */
     val harmonyNext: Boolean = false,
-    /** Whether the user let NectarLink read and send texts (for PCs). */
+    /** Whether the user let Mintaka read and send texts (for PCs). */
     val smsAccess: Boolean = false,
-    /** Whether the user let NectarLink follow and answer calls (to show them on PCs). */
+    /** Whether the user let Mintaka follow and answer calls (to show them on PCs). */
     val callAccess: Boolean = false,
-    /** Whether the user let NectarLink read contacts (for PCs). */
+    /** Whether the user let Mintaka read contacts (for PCs). */
     val contactsAccess: Boolean = false,
-    /** Whether NectarLink may show over other apps (the fingerprint prompt for a PC's unlock). */
+    /** Whether Mintaka may show over other apps (the fingerprint prompt for a PC's unlock). */
     val overlayAccess: Boolean = false,
-    /** Whether the user let NectarLink see the phone's photos (to show them on PCs). */
+    /** Whether the user let Mintaka see the phone's photos (to show them on PCs). */
     val photoAccess: Boolean = false,
     /** Whether Android 14+ "Select photos and videos" partial access is active. */
     val photoPartialAccess: Boolean = false,
-    /** Whether Android lets NectarLink run unrestricted in the background. */
+    /** Whether Android lets Mintaka run unrestricted in the background. */
     val backgroundUnrestricted: Boolean = true,
     /** Whether Companion Device Manager association is active for waking when a PC BLE beacon is nearby. */
     val companionAssociated: Boolean = false,

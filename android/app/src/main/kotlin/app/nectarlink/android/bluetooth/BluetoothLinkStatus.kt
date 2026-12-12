@@ -63,9 +63,9 @@ data class BluetoothLinkFacts(
     val adapterOn: Boolean,
     /** A computer is paired in Android's Bluetooth settings. Only known with [permitted]. */
     val pcPaired: Boolean,
-    /** A NectarLink PC is connected over Bluetooth now. */
+    /** A Mintaka PC is connected over Bluetooth now. */
     val connectedOverBluetooth: Boolean,
-    /** A NectarLink PC isn't connected at all now. */
+    /** A Mintaka PC isn't connected at all now. */
     val pcOffline: Boolean,
 )
 

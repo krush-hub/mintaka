@@ -11,7 +11,7 @@ import app.nectarlink.android.ui.finishOverlay
 /**
  * "Send to PC" in any app's text selection menu (#1237): the selected text
  * takes the share sheet's path, so it asks before it goes, as text shared to
- * NectarLink does. Any app in front can start this screen itself, and without
+ * Mintaka does. Any app in front can start this screen itself, and without
  * the question it could replace the PC's clipboard unseen. It never hands
  * text back, so the selection stays as it was.
  */

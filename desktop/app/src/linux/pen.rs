@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The pen tablet the phone's stylus draws on (`crate::pen_player`): a uinput
-//! device, "NectarLink Pen", that libinput and the compositor take for a
+//! device, "Mintaka Pen", that libinput and the compositor take for a
 //! display tablet, so drawing apps get its pressure, tilt, hover, side
 //! buttons and eraser.
 //!
@@ -49,7 +49,7 @@ const UI_SET_ABSBIT: c_ulong = 0x4004_5567;
 const UI_SET_PROPBIT: c_ulong = 0x4004_556e;
 const UI_ABS_SETUP: c_ulong = 0x401c_5504;
 
-const DEVICE_NAME: &[u8] = b"NectarLink Pen";
+const DEVICE_NAME: &[u8] = b"Mintaka Pen";
 
 /// Axis units per pixel of the screen shown, so a position between pixels
 /// stays between them.

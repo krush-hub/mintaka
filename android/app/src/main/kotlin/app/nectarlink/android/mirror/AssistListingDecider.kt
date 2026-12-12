@@ -18,14 +18,14 @@ internal object AssistListingDecider {
     const val SETUP_WINDOW_MS = 10 * 60_000L
 
     /**
-     * How long it stays listed after the user comes back to NectarLink with
+     * How long it stays listed after the user comes back to Mintaka with
      * Assist still off, or leaves it again after that: they may be on their
      * way back to Android's settings, as Samsung's restricted settings send
      * them through App info and back (#892). Never past [SETUP_WINDOW_MS].
      */
     const val RETURN_WINDOW_MS = 2 * 60_000L
 
-    /** How long NectarLink waits for Android to list the service again before putting it back on gives up. */
+    /** How long Mintaka waits for Android to list the service again before putting it back on gives up. */
     const val LIST_WAIT_MS = 10_000L
 
     /** How often it looks while it waits. */
@@ -40,7 +40,7 @@ internal object AssistListingDecider {
     /**
      * Whether the user started turning Assist on at [setupAtMs] (0: they
      * didn't) and may still be on the way at [nowMs]. [backAtMs]: when they
-     * last came back to NectarLink, or left it again, on the way (0: not yet).
+     * last came back to Mintaka, or left it again, on the way (0: not yet).
      */
     fun settingUp(setupAtMs: Long, nowMs: Long, backAtMs: Long = 0L): Boolean =
         setupAtMs > 0 && nowMs >= setupAtMs && nowMs < tripEnd(setupAtMs, backAtMs)
@@ -57,10 +57,10 @@ internal object AssistListingDecider {
      * apps take it out of that list while they keep Assist off, so it's hidden
      * then too, and they list it again before putting it back.
      * [settingUp]: the user is on the way to turn it on in Android's settings,
-     * which only show a listed service. [waiting]: NectarLink waits for
+     * which only show a listed service. [waiting]: Mintaka waits for
      * Android to list it, to put it back on. [neverRuns]: a system that
      * doesn't run accessibility services at all (HarmonyOS 5 and later),
-     * where the listing is how NectarLink tells, so it stays. [play]: the
+     * where the listing is how Mintaka tells, so it stays. [play]: the
      * Play build, which never hides it. Hiding it is for banking apps that
      * refuse an app from outside the Play Store, which a Play install isn't,
      * and Play's own review must find it in Android's settings.

@@ -458,7 +458,7 @@ mod tests {
     fn roots() -> Roots {
         let home = if cfg!(windows) { r"C:\Users\Alice" } else { "/home/alice" };
         let data = if cfg!(windows) {
-            r"C:\Users\Alice\AppData\Local\Nectarlink"
+            r"C:\Users\Alice\AppData\Local\Mintaka"
         } else {
             "/home/alice/.local/share/nectarlink"
         };
@@ -473,7 +473,7 @@ mod tests {
                 r.replace(r"adb=C:\Users\Alice\AppData\Local\Android\Sdk\platform-tools\adb.exe"),
                 r"adb=<home>\AppData\Local\Android\Sdk\platform-tools\adb.exe"
             );
-            assert_eq!(r.replace(r"c:\users\alice\AppData\Local\Nectarlink\logs"), r"<data>\logs");
+            assert_eq!(r.replace(r"c:\users\alice\AppData\Local\Mintaka\logs"), r"<data>\logs");
             assert_eq!(r.replace("C:/Users/Alice/Pictures"), "<home>/Pictures");
         } else {
             assert_eq!(r.replace("/home/alice/.local/share/nectarlink/logs"), "<data>/logs");
@@ -525,7 +525,7 @@ mod tests {
     #[test]
     fn the_users_files_in_file_urls_become_their_kind() {
         let home = if cfg!(windows) { r"C:\Users\Alice" } else { "/home/alice" };
-        let roots = Roots::new(vec![(home.into(), "<home>"), ("/opt/NectarLink".into(), "<install>")]);
+        let roots = Roots::new(vec![(home.into(), "<home>"), ("/opt/Mintaka".into(), "<install>")]);
         let named = |t: &str| collapse_paths(&roots.replace(t));
         let in_home = if cfg!(windows) {
             "file:///C:/Users/Alice/My Pictures/a b.PNG"
@@ -543,7 +543,7 @@ mod tests {
         );
         assert_eq!(named("file://nas/share/cv.pdf, retrying"), "file://<file>.pdf, retrying");
         // The app's own folders, and other URLs, stay as they are.
-        assert_eq!(named("file:///opt/NectarLink/qml/Main.qml:3"), "file://<install>/qml/Main.qml:3");
+        assert_eq!(named("file:///opt/Mintaka/qml/Main.qml:3"), "file://<install>/qml/Main.qml:3");
         assert_eq!(named("see https://x.com/a/b"), "see https://x.com/a/b");
         assert_eq!(named("file://"), "file://");
     }

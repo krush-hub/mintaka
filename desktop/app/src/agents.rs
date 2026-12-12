@@ -32,7 +32,7 @@ use crate::{
     state::Changes,
 };
 
-/// Where agents find NectarLink on this PC, next to `local_api`'s 53320.
+/// Where agents find Mintaka on this PC, next to `local_api`'s 53320.
 pub const DEFAULT_PORT: u16 = 53321;
 /// How long reading a request may take.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
@@ -678,7 +678,7 @@ impl ActionHost for DesktopHost {
 /// it can't be one.
 pub const TOAST_GROUP: &str = "agents";
 
-/// Action button on a confirmation toast: opens NectarLink to the confirmation
+/// Action button on a confirmation toast: opens Mintaka to the confirmation
 /// window. Allowing and denying stay in the app, never on the toast.
 pub const ACTION_OPEN: &str = "open";
 
@@ -695,8 +695,8 @@ fn confirm_toast(id: &str, client: &str, title: &str) -> crate::platform::toast:
         device: TOAST_GROUP.into(),
         key: confirm_toast_key(id),
         title: crate::i18n::tr!("Agents", "%1 is asking", client),
-        body: crate::i18n::tr!("Agents", "%1. Open NectarLink to allow or deny it.", title),
-        attribution: "NectarLink".into(),
+        body: crate::i18n::tr!("Agents", "%1. Open Mintaka to allow or deny it.", title),
+        attribution: "Mintaka".into(),
         icon: None,
         image: None,
         // Linux servers already offer an "Open" default action for every

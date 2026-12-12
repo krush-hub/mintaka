@@ -172,7 +172,7 @@ Item {
         ],
         camera: [
             { toggle: "webcam", feature: "camera.webcam", icon: StrokeIcons.video, kinds: ["phone", "tablet"],
-              title: qsTr("Webcam"), description: qsTr("Use it as this PC's camera, as NectarLink Webcam.") }
+              title: qsTr("Webcam"), description: qsTr("Use it as this PC's camera, as Mintaka Webcam.") }
         ],
         sound: [
             { toggle: "media", feature: "media.phone_control", icon: StrokeIcons.music, kinds: ["phone", "tablet"],
@@ -285,7 +285,7 @@ Item {
         return null
     }
 
-    // Quit NectarLink, at the foot of General.
+    // Quit Mintaka, at the foot of General.
     function quitRow() {
         return findNamed(loadSection("general"), "quitFooter")
     }
@@ -304,8 +304,8 @@ Item {
         // Sections by name too, so "camera" finds Camera.
         for (let i = 0; i < categories.length; i++)
             rows.push({ section: categories[i].id, title: categories[i].title, description: categories[i].subtitle, item: null })
-        // Quit NectarLink, at the foot of General.
-        rows.push({ section: "general", title: qsTr("Quit NectarLink"),
+        // Quit Mintaka, at the foot of General.
+        rows.push({ section: "general", title: qsTr("Quit Mintaka"),
                     description: qsTr("Stop running on this PC until you open it again"), item: quitRow(),
                     keywords: "quit exit close stop shut down " + qsTr("quit exit close stop shut down") })
         const matches = (row) => {
@@ -348,7 +348,7 @@ Item {
     function openTarget(target) {
         const parts = String(target || "").split(":")
         if (parts[0] !== "settings" || parts.length < 2) return
-        // settings:quit points at Quit NectarLink, not at a section.
+        // settings:quit points at Quit Mintaka, not at a section.
         if (parts[1] === "quit") {
             Qt.callLater(page.focusQuit)
             return
@@ -842,7 +842,7 @@ Item {
         onPicked: (id) => page.showSection(id)
     }
 
-    // Search and the settings:quit link find Quit NectarLink in General:
+    // Search and the settings:quit link find Quit Mintaka in General:
     // scrolled into view, focused and flashed, never quit.
     function focusQuit() {
         showSection("general", quitRow())
@@ -1791,7 +1791,7 @@ Item {
                                     title: qsTr("Don't receive while your phone is away")
                                     description: [
                                         awayRow.awayNotify ? qsTr("Set on %1: On").arg(awayRow.name) : qsTr("Set on %1: Off").arg(awayRow.name),
-                                        awayRow.canAsk ? "" : qsTr("Change this in NectarLink on %1").arg(awayRow.name),
+                                        awayRow.canAsk ? "" : qsTr("Change this in Mintaka on %1").arg(awayRow.name),
                                         awayRow.measuring && awayRow.proximityRssi > -999 ? qsTr("Signal from %1 now: %2 dBm").arg(awayRow.name).arg(awayRow.proximityRssi) : "",
                                         awayRow.noSignal ? qsTr("This PC can't send a Bluetooth signal, so your phone can only check that it's on the same network.") : ""
                                     ].filter(line => line.length > 0).join("\n")
@@ -1811,7 +1811,7 @@ Item {
                             iconPath: StrokeIcons.pause
                             title: qsTr("Keep pop-ups paused after a restart")
                             newKey: "keep-popups-paused"
-                            description: qsTr("Pause pop-ups on Home stays on until you resume them, even when NectarLink or the PC restarts.")
+                            description: qsTr("Pause pop-ups on Home stays on until you resume them, even when Mintaka or the PC restarts.")
                             Toggle {
                                 label: qsTr("Keep pop-ups paused after a restart")
                                 checked: Preferences.keepPopupsPaused
@@ -3099,9 +3099,9 @@ Item {
                                 : Webcam.addonRegistered
                                 ? qsTr("Registered for Zoom, Teams & Meet.")
                                 : Webcam.addonNeedsProgramFiles
-                                ? qsTr("Needs NectarLink in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.")
+                                ? qsTr("Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.")
                                 : Webcam.addonNeedsSignedApp
-                                ? qsTr("Needs NectarLink signed with an Apple Developer ID, which this preview isn't yet. macOS only adds a camera from a signed app.")
+                                ? qsTr("Needs Mintaka signed with an Apple Developer ID, which this preview isn't yet. macOS only adds a camera from a signed app.")
                                 : Qt.platform.os === "osx"
                                 ? qsTr("One-time setup for Zoom, Teams & Meet. macOS asks you to approve it.")
                                 : qsTr("One-time setup (admin required) for Zoom, Teams & Meet.")
@@ -3256,7 +3256,7 @@ Item {
                                 : qsTr("Choose an open window to stream.")
                             // Listed each time this row shows, and again every
                             // few seconds while it stays up, so windows opened
-                            // after NectarLink started or after the source was
+                            // after Mintaka started or after the source was
                             // picked show up without Refresh (#1351).
                             readonly property bool listWanted: visible && page.active && page.sectionShown("camera")
                                 && page.Window.window !== null && page.Window.window.visible
@@ -3501,13 +3501,13 @@ Item {
                             }
                         }
                         Divider { width: parent.width }
-                        // Play in NectarLink pauses the other players (#867).
+                        // Play in Mintaka pauses the other players (#867).
                         ListRow {
                             width: parent.width
                             iconPath: StrokeIcons.pause
                             title: qsTr("Play one at a time")
                             newKey: "play-one-at-a-time"
-                            description: qsTr("Pressing Play in NectarLink pauses whatever else is playing on this PC and your phones.")
+                            description: qsTr("Pressing Play in Mintaka pauses whatever else is playing on this PC and your phones.")
                             Toggle {
                                 label: qsTr("Play one at a time")
                                 checked: Preferences.exclusivePlayback
@@ -4025,7 +4025,7 @@ Item {
                             iconPath: Icons.palette
                             lightIcon: true
                             title: qsTr("App size")
-                            description: qsTr("Makes everything bigger, text included. Applies when you restart NectarLink.")
+                            description: qsTr("Makes everything bigger, text included. Applies when you restart Mintaka.")
                             Segmented {
                                 options: [
                                     { value: 100, label: "100%" },
@@ -4598,8 +4598,8 @@ Item {
                             iconPath: StrokeIcons.globe
                             title: qsTr("Language")
                             description: Qt.platform.os === "windows"
-                                ? qsTr("NectarLink follows Windows unless you pick one.")
-                                : qsTr("NectarLink follows the system unless you pick one.")
+                                ? qsTr("Mintaka follows Windows unless you pick one.")
+                                : qsTr("Mintaka follows the system unless you pick one.")
                             Segmented {
                                 readonly property var other: page.languages.find(
                                     (l) => l.code === Preferences.language && l.code !== "en")
@@ -5086,7 +5086,7 @@ Item {
                     }
                 }
 
-                // Quit NectarLink lives at the foot of General rather than
+                // Quit Mintaka lives at the foot of General rather than
                 // pinned under the sidebar categories, so scrolling or
                 // clicking near the bottom of the rail cannot quit by mistake.
                 Card {
@@ -5619,7 +5619,7 @@ Item {
                             visible: Preferences.hideFromScreenCaptureSupported
                             iconPath: StrokeIcons.eyeOff
                             title: qsTr("Hide from screen sharing")
-                            description: qsTr("Keep NectarLink windows, mirrored screens, and popups out of screen shares and screenshots.")
+                            description: qsTr("Keep Mintaka windows, mirrored screens, and popups out of screen shares and screenshots.")
                             Toggle {
                                 label: qsTr("Hide from screen sharing")
                                 checked: Preferences.hideFromScreenCapture
@@ -6036,17 +6036,17 @@ Item {
                             }
                         }
                         Divider { width: parent.width }
-                        // #439: off, NectarLink never asks a phone on a cable for USB debugging.
+                        // #439: off, Mintaka never asks a phone on a cable for USB debugging.
                         ListRow {
                             width: parent.width
                             iconPath: StrokeIcons.usb
                             title: qsTr("Use USB debugging")
                             newKey: "usb-debugging"
                             description: Preferences.usbDebugging !== Preferences.usbDebuggingAtStart()
-                                ? qsTr("Applies when NectarLink restarts.")
+                                ? qsTr("Applies when Mintaka restarts.")
                                 : Preferences.usbDebugging
                                     ? qsTr("Connect, pair, install the app and start Elevated over a USB cable. Your phone asks once to allow USB debugging. Elevated also starts without a cable over Wireless debugging on the phone.")
-                                    : qsTr("Off: NectarLink never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.")
+                                    : qsTr("Off: Mintaka never asks a phone on a cable for USB debugging. Wi-Fi works as usual, and Elevated can still start over Wireless debugging on the phone.")
                             Toggle {
                                 label: qsTr("Use USB debugging")
                                 checked: Preferences.usbDebugging
@@ -6261,7 +6261,7 @@ Item {
                         ListRow {
                             width: parent.width
                             iconPath: StrokeIcons.download
-                            title: qsTr("NectarLink %1").arg(AppController.version)
+                            title: qsTr("Mintaka %1").arg(AppController.version)
                             description: AppController.updateStatus.length > 0
                                          ? AppController.updateStatus
                                          : !AppController.canUpdate
@@ -6345,7 +6345,7 @@ Item {
                                           ? qsTr("The newest build from every couple of hours, with the latest fixes and features, and sometimes new bugs. Back on Stable, this PC keeps its build until the next release is newer.")
                                           : qsTr("Releases, tested and less often."))
                                          + (Preferences.updateChannelShared
-                                            ? " " + qsTr("It's the same for everyone who uses NectarLink on this PC.")
+                                            ? " " + qsTr("It's the same for everyone who uses Mintaka on this PC.")
                                             : "")
                             Segmented {
                                 options: [
@@ -6449,7 +6449,7 @@ Item {
                         ListRow {
                             width: parent.width
                             iconPath: StrokeIcons.desktop
-                            title: qsTr("NectarLink %1").arg(AppController.version)
+                            title: qsTr("Mintaka %1").arg(AppController.version)
                             description: qsTr("This PC: %1").arg(AppController.deviceName)
                             Button {
                                 variant: "outline"
@@ -6487,7 +6487,7 @@ Item {
                             iconPath: StrokeIcons.brandX
                             iconFilled: true
                             title: "𝕏"
-                            description: qsTr("Follow me. I post what's coming to NectarLink and other things I make.")
+                            description: qsTr("Follow me. I post what's coming to Mintaka and other things I make.")
                             Button {
                                 variant: "tonal"
                                 size: "sm"
@@ -6513,8 +6513,8 @@ Item {
                         ListRow {
                             width: parent.width
                             iconPath: StrokeIcons.heart
-                            title: qsTr("Support NectarLink")
-                            description: qsTr("NectarLink is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!")
+                            title: qsTr("Support Mintaka")
+                            description: qsTr("Mintaka is free and open source. If it makes your days a little easier, you can help keep it going. Thank you!")
                             Button {
                                 objectName: "supportButton"
                                 variant: "tonal"
@@ -6826,7 +6826,7 @@ Item {
                 wrapMode: Text.WordWrap
                 role: "body"
                 muted: true
-                text: qsTr("The phone asks once to let this PC in. NectarLink there also needs All files access, or this folder under Selected folders only.")
+                text: qsTr("The phone asks once to let this PC in. Mintaka there also needs All files access, or this folder under Selected folders only.")
             }
 
             Txt { text: qsTr("Folder on the phone"); role: "label" }
@@ -7098,10 +7098,10 @@ Item {
                 muted: true
                 text: Qt.platform.os === "linux"
                         ? (sheet.networks.length > 0
-                        ? qsTr("Wi-Fi networks this PC has joined before. Your system keeps their passwords; NectarLink never sees them.")
+                        ? qsTr("Wi-Fi networks this PC has joined before. Your system keeps their passwords; Mintaka never sees them.")
                         : qsTr("This PC hasn't saved any Wi-Fi networks yet. Join the phone's hotspot once from your system Wi-Fi list first."))
                         : (sheet.networks.length > 0
-                        ? qsTr("Wi-Fi networks this PC has joined before. Windows keeps their passwords; NectarLink never sees them.")
+                        ? qsTr("Wi-Fi networks this PC has joined before. Windows keeps their passwords; Mintaka never sees them.")
                         : qsTr("This PC hasn't saved any Wi-Fi networks yet. Join the phone's hotspot once from Windows' Wi-Fi list first."))
             }
             // A PC can have saved dozens of networks: the list scrolls.

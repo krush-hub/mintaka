@@ -378,7 +378,7 @@ private fun SettingsCardScope.HomeCardColorRow(seed: String?, onSelect: (String?
 
 /**
  * Storage and privacy: the histories and how long they're kept, the caches with their
- * Clear buttons, and what NectarLink sends (the daily count, the privacy policy on Play).
+ * Clear buttons, and what Mintaka sends (the daily count, the privacy policy on Play).
  */
 @Composable
 internal fun StoragePage(env: SettingsEnv) {
@@ -487,7 +487,7 @@ internal fun StoragePage(env: SettingsEnv) {
 
 /**
  * Help and about: Report a problem and Your reports first, the guides, the version and
- * its updates (GitHub build), where to talk to people, and Quit NectarLink last.
+ * its updates (GitHub build), where to talk to people, and Quit Mintaka last.
  */
 @Composable
 internal fun HelpPage(env: SettingsEnv) {
