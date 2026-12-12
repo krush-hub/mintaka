@@ -368,7 +368,10 @@ Item {
             const button = find(device, "offlineActionButton")
             const info = find(device, "deviceInfo")
             const divider = find(device, "deviceDivider")
-            const player = find(device, "devicePlayer")
+            // The Mintaka dashboard's player is its own card beside the
+            // phone card, never inside it.
+            const player = data.theme === "mintaka" ? frames(page, {})["nowPlaying"]
+                                                    : find(device, "devicePlayer")
             verify(actions && chip && button && info && divider && player)
             tryVerify(() => actions.visible && chip.visible && button.visible)
             tryVerify(() => player.height > 0, 2000, "Now playing shows")
