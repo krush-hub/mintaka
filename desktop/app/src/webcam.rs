@@ -1196,10 +1196,9 @@ fn start_phone_camera(device: Option<DeviceId>, before: Option<RemoteStop>) {
                 Error::Unsupported if crate::bridge::app::on_bluetooth(device) => {
                     crate::bridge::app::needs_network()
                 }
-                Error::Unsupported => tr!(
-                    "Webcam",
-                    "This phone's app doesn't support Webcam yet. Update Mintaka on the phone."
-                ),
+                Error::Unsupported => {
+                    tr!("Webcam", "This phone's app doesn't support Webcam yet. Update Mintaka on the phone.")
+                }
                 Error::Offline | Error::NotPaired => tr!("Webcam", "The phone isn't connected."),
                 e => describe(&e),
             };

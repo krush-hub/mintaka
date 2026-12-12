@@ -53,6 +53,7 @@ pub fn build_pc_notification(
 pub fn is_blocked_self_source(app_name: &str) -> bool {
     let lower = app_name.trim().to_lowercase();
     lower.is_empty()
+        || lower.contains("mintaka")
         || lower.contains("nectarlink")
         || lower == "notify-send"
         || lower == "org.freedesktop.notifications"

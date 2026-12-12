@@ -1698,10 +1698,9 @@ fn request(window: Window, mut options: MirrorStart) {
                 Error::Unsupported if crate::bridge::app::on_bluetooth(window.device) => {
                     crate::bridge::app::needs_network()
                 }
-                Error::Unsupported if app => tr!(
-                    "Mirror",
-                    "Set up Wireless debugging in Mintaka on the phone to open its apps here."
-                ),
+                Error::Unsupported if app => {
+                    tr!("Mirror", "Set up Wireless debugging in Mintaka on the phone to open its apps here.")
+                }
                 Error::Unsupported => {
                     tr!(
                         "Mirror",

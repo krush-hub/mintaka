@@ -39,10 +39,9 @@ impl std::fmt::Display for ClientError {
             ClientError::NotListening(e) => {
                 write!(f, "Mintaka is running, but agent access couldn't start: {e}")
             }
-            ClientError::UnknownAgent(a) => write!(
-                f,
-                "There's no agent named {a:?} in Mintaka. Add it in Mintaka: Settings > AI agents."
-            ),
+            ClientError::UnknownAgent(a) => {
+                write!(f, "There's no agent named {a:?} in Mintaka. Add it in Mintaka: Settings > AI agents.")
+            }
             ClientError::Io(e) => write!(f, "Couldn't reach Mintaka: {e}"),
         }
     }

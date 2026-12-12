@@ -280,10 +280,21 @@ impl Catalog {
             card.items = Some(items.iter().map(|&i| i.to_owned()).collect());
             card
         };
-        // A card placed on the 12-column grid; `lane` follows its middle,
-        // for an older build that reads lanes.
+        // A card placed on the 12-column grid; `lane` is the column holding
+        // its middle, for an older build that reads lanes — the same rule
+        // `sync_lanes` applies, over the dashboard's columns (weights
+        // 2 + 1 + 1: spans 6 + 3 + 3), so the default is already in step
+        // and a no-op change stays a no-op.
         let placed = |id: &str, x: usize, w: usize, size: Size| {
-            let lane = if x + w / 2 < 4 { 0 } else if x + w / 2 < 8 { 1 } else { 2 };
+            // Twice the middle, so it stays a whole number.
+            let middle = x * 2 + w;
+            let lane = if middle < 12 {
+                0
+            } else if middle < 18 {
+                1
+            } else {
+                2
+            };
             let mut card = Card::new(id, lane, size);
             card.x = x;
             card.w = w;
@@ -307,7 +318,10 @@ impl Catalog {
                 placed("device", 0, 4, Size::M),
                 player,
                 with_items(placed("phoneControls", 8, 4, Size::M), PHONE_CONTROLS_SHOWN),
-                with_items(placed("quickActions", 0, GRID_COLUMNS, Size::M), &QUICK_ACTIONS[..QUICK_ACTIONS_SHOWN]),
+                with_items(
+                    placed("quickActions", 0, GRID_COLUMNS, Size::M),
+                    &QUICK_ACTIONS[..QUICK_ACTIONS_SHOWN],
+                ),
                 placed("notifications", 0, 8, Size::S),
                 placed("typeOnPhone", 8, 4, Size::S),
                 placed("timeline", 8, 4, Size::M),
@@ -1662,6 +1676,10 @@ mod tests {
         let catalog = Catalog::phone();
         let mut layout = catalog.default.clone();
         layout.columns = 3;
+        // The dashboard has both in the right column, timeline first in the
+        // list; put chat in the middle column so lane 2 merging into it is
+        // what shows.
+        layout.cards.iter_mut().find(|c| c.id == "chat").unwrap().lane = 1;
         layout.cards.iter_mut().find(|c| c.id == "timeline").unwrap().lane = 2;
         let heights: BTreeMap<String, f64> = layout.cards.iter().map(|c| (c.id.clone(), 100.0)).collect();
         let gone = BTreeSet::new();
@@ -1669,7 +1687,7 @@ mod tests {
         let wide = layout.place(&heights, 1400.0, lanes_for_width(1400.0, 3), &gone);
         let chat_x = narrow.rects["chat"].x;
         assert_eq!(narrow.rects["timeline"].x, chat_x, "lane 2 shows in lane 1");
-        assert!(narrow.rects["timeline"].y > narrow.rects["chat"].y, "list order kept");
+        assert!(narrow.rects["chat"].y > narrow.rects["timeline"].y, "list order kept");
         assert!(wide.rects["timeline"].x > wide.rects["chat"].x, "widening restores it");
         assert_eq!(layout.card("timeline").unwrap().lane, 2);
     }
@@ -1683,8 +1701,10 @@ mod tests {
         assert_eq!(typed.card("typeOnPhone").unwrap().size, Size::M);
         assert_eq!(grow(&typed, "typeOnPhone"), None);
         assert_eq!(grow(&layout, "localSend"), None);
-        let shrink = layout.apply(&Op::StepSize { card: "chat".into(), by: -1 }, &catalog).unwrap();
-        assert_eq!(shrink.card("chat").unwrap().size, Size::S);
+        // Chat starts Small on the dashboard: it grows, and can't shrink.
+        let grown = layout.apply(&Op::StepSize { card: "chat".into(), by: 1 }, &catalog).unwrap();
+        assert_eq!(grown.card("chat").unwrap().size, Size::M);
+        assert_eq!(layout.apply(&Op::StepSize { card: "chat".into(), by: -1 }, &catalog), None);
         assert_eq!(layout.apply(&Op::StepSize { card: "chat".into(), by: 0 }, &catalog), None);
     }
 
@@ -1933,8 +1953,9 @@ mod tests {
         assert_eq!(next.cards[0].id, "timeline");
         assert_eq!((next.cards[0].x, next.cards[0].w), (2, 8));
         assert_eq!(next.cards.len(), start.cards.len());
-        // Its column for an older build: the middle (column 6) is in the first.
-        assert_eq!(next.cards[0].lane, 0);
+        // Its column for an older build: the middle (column 6) is in the
+        // dashboard's middle column (6 + 3 + 3).
+        assert_eq!(next.cards[0].lane, 1);
         // Kept inside the grid: a width of 1 to 12, starting where it fits.
         let clamped = start.apply(&place("chat", 99, 11, 40), &catalog).unwrap();
         let chat = clamped.cards.last().unwrap();
@@ -1953,7 +1974,7 @@ mod tests {
         assert_eq!(sized.card("chat").unwrap().size, Size::L);
         // Refused: where it already is, a size it doesn't have, a hidden card.
         let at = start.index_of("chat").unwrap();
-        assert_eq!(start.apply(&place("chat", at, 7, 5), &catalog), None);
+        assert_eq!(start.apply(&place("chat", at, 8, 4), &catalog), None);
         let bad = Op::Place { card: "typeOnPhone".into(), index: 0, x: 0, w: 6, size: Some(Size::L) };
         assert_eq!(start.apply(&bad, &catalog), None);
         let hidden = start.apply(&Op::Hide { card: "chat".into() }, &catalog).unwrap();
@@ -1974,8 +1995,8 @@ mod tests {
         assert_eq!(in_lanes(grid.clone()).apply(&place("chat", 0, 0, 6), &catalog), None);
         // The rest work on both.
         assert!(grid.apply(&Op::SetSize { card: "chat".into(), size: Size::L }, &catalog).is_some());
-        assert!(grid.apply(&Op::StepSize { card: "chat".into(), by: -1 }, &catalog).is_some());
-        assert!(grid.apply(&Op::SetAutoHide { card: "nowPlaying".into(), on: false }, &catalog).is_some());
+        assert!(grid.apply(&Op::StepSize { card: "chat".into(), by: 1 }, &catalog).is_some());
+        assert!(grid.apply(&Op::SetAutoHide { card: "nowPlaying".into(), on: true }, &catalog).is_some());
     }
 
     #[test]
@@ -2105,7 +2126,7 @@ mod tests {
         for op in [
             // The phone card Small: Now playing shows as its own card.
             Op::SetSize { card: "device".into(), size: Size::S },
-            Op::SetAutoHide { card: "nowPlaying".into(), on: false },
+            Op::SetAutoHide { card: "nowPlaying".into(), on: true },
             place("nowPlaying", 1, 0, 12),
             Op::SetItems { card: "quickActions".into(), items: vec!["webcam".into(), "mirror".into()] },
             Op::Place { card: "phoneControls".into(), index: 0, x: 0, w: 6, size: Some(Size::L) },
@@ -2125,10 +2146,10 @@ mod tests {
 
         // The same with the phone card Medium, where the player folds into it
         // (the page does that; the saved card stays as it is), and with Now
-        // playing hiding while nothing plays.
+        // playing staying on show while nothing plays.
         let folded = layout
             .apply(&Op::SetSize { card: "device".into(), size: Size::M }, &catalog)
-            .and_then(|l| l.apply(&Op::SetAutoHide { card: "nowPlaying".into(), on: true }, &catalog))
+            .and_then(|l| l.apply(&Op::SetAutoHide { card: "nowPlaying".into(), on: false }, &catalog))
             .unwrap();
         assert_eq!(spans(&folded), spans(&layout), "folding the player moves nothing");
         assert_loads_as_saved(&folded, &catalog, "player in the phone card");
@@ -2148,7 +2169,7 @@ mod tests {
         for (id, op) in [
             ("notifications", Op::SetSize { card: "notifications".into(), size: Size::L }),
             ("timeline", Op::StepSize { card: "timeline".into(), by: -1 }),
-            ("nowPlaying", Op::SetAutoHide { card: "nowPlaying".into(), on: false }),
+            ("nowPlaying", Op::SetAutoHide { card: "nowPlaying".into(), on: true }),
             ("quickActions", Op::SetItems { card: "quickActions".into(), items: vec!["mirror".into()] }),
             ("localSend", Op::Hide { card: "localSend".into() }),
             ("typeOnPhone", place("typeOnPhone", 0, 2, 4)),

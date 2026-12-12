@@ -388,8 +388,7 @@ enabled\tactive\tteamID\tbundleID (version)\tname\t[state]
         let root = std::env::temp_dir().join(format!("nl_vcam_bundle_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let macos_dir = root.join("Mintaka.app/Contents/MacOS");
-        let sysx_dir =
-            root.join("Mintaka.app/Contents/Library/SystemExtensions").join(EXTENSION_BUNDLE_NAME);
+        let sysx_dir = root.join("Mintaka.app/Contents/Library/SystemExtensions").join(EXTENSION_BUNDLE_NAME);
         std::fs::create_dir_all(&macos_dir).unwrap();
         std::fs::create_dir_all(&sysx_dir).unwrap();
 

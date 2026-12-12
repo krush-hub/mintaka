@@ -568,10 +568,9 @@ pub fn view() -> View {
 
 fn why(error: &Error) -> String {
     match error {
-        Error::Denied => tr!(
-            "MirrorDrag",
-            "The phone doesn't share that with this PC. Allow it in Mintaka on the phone."
-        ),
+        Error::Denied => {
+            tr!("MirrorDrag", "The phone doesn't share that with this PC. Allow it in Mintaka on the phone.")
+        }
         Error::PhoneAway => tr!("MirrorDrag", "The phone is away from this PC."),
         Error::Offline | Error::NotPaired | Error::Timeout => tr!("MirrorDrag", "The phone isn't connected."),
         Error::NotFound => tr!("MirrorDrag", "That file is gone from the phone."),
@@ -1679,7 +1678,7 @@ mod tests {
         let received = PathBuf::from(r"C:\Users\Me\Downloads\Mintaka\b.zip");
         s.remember_shared(device(2), &[received], Instant::now());
         for path in [
-            r"c:\users\me\downloads\nectarlink\B.ZIP",
+            r"c:\users\me\downloads\mintaka\B.ZIP",
             r"\\?\C:\Users\Me\Downloads\Mintaka\b.zip",
             "C:/Users/Me/Downloads/Mintaka/b.zip",
         ] {
@@ -1692,7 +1691,7 @@ mod tests {
     fn staged_files_match_in_any_windows_spelling() {
         let root = Path::new(r"C:\Users\Me\AppData\Local\Mintaka\cache\mirror-drag");
         let inside = [
-            r"c:\users\me\appdata\local\nectarlink\CACHE\Mirror-Drag\1\2\a.jpg",
+            r"c:\users\me\appdata\local\mintaka\CACHE\Mirror-Drag\1\2\a.jpg",
             r"\\?\C:\Users\Me\AppData\Local\Mintaka\cache\mirror-drag\1\2\a.jpg",
             "C:/Users/Me/AppData/Local/Mintaka/cache/mirror-drag/1/2/a.jpg",
         ];

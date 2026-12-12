@@ -258,7 +258,7 @@ mod tests {
     fn the_app_goes_in_its_own_folder() {
         assert_eq!(target_dir(Path::new(r"D:\")), Path::new(r"D:\Mintaka"));
         assert_eq!(target_dir(Path::new(r"D:\Apps")), Path::new(r"D:\Apps\Mintaka"));
-        assert_eq!(target_dir(Path::new(r"D:\Apps\nectarlink")), Path::new(r"D:\Apps\nectarlink"));
+        assert_eq!(target_dir(Path::new(r"D:\Apps\mintaka")), Path::new(r"D:\Apps\mintaka"));
         assert!(default_dir().ends_with(FOLDER_NAME));
     }
 

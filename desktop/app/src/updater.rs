@@ -2357,9 +2357,7 @@ mod tests {
             "https://example.com/Mintaka-0.1.6-x64-setup.exe".to_owned(),
             "https://github.com/someone/nectarlink/releases/download/v0.1.6/Mintaka-0.1.6-x64-setup.exe"
                 .to_owned(),
-            format!(
-                "{RELEASE_DOWNLOADS}../../../someone/x/releases/download/v1/Mintaka-0.1.6-x64-setup.exe"
-            ),
+            format!("{RELEASE_DOWNLOADS}../../../someone/x/releases/download/v1/Mintaka-0.1.6-x64-setup.exe"),
         ] {
             let mut moved = service_update("0.1.6");
             moved.installer_url = url.clone();

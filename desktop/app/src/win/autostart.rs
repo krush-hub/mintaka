@@ -104,7 +104,7 @@ mod tests {
     #[test]
     fn a_copy_in_the_folder_setup_chose_is_installed() {
         let exe = Path::new(r"D:\Apps\Mintaka\nectarlink-desktop.exe");
-        assert!(is_installed_in(exe, Some(r"d:\apps\nectarlink")));
+        assert!(is_installed_in(exe, Some(r"d:\apps\mintaka")));
         assert!(is_installed_in(exe, Some(r"D:\Apps\Mintaka\")));
         assert!(!is_installed_in(exe, Some(r"D:\Apps\Nectar")));
         assert!(!is_installed_in(exe, Some("")));

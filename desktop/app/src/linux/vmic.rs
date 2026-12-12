@@ -412,10 +412,7 @@ mod tests {
             format_source_properties_with_channels(Some("   "), 2),
             stereo("Mintaka Phone Microphone")
         );
-        assert_eq!(
-            format_source_properties_with_channels(Some("Pixel 9a"), 2),
-            stereo("Pixel 9a (Mintaka)")
-        );
+        assert_eq!(format_source_properties_with_channels(Some("Pixel 9a"), 2), stereo("Pixel 9a (Mintaka)"));
         assert_eq!(
             format_source_properties_with_channels(Some("Samsung   S20   FE (Work)"), 2),
             stereo("Samsung S20 FE (Work) (Mintaka)")

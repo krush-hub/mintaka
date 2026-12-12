@@ -123,7 +123,7 @@ fn is_private(path: &Path) -> bool {
             return true;
         }
     }
-    if names.iter().any(|n| n == "nectarlink" || n == ".nectarlink")
+    if names.iter().any(|n| matches!(n.as_str(), "mintaka" | ".mintaka" | "nectarlink" | ".nectarlink"))
         && names
             .iter()
             .any(|n| matches!(n.as_str(), "appdata" | ".local" | ".config" | "application support"))

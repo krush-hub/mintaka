@@ -79,11 +79,7 @@ fn on_orbit(x: f32, y: f32) -> bool {
 /// The tile's diagonal gradient at (x, y).
 fn tile_color(x: f32, y: f32) -> [f32; 3] {
     let t = ((x + (100.0 - y)) / 200.0).clamp(0.0, 1.0);
-    if t < 0.55 {
-        mix(TILE_A, TILE_B, t / 0.55)
-    } else {
-        mix(TILE_B, TILE_C, (t - 0.55) / 0.45)
-    }
+    if t < 0.55 { mix(TILE_A, TILE_B, t / 0.55) } else { mix(TILE_B, TILE_C, (t - 0.55) / 0.45) }
 }
 
 fn star_color(x: f32, y: f32) -> [f32; 3] {
@@ -314,7 +310,6 @@ fn rounded_square_distance(x: f32, y: f32, inset: f32, r: f32) -> f32 {
     }
     (qx * qx + qy * qy).sqrt() - r
 }
-
 
 #[cfg(test)]
 mod tests {

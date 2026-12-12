@@ -3110,7 +3110,8 @@ mod tests {
 
     #[test]
     fn every_theme_keeps_its_name() {
-        for theme in [Theme::Mintaka, Theme::Bloom, Theme::Hive, Theme::Glass, Theme::Graphite, Theme::Fluent] {
+        for theme in [Theme::Mintaka, Theme::Bloom, Theme::Hive, Theme::Glass, Theme::Graphite, Theme::Fluent]
+        {
             assert_eq!(Theme::parse(theme.name()), theme);
         }
         assert_eq!(Theme::parse("Fluent "), Theme::Fluent);
@@ -3858,7 +3859,7 @@ mod tests {
         }"#;
         fs::write(dir.path().join(FILE_NAME), unknown_enums).unwrap();
         let s = Settings::load(dir.path());
-        assert_eq!(s.theme, Theme::Bloom);
+        assert_eq!(s.theme, Theme::Mintaka, "an unknown theme takes the current default");
         assert_eq!(s.seed, "ultraviolet");
         assert_eq!(s.color_mode, ColorMode::System);
         assert_eq!(s.recordings_format, RecordingFormat::M4a);

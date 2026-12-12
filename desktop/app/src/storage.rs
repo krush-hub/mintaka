@@ -1148,10 +1148,7 @@ mod imp {
         let body = if no_all_files_access {
             tr!("Storage", "On the phone, allow All files access for Mintaka.")
         } else {
-            tr!(
-                "Storage",
-                "On the phone, turn on Browse this phone's storage in File Explorer in Mintaka."
-            )
+            tr!("Storage", "On the phone, turn on Browse this phone's storage in File Explorer in Mintaka.")
         };
         crate::platform::toast::show(crate::platform::toast::Toast {
             device: crate::transfers::TOAST_GROUP.into(),
@@ -2593,7 +2590,7 @@ mod imp {
                 Some("DCIM/a.jpg".into())
             );
             assert_eq!(
-                relative_path_under_root(root, Path::new(r"c:\users\ALICE\nectarlink\pixel 9\Download")),
+                relative_path_under_root(root, Path::new(r"c:\users\ALICE\mintaka\pixel 9\Download")),
                 Some("Download".into())
             );
 
