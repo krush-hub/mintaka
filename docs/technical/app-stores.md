@@ -208,7 +208,7 @@ and runs `android/scripts/check-store-build.py` on each:
 - F-Droid: no dependency-info block in the APK signing block.
 
 Pull requests and manual runs keep the files as the artifacts
-`nectarlink-android-play` (the unsigned bundle, the one without banking pause,
+`mintaka-android-play` (the unsigned bundle, the one without banking pause,
 and an APK signed with a throwaway debug key to install for a look) and
-`nectarlink-android-fdroid` (the unsigned APK F-Droid would build, and a
+`mintaka-android-fdroid` (the unsigned APK F-Droid would build, and a
 debug-signed copy).

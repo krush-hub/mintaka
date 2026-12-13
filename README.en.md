@@ -40,7 +40,7 @@ its own name, icon and releases.
 The first release hasn't been published yet. For now, the installer comes
 from the [GitHub Actions](https://github.com/krush-hub/mintaka/actions)
 builds: open the latest CI run that finished green and download the
-`nectarlink-windows-x64` artifact at the bottom of the page — the Windows
+`mintaka-windows-x64` artifact at the bottom of the page — the Windows
 installer is inside the archive. The other packages arrive with the first
 release.
 

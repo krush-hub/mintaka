@@ -36,7 +36,7 @@ direto e com a sua cara.
 A primeira release ainda não foi publicada. Por enquanto, o instalador sai
 das compilações do [GitHub Actions](https://github.com/krush-hub/mintaka/actions):
 abra a execução mais recente do CI que terminou verde e baixe o artefato
-`nectarlink-windows-x64` no final da página — dentro do arquivo compactado
+`mintaka-windows-x64` no final da página — dentro do arquivo compactado
 está o instalador do Windows. Os demais pacotes chegam com a primeira
 release.
 

@@ -251,7 +251,7 @@ jobs:
         run: ./scripts/smoke-installer.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: nectarlink-windows-x64
+          name: mintaka-windows-x64
           path: target/package/*-setup.exe
           retention-days: 14
 
@@ -292,7 +292,7 @@ jobs:
           if (-not (Select-String -Path target/package/Mintaka/THIRD-PARTY-NOTICES.txt -Pattern '^Third-party code inside Qt$' -Quiet)) { exit 1 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: nectarlink-windows-arm64
+          name: mintaka-windows-arm64
           path: target/package/*-setup.exe
           retention-days: 14
 
@@ -666,10 +666,12 @@ jobs:
       - name: Unit tests and debug build
         working-directory: android
         run: ./gradlew --no-daemon testGithubDebugUnitTest lintGithubDebug assembleGithubDebug
+      - name: Name the APK for the artifact
+        run: cp android/app/build/outputs/apk/github/debug/*.apk Mintaka-debug.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: nectarlink-android-debug
-          path: android/app/build/outputs/apk/github/debug/*.apk
+          name: mintaka-android-debug
+          path: Mintaka-debug.apk
           retention-days: 14
 
   # The Google Play build (docs/technical/app-stores.md): its unit tests and lint,
@@ -755,7 +757,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name != 'push'
         with:
-          name: nectarlink-android-play
+          name: mintaka-android-play
           path: |
             out/play/
             out/play-without-banking-pause/
