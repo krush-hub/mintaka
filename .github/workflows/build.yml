@@ -105,6 +105,12 @@ jobs:
           if (-not $pdbs) { throw 'no .pdb files in target/release' }
           $pdbs | ForEach-Object { $_.Name }
           Compress-Archive -Path $pdbs.FullName -DestinationPath "target/package/Mintaka-$env:VERSION-windows-x64-symbols.zip"
+      # The release build must open the windows too, not just install
+      # silently: CI runs this, but a tag can be cut from a commit whose CI
+      # is still red, and the setup window once shipped unable to load.
+      - name: Open the main and setup windows, with no QML warnings
+        shell: pwsh
+        run: ./scripts/ui-check.ps1
       - name: Check it updates the last release, keeping its data
         shell: pwsh
         env:

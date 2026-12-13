@@ -4,6 +4,15 @@ All notable changes to NectarLink. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.1.8 (unreleased)
+
+### Fixed
+
+- **Janela do instalador corrigida.** Uma propriedade chamada `onBrand` colidia com o padrão de
+  handler de sinal do QML (`onXyz`) e a janela de instalação não abria. O teste que abre a
+  janela do instalador de verdade agora roda também no caminho de release, para esse erro ser
+  pego antes da publicação.
+
 ## 0.1.7 (unreleased)
 
 ### New

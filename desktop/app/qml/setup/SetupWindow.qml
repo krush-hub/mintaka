@@ -25,10 +25,11 @@ NativeWindow {
     readonly property color bg: "#060B1E"
     readonly property color ink: "#F2F7FF"
     readonly property color muted: "#A9B8D8"
-    // Not "accent": that name is a signal on the window type, and assigning
+    // Never "on<Name>" for a color here (onAccent, onBrand): QML reads it
+    // as the signal handler for the sibling property <Name>, and assigning
     // a color to it stops this window from loading at all.
     readonly property color brand: "#2FD8C8"
-    readonly property color onBrand: "#04211D"
+    readonly property color brandInk: "#04211D"
     readonly property color track: Qt.rgba(1, 1, 1, 0.10)
     readonly property color danger: "#F0A39C"
     readonly property color panel: "#0D1738"
@@ -344,7 +345,7 @@ NativeWindow {
                         : window.action === "reinstall" ? qsTr("Reinstall")
                         : qsTr("Install")
                     fill: window.removing ? window.ink : window.brand
-                    ink: window.removing ? window.bg : window.onBrand
+                    ink: window.removing ? window.bg : window.brandInk
                     focusColor: window.brand
                     onClicked: window.primary()
                 }
@@ -394,7 +395,7 @@ NativeWindow {
                             visible: Setup.desktopShortcut
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
-                                strokeColor: window.onBrand
+                                strokeColor: window.brandInk
                                 strokeWidth: 2
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
@@ -585,7 +586,7 @@ NativeWindow {
                 SetupButton {
                     text: window.removing ? qsTr("Close") : qsTr("Open Mintaka")
                     fill: window.removing ? window.ink : window.brand
-                    ink: window.removing ? window.bg : window.onBrand
+                    ink: window.removing ? window.bg : window.brandInk
                     focusColor: window.brand
                     onClicked: window.primary()
                 }
