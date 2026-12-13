@@ -16,6 +16,7 @@
 #include <QtCore/QStorageInfo>
 #include <QtCore/QStringList>
 #include <QtCore/QThread>
+#include <QtCore/QTimer>
 #include <QtCore/QTimeZone>
 #include <QtCore/QTranslator>
 #include <QtCore/QUrl>
@@ -316,6 +317,12 @@ std::atomic<int> &qmlProblems()
     return count;
 }
 
+QString &lastQmlProblem()
+{
+    static QString problem;
+    return problem;
+}
+
 // A warning or error from QML: a component that didn't load, a binding or
 // a script that failed. Also NativeWindow's, which CI should fail on too.
 bool isQmlProblem(QtMsgType type, const QMessageLogContext &ctx, const QString &msg)
@@ -332,8 +339,10 @@ void uiCheckMessageHandler(QtMsgType type, const QMessageLogContext &ctx, const 
 {
     if (type == QtDebugMsg && !isKeptDebug(type, ctx))
         return;
-    if (isQmlProblem(type, ctx, msg))
+    if (isQmlProblem(type, ctx, msg)) {
         qmlProblems().fetch_add(1);
+        lastQmlProblem() = ctx.file ? QStringLiteral("%1 (%2:%3)").arg(msg, QString::fromUtf8(ctx.file)).arg(ctx.line) : msg;
+    }
     if (type == QtDebugMsg) {
         std::fprintf(stderr, "[%d] %s: %s\n", int(type), ctx.category, qUtf8Printable(msg));
     } else {
@@ -759,6 +768,36 @@ void prepare_qt_for_ui_check()
 int32_t qml_problem_count()
 {
     return qmlProblems().load();
+}
+
+rust::String last_qml_problem()
+{
+    const QByteArray utf8 = lastQmlProblem().toUtf8();
+    return rust::String(utf8.constData(), static_cast<std::size_t>(utf8.size()));
+}
+
+int32_t qml_root_count(QQmlApplicationEngine &engine)
+{
+    return static_cast<int32_t>(engine.rootObjects().size());
+}
+
+void show_native_error(rust::Str title, rust::Str text)
+{
+    const QString titleText = QString::fromUtf8(title.data(), static_cast<qsizetype>(title.size()));
+    const QString bodyText = QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size()));
+#ifdef _WIN32
+    MessageBoxW(nullptr, reinterpret_cast<const wchar_t *>(bodyText.utf16()),
+                reinterpret_cast<const wchar_t *>(titleText.utf16()), MB_OK | MB_ICONERROR);
+#else
+    std::fprintf(stderr, "%s: %s\n", qUtf8Printable(titleText), qUtf8Printable(bodyText));
+    std::fflush(stderr);
+#endif
+}
+
+void quit_qt_app_after(int32_t ms)
+{
+    if (QCoreApplication *app = QCoreApplication::instance())
+        QTimer::singleShot(ms, app, &QCoreApplication::quit);
 }
 
 void prepare_qt_without_log()

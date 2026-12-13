@@ -8,6 +8,10 @@ change things that need a step from you, and its notes say so.
 
 ### New
 
+- **Mintaka de cara nova.** Dashboard quase preta de vidro com brilho teal e índigo, instalador
+  na identidade Mintaka e atualização automática própria: a partir desta versão, o app baixa e
+  instala as próximas sozinho, sem pausa de aprovação. Esta é a última instalação manual.
+
 - **Photos and videos show thumbnails in Windows File Explorer.** Your phone's photos and videos
   in File Explorer now show thumbnails without downloading the whole file, using the same cache as
   the Files view. If NectarLink isn't running, or the phone doesn't answer within a few seconds,

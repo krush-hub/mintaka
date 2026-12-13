@@ -510,6 +510,11 @@ struct Options {
     /// [`UI_CHECK_SECONDS`], and fail if QML reported a warning or an error.
     /// Qt's messages go to stderr. For CI (`scripts/ui-check.ps1`).
     ui_check: bool,
+    /// `--setup-ui-check`: open the installer's window, quit after a few
+    /// seconds, and fail if it didn't come up or QML reported a problem.
+    /// For CI (`scripts/ui-check.ps1`); the smoke install is silent (`/S`)
+    /// and never loads this window.
+    setup_ui_check: bool,
     /// `--version` / `-V`: print the version and exit.
     version: bool,
 }
@@ -585,6 +590,10 @@ fn parse_options_from<I: IntoIterator<Item = std::ffi::OsString>>(iter: I) -> Op
             Some("--ui-check") => {
                 in_share = false;
                 options.ui_check = true;
+            }
+            Some("--setup-ui-check") => {
+                in_share = false;
+                options.setup_ui_check = true;
             }
             Some("--version" | "-V") => {
                 in_share = false;
@@ -834,7 +843,7 @@ fn note_previous_run(diag_dir: &Path) {
 
 /// The installer's or uninstaller's window: no core, no data folder, no log
 /// file (removal deletes that folder).
-fn run_setup_window(mode: setup::Mode) -> ExitCode {
+fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
     if let setup::Mode::Remove { installed } = &mode {
         match setup::hand_over_removal(installed) {
             Ok(true) => return ExitCode::SUCCESS,
@@ -846,7 +855,10 @@ fn run_setup_window(mode: setup::Mode) -> ExitCode {
         }
     }
     bridge::setup::set_mode(mode);
-    bridge::native::ffi::prepare_qt_without_log();
+    // Count QML problems even outside the check: if the window never comes
+    // up, the error box below shows the last one instead of exiting mute
+    // (the installer used to swallow exactly that).
+    bridge::native::ffi::prepare_qt_for_ui_check();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let mut app = bridge::native::ffi::create_qt_app();
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
@@ -864,10 +876,40 @@ fn run_setup_window(mode: setup::Mode) -> ExitCode {
     }
     bridge::native::ffi::apply_app_icon();
     let mut engine = QQmlApplicationEngine::new();
-    if let Some(engine) = engine.as_mut() {
+    let mut roots = 0;
+    if let Some(mut engine) = engine.as_mut() {
         engine.load(&QUrl::from("qrc:/qt/qml/app/nectarlink/qml/setup/SetupWindow.qml"));
+        roots = bridge::native::ffi::qml_root_count(engine.as_mut());
+    }
+    if roots == 0 {
+        let problem = bridge::native::ffi::last_qml_problem();
+        let detail = if problem.is_empty() {
+            "The setup window didn't open.".to_string()
+        } else {
+            format!("The setup window didn't open.\n\n{problem}")
+        };
+        eprintln!("nectarlink: --setup: {detail}");
+        if !ui_check {
+            bridge::native::ffi::show_native_error("Mintaka Setup", &detail);
+        }
+        drop(engine);
+        drop(app);
+        return ExitCode::FAILURE;
+    }
+    if ui_check {
+        bridge::native::ffi::quit_qt_app_after(3_000);
     }
     let code = app.as_mut().map_or(1, |app| app.exec());
+    if ui_check {
+        let problems = bridge::native::ffi::qml_problem_count();
+        if problems > 0 {
+            eprintln!("nectarlink: --setup-ui-check: {problems} QML warning(s) or error(s), see above");
+            drop(engine);
+            drop(app);
+            return ExitCode::FAILURE;
+        }
+        eprintln!("nectarlink: --setup-ui-check: the setup window opened, no QML warnings");
+    }
     drop(engine);
     drop(app);
     ExitCode::from(u8::try_from(code).unwrap_or(1))
@@ -915,8 +957,12 @@ fn main() -> ExitCode {
             }
         };
     }
+    if options.setup_ui_check && options.setup.is_none() && !options.remove {
+        let installer = std::env::current_exe().unwrap_or_default();
+        return run_setup_window(setup::Mode::Install { installer }, true);
+    }
     if let Some(installer) = options.setup.clone().filter(|p| !p.as_os_str().is_empty()) {
-        return run_setup_window(setup::Mode::Install { installer });
+        return run_setup_window(setup::Mode::Install { installer }, options.setup_ui_check);
     }
     if options.remove {
         let installed = options
@@ -924,7 +970,7 @@ fn main() -> ExitCode {
             .clone()
             .or_else(|| std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf)));
         let Some(installed) = installed else { return ExitCode::FAILURE };
-        return run_setup_window(setup::Mode::Remove { installed });
+        return run_setup_window(setup::Mode::Remove { installed }, options.setup_ui_check);
     }
     if options.update_service {
         return updater::run_service();

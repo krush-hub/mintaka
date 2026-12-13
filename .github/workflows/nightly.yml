@@ -198,7 +198,17 @@ jobs:
         run: |
           set -euo pipefail
           cd files
-          sha256sum *.exe *.dmg *.deb *.rpm *.AppImage *.tar.gz *.tar.xz *.apk install.sh > SHA256SUMS.txt
+          # Whatever this build produced: without the Android signing
+          # secrets there's no .apk (build.yml), so absent kinds drop out
+          # instead of failing the sums on an unmatched glob.
+          shopt -s nullglob
+          files=(*.exe *.dmg *.deb *.rpm *.AppImage *.tar.gz *.tar.xz *.apk install.s[h])
+          installers=(*.exe)
+          if [ "${#installers[@]}" -eq 0 ]; then
+            echo "::error::no Windows installer (.exe) among the build artifacts"
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
           compare=""
           if [ -n "$PREVIOUS" ]; then
@@ -214,7 +224,7 @@ jobs:
             "$compare" \
             "" \
             "Trying it out? Tell us how it goes in the Hive on Discord: https://discord.gg/nectarlink" > notes.md
-          gh release create "v$VERSION" *.exe *.dmg *.deb *.rpm *.AppImage *.tar.gz *.tar.xz *.apk install.sh SHA256SUMS.txt \
+          gh release create "v$VERSION" "${files[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --prerelease \
             --title "Nightly $NUMBER · $NAME ($VERSION)" --notes-file notes.md
           # The debug symbols and the R8 mapping, which read crash reports from this

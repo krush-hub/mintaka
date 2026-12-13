@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds everything a release ships, at a given version: the Windows
-# installers, Linux packages and CLI, and signed Android app, each checked
-# before it's uploaded (installs, starts, signature). Called by the release
-# workflow (a tag) and the nightly one (a build from main), so both ship
-# builds made and checked the same way.
+# installers, Linux packages and CLI, and (when its signing key is set) the
+# signed Android app, each checked before it's uploaded (installs, starts,
+# signature). Called by the release workflow (a tag) and the nightly one (a
+# build from main), so both ship builds made and checked the same way.
 name: Build
 
 on:
@@ -19,10 +19,14 @@ on:
         type: string
         default: ""
     secrets:
+      # The Android app is built and signed when both are set; with neither,
+      # its job is skipped and the release ships without an APK (as the Mac
+      # DMG ships ad-hoc without the Apple secrets below).
       ANDROID_KEYSTORE:
-        required: true
+        description: "Base64 of the Android release keystore (.jks)"
+        required: false
       ANDROID_KEYSTORE_PASSWORD:
-        required: true
+        required: false
       # The Mac app is signed and notarized when all five are set, else ad-hoc.
       APPLE_CERT_P12:
         description: "Base64 of the Developer ID Application certificate and its key (.p12)"
@@ -408,8 +412,36 @@ jobs:
           name: linux-arm64-cli
           path: dist/*-linux-aarch64-cli.tar.xz
 
+  # Whether the Android signing key is there at all: a job's `if` can't read
+  # secrets, so this tiny job turns them into an output the Android job can
+  # gate on. Neither secret set means no APK in this build; only one set is
+  # a mistake worth failing on, rather than quietly shipping without Android.
+  android-signing:
+    name: Android signing key
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      signed: ${{ steps.check.outputs.signed }}
+    steps:
+      - id: check
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          elif [ -z "$KEYSTORE" ] && [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::notice::no Android signing secrets: this build ships without an APK"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::only one of ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD is set; set both, or neither to ship without an APK"
+            exit 1
+          fi
+
   android:
     name: Android app (signed)
+    needs: android-signing
+    if: needs.android-signing.outputs.signed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

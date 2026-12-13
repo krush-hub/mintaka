@@ -51,6 +51,15 @@ pub mod ffi {
         /// How many QML warnings and errors there were since
         /// `prepare_qt_for_ui_check`.
         fn qml_problem_count() -> i32;
+        /// The most recent QML problem counted, or empty.
+        fn last_qml_problem() -> String;
+        /// Root objects the engine created; 0 after loading a window means
+        /// it never came up.
+        fn qml_root_count(engine: Pin<&mut QQmlApplicationEngine>) -> i32;
+        /// A native error box, for failures before any window exists.
+        fn show_native_error(title: &str, text: &str);
+        /// Quits the Qt app after `ms`; for `--setup-ui-check`.
+        fn quit_qt_app_after(ms: i32);
         fn add_app_icon_image(size: i32, rgba: &[u8]);
         fn apply_app_icon();
         fn keep_running_without_windows();

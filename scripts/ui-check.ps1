@@ -12,6 +12,10 @@
   component that didn't load. The QML tests can't catch that for the app's
   windows, which need the Rust singletons and NativeWindow.
 
+  It also opens the installer's window once (`--setup-ui-check`): the
+  smoke install is silent (`/S`) and never loads it, which is how a setup
+  window that died on load once shipped unnoticed.
+
   It runs four times: once on a fresh folder (the first-run walkthrough),
   once with the walkthrough done, so Home opens, and twice more opening
   Settings, once in each layout. Each time the app adds a pretend paired
@@ -70,3 +74,20 @@ foreach ($pass in @('walkthrough', 'home', 'settings-sidebar', 'settings-one-pag
     Get-Content $stderr | Write-Host
     if ($app.ExitCode -ne 0) { throw "UI check ($pass) failed (exit code $($app.ExitCode))" }
 }
+
+# The installer's window: it must come up with no QML warnings. Nothing is
+# installed; the check quits by itself after a few seconds.
+Write-Host "UI check: setup window"
+$setupStderr = Join-Path $repo 'target\ui-check\setup-stderr.txt'
+New-Item -ItemType Directory -Force (Split-Path $setupStderr) | Out-Null
+$setup = Start-Process $Exe -ArgumentList '--setup-ui-check' `
+    -RedirectStandardError $setupStderr -PassThru -NoNewWindow
+$null = $setup.Handle
+if (-not $setup.WaitForExit(60000)) {
+    $setup.Kill()
+    $null = $setup.WaitForExit(10000)
+    Get-Content $setupStderr | Write-Host
+    throw "the setup window check didn't quit within a minute"
+}
+Get-Content $setupStderr | Write-Host
+if ($setup.ExitCode -ne 0) { throw "UI check (setup window) failed (exit code $($setup.ExitCode))" }

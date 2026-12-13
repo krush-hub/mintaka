@@ -414,6 +414,11 @@ Section "Install"
     ExecWait '"$AppDir\${SETUP_EXE}" --setup --installer "$EXEPATH"' $0
     ; Out of the temporary folder, so it can be deleted.
     SetOutPath "$TEMP"
+    ; Never fail mute: if the setup window died, say so (it shows its own
+    ; error box for a QML failure; this covers it not starting at all).
+    ${If} $0 != 0
+      MessageBox MB_OK|MB_ICONSTOP "Mintaka Setup couldn't open its window (error $0). Try running the installer again, or install silently from a terminal: $\"${SETUP_EXE}$\" /S" /SD IDOK
+    ${EndIf}
     SetErrorLevel $0
     Return
   ${EndIf}

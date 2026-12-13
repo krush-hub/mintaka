@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # A tag like v0.1.0 builds the Windows installers, the Linux packages, the
 # universal macOS DMG (signed and notarized once the Apple secrets are set)
-# and the signed Android app (build.yml), and puts them on a draft GitHub release
+# and, once its signing secrets are set, the signed Android app (build.yml),
+# and puts them on a draft GitHub release
 # with their SHA-256 sums, which the apps' updaters check, for a maintainer
 # to review and publish. Publishing it updates the stable channel's feed
 # (channels.yml).
@@ -82,7 +83,19 @@ jobs:
       - name: Sum the files
         run: |
           cd files
-          sha256sum *.exe *.dmg *.deb *.rpm *.AppImage *.AppImage.zsync *.tar.gz *.tar.xz *.apk install.sh > SHA256SUMS.txt
+          # Whatever this build produced: without the Android signing
+          # secrets there's no .apk (build.yml), so absent kinds drop out
+          # instead of failing the sums on an unmatched glob.
+          shopt -s nullglob
+          files=(*.exe *.dmg *.deb *.rpm *.AppImage *.AppImage.zsync *.tar.gz *.tar.xz *.apk install.s[h])
+          # The Windows installers are the release's point; never draft one
+          # that quietly lost them.
+          installers=(*.exe)
+          if [ "${#installers[@]}" -eq 0 ]; then
+            echo "::error::no Windows installer (.exe) among the build artifacts"
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       # Proof that these sums came from this workflow, for the tag: Channels
       # checks it before signing the stable feed, so files swapped into the
@@ -104,7 +117,11 @@ jobs:
           python3 ../source/.github/scripts/release-notes.py changelog "${GITHUB_REF_NAME#v}" \
             ../source/CHANGELOG.md > notes.md || true
           if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" *.exe *.dmg *.deb *.rpm *.AppImage *.AppImage.zsync *.tar.gz *.tar.xz *.apk install.sh SHA256SUMS.txt \
+          # The same set the sums cover (see above): kinds this build didn't
+          # produce, like .apk without the Android signing secrets, drop out.
+          shopt -s nullglob
+          files=(*.exe *.dmg *.deb *.rpm *.AppImage *.AppImage.zsync *.tar.gz *.tar.xz *.apk install.s[h])
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" SHA256SUMS.txt \
             --repo "${{ github.repository }}" --draft "${notes[@]}" --title "$title"
           # The debug symbols and the R8 mapping, which read crash reports from this
           # release (#532), stay off the release: they're in this run's windows,

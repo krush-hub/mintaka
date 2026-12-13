@@ -7,6 +7,7 @@
 #include <memory>
 
 class QGuiApplication;
+class QQmlApplicationEngine;
 
 // Creates the Qt application instance (`QApplication` on Linux so
 // `QSystemTrayIcon` and `QMenu` work; `QGuiApplication` elsewhere).
@@ -21,6 +22,17 @@ void set_ui_scale(int32_t percent);
 void set_text_render_type(bool native);
 double app_pixel_ratio();
 int32_t qml_problem_count();
+// The most recent QML warning/error counted since
+// `prepare_qt_for_ui_check`, or empty. For the setup window's error box.
+rust::String last_qml_problem();
+// How many root objects the engine created; 0 after loading a window means
+// it never came up (a QML error the setup window must not swallow).
+int32_t qml_root_count(QQmlApplicationEngine &engine);
+// A native error box (Windows MessageBox; stderr elsewhere). For failures
+// before any window exists, like the setup window not loading.
+void show_native_error(rust::Str title, rust::Str text);
+// Quits the Qt app after `ms`; for `--setup-ui-check`.
+void quit_qt_app_after(int32_t ms);
 
 // Adds one size of the app icon (straight-alpha RGBA, size x size).
 void add_app_icon_image(int32_t size, rust::Slice<const uint8_t> rgba);
