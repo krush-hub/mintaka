@@ -878,7 +878,7 @@ fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
     let mut engine = QQmlApplicationEngine::new();
     let mut roots = 0;
     if let Some(mut engine) = engine.as_mut() {
-        engine.load(&QUrl::from("qrc:/qt/qml/app/nectarlink/qml/setup/SetupWindow.qml"));
+        engine.as_mut().load(&QUrl::from("qrc:/qt/qml/app/nectarlink/qml/setup/SetupWindow.qml"));
         roots = bridge::native::ffi::qml_root_count(engine.as_mut());
     }
     if roots == 0 {
