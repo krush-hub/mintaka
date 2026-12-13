@@ -31,9 +31,6 @@ pub mod ffi {
         /// Must run before `QGuiApplication` is created. Qt's messages go to
         /// `qml.log` in `log_dir`, beside the app's own log.
         fn prepare_qt(log_dir: &str);
-        /// Like `prepare_qt`, without the QML log file: for the installer
-        /// and uninstaller, which mustn't create the app's data folder.
-        fn prepare_qt_without_log();
         /// Like `prepare_qt`, for `--ui-check`: Qt's messages go to stderr
         /// instead of the log file, and QML warnings and errors are counted.
         fn prepare_qt_for_ui_check();

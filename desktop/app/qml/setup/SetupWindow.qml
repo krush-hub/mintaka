@@ -25,8 +25,10 @@ NativeWindow {
     readonly property color bg: "#060B1E"
     readonly property color ink: "#F2F7FF"
     readonly property color muted: "#A9B8D8"
-    readonly property color accent: "#2FD8C8"
-    readonly property color onAccent: "#04211D"
+    // Not "accent": that name is a signal on the window type, and assigning
+    // a color to it stops this window from loading at all.
+    readonly property color brand: "#2FD8C8"
+    readonly property color onBrand: "#04211D"
     readonly property color track: Qt.rgba(1, 1, 1, 0.10)
     readonly property color danger: "#F0A39C"
     readonly property color panel: "#0D1738"
@@ -310,7 +312,7 @@ NativeWindow {
                     width: parent.width * Setup.progress
                     height: parent.height
                     radius: parent.radius
-                    color: window.removing ? window.muted : window.accent
+                    color: window.removing ? window.muted : window.brand
                     Behavior on width { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
                 }
                 Accessible.role: Accessible.ProgressBar
@@ -341,9 +343,9 @@ NativeWindow {
                         : window.action === "update" ? qsTr("Update")
                         : window.action === "reinstall" ? qsTr("Reinstall")
                         : qsTr("Install")
-                    fill: window.removing ? window.ink : window.accent
-                    ink: window.removing ? window.bg : window.onAccent
-                    focusColor: window.accent
+                    fill: window.removing ? window.ink : window.brand
+                    ink: window.removing ? window.bg : window.onBrand
+                    focusColor: window.brand
                     onClicked: window.primary()
                 }
                 SetupButton {
@@ -351,7 +353,7 @@ NativeWindow {
                     filled: false
                     text: window.removing && window.phase !== "failed" ? qsTr("Keep Mintaka") : qsTr("Close")
                     ink: window.ink
-                    focusColor: window.accent
+                    focusColor: window.brand
                     onClicked: window.close()
                 }
             }
@@ -382,7 +384,7 @@ NativeWindow {
                         height: 18
                         radius: 5
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Setup.desktopShortcut ? window.accent : "transparent"
+                        color: Setup.desktopShortcut ? window.brand : "transparent"
                         border.width: Setup.desktopShortcut ? 0 : 1.5
                         border.color: window.muted
                         Shape {
@@ -392,7 +394,7 @@ NativeWindow {
                             visible: Setup.desktopShortcut
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
-                                strokeColor: window.onAccent
+                                strokeColor: window.onBrand
                                 strokeWidth: 2
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
@@ -416,7 +418,7 @@ NativeWindow {
                     radius: 8
                     color: "transparent"
                     border.width: 2
-                    border.color: window.accent
+                    border.color: window.brand
                     visible: shortcutChoice.activeFocus
                 }
                 MouseArea {
@@ -448,7 +450,7 @@ NativeWindow {
                     font.family: "Figtree"
                     font.pixelSize: 13
                     font.underline: changeArea.containsMouse || activeFocus
-                    color: window.accent
+                    color: window.brand
                     text: qsTr("Change")
                     activeFocusOnTab: visible
                     Accessible.role: Accessible.Link
@@ -563,7 +565,7 @@ NativeWindow {
                 font.family: "Figtree"
                 font.pixelSize: 13
                 font.underline: true
-                color: window.accent
+                color: window.brand
                 text: "github.com/krush-hub/mintaka/releases/latest"
                 Accessible.role: Accessible.Link
                 Accessible.name: qsTr("Open the Android app download page")
@@ -582,9 +584,9 @@ NativeWindow {
                 spacing: 12
                 SetupButton {
                     text: window.removing ? qsTr("Close") : qsTr("Open Mintaka")
-                    fill: window.removing ? window.ink : window.accent
-                    ink: window.removing ? window.bg : window.onAccent
-                    focusColor: window.accent
+                    fill: window.removing ? window.ink : window.brand
+                    ink: window.removing ? window.bg : window.onBrand
+                    focusColor: window.brand
                     onClicked: window.primary()
                 }
                 SetupButton {
@@ -592,7 +594,7 @@ NativeWindow {
                     filled: false
                     text: qsTr("Close")
                     ink: window.ink
-                    focusColor: window.accent
+                    focusColor: window.brand
                     onClicked: window.close()
                 }
             }
@@ -652,7 +654,7 @@ NativeWindow {
                         font.family: "Figtree"
                         font.pixelSize: 14
                         font.underline: true
-                        color: window.accent
+                        color: window.brand
                         text: qsTr("Privacy details")
                         Accessible.role: Accessible.Link
                         Accessible.name: text
