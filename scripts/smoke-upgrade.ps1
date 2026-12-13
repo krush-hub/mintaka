@@ -31,7 +31,16 @@ $newVersion = $Matches[1]
 $api = 'https://api.github.com/repos/krush-hub/mintaka/releases'
 $headers = @{ 'User-Agent' = 'nectarlink-ci' }
 if ($env:GH_TOKEN) { $headers['Authorization'] = "Bearer $env:GH_TOKEN" }
-$release = if ($From) { Invoke-RestMethod "$api/tags/$From" -Headers $headers } else { Invoke-RestMethod "$api/latest" -Headers $headers }
+try {
+    $release = if ($From) { Invoke-RestMethod "$api/tags/$From" -Headers $headers } else { Invoke-RestMethod "$api/latest" -Headers $headers }
+} catch {
+    # The very first release has nothing published to update from yet.
+    if (-not $From -and $_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) {
+        Write-Host "No published release yet: nothing to update from."
+        exit 0
+    }
+    throw
+}
 $oldVersion = $release.tag_name.TrimStart('v')
 if ($oldVersion -eq $newVersion) {
     Write-Host "This build is $newVersion, the latest release itself: nothing to update from."
