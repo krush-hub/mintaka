@@ -756,6 +756,7 @@ fn main() {
             "src/bridge/mirror_drag.rs",
             "src/bridge/notifications.rs",
             "src/bridge/pairing.rs",
+            "src/bridge/pc_stats.rs",
             "src/bridge/phone_files.rs",
             "src/bridge/phone_install.rs",
             "src/bridge/phone_mic.rs",

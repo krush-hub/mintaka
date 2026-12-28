@@ -207,6 +207,11 @@ pub mod types {
     pub const DECK_IMAGE_DATA: &str = "deck.image.data";
     pub const PC_AUDIO_SET: &str = "pc.audio.set";
     pub const PC_RADIO_SET: &str = "pc.radio.set";
+    /// Asks a PC for one reading of its load (`PcStatsGet`); answered with
+    /// [`PC_STATS_DATA`]. A phone asks about once a second only while its
+    /// PC panel page is on screen; nothing is sampled or sent otherwise.
+    pub const PC_STATS: &str = "pc.stats";
+    pub const PC_STATS_DATA: &str = "pc.stats.data";
     pub const STORAGE_LIST: &str = "storage.list";
     pub const STORAGE_ENTRIES: &str = "storage.entries";
     pub const STORAGE_READ: &str = "storage.read";
@@ -5120,6 +5125,13 @@ pub mod deck {
     /// Offered by PCs that report their Wi-Fi and Bluetooth in `deck.state`
     /// and turn them on or off for `pc.radio.set` (#636).
     pub const PC_RADIOS: &str = "pc.radios";
+    /// Offered by PCs that answer `pc.stats` with one reading of their load
+    /// (CPU, memory, network, GPU, busiest processes) for a phone's panel.
+    pub const PC_STATS: &str = "pc.stats";
+    /// Most processes one `PcStats` reading carries, busiest first.
+    pub const MAX_PC_PROCESSES: usize = 30;
+    /// Maximum bytes in a process or GPU name in a `PcStats` reading.
+    pub const MAX_PC_NAME_BYTES: usize = 128;
     /// Maximum pages in a `DeckLayout`.
     pub const MAX_PAGES: usize = 8;
     /// Maximum tiles on a single `DeckPage`.
@@ -5731,6 +5743,120 @@ impl DeckState {
             },
             _ => None,
         }
+    }
+}
+
+/// Body of `pc.stats`: asks the PC for one reading of its load. Empty for
+/// now; fields may be added later, and older PCs ignore the whole message
+/// (they never offered the `pc.stats` capability).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcStatsGet {}
+
+/// One process in a [`PcStats`] reading.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PcProcessLoad {
+    pub pid: u32,
+    pub name: String,
+    /// Share of the whole machine's CPU capacity, 0–100; left out on the
+    /// first reading, before the PC has a delta to measure.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpu_percent: Option<f32>,
+    /// Resident/working-set bytes.
+    #[serde(default)]
+    pub mem_bytes: u64,
+}
+
+/// The GPU a [`PcStats`] reading shows, when the PC found one.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PcGpuLoad {
+    pub name: String,
+    /// Dedicated video memory, bytes (0 for shared-memory-only parts).
+    #[serde(default)]
+    pub vram_total: u64,
+    /// Video memory in use, bytes; left out when the driver doesn't say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vram_used: Option<u64>,
+    /// Engine utilization 0–100; left out where the PC can't measure it
+    /// cheaply (Windows needs PDH counters), never invented.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub util_percent: Option<f32>,
+}
+
+/// Body of `pc.stats.data`: one reading of the PC's load
+/// (`docs/protocol/deck.md` §2.8). Percentages the PC could not measure
+/// yet are left out rather than sent as zero.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PcStats {
+    /// Whole-machine CPU load 0–100; left out on the first reading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpu_percent: Option<f32>,
+    #[serde(default)]
+    pub mem_total: u64,
+    #[serde(default)]
+    pub mem_used: u64,
+    /// Network throughput in bytes/s since the previous reading; left out
+    /// on the first.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net_rx_bps: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net_tx_bps: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gpu: Option<PcGpuLoad>,
+    /// Every process the PC saw, before trimming to `processes`.
+    #[serde(default)]
+    pub process_count: u32,
+    /// Busiest processes first (CPU, then memory), at most
+    /// [`deck::MAX_PC_PROCESSES`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub processes: Vec<PcProcessLoad>,
+}
+
+fn clean_pc_name(name: &str) -> String {
+    let cleaned: String = name.chars().filter(|c| !c.is_control()).collect();
+    let cleaned = cleaned.trim();
+    let mut end = cleaned.len().min(deck::MAX_PC_NAME_BYTES);
+    while end > 0 && !cleaned.is_char_boundary(end) {
+        end -= 1;
+    }
+    cleaned[..end].trim().to_owned()
+}
+
+fn clean_percent(value: Option<f32>) -> Option<f32> {
+    value.filter(|v| v.is_finite()).map(|v| v.clamp(0.0, 100.0))
+}
+
+impl PcStats {
+    /// The reading with names cleaned, percentages clamped to 0–100 and
+    /// the process list trimmed; `None` only when it says nothing at all.
+    pub fn sanitized(mut self) -> Option<Self> {
+        self.cpu_percent = clean_percent(self.cpu_percent);
+        self.mem_used = self.mem_used.min(self.mem_total);
+        if let Some(gpu) = &mut self.gpu {
+            gpu.name = clean_pc_name(&gpu.name);
+            gpu.util_percent = clean_percent(gpu.util_percent);
+            if gpu.vram_total > 0
+                && let Some(used) = gpu.vram_used
+            {
+                gpu.vram_used = Some(used.min(gpu.vram_total));
+            }
+            if gpu.name.is_empty() && gpu.vram_total == 0 {
+                self.gpu = None;
+            }
+        }
+        self.processes.retain_mut(|p| {
+            p.name = clean_pc_name(&p.name);
+            p.cpu_percent = clean_percent(p.cpu_percent);
+            !p.name.is_empty()
+        });
+        self.processes.truncate(deck::MAX_PC_PROCESSES);
+        if self.cpu_percent.is_none()
+            && self.mem_total == 0
+            && self.gpu.is_none()
+            && self.processes.is_empty()
+        {
+            return None;
+        }
+        Some(self)
     }
 }
 
@@ -9265,6 +9391,40 @@ name"
         let omitted = Envelope::new(types::DECK_STATE, &DeckState::default()).unwrap();
         let back_default: DeckState = Envelope::from_cbor(&omitted.to_cbor()).unwrap().body().unwrap();
         assert_eq!(back_default.locked, None);
+
+        // One PC load reading: round-trip, and sanitizing clamps and cleans.
+        let stats = PcStats {
+            cpu_percent: Some(140.0),
+            mem_total: 32 << 30,
+            mem_used: 40 << 30,
+            net_rx_bps: Some(1_500_000),
+            net_tx_bps: None,
+            gpu: Some(PcGpuLoad {
+                name: "RTX\u{7}".into(),
+                vram_total: 8 << 30,
+                vram_used: Some(9 << 30),
+                util_percent: Some(f32::NAN),
+            }),
+            process_count: 182,
+            processes: (0..40)
+                .map(|i| PcProcessLoad {
+                    pid: i,
+                    name: format!("app{i}"),
+                    cpu_percent: Some(2.5),
+                    mem_bytes: 1 << 20,
+                })
+                .collect(),
+        };
+        let env = Envelope::new(types::PC_STATS_DATA, &stats).unwrap();
+        let back: PcStats = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        let clean = back.sanitized().unwrap();
+        assert_eq!(clean.cpu_percent, Some(100.0));
+        assert_eq!(clean.mem_used, clean.mem_total);
+        assert_eq!(clean.gpu.as_ref().unwrap().name, "RTX");
+        assert_eq!(clean.gpu.as_ref().unwrap().vram_used, Some(8 << 30));
+        assert_eq!(clean.gpu.as_ref().unwrap().util_percent, None);
+        assert_eq!(clean.processes.len(), deck::MAX_PC_PROCESSES);
+        assert!(PcStats::default().sanitized().is_none());
 
         // PC audio set validation and round-trip.
         let audio_set = PcAudioSet { volume: Some(65), muted: Some(false), output: None, keys: false };

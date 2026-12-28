@@ -171,6 +171,11 @@ jobs:
     permissions:
       contents: write  # the release and the feed
     needs: [plan, build]
+    # Like the release draft: a secondary platform failing or being
+    # cancelled doesn't hold the nightly hostage; the step below still
+    # refuses to publish without the Windows x64 installer and notes
+    # what is missing. A cancelled run, or no build due, publishes nothing.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Holds FEED_SIGNING_KEY, for main and release tags only.
@@ -203,10 +208,20 @@ jobs:
           # instead of failing the sums on an unmatched glob.
           shopt -s nullglob
           files=(*.exe *.dmg *.deb *.rpm *.AppImage *.tar.gz *.tar.xz *.apk install.s[h])
-          installers=(*.exe)
+          installers=(*-x64-setup.exe)
           if [ "${#installers[@]}" -eq 0 ]; then
-            echo "::error::no Windows installer (.exe) among the build artifacts"
+            echo "::error::no Windows x64 installer among the build artifacts"
             exit 1
+          fi
+          missing=()
+          arm64=(*-arm64-setup.exe); [ "${#arm64[@]}" -eq 0 ] && missing+=("instalador Windows ARM64")
+          dmg=(*.dmg); [ "${#dmg[@]}" -eq 0 ] && missing+=("macOS (.dmg)")
+          linux=(*.deb); [ "${#linux[@]}" -eq 0 ] && missing+=("pacotes Linux")
+          missing_note=""
+          if [ "${#missing[@]}" -gt 0 ]; then
+            joined=$(printf ', %s' "${missing[@]}"); joined=${joined#, }
+            echo "::warning::publishing without: $joined"
+            missing_note="⚠️ Esta nightly saiu sem: $joined — a compilação dessas plataformas falhou ou foi cancelada. O instalador Windows x64 está completo."
           fi
           sha256sum "${files[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -222,6 +237,8 @@ jobs:
             "A build for trying what's new before it's released, with the latest fixes and features and sometimes new bugs. Mintaka installs on the Nightly channel update to it by themselves; to get it, pick **Nightly** under Settings, Updates, in the PC app or on the phone." \
             "" \
             "$compare" \
+            "" \
+            "$missing_note" \
             "" \
             "Trying it out? Tell us how it goes in the Hive on Discord: https://discord.gg/nectarlink" > notes.md
           gh release create "v$VERSION" "${files[@]}" SHA256SUMS.txt \

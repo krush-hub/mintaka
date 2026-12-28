@@ -15,6 +15,12 @@ Item {
     property string deviceName
     // Writing to someone new (no conversation open).
     property bool composing: false
+    // PageHost may drop pages left behind; not this one mid-compose, with
+    // a selection up, or with a conversation open (dropping closes it).
+    // (A typed draft alone is safe: it's saved to the backend and
+    // restored on return.)
+    readonly property bool keepAlive: composing || threadSel.active || msgSel.active
+        || openThread !== null
     // Recipients chosen for a new text ({ name, number }); `toField` holds the
     // recipient currently being typed.
     property var composeRecipients: []

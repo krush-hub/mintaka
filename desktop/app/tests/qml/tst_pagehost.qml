@@ -32,6 +32,9 @@ Item {
             AppController.reduceMotion = false
             host.preload = []
             host.preloadDelay = 60000
+            host.maxKept = 0
+            host.pinnedKeys = []
+            host.evictDelay = 0
             host.enterDuration = 200
             host.exitDuration = 100
             host.current = "home"
@@ -153,6 +156,53 @@ Item {
             host.live = true
             verify(host.currentItem !== null, "built at once: nothing to fade from")
             compare(slotOf(host.currentItem).opacity, 1)
+        }
+
+        function test_over_the_cap_the_oldest_left_page_is_dropped() {
+            host.maxKept = 2
+            host.pinnedKeys = ["home"]
+            const home = host.currentItem
+            const settings = go("settings")
+            settle(settings)
+            const photos = go("photos")
+            settle(photos)
+            tryVerify(() => host.itemFor("settings") === null, 2000,
+                      "Settings, left longest ago, is dropped over the cap")
+            verify(host.itemFor("home") === home, "the pinned page stays")
+            verify(host.currentItem === photos)
+            const rebuilt = go("settings")
+            verify(rebuilt !== settings, "coming back rebuilds a dropped page")
+            verify(rebuilt.active)
+        }
+
+        function test_a_keep_alive_page_is_not_dropped() {
+            host.maxKept = 2
+            const chat = go("chat")
+            chat.keepAlive = true
+            settle(chat)
+            go("photos")
+            settle(host.currentItem)
+            verify(host.itemFor("chat") === chat,
+                   "a page holding state survives the cap")
+            chat.keepAlive = false
+            go("calls")
+            settle(host.currentItem)
+            tryVerify(() => host.itemFor("chat") === null, 2000,
+                      "once it lets go, the cap drops it")
+        }
+
+        function test_a_page_left_behind_is_dropped_after_the_delay() {
+            host.evictDelay = 800
+            host.pinnedKeys = ["home"]
+            const home = host.currentItem
+            go("settings")
+            settle(host.currentItem)
+            go("home")
+            settle(home)
+            verify(host.itemFor("settings") !== null, "still there right after leaving")
+            tryVerify(() => host.itemFor("settings") === null, 3000,
+                      "dropped once left behind for the delay")
+            verify(host.itemFor("home") === home, "the pinned page stays")
         }
 
         function test_preloads_build_inactive_and_hidden() {

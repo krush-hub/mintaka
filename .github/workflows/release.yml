@@ -31,6 +31,11 @@ jobs:
       version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The cheap release-breakers (stale Cargo.lock, QML on<Name>
+      # collisions, anchored dialogs) fail in seconds here, before the
+      # 40-minute builds, even if the tag was cut from a red commit.
+      - name: Preflight
+        run: python3 .github/scripts/preflight.py
       - id: check
         run: |
           version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
@@ -66,6 +71,13 @@ jobs:
       id-token: write  # the sums' build provenance
       attestations: write
     needs: build
+    # A secondary platform failing or being cancelled (the macOS job was
+    # cancelled under 0.1.9 and took the whole release with it) must not
+    # hold the release hostage: draft with the artifacts that exist. The
+    # sum step below still refuses to draft without the Windows x64
+    # installer, and the notes say what is missing. A cancelled run, or a
+    # build that never started, still drafts nothing.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -88,13 +100,27 @@ jobs:
           # instead of failing the sums on an unmatched glob.
           shopt -s nullglob
           files=(*.exe *.dmg *.deb *.rpm *.AppImage *.AppImage.zsync *.tar.gz *.tar.xz *.apk install.s[h])
-          # The Windows installers are the release's point; never draft one
-          # that quietly lost them.
-          installers=(*.exe)
+          # The Windows x64 installer is the release's point (and what the
+          # updater installs); never draft one that quietly lost it, even
+          # if the ARM64 installer made it. Anything else missing is noted
+          # in the release notes instead of blocking the draft.
+          installers=(*-x64-setup.exe)
           if [ "${#installers[@]}" -eq 0 ]; then
-            echo "::error::no Windows installer (.exe) among the build artifacts"
+            echo "::error::no Windows x64 installer among the build artifacts"
             exit 1
           fi
+          missing=()
+          arm64=(*-arm64-setup.exe); [ "${#arm64[@]}" -eq 0 ] && missing+=("instalador Windows ARM64")
+          dmg=(*.dmg); [ "${#dmg[@]}" -eq 0 ] && missing+=("macOS (.dmg)")
+          linux=(*.deb); [ "${#linux[@]}" -eq 0 ] && missing+=("pacotes Linux")
+          : > ../missing.txt
+          if [ "${#missing[@]}" -gt 0 ]; then
+            joined=$(printf ', %s' "${missing[@]}"); joined=${joined#, }
+            echo "::warning::drafting without: $joined"
+            printf '⚠️ Esta release saiu sem: %s — a compilação dessas plataformas falhou ou foi cancelada. O instalador Windows x64 está completo.\n' "$joined" > ../missing.txt
+          fi
+          # Sums cover exactly the files that exist, so the attestation and
+          # the signed feed only ever point at real downloads.
           sha256sum "${files[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       # Proof that these sums came from this workflow, for the tag: Channels
@@ -116,7 +142,17 @@ jobs:
           # that opens on a click. GitHub's generated notes when there's no section.
           python3 ../source/.github/scripts/release-notes.py changelog "${GITHUB_REF_NAME#v}" \
             ../source/CHANGELOG.md > notes.md || true
-          if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
+          # What a failed secondary platform kept out of this draft, if
+          # anything (see the sum step): said in the notes, not hidden.
+          if [ -s ../missing.txt ]; then
+            if [ -s notes.md ]; then
+              printf '\n' >> notes.md; cat ../missing.txt >> notes.md
+              notes=(--notes-file notes.md)
+            else
+              notes=(--notes "$(cat ../missing.txt)" --generate-notes)
+            fi
+          elif [ -s notes.md ]; then notes=(--notes-file notes.md)
+          else notes=(--generate-notes); fi
           # The same set the sums cover (see above): kinds this build didn't
           # produce, like .apk without the Android signing secrets, drop out.
           shopt -s nullglob

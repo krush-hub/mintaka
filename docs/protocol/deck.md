@@ -20,6 +20,7 @@ never sends commands, file paths, or URLs.
 | `deck.actions` | desktop | Shares its Deck layout (`deck.layout`) and live state (`deck.state`) and accepts `deck.press` requests (`input.deck`) |
 | `pc.audio` | desktop | Reports active audio output devices in `deck.state` and accepts `pc.audio.set` requests (`media.pc_audio`) |
 | `pc.radios` | desktop | Reports its Wi-Fi and Bluetooth in `deck.state` and accepts `pc.radio.set` requests (#636) |
+| `pc.stats` | desktop | Answers `pc.stats` with one reading of its load (CPU, memory, network, GPU, busiest processes) for the phone's panel page |
 
 - **Per-device toggles on the PC:**
   - `remote_input` (**off by default**): required for all `deck.press` requests (and accepted alongside `pc_actions` for `pc.audio.set`). When a paired phone presses a tile or calls `remote.check` while `remote_input` is off, the PC refuses with `DENIED` and emits a one-time consent prompt (`RemoteInputRequested`) for that phone.
@@ -36,6 +37,7 @@ t = "deck.layout"   b = DeckLayout                              // PC → phone,
 t = "deck.state"    b = DeckState                               // PC → phone, no reply
 t = "deck.press"    id = n  b = { tile: text }                  // phone → PC
 t = "deck.image"    id = n  b = { id: text }                    // phone → PC, answered with deck.image.data
+t = "pc.stats"      id = n  b = {}                              // phone → PC, answered with pc.stats.data
 t = "pc.audio.set"  id = n  b = { volume?: uint, muted?: bool } // phone → PC
 t = "audio.pcm"     b = AudioPcmFrame                           // PC → phone, no reply
 t = "ok"            re = n
@@ -231,3 +233,45 @@ doesn't have, `UNSUPPORTED` when it doesn't offer `deck.actions`, and
 `BAD_MESSAGE` for an ID that isn't 32 hex digits. A PC that doesn't know
 pictures never names one, and a phone that doesn't know them ignores the field
 and shows the icon.
+
+### 2.8 `pc.stats`
+
+The Deck's first pages are a PC panel in the PhoneBox look: a clock, what
+the PC is playing (the existing media state), and CPU/GPU/RAM/Ping cards,
+then the busiest processes. The load numbers come from one reading per
+request; nothing is sampled or sent in the background. A phone asks about
+once a second only while a panel page is the Deck's current page and the
+app is in the foreground.
+
+```
+PcStatsGet = {}             // the ask, t = "pc.stats"
+
+PcStats = {                 // the answer, t = "pc.stats.data"
+  cpu_percent?: float,      // whole-machine load 0-100; absent on the first reading
+  mem_total: uint,          // bytes
+  mem_used: uint,           // bytes
+  net_rx_bps?: uint,        // throughput since the previous reading
+  net_tx_bps?: uint,
+  gpu?: {
+    name: text,
+    vram_total: uint,       // dedicated video memory, bytes (0 when shared only)
+    vram_used?: uint,       // absent when the driver doesn't say
+    util_percent?: float,   // absent where measuring it is not cheap; never invented
+  },
+  process_count: uint,      // every process seen, before trimming
+  processes: [              // busiest first, at most 30
+    { pid: uint, name: text, cpu_percent?: float, mem_bytes: uint },
+  ],
+}
+```
+
+Percentages the PC could not measure yet (the first reading has no delta)
+are absent rather than zero, and the phone shows a dash. The phone folds
+same-name processes into one row (`Google Chrome +21`), sorts by CPU or
+memory locally, and measures ping from the link's own round trip.
+
+The PC answers only a phone it sends its layout to: `DENIED` when both
+`remote_input` and `pc_actions` are off for it, `UNSUPPORTED` when it
+doesn't offer `pc.stats`. An older PC never offers the capability, so a
+new phone shows "update the PC" instead of asking; an older phone never
+asks and ignores the capability.

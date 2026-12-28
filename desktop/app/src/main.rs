@@ -81,6 +81,7 @@ mod pc_battery;
 mod pc_mirror;
 mod pc_mute;
 mod pc_notifications;
+mod pc_stats;
 mod pc_storage;
 #[cfg(any(windows, target_os = "linux"))]
 mod pen_player;

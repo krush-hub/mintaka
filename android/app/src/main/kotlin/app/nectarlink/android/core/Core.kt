@@ -4172,6 +4172,31 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         }
     }
 
+    /** Why a PC panel reading didn't come back. */
+    enum class PcStatsResult { Ok, Unsupported, Denied, Offline, Failed }
+
+    /**
+     * One reading of PC `id`'s load (`pc.stats`), for the Deck's panel
+     * page. The page asks about once a second only while it is on screen;
+     * nothing is sampled or sent otherwise. An older PC answers
+     * [PcStatsResult.Unsupported] (it never offered the capability).
+     */
+    suspend fun pcStats(id: String): Pair<PcStatsResult, app.nectarlink.core.PcStats?> {
+        startJob?.join()
+        val node = node ?: return PcStatsResult.Offline to null
+        return try {
+            PcStatsResult.Ok to node.pcStats(id)
+        } catch (e: NectarlinkException) {
+            val result = when (e) {
+                is NectarlinkException.Unsupported -> PcStatsResult.Unsupported
+                is NectarlinkException.Denied -> PcStatsResult.Denied
+                is NectarlinkException.Offline -> PcStatsResult.Offline
+                else -> PcStatsResult.Failed
+            }
+            result to null
+        }
+    }
+
     /**
      * The picture `image` on a tile of PC `id`'s Deck (#490), a PNG, once the
      * core has fetched it (a `DeckLayout` event follows when it has); null

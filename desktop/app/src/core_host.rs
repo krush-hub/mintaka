@@ -253,6 +253,8 @@ pub fn compute_capabilities(
         caps.push(nectarlink_core::STORAGE_READ.into());
         caps.push(nectarlink_core::STORAGE_WRITE.into());
         caps.push(nectarlink_core::DECK_ACTIONS.into());
+        // One load reading on request, for the phone's PC panel page.
+        caps.push(nectarlink_core::PC_STATS.into());
         caps.push(nectarlink_core::PC_AUDIO.into());
         // Wi-Fi and Bluetooth for phones, where there are any (#636).
         if crate::platform::radios::available() {

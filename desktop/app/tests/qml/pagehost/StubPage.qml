@@ -10,6 +10,8 @@ Item {
     property bool builtActive: false
     property int activations: 0
     property int deactivations: 0
+    // A page holding state asks PageHost not to drop it.
+    property bool keepAlive: false
     visible: active
     onActiveChanged: active ? activations++ : deactivations++
     Component.onCompleted: builtActive = active

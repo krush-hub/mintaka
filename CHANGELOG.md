@@ -4,6 +4,28 @@ All notable changes to NectarLink. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.1.10 (unreleased)
+
+### Novo
+
+- **Painel do PC no Deck.** Duas páginas novas no celular, no visual de painel de mesa:
+  relógio, mídia do PC com capa e controles, e os cards de CPU, GPU, RAM e ping; e a
+  lista de processos do PC em duas colunas, alternando entre CPU e RAM. Os dados só são
+  amostrados com a página aberta, sem custo em segundo plano.
+- **Som do PC no celular sem engasgos.** O buffer de reprodução agora cresce sozinho
+  quando detecta uma travadinha e volta devagar ao valor escolhido nas configurações.
+
+### Melhorado
+
+- **Mintaka mais leve, segunda rodada.** Além do pacote da 0.1.9 (que foi pulada e está
+  incluído aqui), páginas deixadas para trás são liberadas da memória: no máximo três
+  ficam construídas, e página fora de uso por um minuto é descartada. Texto digitado no
+  Chat, conversa aberta e seleção de fotos são preservados.
+- **Release que não trava por plataforma secundária.** Se o macOS ou o Linux falhar, a
+  versão publica com o instalador Windows verificado e avisa o que faltou. Um pré-voo
+  rápido em todo envio pega em segundos os erros que antes só apareciam no fim da
+  compilação.
+
 ## 0.1.9 (unreleased)
 
 ### Melhorado

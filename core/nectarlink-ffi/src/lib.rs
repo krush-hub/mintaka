@@ -1005,6 +1005,79 @@ pub struct DeckState {
     pub locked: Option<bool>,
 }
 
+/// One process in a [`PcStats`] reading.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct PcProcessLoad {
+    pub pid: u32,
+    pub name: String,
+    /// Share of the whole machine's CPU capacity, 0–100; `None` on the
+    /// first reading, before the PC has a delta to measure.
+    pub cpu_percent: Option<f32>,
+    /// Resident/working-set bytes.
+    pub mem_bytes: u64,
+}
+
+/// The GPU a [`PcStats`] reading shows, when the PC found one.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct PcGpuLoad {
+    pub name: String,
+    /// Dedicated video memory, bytes (0 for shared-memory-only parts).
+    pub vram_total: u64,
+    /// Video memory in use, bytes; `None` when the driver doesn't say.
+    pub vram_used: Option<u64>,
+    /// Engine utilization 0–100; `None` where the PC can't measure it
+    /// cheaply, never invented.
+    pub util_percent: Option<f32>,
+}
+
+/// One reading of a paired PC's load, for the Deck's panel page
+/// (`docs/protocol/deck.md` §2.8). Percentages the PC could not measure
+/// yet are `None` rather than zero.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct PcStats {
+    /// Whole-machine CPU load 0–100; `None` on the first reading.
+    pub cpu_percent: Option<f32>,
+    pub mem_total: u64,
+    pub mem_used: u64,
+    /// Network throughput in bytes/s since the previous reading.
+    pub net_rx_bps: Option<u64>,
+    pub net_tx_bps: Option<u64>,
+    pub gpu: Option<PcGpuLoad>,
+    /// Every process the PC saw, before trimming to `processes`.
+    pub process_count: u32,
+    /// Busiest processes first (CPU, then memory), at most 30.
+    pub processes: Vec<PcProcessLoad>,
+}
+
+impl From<core::PcStats> for PcStats {
+    fn from(s: core::PcStats) -> Self {
+        PcStats {
+            cpu_percent: s.cpu_percent,
+            mem_total: s.mem_total,
+            mem_used: s.mem_used,
+            net_rx_bps: s.net_rx_bps,
+            net_tx_bps: s.net_tx_bps,
+            gpu: s.gpu.map(|gpu| PcGpuLoad {
+                name: gpu.name,
+                vram_total: gpu.vram_total,
+                vram_used: gpu.vram_used,
+                util_percent: gpu.util_percent,
+            }),
+            process_count: s.process_count,
+            processes: s
+                .processes
+                .into_iter()
+                .map(|p| PcProcessLoad {
+                    pid: p.pid,
+                    name: p.name,
+                    cpu_percent: p.cpu_percent,
+                    mem_bytes: p.mem_bytes,
+                })
+                .collect(),
+        }
+    }
+}
+
 impl From<core::DeckState> for DeckState {
     fn from(s: core::DeckState) -> Self {
         DeckState {
@@ -5914,6 +5987,15 @@ impl NectarlinkNode {
     /// this phone has fetched it (a `DeckLayout` event follows when it has).
     pub fn deck_image(&self, id: String, image: String) -> Result<Option<Vec<u8>>> {
         Ok(self.node.deck_image(parse_id(&id)?, &image))
+    }
+
+    /// Asks a paired PC for one reading of its load (`pc.stats`), for the
+    /// Deck's panel page. Ask about once a second only while that page is
+    /// on screen; an older PC answers unsupported.
+    pub async fn pc_stats(&self, id: String) -> Result<PcStats> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        self.run(async move { Ok(node.pc_stats(id).await?.into()) }).await
     }
 
     /// Asks a paired PC to run the action bound to `tile` (`deck.press`).

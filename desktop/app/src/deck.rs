@@ -81,6 +81,40 @@ fn sample_live_state() -> DeckState {
     }
 }
 
+/// One load reading for a phone's PC panel, from the same collector the
+/// desktop panel uses. Its own sampler: the QML bridge keeps another, and
+/// each only sweeps when asked (at most once per 900 ms).
+fn pc_stats_reading() -> Option<nectarlink_core::PcStats> {
+    static SAMPLER: Mutex<Option<crate::pc_stats::Sampler>> = Mutex::new(None);
+    let mut guard = lock(&SAMPLER);
+    let sampler = guard.get_or_insert_with(crate::pc_stats::Sampler::default);
+    let snap = sampler.sample();
+    Some(nectarlink_core::PcStats {
+        cpu_percent: snap.cpu_percent,
+        mem_total: snap.mem_total,
+        mem_used: snap.mem_used,
+        net_rx_bps: snap.net_rx_bps,
+        net_tx_bps: snap.net_tx_bps,
+        gpu: snap.gpu.map(|gpu| nectarlink_core::PcGpuLoad {
+            name: gpu.name,
+            vram_total: gpu.vram_total,
+            vram_used: gpu.vram_used,
+            util_percent: gpu.util_percent,
+        }),
+        process_count: snap.process_count.min(u32::MAX as usize) as u32,
+        processes: snap
+            .processes
+            .into_iter()
+            .map(|p| nectarlink_core::PcProcessLoad {
+                pid: p.pid,
+                name: p.name,
+                cpu_percent: p.cpu_percent,
+                mem_bytes: p.mem_bytes,
+            })
+            .collect(),
+    })
+}
+
 /// Notes that this PC's session was locked or unlocked so connected phones get
 /// the updated `deck.state` right away (#1341).
 pub fn session_lock_changed() {
@@ -168,6 +202,9 @@ pub fn init(data_dir: &Path) {
         }
         core_host::host().hub.update(|_| Changes::DECK);
         if let Some(node) = core_host::wait_for_node().await {
+            // The phone's PC panel (`pc.stats`): sampled only when a phone
+            // asks, about once a second while its panel page is visible.
+            node.set_pc_stats_source(std::sync::Arc::new(pc_stats_reading));
             node.set_deck_images(images_for(&wire_layout).await);
             let _ = node.set_deck_layout(wire_layout).await;
             let _ = node.set_deck_state(sampled).await;

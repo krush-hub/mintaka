@@ -20,13 +20,19 @@ use std::{
 
 pub use nectarlink_protocol::messages::{
     AudioOutputDevice, DeckImage, DeckImageGet, DeckLayout, DeckPage, DeckPress, DeckState, DeckTile, KeyMod,
-    PcAudioSet, PcRadioSet,
+    PcAudioSet, PcGpuLoad, PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
     deck::{
         ACTIONS as DECK_ACTIONS, MAX_ID_BYTES as MAX_DECK_ID_BYTES, MAX_LABEL_BYTES as MAX_DECK_LABEL_BYTES,
         MAX_PAGES as MAX_DECK_PAGES, MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE, PC_AUDIO, PC_RADIOS,
+        PC_STATS,
     },
     deck_colors, deck_icons, deck_image, deck_kinds, is_valid_deck_id, remote_keys,
 };
+
+/// Where a PC's load reading comes from when a phone asks (`pc.stats`).
+/// The desktop app registers its collector; called only on a request, so
+/// an idle PC never samples. `None` answers "unsupported".
+pub type PcStatsSource = Arc<dyn Fn() -> Option<PcStats> + Send + Sync>;
 use nectarlink_protocol::{
     DeviceId, Envelope, ErrorCode,
     messages::{remote, types},
@@ -644,6 +650,8 @@ pub(crate) struct Current {
     local_images: Mutex<Images>,
     /// Each connected PC's tile pictures this phone has, by ID.
     peer_images: Mutex<HashMap<DeviceId, Images>>,
+    /// This PC's load collector, once the app registers one (`pc.stats`).
+    pc_stats_source: Mutex<Option<PcStatsSource>>,
 }
 
 impl Default for Current {
@@ -655,6 +663,7 @@ impl Default for Current {
             peer_states: Mutex::new(HashMap::new()),
             local_images: Mutex::new(HashMap::new()),
             peer_images: Mutex::new(HashMap::new()),
+            pc_stats_source: Mutex::new(None),
         }
     }
 }
@@ -669,6 +678,17 @@ impl Current {
             .map(|png| (image_id(&png), Arc::new(png)))
             .collect();
         *self.local_images.lock().unwrap_or_else(|e| e.into_inner()) = images;
+    }
+
+    /// Registers (or replaces) this PC's load collector for `pc.stats`.
+    pub fn set_pc_stats_source(&self, source: PcStatsSource) {
+        *self.pc_stats_source.lock().unwrap_or_else(|e| e.into_inner()) = Some(source);
+    }
+
+    /// One reading of this PC's load, when a collector is registered.
+    pub fn pc_stats(&self) -> Option<PcStats> {
+        let source = self.pc_stats_source.lock().unwrap_or_else(|e| e.into_inner()).clone()?;
+        source().and_then(PcStats::sanitized)
     }
 
     pub fn local_image(&self, id: &str) -> Option<Arc<Vec<u8>>> {
@@ -762,6 +782,10 @@ impl Shared {
         self.we_offer(PC_RADIOS)
     }
 
+    fn offers_pc_stats(&self) -> bool {
+        self.we_offer(PC_STATS)
+    }
+
     fn deck_allowed(&self, peer: &DeviceId) -> bool {
         self.toggle_on(peer, INPUT_TOGGLE) || self.toggle_on(peer, crate::actions::POWER_TOGGLE)
     }
@@ -836,6 +860,37 @@ fn serve_image(shared: &Shared, peer: &DeviceId, id: &str) -> Envelope {
         }
         None => Envelope::error(ErrorCode::NotFound, "no such picture"),
     }
+}
+
+/// Answers a phone's `pc.stats`: one load reading, to a phone the Deck
+/// goes to. Sampling happens here, on request only — a phone asks about
+/// once a second while its panel page is visible and not at all otherwise.
+fn serve_pc_stats(shared: &Shared, peer: &DeviceId) -> Envelope {
+    if !shared.offers_pc_stats() {
+        return Envelope::error(ErrorCode::Unsupported, "no PC panel here");
+    }
+    if !shared.deck_allowed(peer) {
+        return Envelope::error(ErrorCode::Denied, "the Deck is turned off for this device");
+    }
+    match shared.deck.pc_stats() {
+        Some(stats) => Envelope::new(types::PC_STATS_DATA, &stats)
+            .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't send the reading")),
+        None => Envelope::error(ErrorCode::Unsupported, "no load collector here"),
+    }
+}
+
+/// Phone side: asks a paired PC for one reading of its load (`pc.stats`).
+/// An older PC never offered the capability and answers unsupported,
+/// which the panel shows as "update the PC" rather than retrying blindly.
+pub(crate) async fn pc_stats(shared: &Arc<Shared>, session: &Arc<Session>) -> Result<PcStats> {
+    let peer_caps = shared.store.get_peer(&session.peer)?.map(|p| p.caps).unwrap_or_default();
+    if !peer_caps.contains(PC_STATS) {
+        return Err(Error::Unsupported);
+    }
+    let env = Envelope::new(types::PC_STATS, &PcStatsGet::default())?;
+    let reply = session.request(env, REQUEST_TIMEOUT).await?;
+    let stats: PcStats = reply.expect_body(types::PC_STATS_DATA)?;
+    stats.sanitized().ok_or_else(|| Error::Protocol("empty pc.stats reading".into()))
 }
 
 /// Phone side: gets the pictures a PC's new layout names that this phone
@@ -991,6 +1046,14 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
                 Ok(req) => run_pc_radio_set(shared, &peer, req).await,
                 Err(_) => Envelope::error(ErrorCode::BadMessage, "invalid pc.radio.set body"),
             };
+            session.send(reply.reply_to(env.id)).await?;
+        }
+        types::PC_STATS => {
+            // Sampling sweeps OS counters; keep it off the session task.
+            let shared = shared.clone();
+            let reply = tokio::task::spawn_blocking(move || serve_pc_stats(&shared, &peer))
+                .await
+                .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't read the load"));
             session.send(reply.reply_to(env.id)).await?;
         }
         _ => return Ok(false),

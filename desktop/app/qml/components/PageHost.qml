@@ -3,7 +3,8 @@ import QtQuick
 import QtQuick.Window
 import app.nectarlink
 
-// The main window's pages, kept alive while the window is open.
+// The main window's pages, kept alive while the window is open — up to a
+// point, so touring every page doesn't leave them all sitting in memory.
 //
 // A page is built the first time it's shown and then kept, so going back to
 // it is instant and it keeps its scroll and what was typed. Only the current
@@ -13,6 +14,17 @@ import app.nectarlink
 // page is on screen, so building it never eats the animation. The window is
 // destroyed when it closes to the tray, and its pages with it, so the tray's
 // memory is unchanged.
+//
+// Memory (Mintaka): at most `maxKept` pages stay built — the current one,
+// the `pinnedKeys` (Home, the page everything returns to) and the most
+// recently left ones. A page left behind for `evictDelay` is dropped even
+// under the cap, so visiting Settings or Photos once doesn't cost their
+// memory for the rest of the session; coming back rebuilds it (a frame's
+// wait, like a first visit). A page holding state the user would miss —
+// unsent text, a selection — sets `keepAlive` and is never dropped while
+// it does. Everything that must survive a drop (pairing, transfers, the
+// webcam and speaker streams) lives in the backend, not in a page; a
+// page's destruction only runs its own cleanup.
 //
 // A page that isn't built yet is built one frame after it's asked for: the
 // click shows (the rail moves) before the page's work starts, and the old
@@ -30,6 +42,12 @@ Item {
     // so their first visit is instant too.
     property var preload: []
     property int preloadDelay: 1500
+    // How many built pages may stay (current + pinned + recent). 0: no cap.
+    property int maxKept: 3
+    // Keys never dropped while the host is live.
+    property var pinnedKeys: []
+    // A page left behind this long is dropped. 0: keep until the cap bites.
+    property int evictDelay: 60000
     property bool reduceMotion: Theme.reduceMotion
     // How far the new page rises as it fades in.
     property real enterShift: 8
@@ -67,6 +85,7 @@ Item {
             _enterQueued = []
             _preloadDone = false
             preloadTimer.stop()
+            evictTimer.stop()
             _shownSlot = null
             _currentItem = null
             const dropped = _slots
@@ -104,12 +123,17 @@ Item {
             return
         const previous = _shownSlot
         _shownSlot = slot
+        slot.lastUsed = Date.now()
         _currentItem = slot.status === Loader.Ready ? slot.item : null
         if (_buildQueued !== null && _buildQueued !== slot)
             _buildQueued = null
         _enterQueued = _enterQueued.filter(s => s !== previous)
-        if (previous)
+        if (previous) {
+            // Left just now: its eviction clock starts here, however long
+            // it was on screen.
+            previous.lastUsed = Date.now()
             previous.hold()
+        }
         if (slot.status === Loader.Ready || slot.status === Loader.Error) {
             _transition(previous, slot)
         } else if (slot.status === Loader.Loading) {
@@ -121,11 +145,15 @@ Item {
         } else {
             slot.build()
         }
+        _enforceCap()
+        _scheduleEvict()
     }
 
     // Called by a slot when its page is built (or failed to build).
     function _slotReady(slot) {
         slot.preloading = false
+        if (slot.lastUsed === 0)
+            slot.lastUsed = Date.now()
         if (slot.status === Loader.Ready) {
             host.pageLoaded(slot.key, slot.item)
             // The host decides what's seen: the page's own `visible: active`
@@ -140,6 +168,82 @@ Item {
         }
         // The next preload waits a moment, so preloads never queue up.
         _schedulePreload()
+        _enforceCap()
+        _scheduleEvict()
+    }
+
+    // ---- Dropping pages left behind (memory) ----
+    // A slot may go when it isn't shown, isn't mid-fade, isn't pinned, its
+    // page doesn't ask to stay (`keepAlive`: unsent text, a selection),
+    // and it isn't still building.
+    function _droppable(slot) {
+        return live && slot !== _shownSlot && !slot.leaving
+            && pinnedKeys.indexOf(slot.key) < 0
+            && slot.status !== Loader.Loading
+            && !(slot.item && slot.item.keepAlive === true)
+    }
+    function _drop(slot) {
+        _slots = _slots.filter(s => s !== slot)
+        slot.destroy()
+    }
+    // Over the cap, the page left longest ago goes first. If everything
+    // over the cap is pinned or holding state, the cap just yields.
+    function _enforceCap() {
+        if (maxKept <= 0)
+            return
+        while (_slots.length > maxKept) {
+            let oldest = null
+            for (const slot of _slots) {
+                if (_droppable(slot) && (oldest === null || slot.lastUsed < oldest.lastUsed))
+                    oldest = slot
+            }
+            if (oldest === null)
+                return
+            _drop(oldest)
+        }
+    }
+    function _evictStale() {
+        if (!live || evictDelay <= 0)
+            return
+        const now = Date.now()
+        // Copy: _drop rewrites _slots.
+        for (const slot of _slots.slice()) {
+            if (_droppable(slot) && now - slot.lastUsed >= evictDelay)
+                _drop(slot)
+        }
+        _scheduleEvict()
+    }
+    // Wake when the next page goes stale; while only keepAlive pages are
+    // left behind, look again in a bit in case they let go.
+    function _scheduleEvict() {
+        evictTimer.stop()
+        if (!live || evictDelay <= 0)
+            return
+        const now = Date.now()
+        let wait = -1
+        let held = false
+        for (const slot of _slots) {
+            if (slot === _shownSlot || pinnedKeys.indexOf(slot.key) >= 0)
+                continue
+            if (_droppable(slot)) {
+                const left = evictDelay - (now - slot.lastUsed)
+                if (wait < 0 || left < wait)
+                    wait = left
+            } else {
+                held = true
+            }
+        }
+        if (wait >= 0) {
+            evictTimer.interval = Math.max(50, wait)
+            evictTimer.restart()
+        } else if (held) {
+            evictTimer.interval = 15000
+            evictTimer.restart()
+        }
+    }
+    Timer {
+        id: evictTimer
+        onTriggered: host._evictStale()
     }
 
     function _leavingSlot() {
@@ -237,6 +341,9 @@ Item {
             property bool leaving: false
             property bool preloading: false
             property real shift: 0
+            // When it was last shown (or left, or built ahead): the
+            // eviction clock for pages left behind.
+            property double lastUsed: 0
 
             width: host.width
             height: host.height
@@ -314,6 +421,9 @@ Item {
                     slot.leaving = false
                     slot.opacity = 1
                     slot.shift = 0
+                    // Settled off screen: it may now be over the cap.
+                    host._enforceCap()
+                    host._scheduleEvict()
                 }
             }
         }

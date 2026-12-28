@@ -37,6 +37,8 @@ pub mod notifications;
 #[allow(unsafe_code)]
 pub mod pairing;
 #[allow(unsafe_code)]
+pub mod pc_stats;
+#[allow(unsafe_code)]
 pub mod phone_files;
 #[allow(unsafe_code)]
 pub mod phone_install;

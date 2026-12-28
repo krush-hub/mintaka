@@ -1672,10 +1672,13 @@ NativeWindow {
                 }
             }
 
-            // Each page is kept once visited, while the window is open (see
-            // PageHost): coming back to one is instant. Home is built in
-            // idle time after the first page shows; Settings only on its
-            // first visit, so its sections don't sit in memory unused.
+            // Pages are kept while the window is open, up to PageHost's cap
+            // (see PageHost): coming back to a recent one is instant, and
+            // one left behind a while is dropped so it stops costing
+            // memory. Home is built in idle time after the first page
+            // shows and never dropped — everything returns to it; Settings
+            // only on its first visit, so its sections don't sit in memory
+            // unused.
             PageHost {
                 id: pageHost
                 objectName: "pageHost"
@@ -1686,6 +1689,7 @@ NativeWindow {
                 live: !window.welcome && AppController.status === "ready"
                 current: window.pageKey
                 preload: ["home"]
+                pinnedKeys: ["home"]
                 sourceFor: key => window.pageSource(key)
                 onPageLoaded: (key, item) => window.wirePage(key, item)
             }

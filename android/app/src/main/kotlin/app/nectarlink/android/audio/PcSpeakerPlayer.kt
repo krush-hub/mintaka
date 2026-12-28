@@ -33,9 +33,20 @@ class PcSpeakerPlayer(
 
     private val queue = LinkedBlockingDeque<AudioChunk>(MAX_QUEUE_CHUNKS)
 
-    /** How much sound may wait to play, in ms (Settings, #321). */
-    @Volatile
-    var bufferMs: Int = 40
+    /**
+     * How much sound may wait to play, in ms (Settings, #321). This is the
+     * floor: [cushion] grows it toward 250 ms when the track runs dry and
+     * eases it back here while the link is stable.
+     */
+    var bufferMs: Int
+        get() = cushion.floorMs
+        set(value) = cushion.choose(value)
+
+    private val cushion = AdaptiveSpeakerBuffer()
+
+    /** The cushion in force right now, after adaptation, in ms. */
+    val effectiveBufferMs: Int
+        get() = cushion.effectiveMs
     private val workerRunning = AtomicBoolean(false)
     private val watchdogRunning = AtomicBoolean(false)
     @Volatile
@@ -72,7 +83,7 @@ class PcSpeakerPlayer(
         val safeChannels = if (channels >= 2) 2 else 1
         // A few buffers at most, so a burst after a Wi-Fi stall is kept but
         // the delay stays bounded and the AudioTrack never needs a flush.
-        val maxQueuedBytes = SpeakerCushion.mostQueuedBytes(safeRate, safeChannels, bufferMs)
+        val maxQueuedBytes = SpeakerCushion.mostQueuedBytes(safeRate, safeChannels, cushion.effectiveMs)
         val bytesPerMs = SpeakerCushion.bytes(safeRate, safeChannels, 1).coerceAtLeast(1)
 
         synchronized(queue) {
@@ -101,6 +112,8 @@ class PcSpeakerPlayer(
     }
 
     fun stop() {
+        // The next session starts from the chosen buffer again.
+        cushion.reset()
         activePcId = null
         activity.reset()
         _playing.value = false
@@ -200,18 +213,25 @@ class PcSpeakerPlayer(
 
                 val activeTrack = track ?: continue
 
+                val nowMs = System.currentTimeMillis()
                 val nowUnderruns = runCatching { activeTrack.underrunCount }.getOrDefault(underruns)
                 if (SpeakerCushion.ranDry(underruns, nowUnderruns)) {
-                    // Ran dry (a Wi-Fi stall): playing on at once would run dry
-                    // again at the next small delay, so gather a buffer first.
+                    // Ran dry (a stall on the link): playing on at once would
+                    // run dry again at the next small delay, so gather a
+                    // buffer first — a bigger one than last time, since the
+                    // chosen cushion just proved too small for this link.
+                    cushion.onRanDry(nowUnderruns - underruns, nowMs)
                     underruns = nowUnderruns
                     refills++
                     needsPrebuffer = true
+                } else {
+                    // Flowing: ease any grown cushion back toward the choice.
+                    cushion.onFlowing(nowMs)
                 }
 
                 if (needsPrebuffer) {
-                    val target = SpeakerCushion.refillBytes(first.sampleRate, first.channels, bufferMs)
-                    val most = SpeakerCushion.refillWaitMs(bufferMs)
+                    val target = SpeakerCushion.refillBytes(first.sampleRate, first.channels, cushion.effectiveMs)
+                    val most = SpeakerCushion.refillWaitMs(cushion.effectiveMs)
                     var waitedMs = 0
                     while (queuedBytes + first.pcm.size < target && waitedMs < most) {
                         Thread.sleep(2)
@@ -239,7 +259,7 @@ class PcSpeakerPlayer(
                     Log.i(
                         TAG,
                         "ran dry ${refills - loggedRefills} times, dropped ${droppedMs - loggedDroppedMs} ms " +
-                            "for piling up (buffer $bufferMs ms)",
+                            "for piling up (buffer ${cushion.effectiveMs} ms, chosen $bufferMs ms)",
                     )
                     loggedRefills = refills
                     loggedDroppedMs = droppedMs

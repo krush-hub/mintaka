@@ -16,6 +16,10 @@ Item {
     property bool active: false
     property string deviceId
     property string deviceName
+    // PageHost may drop pages left behind; not this one while a selection
+    // or the viewer is open — both live only here. (Saves/copies run in
+    // the backend and finish either way.)
+    readonly property bool keepAlive: selectedCount > 0 || selectMode || viewerIndex >= 0
 
     readonly property var albums: { try { return JSON.parse(Photos.albums) } catch (e) { return [] } }
     readonly property var photosFeature: AppController.capsRevision >= 0 && page.deviceId.length > 0

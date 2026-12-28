@@ -14,6 +14,9 @@ Item {
     property string deviceId
     property string deviceName
     visible: active
+    // PageHost may drop pages left behind; not this one while a note is
+    // typed or being edited — that text lives only in the box.
+    readonly property bool keepAlive: input.text.length > 0 || editingId.length > 0
 
     readonly property string name: ChatModel.deviceName.length > 0 ? ChatModel.deviceName : deviceName
     readonly property bool canWrite: ChatModel.online && ChatModel.supported

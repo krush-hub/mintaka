@@ -6037,6 +6037,21 @@ impl Node {
         self.shared.set_deck_state(state).await
     }
 
+    /// Registers this PC's load collector, answering phones' `pc.stats`
+    /// requests for the panel page. Called only on a request, so an idle
+    /// PC never samples. Offer the `pc.stats` capability alongside it.
+    pub fn set_pc_stats_source(&self, source: crate::deck::PcStatsSource) {
+        self.shared.deck.set_pc_stats_source(source);
+    }
+
+    /// Asks a paired PC for one reading of its load (`pc.stats`): CPU,
+    /// memory, network, GPU and its busiest processes. A phone asks about
+    /// once a second only while its panel page is on screen.
+    pub async fn pc_stats(&self, peer: DeviceId) -> Result<crate::PcStats> {
+        let session = self.connected(&peer)?;
+        crate::deck::pc_stats(&self.shared, &session).await
+    }
+
     /// Asks a paired PC to run the action bound to `tile` (`deck.press`).
     pub async fn deck_press(&self, peer: DeviceId, tile: String) -> Result<()> {
         let session = self.connected(&peer)?;

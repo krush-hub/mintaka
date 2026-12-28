@@ -232,8 +232,14 @@ fun DeckScreen(
         locked = null,
     )
     val pages = layout.pages.ifEmpty { fallbackDefaultLayout(context).pages }
-    val pagerState = rememberPagerState(pageCount = { pages.size })
+    // The PC panel and its processes lead the pager, before the tile pages
+    // the PC configured. Desk mode already is a clock, so it keeps tiles only.
+    val panelPages = if (embeddedInDesk) 0 else 2
+    val pagerState = rememberPagerState(pageCount = { panelPages + pages.size })
     val isFullScreen = !embeddedInDesk && fullScreen
+    val onPanelPage = pagerState.currentPage < panelPages
+    // Load readings are asked for only while a panel page is current.
+    val panelState = rememberPcPanelState(core, device, active = onPanelPage)
 
     Column(
         modifier = modifier
@@ -294,8 +300,9 @@ fun DeckScreen(
             }
         }
 
-        // Compact PC audio header bar (volume, mute, and active output device)
-        if (!isFullScreen && device.online) {
+        // Compact PC audio header bar (volume, mute, and active output device).
+        // The panel pages carry their own volume and status line.
+        if (!isFullScreen && device.online && !onPanelPage) {
             DeckAudioHeaderBar(
                 pcName = device.name,
                 liveState = liveState,
@@ -307,8 +314,10 @@ fun DeckScreen(
             )
         }
 
-        // Status / permission banners
-        if (!device.online) {
+        // Status / permission banners (the panel pages say it in their footnote)
+        if (onPanelPage) {
+            // Nothing: PcPanelPage/PcProcessesPage carry the status.
+        } else if (!device.online) {
             DeckBanner(
                 title = stringResource(R.string.remote_offline_text, device.name),
                 text = null,
@@ -326,8 +335,15 @@ fun DeckScreen(
             )
         }
 
-        // Page tabs when multiple pages exist
-        if (pages.size > 1) {
+        // Page tabs: the panel pages, then the tile pages
+        if (panelPages + pages.size > 1) {
+            val tabNames = buildList {
+                if (panelPages > 0) {
+                    add(stringResource(R.string.deck_panel_page))
+                    add(stringResource(R.string.deck_processes_page))
+                }
+                pages.forEach { add(it.name) }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -335,7 +351,7 @@ fun DeckScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                pages.forEachIndexed { index, page ->
+                tabNames.forEachIndexed { index, name ->
                     FilterChip(
                         selected = pagerState.currentPage == index,
                         onClick = {
@@ -349,7 +365,7 @@ fun DeckScreen(
                         },
                         label = {
                             Text(
-                                page.name,
+                                name,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -359,14 +375,33 @@ fun DeckScreen(
             }
         }
 
-        // Swipable pages of tactile Deck tiles
+        // Swipable pages: PC panel, its processes, then tactile Deck tiles
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
         ) { pageIndex ->
-            val page = pages.getOrNull(pageIndex) ?: pages.first()
+            if (pageIndex < panelPages) {
+                if (pageIndex == 0) {
+                    PcPanelPage(
+                        device = device,
+                        core = core,
+                        liveState = liveState,
+                        panel = panelState,
+                        active = pagerState.currentPage == 0,
+                        landscape = isLandscape,
+                    )
+                } else {
+                    PcProcessesPage(
+                        device = device,
+                        panel = panelState,
+                        landscape = isLandscape,
+                    )
+                }
+                return@HorizontalPager
+            }
+            val page = pages.getOrNull(pageIndex - panelPages) ?: pages.first()
             if (page.tiles.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(

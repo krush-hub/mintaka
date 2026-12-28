@@ -148,6 +148,10 @@ jobs:
     permissions:
       contents: write  # the release and the feed
     needs: [plan, build]
+    # Like the release draft: a secondary platform failing or being
+    # cancelled doesn't hold the canary hostage; the step below still
+    # refuses to replace it without the Windows x64 installer.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -173,6 +177,24 @@ jobs:
             n="${f//$VERSION/canary}"
             [ "$f" = "$n" ] || mv -- "$f" "$n"
           done
+          # Never replace the canary with one missing the Windows x64
+          # installer; anything else missing is noted, not blocking.
+          shopt -s nullglob
+          installers=(*-x64-setup.exe)
+          if [ "${#installers[@]}" -eq 0 ]; then
+            echo "::error::no Windows x64 installer among the build artifacts; keeping the old canary"
+            exit 1
+          fi
+          missing=()
+          arm64=(*-arm64-setup.exe); [ "${#arm64[@]}" -eq 0 ] && missing+=("instalador Windows ARM64")
+          dmg=(*.dmg); [ "${#dmg[@]}" -eq 0 ] && missing+=("macOS (.dmg)")
+          linux=(*.deb); [ "${#linux[@]}" -eq 0 ] && missing+=("pacotes Linux")
+          missing_note=""
+          if [ "${#missing[@]}" -gt 0 ]; then
+            joined=$(printf ', %s' "${missing[@]}"); joined=${joined#, }
+            echo "::warning::publishing without: $joined"
+            missing_note="⚠️ Esta canary saiu sem: $joined — a compilação dessas plataformas falhou ou foi cancelada. O instalador Windows x64 está completo."
+          fi
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           compare=""
@@ -188,6 +210,8 @@ jobs:
             "$CHANGES" \
             "" \
             "- The apps don't update to a canary by themselves, and don't warn about the next one: download it again when you want a newer one." \
+            "$missing_note" \
+            "" \
             "- It installs over the Nightly it's based on (the phone app is signed with the same key). The next Nightly or release updates it as usual." \
             "- Hit a problem? Say it's a canary and give the version above: in an [issue](https://github.com/$GITHUB_REPOSITORY/issues) or the Hive on Discord: https://discord.gg/nectarlink" \
             "" \
