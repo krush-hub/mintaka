@@ -1629,7 +1629,7 @@ Item {
             visible: !!page.openThread
             clip: true
             spacing: 6
-            cacheBuffer: 960
+            cacheBuffer: 480
             // Newest at the bottom, listed first: a short conversation sits by the box,
             // a new message shows when the newest is, and older ones loaded above don't
             // move what's in view. Nothing has to scroll to the end, or keep a place.
@@ -2541,6 +2541,7 @@ Item {
                     anchors.margins: 8
                     source: msgImagePreviewSheet.visible ? msgImagePreviewSheet.imageUrl : ""
                     sourceSize: Qt.size(1360, 960)
+                    cache: false
                     asynchronous: true
                     fillMode: Image.PreserveAspectFit
                     smooth: true

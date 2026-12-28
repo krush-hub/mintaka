@@ -4,6 +4,16 @@ All notable changes to NectarLink. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.1.9 (unreleased)
+
+### Melhorado
+
+- **Mintaka mais leve.** O papel de parede do celular não é mais decodificado em resolução
+  cheia para uma telinha pequena, a página de Configurações não é mais construída escondida
+  ao abrir o app, a galeria de fotos guarda menos miniaturas em memória, a Home só monta o
+  que está visível e as limpezas de memória ao fechar para a bandeja ficaram mais completas.
+  Mesmo visual, mesmas funções, menos memória ocupada.
+
 ## 0.1.8 (unreleased)
 
 ### Fixed

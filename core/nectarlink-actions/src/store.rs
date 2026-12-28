@@ -123,6 +123,7 @@ impl Store {
     fn with(conn: Connection) -> Result<Store, StoreError> {
         conn.execute_batch(
             "PRAGMA journal_mode = WAL;
+             PRAGMA cache_size = -512;
              CREATE TABLE IF NOT EXISTS agent_clients (
                id TEXT PRIMARY KEY,
                label TEXT NOT NULL UNIQUE,

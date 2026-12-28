@@ -451,12 +451,35 @@ Item {
                 function onPictureChanged() { wallpaperLayer.show() }
             }
             Component.onCompleted: show()
+            onFrontIsAChanged: releaseStaleTimer.restart()
+            onWantedChanged: if (!wanted) releaseStaleTimer.restart()
+
+            // Once the crossfade is over, the picture behind is dead
+            // weight: drop it so only one wallpaper texture stays resident
+            // (both, when no picture is wanted any more). The check against
+            // the wanted picture keeps a change back to it mid-fade safe:
+            // show() flips frontIsA again, which restarts this timer.
+            Timer {
+                id: releaseStaleTimer
+                interval: wallpaperLayer.fades ? Theme.fadeNormal * 2 + 50 : 0
+                onTriggered: {
+                    if (!wallpaperLayer.wanted) {
+                        picA.url = ""
+                        picB.url = ""
+                    } else if (wallpaperLayer.back.url !== root.picture) {
+                        wallpaperLayer.back.url = ""
+                    }
+                }
+            }
 
             Image {
                 id: picA
                 property string url: ""
                 anchors.fill: parent
                 source: url
+                // The slot is ~80x176 at most: decode near that (x2 for
+                // sharpness on scaled displays), not the full wallpaper.
+                sourceSize: Qt.size(192, 384)
                 asynchronous: true
                 cache: false
                 fillMode: Image.PreserveAspectCrop
@@ -474,6 +497,7 @@ Item {
                 property string url: ""
                 anchors.fill: parent
                 source: url
+                sourceSize: Qt.size(192, 384)
                 asynchronous: true
                 cache: false
                 fillMode: Image.PreserveAspectCrop

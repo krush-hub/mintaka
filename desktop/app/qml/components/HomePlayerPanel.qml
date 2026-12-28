@@ -21,24 +21,68 @@ Column {
     readonly property bool nothingPlays: media.activeMediaRow < 0
     spacing: 8
 
+    // Only the active source's player is built; the other rows are just
+    // this Loader, so a second player (phone and PC, or several on the PC)
+    // doesn't sit in memory hidden. Switching source rebuilds it.
     Repeater {
         model: panel.active ? MediaList : 0
-        delegate: NowPlaying {
+        delegate: Loader {
+            id: playerSlot
             required property int index
-            visible: MediaList.revision >= 0 && index === panel.media.activeMediaRow
-            width: visible ? panel.width : 0
-            embeddedInHero: false
-            bare: true
-            expanded: panel.expanded
-            listMaxRows: panel.listMaxRows
-            hasMultipleSources: panel.media.hasBothMedia
-            phoneVolume: panel.phoneVolume
-            onSourceSelected: (src) => panel.media.preferredMediaSource = src
-            pcPlayers: panel.media.pcPlayers
-            onPlayerSelected: (id) => panel.media.pickedLocalPlayer = id
-            allPlayers: panel.media.allPlayers
-            onListPlayerPicked: (device, id) => panel.media.pick(device, id)
-            onPlayerMoved: (id, to) => panel.media.moveLocalPlayer(id, to)
+            required property string deviceId
+            required property string playerId
+            required property string app
+            required property string title
+            required property string artist
+            required property bool playing
+            required property real duration
+            required property real position
+            required property real positionAt
+            required property string art
+            required property bool canPlay
+            required property bool canPause
+            required property bool canNext
+            required property bool canPrevious
+            required property bool canSeek
+            readonly property bool isActiveRow: MediaList.revision >= 0
+                                               && index === panel.media.activeMediaRow
+            active: isActiveRow
+            visible: isActiveRow
+            width: isActiveRow ? panel.width : 0
+            sourceComponent: playerComponent
+            Component {
+                id: playerComponent
+                NowPlaying {
+                    width: playerSlot.width
+                    deviceId: playerSlot.deviceId
+                    playerId: playerSlot.playerId
+                    app: playerSlot.app
+                    title: playerSlot.title
+                    artist: playerSlot.artist
+                    playing: playerSlot.playing
+                    duration: playerSlot.duration
+                    position: playerSlot.position
+                    positionAt: playerSlot.positionAt
+                    art: playerSlot.art
+                    canPlay: playerSlot.canPlay
+                    canPause: playerSlot.canPause
+                    canNext: playerSlot.canNext
+                    canPrevious: playerSlot.canPrevious
+                    canSeek: playerSlot.canSeek
+                    embeddedInHero: false
+                    bare: true
+                    expanded: panel.expanded
+                    listMaxRows: panel.listMaxRows
+                    hasMultipleSources: panel.media.hasBothMedia
+                    phoneVolume: panel.phoneVolume
+                    onSourceSelected: (src) => panel.media.preferredMediaSource = src
+                    pcPlayers: panel.media.pcPlayers
+                    onPlayerSelected: (id) => panel.media.pickedLocalPlayer = id
+                    allPlayers: panel.media.allPlayers
+                    onListPlayerPicked: (device, id) => panel.media.pick(device, id)
+                    onPlayerMoved: (id, to) => panel.media.moveLocalPlayer(id, to)
+                }
+            }
         }
     }
 

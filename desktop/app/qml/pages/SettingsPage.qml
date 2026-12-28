@@ -9,9 +9,9 @@ import app.nectarlink
 // folding open where it is. A feature's section has a card for each paired
 // device with its switches, greyed with the reason when that device hasn't
 // allowed something yet, all read from the capability matrix. Opening it
-// builds only what's on screen: the other sections build in the background
-// after the first frame (SettingsSection), and each sheet the first time it
-// opens (OnDemand).
+// builds only what's on screen: each other section builds when it's first
+// shown, searched or linked to (SettingsSection), and each sheet the first
+// time it opens (OnDemand).
 Item {
     id: page
     property bool active: false
@@ -243,23 +243,9 @@ Item {
         return null
     }
 
-    // Opening Settings builds only the section on screen; the others build
-    // in the background once it has drawn (SettingsSection.prefetch).
-    property bool buildRest: false
-    Connections {
-        target: page.Window.window
-        enabled: !page.buildRest
-        function onFrameSwapped() { page.buildRest = true }
-    }
-    // A window that never draws (hidden) still gets there.
-    Timer {
-        running: !page.buildRest
-        interval: 500
-        onTriggered: page.buildRest = true
-    }
-
     // Search and links read the rows themselves: a section not built yet is
-    // built now, and one building in the background finishes now.
+    // built now. Sections are otherwise built only when first shown, so
+    // opening Settings doesn't build all 22 of them.
     function loadSection(id) {
         const section = sectionItem(id)
         if (section)
@@ -1100,7 +1086,6 @@ Item {
                 shown: page.sectionShown("devices")
                 isNew: page.newSections.indexOf("devices") >= 0
                 badgeText: DeviceList.count > 0 ? String(DeviceList.count) : ""
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("devices")
 
                 SettingsBody {
@@ -1370,7 +1355,6 @@ Item {
                 isNew: page.newSections.indexOf("permissions") >= 0
                 chipKind: page.statusOf("permissions").kind
                 chipText: page.statusOf("permissions").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("permissions")
 
                 PermissionsSection {
@@ -1392,7 +1376,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("install_phone")
                 isNew: page.newSections.indexOf("install_phone") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("install_phone")
 
                 Loader {
@@ -1419,7 +1402,6 @@ Item {
                 isNew: page.newSections.indexOf("calls") >= 0
                 chipKind: page.statusOf("calls").kind
                 chipText: page.statusOf("calls").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("calls")
 
                 SettingsBody {
@@ -1526,7 +1508,6 @@ Item {
                 isNew: page.newSections.indexOf("messages") >= 0
                 chipKind: page.statusOf("messages").kind
                 chipText: page.statusOf("messages").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("messages")
 
                 SettingsBody {
@@ -1686,7 +1667,6 @@ Item {
                 isNew: page.newSections.indexOf("notifications") >= 0
                 chipKind: page.statusOf("notifications").kind
                 chipText: page.statusOf("notifications").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("notifications")
 
                 SettingsBody {
@@ -2005,7 +1985,6 @@ Item {
                 isNew: page.newSections.indexOf("photos") >= 0
                 chipKind: page.statusOf("photos").kind
                 chipText: page.statusOf("photos").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("photos")
 
                 SettingsBody {
@@ -2130,7 +2109,6 @@ Item {
                 isNew: page.newSections.indexOf("files") >= 0
                 chipKind: page.statusOf("files").kind
                 chipText: page.statusOf("files").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("files")
 
                 SettingsBody {
@@ -2463,7 +2441,6 @@ Item {
                 isNew: page.newSections.indexOf("clipboard") >= 0
                 chipKind: page.statusOf("clipboard").kind
                 chipText: page.statusOf("clipboard").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("clipboard")
 
                 SettingsBody {
@@ -2829,7 +2806,6 @@ Item {
                 isNew: page.newSections.indexOf("screen") >= 0
                 chipKind: page.statusOf("screen").kind
                 chipText: page.statusOf("screen").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("screen")
 
                 SettingsBody {
@@ -3032,7 +3008,6 @@ Item {
                 isNew: page.newSections.indexOf("camera") >= 0
                 chipKind: page.statusOf("camera").kind
                 chipText: page.statusOf("camera").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("camera")
 
                 SettingsBody {
@@ -3466,7 +3441,6 @@ Item {
                 isNew: page.newSections.indexOf("sound") >= 0
                 chipKind: page.statusOf("sound").kind
                 chipText: page.statusOf("sound").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("sound")
 
                 SettingsBody {
@@ -3764,7 +3738,6 @@ Item {
                 isNew: page.newSections.indexOf("control") >= 0
                 chipKind: page.statusOf("control").kind
                 chipText: page.statusOf("control").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("control")
 
                 SettingsBody {
@@ -3912,7 +3885,6 @@ Item {
                 isNew: page.newSections.indexOf("lock_wake") >= 0
                 chipKind: page.statusOf("lock_wake").kind
                 chipText: page.statusOf("lock_wake").text
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("lock_wake")
 
                 SettingsBody {
@@ -3978,7 +3950,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("appearance")
                 isNew: page.newSections.indexOf("appearance") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("appearance")
 
                 SettingsBody {
@@ -4583,7 +4554,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("general")
                 isNew: page.newSections.indexOf("general") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("general")
 
                 SettingsBody {
@@ -5114,7 +5084,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("shortcuts")
                 isNew: page.newSections.indexOf("shortcuts") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("shortcuts")
 
                 SettingsBody {
@@ -5587,7 +5556,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("agents")
                 isNew: page.newSections.indexOf("agents") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("agents")
 
                 AgentsSection {
@@ -5607,7 +5575,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("storage")
                 isNew: page.newSections.indexOf("storage") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("storage")
 
                 Card {
@@ -6006,7 +5973,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("connection")
                 isNew: page.newSections.indexOf("connection") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("connection")
 
                 Card {
@@ -6252,7 +6218,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("updates")
                 isNew: page.newSections.indexOf("updates") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("updates")
 
                 Card {
@@ -6387,7 +6352,6 @@ Item {
                 onePage: page.onePage
                 shown: page.sectionShown("help")
                 isNew: page.newSections.indexOf("help") >= 0
-                prefetch: page.buildRest
                 onToggled: page.toggleSection("help")
 
                 SettingsBody {

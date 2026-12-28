@@ -55,6 +55,9 @@ Sheet {
                 anchors.margins: 8
                 source: imagePreviewSheet.visible ? imagePreviewSheet.imageUrl : ""
                 sourceSize: Qt.size(1360, 960)
+                // A one-off preview: don't keep it in the pixmap cache
+                // after the sheet closes.
+                cache: false
                 asynchronous: true
                 fillMode: Image.PreserveAspectFit
                 smooth: true

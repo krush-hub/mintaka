@@ -4,7 +4,8 @@ import app.nectarlink
 
 // A picture fitted to its space that zooms (#587): the wheel zooms around the
 // pointer, a double click goes between fitting and 2.5x, and dragging moves a
-// zoomed picture. The full picture is the texture, so it stays sharp. The
+// zoomed picture. The texture is capped at 2560px (below): sharp fitted and
+// at moderate zoom, without holding a full-resolution photo in memory. The
 // Photos viewer and the chat's picture viewer share it.
 Item {
     id: root
@@ -93,6 +94,7 @@ Item {
         ]
         anchors.fill: parent
         anchors.margins: root.margins
+        sourceSize: Qt.size(2560, 2560)
         asynchronous: true
         fillMode: Image.PreserveAspectFit
         smooth: true

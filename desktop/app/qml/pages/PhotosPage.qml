@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QtQuick.Window
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import app.nectarlink
@@ -1177,7 +1178,9 @@ Item {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 reuseItems: true
-                cacheBuffer: Math.max(0, height)
+                // Two rows of lookahead, not a whole extra screenful of
+                // decoded thumbnails kept resident off-screen.
+                cacheBuffer: Math.max(0, cellHeight * 2)
                 readonly property int columns: Math.max(2, Math.floor((width - 8) / 164))
                 cellWidth: Math.floor((width - 8) / columns)
                 cellHeight: cellWidth
@@ -2065,6 +2068,11 @@ Item {
         required property string fullUrl
 
         property string requestedThumbId: ""
+        // Decode size for the thumbnail: the cell at the display's pixel
+        // ratio, rounded up to 64px steps so resizing the window doesn't
+        // reload every visible thumbnail on each pixel of cell change.
+        readonly property int thumbPx: Math.min(384, Math.max(128,
+            Math.ceil(width * (Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1) / 64) * 64))
         readonly property bool isPhoto: kind === "photo"
         readonly property bool selected: isPhoto && page.selectedCount >= 0 && page.isSelected(itemId)
         readonly property bool firstOfDay: index === 0 || !page.sameDay(date, prevDate)
@@ -2139,7 +2147,7 @@ Item {
                 anchors.margins: tile.selected ? 3 : 0
                 asynchronous: true
                 fillMode: Image.PreserveAspectCrop
-                sourceSize: Qt.size(256, 256)
+                sourceSize: Qt.size(tile.thumbPx, tile.thumbPx)
                 source: tile.thumb
                 opacity: status === Image.Ready ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.fadeFast } }

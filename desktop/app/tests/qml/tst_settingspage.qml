@@ -61,10 +61,12 @@ Item {
             return rows
         }
 
-        // Every section built: the ones off screen build after the first frame.
+        // Every section built: off-screen sections build on demand only
+        // (memory), so force them all the way search does.
         function waitForSections(page) {
-            tryVerify(() => page.categories.every((c) => page.sectionItem(c.id).loaded),
-                      5000, "every section builds in the background")
+            page.loadAllSections()
+            verify(page.categories.every((c) => page.sectionItem(c.id).loaded),
+                   "every section builds on demand")
         }
 
         // The sheets and file dialogs, built when first used (OnDemand).
@@ -538,9 +540,8 @@ Item {
             // In the frame it opens: the shown section, and nothing else.
             verify(page.sectionItem("devices").loaded)
             for (let i = 1; i < sectionIds.length; i++)
-                verify(!page.sectionItem(sectionIds[i]).loaded, sectionIds[i] + " waits for the first frame")
-            waitForSections(page)
-            // Picking a section shows rows that are there already.
+                verify(!page.sectionItem(sectionIds[i]).loaded, sectionIds[i] + " waits until shown")
+            // Picking a section builds it in the same frame.
             page.showSection("help")
             verify(page.sectionItem("help").bodyItem.visible)
         }
@@ -552,7 +553,12 @@ Item {
                 const id = sectionIds[i]
                 compare(page.sectionItem(id).loaded, page.sectionShown(id), id)
             }
-            waitForSections(page)
+            // Nothing builds in the background any more (memory).
+            wait(300)
+            for (let i = 0; i < sectionIds.length; i++) {
+                const id = sectionIds[i]
+                compare(page.sectionItem(id).loaded, page.sectionShown(id), id)
+            }
         }
 
         function test_showing_a_section_builds_it_at_once() {

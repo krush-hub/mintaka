@@ -1673,8 +1673,9 @@ NativeWindow {
             }
 
             // Each page is kept once visited, while the window is open (see
-            // PageHost): coming back to one is instant. Settings and Home are
-            // built in idle time after the first page shows.
+            // PageHost): coming back to one is instant. Home is built in
+            // idle time after the first page shows; Settings only on its
+            // first visit, so its sections don't sit in memory unused.
             PageHost {
                 id: pageHost
                 objectName: "pageHost"
@@ -1684,7 +1685,7 @@ NativeWindow {
                 anchors.bottom: parent.bottom
                 live: !window.welcome && AppController.status === "ready"
                 current: window.pageKey
-                preload: ["settings", "home"]
+                preload: ["home"]
                 sourceFor: key => window.pageSource(key)
                 onPageLoaded: (key, item) => window.wirePage(key, item)
             }
@@ -2129,8 +2130,8 @@ NativeWindow {
 
     function handleClose() {
         // Closing again while the first-close question shows is a cancel.
-        if (firstCloseSheet.opened) {
-            firstCloseSheet.close()
+        if (firstCloseSheet.item && firstCloseSheet.item.opened) {
+            firstCloseSheet.item.close()
             return
         }
         const action = quitFlow.closeAction({
@@ -2141,7 +2142,7 @@ NativeWindow {
             closeChoiceMade: Preferences.closeChoiceMade
         })
         if (action === "ask")
-            firstCloseSheet.ask()
+            firstCloseSheet.load().ask()
         else if (action === "quit")
             AppController.quitApp()
         else
@@ -2158,16 +2159,24 @@ NativeWindow {
 
     // App.askToQuit(): something live would stop, so ask here.
     function showQuitSheet(lines) {
-        quitSheet.ask(lines)
+        quitSheet.load().ask(lines)
         return true
     }
 
-    QuitSheet { id: quitSheet }
+    // Built the first time they're asked for, not with the window. The
+    // prompt sheets above stay built: their `opened` follows AppController
+    // state, so they must exist before that state first turns on.
+    OnDemand {
+        id: quitSheet
+        QuitSheet {}
+    }
 
-    FirstCloseSheet {
+    OnDemand {
         id: firstCloseSheet
-        onKeepRunning: window.closeAfterAll()
-        onQuit: AppController.quitApp()
+        FirstCloseSheet {
+            onKeepRunning: window.closeAfterAll()
+            onQuit: AppController.quitApp()
+        }
     }
 
     Shortcut {

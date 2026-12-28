@@ -237,7 +237,7 @@ Item {
             width: parent.width
             clip: true
             spacing: 6
-            cacheBuffer: 960
+            cacheBuffer: 480
             // A short chat sits at the bottom, by the box.
             topMargin: Math.max(16, height - contentHeight - bottomMargin)
             bottomMargin: 8

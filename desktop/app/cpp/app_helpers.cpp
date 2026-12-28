@@ -984,6 +984,7 @@ void trim_memory_caches()
     clear_idle_video_frames();
     QPixmapCache::clear();
     if (QQmlEngine *engine = qmlEngineRef().data()) {
+        engine->trimComponentCache();
         engine->collectGarbage();
         engine->collectGarbage();
     }

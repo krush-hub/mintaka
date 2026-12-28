@@ -50,12 +50,15 @@ Item {
             arrange.toggleEditing()
     }
     // The paired phones' IDs ("Use for all phones" shows with 2 or more).
+    // Read from the model: only the shown device's Home is built.
     function phoneIds() {
         const ids = []
-        for (let i = 0; i < deviceHomes.count; i++) {
-            const home = deviceHomes.itemAt(i)
-            if (home && !page.isPc(home.kind, home.os))
-                ids.push(home.deviceId)
+        if (DeviceList.revision < 0)
+            return ids
+        for (let i = 0; i < DeviceList.count; i++) {
+            if (!page.isPc(String(DeviceList.roleAt(i, "kind") || ""),
+                           String(DeviceList.roleAt(i, "os") || "")))
+                ids.push(DeviceList.deviceIdAt(i))
         }
         return ids
     }
@@ -150,14 +153,18 @@ Item {
     // Every file and folder picker here opens through this (#1328).
     readonly property PickerOpener pickers: PickerOpener {}
 
-    FileDialog {
+    // Pickers and sheets here are built the first time they're used
+    // (OnDemand), not with the page.
+    OnDemand {
         id: localsendFilePicker
-        property string targetDeviceId: ""
-        title: qsTr("Send files via LocalSend")
-        fileMode: FileDialog.OpenFiles
-        onAccepted: {
-            if (targetDeviceId.length > 0 && selectedFiles.length > 0)
-                TransferList.send(targetDeviceId, selectedFiles.map(url => url.toString()))
+        FileDialog {
+            property string targetDeviceId: ""
+            title: qsTr("Send files via LocalSend")
+            fileMode: FileDialog.OpenFiles
+            onAccepted: {
+                if (targetDeviceId.length > 0 && selectedFiles.length > 0)
+                    TransferList.send(targetDeviceId, selectedFiles.map(url => url.toString()))
+            }
         }
     }
 
@@ -464,24 +471,107 @@ Item {
                 }
             }
 
+            // A device's Home is built only when it's first shown: a phone
+            // or tablet gets DeviceHome, another PC (#432) its own, smaller
+            // PcHome, never both, and a device never shown is just this
+            // Loader. Once built it's kept, so switching back keeps its
+            // state (arranging, the player picked, sheets as they were).
             Repeater {
-                id: deviceHomes
                 model: DeviceList
-                delegate: DeviceHome {
+                delegate: Loader {
+                    id: homeSlot
                     required property int index
+                    required property string deviceId
+                    required property string name
+                    required property string rawName
+                    required property bool hasNickname
+                    required property string kind
                     required property string os
-                    visible: index === page.current && !page.isPc(kind, os)
-                    width: visible ? column.width : 0
-                }
-            }
-
-            // Another PC paired with this one (#432) gets its own, smaller page.
-            Repeater {
-                model: DeviceList
-                delegate: PcHome {
-                    required property int index
-                    visible: index === page.current && page.isPc(kind, os)
-                    width: visible ? column.width : 0
+                    required property string osVersion
+                    required property string model
+                    required property bool online
+                    required property string path
+                    required property int rttMs
+                    required property int battery
+                    required property bool charging
+                    required property string batteryPlugged
+                    required property int batteryFullIn
+                    required property int batteryUnplugAt
+                    required property int batteryPlugInAt
+                    required property int cellBars
+                    required property string cellType
+                    required property int wifiBars
+                    required property string power
+                    required property real lastSeen
+                    required property real pairedAt
+                    required property string accent
+                    required property string screen
+                    required property bool reconnect
+                    required property string proximity
+                    required property string proximityReason
+                    required property bool notifyHeldAway
+                    readonly property bool isCurrent: index === page.current
+                    // Built on first show, kept after (see above).
+                    property bool built: false
+                    onIsCurrentChanged: if (isCurrent) built = true
+                    Component.onCompleted: if (isCurrent) built = true
+                    active: built
+                    visible: isCurrent
+                    width: isCurrent ? column.width : 0
+                    sourceComponent: page.isPc(kind, os) ? pcHomeComponent : deviceHomeComponent
+                    Component {
+                        id: deviceHomeComponent
+                        DeviceHome {
+                            visible: homeSlot.isCurrent
+                            width: homeSlot.width
+                            deviceId: homeSlot.deviceId
+                            name: homeSlot.name
+                            rawName: homeSlot.rawName
+                            hasNickname: homeSlot.hasNickname
+                            kind: homeSlot.kind
+                            osVersion: homeSlot.osVersion
+                            model: homeSlot.model
+                            online: homeSlot.online
+                            path: homeSlot.path
+                            rttMs: homeSlot.rttMs
+                            battery: homeSlot.battery
+                            charging: homeSlot.charging
+                            batteryPlugged: homeSlot.batteryPlugged
+                            batteryFullIn: homeSlot.batteryFullIn
+                            batteryUnplugAt: homeSlot.batteryUnplugAt
+                            batteryPlugInAt: homeSlot.batteryPlugInAt
+                            cellBars: homeSlot.cellBars
+                            cellType: homeSlot.cellType
+                            wifiBars: homeSlot.wifiBars
+                            power: homeSlot.power
+                            lastSeen: homeSlot.lastSeen
+                            pairedAt: homeSlot.pairedAt
+                            accent: homeSlot.accent
+                            screen: homeSlot.screen
+                            reconnect: homeSlot.reconnect
+                            proximity: homeSlot.proximity
+                            proximityReason: homeSlot.proximityReason
+                            notifyHeldAway: homeSlot.notifyHeldAway
+                        }
+                    }
+                    Component {
+                        id: pcHomeComponent
+                        PcHome {
+                            visible: homeSlot.isCurrent
+                            width: homeSlot.width
+                            deviceId: homeSlot.deviceId
+                            name: homeSlot.name
+                            kind: homeSlot.kind
+                            os: homeSlot.os
+                            online: homeSlot.online
+                            path: homeSlot.path
+                            rttMs: homeSlot.rttMs
+                            battery: homeSlot.battery
+                            charging: homeSlot.charging
+                            lastSeen: homeSlot.lastSeen
+                            reconnect: homeSlot.reconnect
+                        }
+                    }
                 }
             }
 
@@ -713,33 +803,39 @@ Item {
             deviceKind: home.kind
             onToast: (message, undo) => page.showHomeToast(arrange, message, undo)
             onMenuRequested: (cardId, source, x, y, fromKeyboard) => page.openCardMenu(arrange, cardId, source, x, y, fromKeyboard)
-            onChooseRequested: (cardId) => chooseSheet.openFor(arrange, cardId)
-            onGalleryRequested: gallerySheet.openFor(arrange, grid)
+            onChooseRequested: (cardId) => chooseSheet.load().openFor(arrange, cardId)
+            onGalleryRequested: gallerySheet.load().openFor(arrange, grid)
         }
         Binding { target: page; property: "arrange"; value: arrange; when: home.visible; restoreMode: Binding.RestoreNone }
         Binding { target: page; property: "arrangeGrid"; value: grid; when: home.visible; restoreMode: Binding.RestoreNone }
         // Another phone's page, or another page: arranging this one ends.
         onVisibleChanged: if (!visible) arrange.finishEditing()
 
-        FileDialog {
+        OnDemand {
             id: filePicker
-            title: qsTr("Send to %1").arg(home.name)
-            fileMode: FileDialog.OpenFiles
-            onAccepted: TransferList.send(home.deviceId, selectedFiles.map(url => url.toString()))
+            FileDialog {
+                title: qsTr("Send to %1").arg(home.name)
+                fileMode: FileDialog.OpenFiles
+                onAccepted: TransferList.send(home.deviceId, selectedFiles.map(url => url.toString()))
+            }
         }
         // The same, drawn by Qt, for when the system's picker doesn't show (#1328).
-        FileDialog {
+        OnDemand {
             id: filePickerQt
-            title: filePicker.title
-            fileMode: FileDialog.OpenFiles
-            options: FileDialog.DontUseNativeDialog
-            onAccepted: TransferList.send(home.deviceId, selectedFiles.map(url => url.toString()))
+            FileDialog {
+                title: qsTr("Send to %1").arg(home.name)
+                fileMode: FileDialog.OpenFiles
+                options: FileDialog.DontUseNativeDialog
+                onAccepted: TransferList.send(home.deviceId, selectedFiles.map(url => url.toString()))
+            }
         }
-        FileDialog {
+        OnDemand {
             id: handoffFilePicker
-            title: qsTr("Hand off & open on %1").arg(home.name)
-            fileMode: FileDialog.OpenFile
-            onAccepted: TransferList.sendHandoff(home.deviceId, [selectedFile.toString()])
+            FileDialog {
+                title: qsTr("Hand off & open on %1").arg(home.name)
+                fileMode: FileDialog.OpenFile
+                onAccepted: TransferList.sendHandoff(home.deviceId, [selectedFile.toString()])
+            }
         }
         Connections {
             target: AppController
@@ -748,23 +844,27 @@ Item {
                 home.pickFiles()
             }
             function onHandoffFilePickerRequested() {
-                page.pickers.open(handoffFilePicker, "handoff", null)
+                page.pickers.open(handoffFilePicker.load(), "handoff", null)
             }
         }
-        FolderDialog {
+        OnDemand {
             id: folderPicker
-            title: qsTr("Send a folder to %1").arg(home.name)
-            onAccepted: TransferList.send(home.deviceId, [selectedFolder.toString()])
+            FolderDialog {
+                title: qsTr("Send a folder to %1").arg(home.name)
+                onAccepted: TransferList.send(home.deviceId, [selectedFolder.toString()])
+            }
         }
-        FolderDialog {
+        OnDemand {
             id: folderPickerQt
-            title: folderPicker.title
-            options: FolderDialog.DontUseNativeDialog
-            onAccepted: TransferList.send(home.deviceId, [selectedFolder.toString()])
+            FolderDialog {
+                title: qsTr("Send a folder to %1").arg(home.name)
+                options: FolderDialog.DontUseNativeDialog
+                onAccepted: TransferList.send(home.deviceId, [selectedFolder.toString()])
+            }
         }
         // Send files and Send a folder: never a click that does nothing (#1328).
-        function pickFiles() { page.pickers.open(filePicker, "send_files", filePickerQt) }
-        function pickFolder() { page.pickers.open(folderPicker, "send_folder", folderPickerQt) }
+        function pickFiles() { page.pickers.open(filePicker.load(), "send_files", filePickerQt.load()) }
+        function pickFolder() { page.pickers.open(folderPicker.load(), "send_folder", folderPickerQt.load()) }
 
         // ---- Arranging ----
         HomeEditBar {
@@ -772,7 +872,7 @@ Item {
             visible: arrange.editing
             controller: arrange
             otherPhones: DeviceList.count >= 0 ? page.phoneIds().filter(id => id !== home.deviceId) : []
-            onAddRequested: gallerySheet.openFor(arrange, grid)
+            onAddRequested: gallerySheet.load().openFor(arrange, grid)
         }
 
         // The call on the phone, while there is one.
@@ -1321,7 +1421,7 @@ Item {
                                         iconPath: Icons.edit
                                         iconSize: Theme.iconXs
                                         label: home.hasNickname ? qsTr("Change nickname") : qsTr("Set nickname")
-                                        onClicked: nicknameSheet.openFor(home.deviceId, home.name, home.rawName)
+                                        onClicked: nicknameSheet.load().openFor(home.deviceId, home.name, home.rawName)
                                     }
                                 }
                                 Txt {
@@ -2038,12 +2138,12 @@ Item {
                         else
                             Webcam.start(home.deviceId)
                         break
-                    case "openApp": appsSheet.openFor(home.deviceId, home.name); break
+                    case "openApp": appsSheet.load().openFor(home.deviceId, home.name); break
                     }
                 }
                 function runSide(item) {
                     switch (item) {
-                    case "mirror": appsSheet.openFor(home.deviceId, home.name); break
+                    case "mirror": appsSheet.load().openFor(home.deviceId, home.name); break
                     case "sendFiles": home.pickFolder(); break
                     case "sendClipboard":
                         clipboardSearch.text = ""
@@ -2410,10 +2510,7 @@ Item {
                         iconPath: Icons.history
                         text: qsTr("History")
                         label: qsTr("Notification history (last 24 hours)")
-                        onClicked: {
-                            historySearch.text = ""
-                            historySheet.open()
-                        }
+                        onClicked: historySheet.load().open()
                     },
                     Button {
                         id: clearAll
@@ -2519,8 +2616,8 @@ Item {
                                 height: visible ? implicitHeight : 0
                                 canOpenApp: home.feature("mirroring.app_windows").state === "available" && app.length > 0
                                 onOpenAppRequested: Mirror.startAppFromNotification(deviceId, app, appName.length > 0 ? appName : app, key)
-                                onOptionsRequested: appSheet.openFor(app, appName, title, text)
-                                onImageClicked: (url) => imagePreviewSheet.openFor(url, title.length > 0 ? title : appName)
+                                onOptionsRequested: appSheet.load().openFor(app, appName, title, text)
+                                onImageClicked: (url) => imagePreviewSheet.load().openFor(url, title.length > 0 ? title : appName)
                             }
                         }
                     }
@@ -2885,7 +2982,7 @@ Item {
                     Button {
                         iconPath: Icons.plus
                         text: qsTr("Add cards")
-                        onClicked: gallerySheet.openFor(arrange, grid)
+                        onClicked: gallerySheet.load().openFor(arrange, grid)
                     }
                 }
             }
@@ -2893,207 +2990,217 @@ Item {
     }
 
     // What one app's notifications do on this PC.
-    NotificationAppSheet {
+    OnDemand {
         id: appSheet
+        NotificationAppSheet {}
     }
 
     // Set a custom PC-side nickname for a phone.
-    Sheet {
+    OnDemand {
         id: nicknameSheet
-        property string targetDeviceId: ""
-        property string currentName: ""
-        property string rawName: ""
-        cardWidth: 420
-        function openFor(devId, name, raw) {
-            targetDeviceId = devId
-            currentName = name
-            rawName = raw
-            nicknameInput.text = (name !== raw) ? name : ""
-            open()
-            nicknameInput.forceActiveFocus()
-        }
-        function saveNickname() {
-            Preferences.setNickname(targetDeviceId, nicknameInput.text.trim())
-            nicknameSheet.close()
-        }
-        Column {
-            width: parent.width
-            spacing: 16
-            Txt {
-                width: parent.width
-                text: qsTr("Phone nickname")
-                role: "headline"
+        Sheet {
+            id: nicknameCard
+            property string targetDeviceId: ""
+            property string currentName: ""
+            property string rawName: ""
+            cardWidth: 420
+            function openFor(devId, name, raw) {
+                targetDeviceId = devId
+                currentName = name
+                rawName = raw
+                nicknameInput.text = (name !== raw) ? name : ""
+                open()
+                nicknameInput.forceActiveFocus()
             }
-            Txt {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                role: "body"
-                muted: true
-                text: qsTr("Set a custom name for this phone on your PC. Leave blank to use \"%1\".").arg(nicknameSheet.rawName)
+            function saveNickname() {
+                Preferences.setNickname(targetDeviceId, nicknameInput.text.trim())
+                nicknameCard.close()
             }
-            Rectangle {
+            Column {
                 width: parent.width
-                height: 40
-                radius: Theme.radiusMd
-                color: Theme.surfaceContainerHighest
-                border.width: nicknameInput.activeFocus ? 2 : 1
-                border.color: nicknameInput.activeFocus ? Theme.primary : Theme.outlineVariant
+                spacing: 16
+                Txt {
+                    width: parent.width
+                    text: qsTr("Phone nickname")
+                    role: "headline"
+                }
+                Txt {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    role: "body"
+                    muted: true
+                    text: qsTr("Set a custom name for this phone on your PC. Leave blank to use \"%1\".").arg(nicknameCard.rawName)
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 40
+                    radius: Theme.radiusMd
+                    color: Theme.surfaceContainerHighest
+                    border.width: nicknameInput.activeFocus ? 2 : 1
+                    border.color: nicknameInput.activeFocus ? Theme.primary : Theme.outlineVariant
 
-                TextInput {
-                    id: nicknameInput
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    color: Theme.surfaceContent
-                    font.family: Theme.fontUi
-                    font.variableAxes: Theme.fieldAxes
-                    font.pixelSize: Theme.textPx(14)
-                    renderType: Theme.textRenderType
-                    selectByMouse: true
-                    clip: true
-                    onAccepted: nicknameSheet.saveNickname()
+                    TextInput {
+                        id: nicknameInput
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        color: Theme.surfaceContent
+                        font.family: Theme.fontUi
+                        font.variableAxes: Theme.fieldAxes
+                        font.pixelSize: Theme.textPx(14)
+                        renderType: Theme.textRenderType
+                        selectByMouse: true
+                        clip: true
+                        onAccepted: nicknameCard.saveNickname()
+                    }
                 }
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 8
-                Button {
-                    text: qsTr("Cancel")
-                    variant: "outline"
-                    onClicked: nicknameSheet.close()
-                }
-                Button {
-                    text: qsTr("Save")
-                    onClicked: nicknameSheet.saveNickname()
+                Row {
+                    anchors.right: parent.right
+                    spacing: 8
+                    Button {
+                        text: qsTr("Cancel")
+                        variant: "outline"
+                        onClicked: nicknameCard.close()
+                    }
+                    Button {
+                        text: qsTr("Save")
+                        onClicked: nicknameCard.saveNickname()
+                    }
                 }
             }
         }
     }
 
     // Notifications from the last day that are gone from the phone.
-    AppsSheet {
+    OnDemand {
         id: appsSheet
+        AppsSheet {}
     }
 
-    Sheet {
+    OnDemand {
         id: historySheet
-        cardWidth: 560
-        Column {
-            width: parent.width
-            spacing: 12
-            Item {
+        Sheet {
+            id: historyCard
+            cardWidth: 560
+            // Each opening starts unsearched.
+            onOpenedChanged: if (opened) historySearch.text = ""
+            Column {
                 width: parent.width
-                height: Math.max(historyTitle.height, clearHistory.height)
-                Txt { id: historyTitle; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Notification history"); role: "headline" }
-                Button {
-                    id: clearHistory
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: NotificationHistory.count > 0
-                    variant: "text"
-                    size: "sm"
-                    text: qsTr("Clear history")
-                    onClicked: NotificationList.clearHistory()
-                }
-            }
-            Txt {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                role: "bodySmall"
-                muted: true
-                text: NotificationHistory.count > 0
-                      ? qsTr("Dismissed notifications from the last 24 hours.")
-                      : qsTr("No recent notifications.")
-            }
-            // Search: by app, title or text, ignoring case.
-            Rectangle {
-                width: parent.width
-                height: 40
-                visible: NotificationHistory.count > 0
-                radius: Theme.graphite ? Theme.radiusSm : height / 2
-                color: Theme.graphite ? "transparent" : Theme.surfaceContainerHighest
-                border.width: historySearch.activeFocus ? 2 : 1
-                border.color: historySearch.activeFocus ? Theme.primary : Theme.outlineVariant
-                Icon {
-                    id: searchIcon
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: 20
-                    name: Icons.search
-                    color: Theme.surfaceContentVariant
-                }
-                TextInput {
-                    id: historySearch
-                    readonly property string query: text.trim().toLocaleLowerCase()
-                    function matches(fields) {
-                        return query.length === 0 || fields.join(" ").toLocaleLowerCase().indexOf(query) >= 0
-                    }
-                    anchors.left: searchIcon.right
-                    anchors.leftMargin: 10
-                    anchors.right: parent.right
-                    anchors.rightMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    font.family: Theme.fontUi
-                    font.variableAxes: Theme.fieldAxes
-                    font.pixelSize: Theme.textPx(14)
-                    renderType: Theme.textRenderType
-                    color: Theme.surfaceContent
-                    selectionColor: Theme.primaryContainer
-                    selectedTextColor: Theme.primaryContainerContent
-                    clip: true
-                    Keys.onEscapePressed: (event) => {
-                        // Clears first; a second Escape closes the sheet.
-                        event.accepted = text.length > 0
-                        text = ""
-                    }
-                    Accessible.name: qsTr("Search notification history")
-                    Txt {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: Theme.hintShown(historySearch)
-                        role: "body"
-                        muted: true
-                        text: qsTr("Search notification history")
-                    }
-                }
-            }
-            Flickable {
-                width: parent.width
-                height: Math.min(historyColumn.height, page.height - 260)
-                contentHeight: historyColumn.height
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                Column {
-                    id: historyColumn
+                spacing: 12
+                Item {
                     width: parent.width
-                    Repeater {
-                        model: historySheet.opened ? NotificationHistory : null
-                        delegate: HistoryItem {
-                            required property string deviceId
-                            required property string app
-                            width: historyColumn.width
-                            visible: historySearch.matches([appName, title, text, sub])
-                            canOpenApp: (AppController.capsRevision >= 0
-                                && AppController.featureState(deviceId, "mirroring.app_windows").state === "available")
-                                && app.length > 0
-                            onOpenAppRequested: {
-                                historySheet.close()
-                                Mirror.startApp(deviceId, app, appName.length > 0 ? appName : app)
+                    height: Math.max(historyTitle.height, clearHistory.height)
+                    Txt { id: historyTitle; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Notification history"); role: "headline" }
+                    Button {
+                        id: clearHistory
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: NotificationHistory.count > 0
+                        variant: "text"
+                        size: "sm"
+                        text: qsTr("Clear history")
+                        onClicked: NotificationList.clearHistory()
+                    }
+                }
+                Txt {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    role: "bodySmall"
+                    muted: true
+                    text: NotificationHistory.count > 0
+                          ? qsTr("Dismissed notifications from the last 24 hours.")
+                          : qsTr("No recent notifications.")
+                }
+                // Search: by app, title or text, ignoring case.
+                Rectangle {
+                    width: parent.width
+                    height: 40
+                    visible: NotificationHistory.count > 0
+                    radius: Theme.graphite ? Theme.radiusSm : height / 2
+                    color: Theme.graphite ? "transparent" : Theme.surfaceContainerHighest
+                    border.width: historySearch.activeFocus ? 2 : 1
+                    border.color: historySearch.activeFocus ? Theme.primary : Theme.outlineVariant
+                    Icon {
+                        id: searchIcon
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 20
+                        name: Icons.search
+                        color: Theme.surfaceContentVariant
+                    }
+                    TextInput {
+                        id: historySearch
+                        readonly property string query: text.trim().toLocaleLowerCase()
+                        function matches(fields) {
+                            return query.length === 0 || fields.join(" ").toLocaleLowerCase().indexOf(query) >= 0
+                        }
+                        anchors.left: searchIcon.right
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: Theme.fontUi
+                        font.variableAxes: Theme.fieldAxes
+                        font.pixelSize: Theme.textPx(14)
+                        renderType: Theme.textRenderType
+                        color: Theme.surfaceContent
+                        selectionColor: Theme.primaryContainer
+                        selectedTextColor: Theme.primaryContainerContent
+                        clip: true
+                        Keys.onEscapePressed: (event) => {
+                            // Clears first; a second Escape closes the sheet.
+                            event.accepted = text.length > 0
+                            text = ""
+                        }
+                        Accessible.name: qsTr("Search notification history")
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Theme.hintShown(historySearch)
+                            role: "body"
+                            muted: true
+                            text: qsTr("Search notification history")
+                        }
+                    }
+                }
+                Flickable {
+                    width: parent.width
+                    height: Math.min(historyColumn.height, page.height - 260)
+                    contentHeight: historyColumn.height
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    Column {
+                        id: historyColumn
+                        width: parent.width
+                        Repeater {
+                            model: historyCard.opened ? NotificationHistory : null
+                            delegate: HistoryItem {
+                                required property string deviceId
+                                required property string app
+                                width: historyColumn.width
+                                visible: historySearch.matches([appName, title, text, sub])
+                                canOpenApp: (AppController.capsRevision >= 0
+                                    && AppController.featureState(deviceId, "mirroring.app_windows").state === "available")
+                                    && app.length > 0
+                                onOpenAppRequested: {
+                                    historyCard.close()
+                                    Mirror.startApp(deviceId, app, appName.length > 0 ? appName : app)
+                                }
                             }
                         }
                     }
                 }
-            }
-            Txt {
-                width: parent.width
-                visible: historySearch.query.length > 0 && historyColumn.height === 0
-                horizontalAlignment: Text.AlignHCenter
-                role: "body"
-                muted: true
-                text: qsTr("Nothing matches “%1”.").arg(historySearch.text.trim())
-            }
-            Row {
-                anchors.right: parent.right
-                Button { text: qsTr("Done"); onClicked: historySheet.close() }
+                Txt {
+                    width: parent.width
+                    visible: historySearch.query.length > 0 && historyColumn.height === 0
+                    horizontalAlignment: Text.AlignHCenter
+                    role: "body"
+                    muted: true
+                    text: qsTr("Nothing matches “%1”.").arg(historySearch.text.trim())
+                }
+                Row {
+                    anchors.right: parent.right
+                    Button { text: qsTr("Done"); onClicked: historyCard.close() }
+                }
             }
         }
     }
@@ -3372,7 +3479,10 @@ Item {
     }
 
     // A link to open on another PC, from its page (#731).
-    OpenLinkSheet { id: pcLinkSheet }
+    OnDemand {
+        id: pcLinkSheet
+        OpenLinkSheet {}
+    }
 
     // Another PC (#432): its status, and sending it files, the clipboard and links, or ringing it.
     component PcHome: Column {
@@ -3476,10 +3586,10 @@ Item {
                 subtitle: ""
                 iconPath: Icons.send
                 feature: pcHome.feature("pc.files")
-                onClicked: page.pickers.open(pcFilePicker, "send_files", null)
+                onClicked: page.pickers.open(pcFilePicker.load(), "send_files", null)
                 sideIcon: Icons.folder
                 sideLabel: qsTr("Send a folder")
-                onSideClicked: page.pickers.open(pcFolderPicker, "send_folder", null)
+                onSideClicked: page.pickers.open(pcFolderPicker.load(), "send_folder", null)
             }
             ActionTile {
                 width: pcActions.tileWidth
@@ -3498,7 +3608,7 @@ Item {
                 subtitle: ""
                 iconPath: Icons.openExternal
                 feature: pcHome.feature("pc.links")
-                onClicked: pcLinkSheet.openFor(pcHome.deviceId, pcHome.name)
+                onClicked: pcLinkSheet.load().openFor(pcHome.deviceId, pcHome.name)
             }
             ActionTile {
                 width: pcActions.tileWidth
@@ -3525,16 +3635,20 @@ Item {
 
         TransfersCard { width: parent.width }
 
-        FileDialog {
+        OnDemand {
             id: pcFilePicker
-            title: qsTr("Send to %1").arg(pcHome.name)
-            fileMode: FileDialog.OpenFiles
-            onAccepted: TransferList.send(pcHome.deviceId, selectedFiles.map(url => url.toString()))
+            FileDialog {
+                title: qsTr("Send to %1").arg(pcHome.name)
+                fileMode: FileDialog.OpenFiles
+                onAccepted: TransferList.send(pcHome.deviceId, selectedFiles.map(url => url.toString()))
+            }
         }
-        FolderDialog {
+        OnDemand {
             id: pcFolderPicker
-            title: qsTr("Send a folder to %1").arg(pcHome.name)
-            onAccepted: TransferList.send(pcHome.deviceId, [selectedFolder.toString()])
+            FolderDialog {
+                title: qsTr("Send a folder to %1").arg(pcHome.name)
+                onAccepted: TransferList.send(pcHome.deviceId, [selectedFolder.toString()])
+            }
         }
     }
 
@@ -4055,8 +4169,9 @@ Item {
                         iconPath: Icons.send
                         text: qsTr("Send files")
                         onClicked: {
-                            localsendFilePicker.targetDeviceId = peerRow.modelData.id
-                            page.pickers.open(localsendFilePicker, "localsend", null)
+                            const picker = localsendFilePicker.load()
+                            picker.targetDeviceId = peerRow.modelData.id
+                            page.pickers.open(picker, "localsend", null)
                         }
                     }
                 }
@@ -4065,18 +4180,22 @@ Item {
     }
 
     // Inline lightbox preview for notification images.
-    NotificationImageSheet {
+    OnDemand {
         id: imagePreviewSheet
+        NotificationImageSheet {}
     }
 
     // Arranging Home (#476): Add cards (which also lists the cards on Home),
     // Choose what it shows, the cards' "…" menu, and Undo on a toast.
-    HomeGallerySheet {
+    OnDemand {
         id: gallerySheet
-        onAdded: (cardId) => page.revealCard(cardId)
+        HomeGallerySheet {
+            onAdded: (cardId) => page.revealCard(cardId)
+        }
     }
-    HomeChooseSheet {
+    OnDemand {
         id: chooseSheet
+        HomeChooseSheet {}
     }
     ContextMenu {
         id: cardMenu
@@ -4090,7 +4209,8 @@ Item {
             if (page.menuFromKeyboard) {
                 Qt.callLater(() => {
                     const frame = page.arrangeGrid ? page.arrangeGrid.frameOf(cardId) : null
-                    if (frame && frame.visible && !gallerySheet.opened && !chooseSheet.opened)
+                    if (frame && frame.visible && !(gallerySheet.item && gallerySheet.item.opened)
+                            && !(chooseSheet.item && chooseSheet.item.opened))
                         frame.forceActiveFocus(Qt.TabFocusReason)
                 })
             }
@@ -4116,7 +4236,9 @@ Item {
         })
     }
 
-    readonly property bool homeOverlayOpen: cardMenu.opened || gallerySheet.opened || chooseSheet.opened
+    readonly property bool homeOverlayOpen: cardMenu.opened
+        || (gallerySheet.item !== null && gallerySheet.item.opened)
+        || (chooseSheet.item !== null && chooseSheet.item.opened)
     Shortcut {
         sequence: "Ctrl+E"
         enabled: page.active && page.canCustomize && !page.homeOverlayOpen

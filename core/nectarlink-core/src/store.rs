@@ -890,6 +890,8 @@ impl Store {
         // keeps the size of its busiest moment (as big as the database itself, seen
         // on a real install), and what was deleted stays readable in it.
         conn.pragma_update(None, "journal_size_limit", 1_048_576)?;
+        // Page cache capped at 512 KiB (negative = KiB), under the 2 MiB default.
+        conn.pragma_update(None, "cache_size", -512)?;
         conn.pragma_update(None, "temp_store", "MEMORY")?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
         // What's deleted is overwritten, not left in free pages.
