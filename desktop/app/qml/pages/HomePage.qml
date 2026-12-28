@@ -813,6 +813,7 @@ Item {
 
         OnDemand {
             id: filePicker
+            fill: false
             FileDialog {
                 title: qsTr("Send to %1").arg(home.name)
                 fileMode: FileDialog.OpenFiles
@@ -822,6 +823,7 @@ Item {
         // The same, drawn by Qt, for when the system's picker doesn't show (#1328).
         OnDemand {
             id: filePickerQt
+            fill: false
             FileDialog {
                 title: qsTr("Send to %1").arg(home.name)
                 fileMode: FileDialog.OpenFiles
@@ -831,6 +833,7 @@ Item {
         }
         OnDemand {
             id: handoffFilePicker
+            fill: false
             FileDialog {
                 title: qsTr("Hand off & open on %1").arg(home.name)
                 fileMode: FileDialog.OpenFile
@@ -849,6 +852,7 @@ Item {
         }
         OnDemand {
             id: folderPicker
+            fill: false
             FolderDialog {
                 title: qsTr("Send a folder to %1").arg(home.name)
                 onAccepted: TransferList.send(home.deviceId, [selectedFolder.toString()])
@@ -856,6 +860,7 @@ Item {
         }
         OnDemand {
             id: folderPickerQt
+            fill: false
             FolderDialog {
                 title: qsTr("Send a folder to %1").arg(home.name)
                 options: FolderDialog.DontUseNativeDialog
@@ -3637,6 +3642,7 @@ Item {
 
         OnDemand {
             id: pcFilePicker
+            fill: false
             FileDialog {
                 title: qsTr("Send to %1").arg(pcHome.name)
                 fileMode: FileDialog.OpenFiles
@@ -3645,6 +3651,7 @@ Item {
         }
         OnDemand {
             id: pcFolderPicker
+            fill: false
             FolderDialog {
                 title: qsTr("Send a folder to %1").arg(pcHome.name)
                 onAccepted: TransferList.send(pcHome.deviceId, [selectedFolder.toString()])
