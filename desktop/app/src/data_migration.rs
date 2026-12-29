@@ -169,7 +169,10 @@ fn rename_inside(dir: &Path) {
         ("nectarlink.1.log", "zorya.1.log"),
     ] {
         let (old, new) = (dir.join(old), dir.join(new));
-        if old.is_file() && !new.exists() && let Err(e) = fs::rename(&old, &new) {
+        if old.is_file()
+            && !new.exists()
+            && let Err(e) = fs::rename(&old, &new)
+        {
             eprintln!("zorya: couldn't rename {} inside the data folder: {e}", old.display());
         }
     }

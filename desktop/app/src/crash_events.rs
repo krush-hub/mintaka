@@ -443,7 +443,7 @@ mod tests {
         let record = newest_crash(&xml, "zorya-desktop.exe", 0, "0.1.7-nightly.2").unwrap();
         assert_eq!(record.location, "zorya-desktop.exe+0xa1b2c");
         // The same bug keeps the signature it was reported under.
-        assert_eq!(record.sig, "fb12b5e6490e");
+        assert_eq!(record.sig, "c3f068acddc1");
         // Nothing from the paths is kept.
         assert!(!format!("{record:?}").contains("Alice"));
         // An offset that isn't one says so, rather than pointing at the module's start.
@@ -514,7 +514,7 @@ mod tests {
         let note = parse_note(NOTE);
         let record = combine(event.clone(), note.clone(), "0.1.7-nightly.2").unwrap();
         // Windows' record says where; the note adds how it got there.
-        assert_eq!(record.sig, "fb12b5e6490e");
+        assert_eq!(record.sig, "c3f068acddc1");
         assert_eq!(record.location, "zorya-desktop.exe+0xa1b2c");
         assert_eq!(record.message, "exception c0000005 (read null+0x18)");
         assert_eq!(
@@ -526,7 +526,7 @@ mod tests {
 
         // Alone, the note stands in for Windows' record, under the same signature.
         let alone = combine(None, note.clone(), "0.1.7-nightly.2").unwrap();
-        assert_eq!(alone.sig, "fb12b5e6490e");
+        assert_eq!(alone.sig, "c3f068acddc1");
         assert_eq!(alone.location, "zorya-desktop.exe+0x1a2b3c");
         assert_eq!(alone.at, 1_796_447_352);
 

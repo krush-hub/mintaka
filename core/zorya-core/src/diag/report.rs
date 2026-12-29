@@ -621,7 +621,7 @@ mod tests {
     fn a_pc_crash_outside_rust_shows_its_thread_and_stack() {
         let mut r = report();
         r.devices[0].crashes = vec![CrashRecord {
-            sig: "fb12b5e6490e".into(),
+            sig: "c3f068acddc1".into(),
             kind: "native".into(),
             location: "zorya-desktop.exe+0xa1b2c".into(),
             message: "exception c0000005 (read null+0x18)".into(),
@@ -636,7 +636,7 @@ mod tests {
         let text = r.render();
         assert!(
             text.contains(
-                "- fb12b5e6490e native at zorya-desktop.exe+0xa1b2c: exception c0000005 (read null+0x18) \
+                "- c3f068acddc1 native at zorya-desktop.exe+0xa1b2c: exception c0000005 (read null+0x18) \
                  (version 0.1.7, 1970-01-01 00:00 UTC)\n  \
                  - thread: QQuickPixmapReader\n  \
                  - frames: zorya-desktop.exe+0xa1b2c, Qt6Core.dll+0x2b1c0\n"

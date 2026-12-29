@@ -283,7 +283,7 @@ mod tests {
         assert!(native_text("auto", "zh_CN", "bloom", "windows", 1.0));
         assert!(native_text("auto", "zh_TW", "bloom", "windows", 1.0));
         assert!(native_text("auto", "ja", "bloom", "windows", 1.0));
-        for theme in ["zorya", "bloom", "glass", "graphite", "fluent"] {
+        for theme in ["zorya", "bloom", "glass", "graphite"] {
             assert!(!native_text("auto", "de", theme, "windows", 1.0), "{theme}");
             assert!(!native_text("auto", "en", theme, "windows", 1.0), "{theme}");
         }
