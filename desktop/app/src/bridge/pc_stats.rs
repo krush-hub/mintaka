@@ -7,7 +7,7 @@
 
 use std::{pin::Pin, sync::Mutex};
 
-use cxx_qt::{CxxQtType, Threading};
+use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
 use serde_json::json;
 

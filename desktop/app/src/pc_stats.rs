@@ -193,7 +193,8 @@ mod windows_impl {
             Foundation::{CloseHandle, FILETIME},
             Graphics::Dxgi::{
                 CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_ERROR_NOT_FOUND,
-                DXGI_MEMORY_SEGMENT_GROUP_LOCAL, IDXGIAdapter3, IDXGIFactory1,
+                DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter3,
+                IDXGIFactory1,
             },
             NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2},
             System::{
@@ -293,7 +294,7 @@ mod windows_impl {
                 let name =
                     String::from_utf16_lossy(&desc.Description).trim_end_matches('\0').trim().to_owned();
                 let vram_used = adapter.cast::<IDXGIAdapter3>().ok().and_then(|a3| {
-                    let mut info = Default::default();
+                    let mut info = DXGI_QUERY_VIDEO_MEMORY_INFO::default();
                     a3.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &mut info as *mut _)
                         .ok()
                         .map(|()| info.CurrentUsage)
@@ -370,6 +371,8 @@ mod windows_impl {
 
 #[cfg(target_os = "linux")]
 mod linux_impl {
+    #![allow(unsafe_code)]
+
     use super::Raw;
 
     pub fn read_raw() -> Raw {
