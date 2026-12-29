@@ -120,7 +120,9 @@ Item {
 
         function test_a_new_picture_fades_in_over_the_one_before() {
             front.picture = root.light
-            tryVerify(() => front.showsPicture)
+            // showsPicture can still be the picture before (it stays up
+            // while the new one loads), so wait for this one in front.
+            tryVerify(() => front.wallpaper.front.url === root.light)
             const before = front.wallpaper.front
             front.animate = true
             AppController.reduceMotion = false
@@ -142,7 +144,9 @@ Item {
 
         function test_reduced_motion_swaps_at_once() {
             front.picture = root.light
-            tryVerify(() => front.showsPicture)
+            // As above: wait for this picture itself, not whichever one
+            // is still in front while it loads.
+            tryVerify(() => front.wallpaper.front.url === root.light)
             front.animate = true
             AppController.reduceMotion = true
             verify(!front.wallpaper.fades)
