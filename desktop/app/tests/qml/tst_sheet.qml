@@ -89,8 +89,8 @@ Item {
             verify(bodyTL.y >= 4, "top bleed room inside clip: " + bodyTL.y)
 
             const allowBR = allow.mapToItem(flick, allow.width, allow.height)
-            verify(flick.width - allowBR.x >= 4, right shadow not clipped: " + (flick.width - allowBR.x))
-            verify(flick.height - allowBR.y >= 4, bottom shadow not clipped: " + (flick.height - allowBR.y))
+            verify(flick.width - allowBR.x >= 4, "right shadow not clipped: " + (flick.width - allowBR.x))
+            verify(flick.height - allowBR.y >= 4, "bottom shadow not clipped: " + (flick.height - allowBR.y))
         }
 
         function test_tall_sheet_scrolls_and_keeps_bleed_at_top_and_bottom() {
