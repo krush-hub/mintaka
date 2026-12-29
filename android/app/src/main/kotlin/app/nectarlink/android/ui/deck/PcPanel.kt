@@ -476,6 +476,9 @@ private fun StatCards(device: Device, panel: PcPanelState, columns: Int = 4) {
     val stats = panel.stats
     val rttMs = (device.link as? Link.Online)?.rttMs?.toInt()?.takeIf { it >= 1 }
     val gpu = stats?.gpu
+    // Captured locally: vramUsed is a mutable property, so the compiler
+    // cannot smart-cast it after a null check on gpu.vramUsed itself.
+    val gpuVramUsed = gpu?.vramUsed
     val gpuVramPercent = gpu?.let { g ->
         val used = g.vramUsed
         if (used != null && g.vramTotal > 0u) {
@@ -504,9 +507,9 @@ private fun StatCards(device: Device, panel: PcPanelState, columns: Int = 4) {
             detail = when {
                 gpu == null -> ""
                 gpu.utilPercent != null -> gpu.name
-                gpu.vramUsed != null && gpu.vramTotal > 0u -> stringResource(
+                gpuVramUsed != null && gpu.vramTotal > 0u -> stringResource(
                     R.string.deck_panel_vram,
-                    formatBytes(gpu.vramUsed.toLong()),
+                    formatBytes(gpuVramUsed.toLong()),
                     formatBytes(gpu.vramTotal.toLong()),
                 ) + "\n" + gpu.name
                 else -> gpu.name
@@ -612,6 +615,10 @@ private fun StatCard(card: StatCardData, modifier: Modifier) {
 @Composable
 private fun PanelFootnote(device: Device, panel: PcPanelState) {
     val stats = panel.stats
+    // Captured locally: mutable properties cannot be smart-cast after a
+    // null check on stats.netRxBps / stats.netTxBps themselves.
+    val netRxBps = stats?.netRxBps
+    val netTxBps = stats?.netTxBps
     val text = when {
         !device.online -> stringResource(R.string.remote_offline_text, device.name)
         panel.result == Core.PcStatsResult.Unsupported ->
@@ -619,10 +626,10 @@ private fun PanelFootnote(device: Device, panel: PcPanelState) {
         panel.result == Core.PcStatsResult.Denied ->
             stringResource(R.string.deck_panel_denied, device.name)
         stats == null -> stringResource(R.string.deck_panel_waiting)
-        stats.netRxBps != null && stats.netTxBps != null -> stringResource(
+        netRxBps != null && netTxBps != null -> stringResource(
             R.string.deck_panel_network,
-            formatRate(stats.netRxBps.toLong()),
-            formatRate(stats.netTxBps.toLong()),
+            formatRate(netRxBps.toLong()),
+            formatRate(netTxBps.toLong()),
         )
         else -> ""
     }
