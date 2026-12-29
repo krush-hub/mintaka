@@ -86,18 +86,38 @@ while :; do
         --jq '.jobs[] | "\(.name)\t\(.conclusion // "-")"')
       problems=""
       for name in "${essential[@]}"; do
-        job_conclusion=$(awk -F'\t' -v n="$name" '$1 == n {print $2}' <<<"$jobs")
-        if [ -z "$job_conclusion" ]; then
+        # Every job with this name: a matrix stub and the real job share
+        # names in ci.yml, so one success beside a skipped namesake is
+        # not proof the code was built.
+        conclusions=$(awk -F'\t' -v n="$name" '$1 == n {print $2}' <<<"$jobs")
+        if [ -z "$conclusions" ]; then
           problems+="essential CI job '$name' not found (renamed? update .github/scripts/wait-for-ci.sh); "
-        elif [ "$job_conclusion" != "success" ]; then
-          problems+="essential CI job '$name' ended '$job_conclusion' (skipped means CI never built this code, e.g. a docs-only push); "
+          continue
         fi
+        while IFS= read -r job_conclusion; do
+          [ "$job_conclusion" = "success" ] && continue
+          problems+="essential CI job '$name' ended '$job_conclusion' (skipped means CI never built this code, e.g. a docs-only push); "
+        done <<<"$conclusions"
       done
-      # Any real failure aborts, macOS included; only a cancelled macOS
-      # job is tolerated, and it never reaches this loop.
+      # Any real failure aborts, macOS included. A cancelled job aborts
+      # too, except a macOS one: the release already survives a missing
+      # DMG, but a cancelled Linux or Android job is code CI never
+      # proved, exactly what this gate exists to refuse.
       while IFS=$'\t' read -r name job_conclusion; do
-        [ "$job_conclusion" = "failure" ] || continue
-        problems+="CI job '$name' failed; "
+        case "$job_conclusion" in
+          failure)
+            case " ${essential[*]} " in
+              *" $name "*) ;;  # already named above
+              *) problems+="CI job '$name' failed; " ;;
+            esac
+            ;;
+          cancelled)
+            case "$name" in
+              "macOS app"|"macOS app (release build)"|"Core (macos-latest)") ;;
+              *) problems+="CI job '$name' was cancelled, so CI never proved it; " ;;
+            esac
+            ;;
+        esac
       done <<<"$jobs"
       if [ -n "$problems" ]; then
         fail "CI is not green for ${sha:0:7} ($url): $problems Fix it on main, wait for CI to go green on the fixed commit, then move the tag there and push it again. The release built nothing, on purpose: a red commit found here costs minutes, found after the tag it costs hours."

@@ -93,6 +93,16 @@ class WaitForCi(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("::warning::", result.stdout)
 
+    def test_cancelled_linux_aborts(self):
+        # Only a cancelled macOS job is tolerated; a cancelled Linux job
+        # is code CI never proved, however green the essential jobs are.
+        result = self.run_gate(
+            "1 completed cancelled https://example.invalid/1",
+            jobs(**{"Linux app (x64)": "cancelled"}),
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Linux app (x64)", result.stdout)
+
     def test_failed_macos_aborts(self):
         result = self.run_gate(
             "1 completed failure https://example.invalid/1",
@@ -114,6 +124,16 @@ class WaitForCi(unittest.TestCase):
         result = self.run_gate("", jobs())
         self.assertEqual(result.returncode, 1)
         self.assertIn("no CI run on main", result.stdout)
+
+    def test_duplicated_essential_name_must_all_succeed(self):
+        # A matrix stub shares the real job's name in ci.yml; a success
+        # beside a skipped namesake is not proof.
+        result = self.run_gate(
+            "1 completed success https://example.invalid/1",
+            jobs() + "\nCore (ubuntu-latest)\tskipped",
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Core (ubuntu-latest)", result.stdout)
 
     def test_skipped_essential_job_aborts(self):
         # A docs-only push: CI exists but never built the code.

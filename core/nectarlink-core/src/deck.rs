@@ -1029,7 +1029,8 @@ pub(crate) async fn set_pc_radio(
     Ok(())
 }
 
-/// Handles `deck.layout`, `deck.state`, `deck.press`, `pc.audio.set` and `pc.radio.set`.
+/// Handles `deck.layout`, `deck.state`, `deck.press`, `deck.image`,
+/// `deck.show`, `pc.audio.set`, `pc.radio.set` and `pc.stats`.
 pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &Envelope) -> Result<bool> {
     let peer = session.peer;
     match env.t.as_str() {
@@ -1082,7 +1083,7 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
             // a quick-settings toggle: the same `toggles` switch covers it.
             let reply = if env.body::<DeckShow>().is_err() {
                 Envelope::error(ErrorCode::BadMessage, "invalid deck.show body")
-            } else if !shared.local_capabilities().iter().any(|c| c == DECK_SHOW) {
+            } else if !shared.we_offer(DECK_SHOW) {
                 Envelope::error(ErrorCode::Unsupported, "no Deck to show here")
             } else if !shared.toggle_on(&peer, crate::toggles::TOGGLE) {
                 Envelope::error(ErrorCode::Denied, "phone controls are turned off for this device")

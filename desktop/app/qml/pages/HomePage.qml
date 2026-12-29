@@ -1770,7 +1770,9 @@ Item {
                             active: phoneControls.toggleOn(modelData)
                             feature: phoneControls.toggleFeature(modelData)
                             reason: mediaHandoff.reason(modelData)
-                            detail: mediaHandoff.detail(modelData)
+                            // detail() falls through to the phone-sound text
+                            // for ids it doesn't own; the Deck circle has none.
+                            detail: modelData === "deck" ? "" : mediaHandoff.detail(modelData)
                             // Turning Wi-Fi off asks first: it lights only once confirmed.
                             // The Deck circle is an action: it never lights up.
                             optimistic: modelData !== "deck" && (modelData !== "wifi" || !shownActive)

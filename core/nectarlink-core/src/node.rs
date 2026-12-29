@@ -2015,10 +2015,8 @@ impl Shared {
         }
         // What the apps show is what's stored, so the event carries that.
         let effective_device = self.store.get_peer(&peer).ok().flatten().map(|p| p.info);
-        let caps = features::sanitize_capabilities(remote.caps);
-        if let Err(e) = self.store.update_capabilities(&peer, Some(&caps), Some(remote.power.effective())) {
-            tracing::warn!(error = %e, "failed to update peer capabilities");
-        }
+        // Capabilities and power were already stored above, before duplicate
+        // resolution, so they land even when this connection is dropped.
 
         // The pen starts afresh with the session, before it can carry any:
         // the other side's numbering may have started over with it (its app

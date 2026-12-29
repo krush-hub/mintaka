@@ -186,7 +186,9 @@ fun DeckScreen(
         // the system hides them again; regaining window focus (a dialog or
         // permission prompt closing) or returning to the foreground hides
         // them again too, so they never settle over the panel.
-        DisposableEffect(view, device.id) {
+        // Keyed on fullScreen too: the PC can flip always-full-screen while
+        // the Deck is open, and the captured hideBars must follow it.
+        DisposableEffect(view, device.id, fullScreen) {
             val window = (context as? Activity)?.window
             val controller = window?.let { WindowCompat.getInsetsController(it, view) }
             val lightStatus = controller?.isAppearanceLightStatusBars
@@ -213,7 +215,7 @@ fun DeckScreen(
                 lightNavigation?.let { controller.isAppearanceLightNavigationBars = it }
             }
         }
-        LaunchedEffect(view, lifecycle) {
+        LaunchedEffect(view, lifecycle, fullScreen) {
             val window = (context as? Activity)?.window ?: return@LaunchedEffect
             val controller = WindowCompat.getInsetsController(window, view)
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

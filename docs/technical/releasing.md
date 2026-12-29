@@ -6,7 +6,8 @@ apps update themselves afterwards.
 ## What a release is
 
 A GitHub release with these files, all built by `build.yml` and attached
-by the `Release` workflow's draft job:
+by the `Release` workflow (the Windows installer first, the rest when
+they land; see step 5):
 
 | File | Built by |
 |---|---|
@@ -19,7 +20,7 @@ by the `Release` workflow's draft job:
 | `Nectarlink-<version>-linux-x86_64-cli.tar.xz` | The same archive for x86_64, made by the `linux` job's x86_64 build after the packages (the .deb and .rpm also carry `/usr/bin/nectarlink` and the units) |
 | `install.sh` | The one-line Linux install, from `desktop/packaging/linux/install.sh` |
 | `Nectarlink-<version>-android.apk` | The `android` job: a release build for 64-bit and 32-bit ARM, signed with the release key and checked with `apksigner verify` |
-| `SHA256SUMS.txt` | The draft job, over every file above |
+| `SHA256SUMS.txt` | The draft and finalize jobs, over the files attached so far |
 
 The Windows and Android jobs also make `Nectarlink-<version>-windows-x64-symbols.zip`,
 `-windows-arm64-symbols.zip` and `-android-symbols.zip`: debug symbols and the R8 mapping, so crash
@@ -77,15 +78,26 @@ Linux install takes its own kind of package.
    Windows release build restores. The workflow also refuses a tag that
    doesn't match `Cargo.toml`. It builds with `build.yml`, the same
    workflow nightlies use.
-5. **Review the draft.** The workflow creates a draft release whose notes
-   start with a short summary paragraph, then this version's CHANGELOG.md
-   section in a part that opens on a click (`release-notes.py`). The summary
-   is the paragraph under the version's heading in CHANGELOG.md, before its
-   first `###`; without one it's written from the section. Edit the notes if
-   anything users must do is missing, check the files are there, then
-   **Publish**. Publishing runs `channels.yml`, which
-   points the stable feed at the release; installed copies on Stable see it
-   within half a day, sooner when a paired PC tells its phone.
+5. **Review the draft.** The Windows x64 installer builds first and alone
+   (`build.yml` with `only: windows`); as soon as it is checked, the
+   workflow drafts the release with it, while the other platforms build
+   beside it (`only: rest`). When they land, the finalize job adds their
+   files to the draft and redoes the sums, attestation and notes over the
+   full set, so a slow or stuck secondary platform no longer holds the
+   release. Publishing the draft early, Windows-only, is the escape hatch:
+   finalize still completes the published release afterwards and re-runs
+   `channels.yml` so the stable feed ends up pointing at the full set.
+   The notes start with a short summary paragraph, then this version's
+   CHANGELOG.md section in a part that opens on a click
+   (`release-notes.py`). The summary is the paragraph under the version's
+   heading in CHANGELOG.md, before its first `###`; without one it's
+   written from the section. Until finalize lands, the notes also say
+   which platforms are still missing. Edit the notes if anything users
+   must do is missing (after finalize, or it will overwrite the edit),
+   check the files are there, then **Publish**. Publishing runs
+   `channels.yml`, which points the stable feed at the release; installed
+   copies on Stable see it within half a day, sooner when a paired PC
+   tells its phone.
 6. **README.** Once the release is out, point its download table at the
    new files. It links straight to each one: the two Windows installers,
    the four Linux desktop packages for x86_64 and the four for ARM64, the ARM64 CLI archive, the APK, and the

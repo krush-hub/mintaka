@@ -186,6 +186,47 @@ class LocaleParity(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("format arguments", problems[0])
 
+    def test_width_and_precision_arguments_are_seen(self):
+        # %2$02d and %1$.1f are real strings (task_took_hm, the zoom
+        # label); a regex that only allows %<n>$<letter> sees neither, so
+        # a translation dropping one passed.
+        self.assertEqual(
+            preflight.format_arguments("Took %1$dh %2$02dm"),
+            ({("1", "d"), ("2", "d")}, []),
+        )
+        self.assertEqual(
+            preflight.format_arguments("Zoom %1$.1f×"), ({("1", "f")}, [])
+        )
+        self.assertEqual(preflight.format_arguments("%1$d%%"), ({("1", "d")}, []))
+
+    def test_plural_argument_dropped_everywhere_is_caught(self):
+        problems = preflight.locale_problems(
+            self.tree(
+                "<resources>"
+                '<string name="hello">Hallo %1$s</string>'
+                '<plurals name="days"><item quantity="other">Tage</item></plurals>'
+                "</resources>"
+            )
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("days", problems[0])
+
+    def test_plural_quantity_naming_the_number_is_fine(self):
+        # Arabic's zero/one/two items drop the number; another quantity
+        # still carries it, so the plural as a whole consumes it.
+        problems = preflight.locale_problems(
+            self.tree(
+                "<resources>"
+                '<string name="hello">Hallo %1$s</string>'
+                '<plurals name="days">'
+                '<item quantity="one">ein Tag</item>'
+                '<item quantity="other">%d Tage</item>'
+                "</plurals>"
+                "</resources>"
+            )
+        )
+        self.assertEqual(problems, [])
+
     def test_reused_positional_argument_is_fine(self):
         # Japanese reuses %1$s where English uses it once.
         problems = preflight.locale_problems(

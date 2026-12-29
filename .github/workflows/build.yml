@@ -19,7 +19,7 @@ on:
         type: string
         default: ""
       only:
-        description: "all, windows (just the x64 installer, so a release can draft before the other platforms finish) or rest (everything but that)"
+        description: "all, windows (just the x64 installer, so a release can draft before the other platforms finish) or rest (everything but that); anything else builds nothing, rather than everything"
         required: false
         type: string
         default: all
@@ -69,7 +69,7 @@ env:
 jobs:
   windows:
     name: Windows installer (x64)
-    if: inputs.only != 'rest'
+    if: inputs.only == 'all' || inputs.only == 'windows'
     runs-on: windows-latest
     timeout-minutes: 95
     steps:
@@ -148,7 +148,7 @@ jobs:
 
   windows-arm64:
     name: Windows installer (ARM64)
-    if: inputs.only != 'windows'
+    if: inputs.only == 'all' || inputs.only == 'rest'
     runs-on: windows-latest
     timeout-minutes: 80
     steps:
@@ -206,7 +206,7 @@ jobs:
   # own kind of machine: Ubuntu 24.04 on x86_64, and on 64-bit ARM (#356).
   linux:
     name: Linux packages (${{ matrix.arch }})
-    if: inputs.only != 'windows'
+    if: inputs.only == 'all' || inputs.only == 'rest'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 70
     strategy:
@@ -417,7 +417,7 @@ jobs:
 
   linux-arm64-cli:
     name: Headless CLI (Linux ARM64)
-    if: inputs.only != 'windows'
+    if: inputs.only == 'all' || inputs.only == 'rest'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
@@ -447,7 +447,7 @@ jobs:
   # a mistake worth failing on, rather than quietly shipping without Android.
   android-signing:
     name: Android signing key
-    if: inputs.only != 'windows'
+    if: inputs.only == 'all' || inputs.only == 'rest'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -471,7 +471,7 @@ jobs:
   android:
     name: Android app (signed)
     needs: android-signing
-    if: inputs.only != 'windows' && needs.android-signing.outputs.signed == 'true'
+    if: (inputs.only == 'all' || inputs.only == 'rest') && needs.android-signing.outputs.signed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -540,7 +540,7 @@ jobs:
 
   macos:
     name: macOS DMG (universal)
-    if: inputs.only != 'windows'
+    if: inputs.only == 'all' || inputs.only == 'rest'
     runs-on: macos-latest
     # Universal (two architectures) since #484: about twice the old build.
     timeout-minutes: 90

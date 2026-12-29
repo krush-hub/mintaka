@@ -13,10 +13,11 @@ that have already broken Mintaka releases:
 - a file/folder dialog built through OnDemand without `fill: false`,
   which anchors it inside its parent Column and breaks the layout (the
   UI check caught this only after a 25-minute release build);
-- an offered Android language missing strings the English file has, or
-  with different format arguments: LocalesTest checks exactly this, but
-  only inside a 25-minute Android CI job (the Deck panel shipped 18 new
-  strings translated into one of fifteen languages, 2026-12-28);
+- an offered Android language missing strings the English file has
+  (LocalesTest checks that, but only inside a 25-minute Android CI job;
+  the Deck panel shipped 18 new strings translated into one of fifteen
+  languages, 2026-12-28), or with different format arguments, which
+  LocalesTest doesn't check at all and the phone would crash on;
 - tab characters in workflow YAML, which YAML forbids.
 
     python3 .github/scripts/preflight.py [repo-root]
@@ -249,30 +250,15 @@ def qml_problems(root):
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 
-def android_strings(path):
-    """Translatable strings (name -> text) and plurals in a strings.xml,
-    plus any duplicated name, which aapt refuses. Mirrors LocalesTest."""
-    strings, plurals, duplicates = {}, set(), []
-    for element in ET.parse(path).getroot():
-        if element.get("translatable") == "false":
-            continue
-        name = element.get("name")
-        if element.tag == "string":
-            if name in strings:
-                duplicates.append(name)
-            strings[name] = "".join(element.itertext())
-        elif element.tag == "plurals":
-            if name in plurals:
-                duplicates.append(name)
-            plurals.add(name)
-    return strings, plurals, duplicates
-
-
 def format_arguments(text):
     """The format arguments a string consumes: positional ones as a set
-    (a translation may reuse %1$s, Japanese does), plain ones in order."""
+    (a translation may reuse %1$s, Japanese does), plain ones in order.
+    Flags, width and precision (%2$02d, %1$.1f) don't change which
+    argument is consumed, only how it prints, so they are skipped over
+    rather than compared."""
     positional, plain = set(), []
-    for match in re.finditer(r"%(?:(\d+)\$)?([a-zA-Z%])", text):
+    pattern = r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([a-zA-Z%])"
+    for match in re.finditer(pattern, text):
         if match.group(2) == "%":
             continue
         if match.group(1):
@@ -280,6 +266,38 @@ def format_arguments(text):
         else:
             plain.append(match.group(2))
     return positional, plain
+
+
+def android_strings(path):
+    """Translatable strings (name -> text) and plurals (name -> the format
+    arguments their items consume between them) in a strings.xml, plus any
+    duplicated name, which aapt refuses. Mirrors LocalesTest, and checks
+    format arguments, which it doesn't. A plural's arguments are the union
+    over its quantities: Arabic's zero/one/two items legitimately name the
+    number in words and drop %1$d, so no single item has to carry it."""
+    strings, plurals, duplicates = {}, {}, []
+    seen = set()
+    for element in ET.parse(path).getroot():
+        if element.tag not in ("string", "plurals"):
+            continue
+        name = element.get("name")
+        if (element.tag, name) in seen:
+            duplicates.append(name)
+        seen.add((element.tag, name))
+        if element.get("translatable") == "false":
+            continue
+        if element.tag == "string":
+            strings[name] = "".join(element.itertext())
+        else:
+            positional, plain = set(), set()
+            for item in element:
+                item_positional, item_plain = format_arguments(
+                    "".join(item.itertext())
+                )
+                positional |= item_positional
+                plain |= set(item_plain)
+            plurals[name] = (positional, plain)
+    return strings, plurals, duplicates
 
 
 def locale_problems(root):
@@ -297,11 +315,16 @@ def locale_problems(root):
         return [f"android/app/src/main/res/values/strings.xml: {error}"]
     for name in duplicates:
         problems.append(f"values/strings.xml: '{name}' is defined twice")
-    offered = [
-        element.get(f"{ANDROID_NS}name")
-        for element in ET.parse(config).getroot()
-        if element.tag == "locale"
-    ]
+    try:
+        offered = [
+            element.get(f"{ANDROID_NS}name")
+            for element in ET.parse(config).getroot()
+            if element.tag == "locale"
+        ]
+    except ET.ParseError as error:
+        return problems + [
+            f"android/app/src/main/res/xml/locales_config.xml: {error}"
+        ]
     for tag in offered:
         if tag == "en":
             continue
@@ -328,7 +351,7 @@ def locale_problems(root):
                 f"{len(missing)} string(s): {shown}{more} "
                 f"(LocalesTest would fail the Android job over this)"
             )
-        missing_plurals = sorted(english_plurals - plurals)
+        missing_plurals = sorted(english_plurals.keys() - plurals.keys())
         if missing_plurals:
             problems.append(
                 f"{folder}/strings.xml: {tag} is offered but misses "
@@ -339,6 +362,10 @@ def locale_problems(root):
             for name, text in english.items()
             if strings.get(name, "").strip()
             and format_arguments(text) != format_arguments(strings[name])
+        ] + [
+            name
+            for name, arguments in english_plurals.items()
+            if name in plurals and plurals[name] != arguments
         ]
         if mismatched:
             shown = ", ".join(mismatched[:5])

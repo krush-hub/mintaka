@@ -145,6 +145,8 @@ class CoreStateEventsTest {
         Event.PcMirrorCaptureFailed(PC),
         Event.PcMirrorSecureScreen(PC, true, false),
         Event.ProximityAsked(PC),
+        // Core brings the app forward on that PC's Deck; the state is left alone.
+        Event.DeckShow(PC),
         // Test calls of a PC's audio: Core plays and ends them; the state is left alone.
         Event.CallAudioTestUplink(PC, ByteArray(4)),
         Event.CallAudioTestEnded(PC),
@@ -185,7 +187,7 @@ class CoreStateEventsTest {
         val covered = (quiet + shown).map { it.javaClass.simpleName }
         assertEquals("each kind once", covered.size, covered.toSet().size)
         assertEquals(kinds, covered.toSet())
-        assertEquals(57, kinds.size)
+        assertEquals(58, kinds.size)
     }
 
     @Test
