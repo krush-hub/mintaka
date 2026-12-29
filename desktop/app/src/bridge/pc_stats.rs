@@ -27,24 +27,24 @@ pub mod qobject {
         /// Goes up on every `refresh()`, for bindings reading the rest.
         #[qproperty(i32, revision)]
         /// Whole-machine CPU load 0–100, or -1 before the second sweep.
-        #[qproperty(f64, cpu_percent)]
+        #[qproperty(f64, cpu_percent, cxx_name = "cpuPercent")]
         /// Physical memory in use, 0–100.
-        #[qproperty(f64, mem_percent)]
-        #[qproperty(f64, mem_used_bytes)]
-        #[qproperty(f64, mem_total_bytes)]
+        #[qproperty(f64, mem_percent, cxx_name = "memPercent")]
+        #[qproperty(f64, mem_used_bytes, cxx_name = "memUsedBytes")]
+        #[qproperty(f64, mem_total_bytes, cxx_name = "memTotalBytes")]
         /// Network throughput in bytes/s, or -1 before the second sweep.
-        #[qproperty(f64, net_rx_bps)]
-        #[qproperty(f64, net_tx_bps)]
+        #[qproperty(f64, net_rx_bps, cxx_name = "netRxBps")]
+        #[qproperty(f64, net_tx_bps, cxx_name = "netTxBps")]
         /// GPU name, "" when none was found.
-        #[qproperty(QString, gpu_name)]
+        #[qproperty(QString, gpu_name, cxx_name = "gpuName")]
         /// Video memory in use 0–100, or -1 when unknown.
-        #[qproperty(f64, gpu_vram_percent)]
+        #[qproperty(f64, gpu_vram_percent, cxx_name = "gpuVramPercent")]
         /// Every process seen, before the top-30 trim.
-        #[qproperty(i32, process_count)]
+        #[qproperty(i32, process_count, cxx_name = "processCount")]
         /// Full snapshot as JSON: scalars plus `processes`
         /// (`pid`, `name`, `cpuPercent`, `memBytes`) and `gpu`
         /// (`name`, `vramTotal`, `vramUsed`, `utilPercent`).
-        #[qproperty(QString, snapshot_json)]
+        #[qproperty(QString, snapshot_json, cxx_name = "snapshotJson")]
         type PcStats = super::PcStatsRust;
     }
 
