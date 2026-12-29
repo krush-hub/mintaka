@@ -1656,22 +1656,29 @@ Item {
                 function toggleIcon(t) {
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.icon(t)
-                    return t === "dnd" ? Icons.moon : t === "torch" ? Icons.flashlight : t === "wifi" ? Icons.wifi
+                    return t === "deck" ? Icons.deck
+                        : t === "dnd" ? Icons.moon : t === "torch" ? Icons.flashlight : t === "wifi" ? Icons.wifi
                         : t === "bt" ? Icons.bluetooth : t === "loc" ? Icons.location : Icons.globe
                 }
                 function toggleShortTitle(t) {
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.shortTitle(t)
-                    return t === "dnd" ? qsTr("DND") : t === "torch" ? qsTr("Torch") : t === "wifi" ? qsTr("Wi‑Fi")
+                    return t === "deck" ? qsTr("Deck")
+                        : t === "dnd" ? qsTr("DND") : t === "torch" ? qsTr("Torch") : t === "wifi" ? qsTr("Wi‑Fi")
                         : t === "bt" ? qsTr("BT") : t === "loc" ? qsTr("Location") : qsTr("Hotspot")
                 }
                 function toggleLabel(t) {
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.label(t)
-                    return t === "dnd" ? qsTr("Do Not Disturb") : t === "torch" ? qsTr("Flashlight") : t === "wifi" ? qsTr("Wi‑Fi")
+                    return t === "deck" ? qsTr("Open Deck on phone")
+                        : t === "dnd" ? qsTr("Do Not Disturb") : t === "torch" ? qsTr("Flashlight") : t === "wifi" ? qsTr("Wi‑Fi")
                         : t === "bt" ? qsTr("Bluetooth") : t === "loc" ? qsTr("Location") : qsTr("Instant Hotspot")
                 }
                 function toggleOn(t) {
+                    // The Deck circle is an action, not a state: it never
+                    // stays lit, it just asks the phone to open the Deck.
+                    if (t === "deck")
+                        return false
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.on(t)
                     if (t === "hotspot")
@@ -1682,13 +1689,15 @@ Item {
                         : t === "wifi" ? Boolean(state.wifi) : t === "bt" ? Boolean(state.bluetooth) : state.location === true
                 }
                 function toggleFeature(t) {
-                    if (mediaHandoff.owns(t))
+                    if (t === "deck" || mediaHandoff.owns(t))
                         return ({ state: "available" })
                     return t === "dnd" ? dndFeature : t === "torch" ? flashlightFeature : t === "bt" ? bluetoothFeature
                         : t === "loc" ? locationFeature : wifiFeature
                 }
                 function runToggle(t, on) {
-                    if (mediaHandoff.owns(t)) {
+                    if (t === "deck") {
+                        AppController.showDeckOnPhone(home.deviceId)
+                    } else if (mediaHandoff.owns(t)) {
                         mediaHandoff.set(t, !on)
                     } else if (t === "wifi") {
                         if (on)
@@ -1738,8 +1747,12 @@ Item {
                                   && (t !== "torch" || phoneControls.hasFlashlight)
                                   && (t !== "loc" || phoneControls.hasLocation))
                             // Mintaka: this PC's toggles are switch rows under
-                            // the round buttons, not buttons themselves.
-                            return Theme.mintaka ? all.filter(t => !mediaHandoff.owns(t)) : all
+                            // the round buttons, not buttons themselves. The
+                            // Deck circle always sits in this row, after the
+                            // phone's own circles: one tap here opens the
+                            // Deck full screen on the phone.
+                            const row = Theme.mintaka ? all.filter(t => !mediaHandoff.owns(t)) : all
+                            return phoneControls.connected ? row.concat(["deck"]) : row
                         }
                         visible: toggles.length > 0
                         model: toggles
@@ -1759,7 +1772,8 @@ Item {
                             reason: mediaHandoff.reason(modelData)
                             detail: mediaHandoff.detail(modelData)
                             // Turning Wi-Fi off asks first: it lights only once confirmed.
-                            optimistic: modelData !== "wifi" || !shownActive
+                            // The Deck circle is an action: it never lights up.
+                            optimistic: modelData !== "deck" && (modelData !== "wifi" || !shownActive)
                             onLockedClicked: phoneControls.hoveredLockedFeature = (phoneControls.hoveredLockedFeature === feature ? ({}) : feature)
                             // What it showed before the press, as runToggle expects.
                             onClicked: (wasActive) => phoneControls.runToggle(modelData, wasActive)

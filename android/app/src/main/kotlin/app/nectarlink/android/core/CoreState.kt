@@ -493,6 +493,8 @@ data class CoreState(
         is Event.Battery -> update(event.id) { it.copy(battery = event.battery) }
         is Event.Capabilities -> update(event.id) { it.copy(features = event.features) }
         is Event.DeckLayout -> update(event.id) { it.copy(deckLayout = event.layout) }
+        // Core brings the app forward on the Deck; nothing to fold here.
+        is Event.DeckShow -> this
         is Event.DeckState -> update(event.id) { it.copy(deckState = event.state) }
         is Event.Ring -> copy(ringingPeer = if (event.on) event.id else ringingPeer?.takeUnless { it == event.id })
         is Event.RemoteRing -> copy(ringingDevices = if (event.on) ringingDevices + event.id else ringingDevices - event.id)
@@ -649,6 +651,7 @@ internal fun Event.affectsCoreState(): Boolean = when (this) {
     is Event.PcMirrorCaptureFailed,
     is Event.PcMirrorSecureScreen,
     is Event.ProximityAsked,
+    is Event.DeckShow,
     -> false
     else -> true
 }

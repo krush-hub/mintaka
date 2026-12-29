@@ -14,8 +14,8 @@ use std::{
 };
 
 use nectarlink_core::{
-    DeckAction, DeckConfig, DeckLayout, DeckPageConfig, DeckState, DeckTileConfig, DeviceId, KeyMod,
-    deck_colors, deck_icons, deck_kinds,
+    DeckAction, DeckConfig, DeckLayout, DeckPageConfig, DeckPanelConfig, DeckState, DeckTileConfig, DeviceId,
+    KeyMod, deck_colors, deck_icons, deck_kinds,
 };
 
 use crate::{core_host, deck_images, links, platform, state::Changes};
@@ -430,6 +430,33 @@ pub fn config() -> DeckConfig {
 pub fn current_tile(tile_id: &str) -> Option<DeckTileConfig> {
     reload_from_disk_if_modified();
     lock(&DECK).as_ref().and_then(|rt| local_tile(&rt.config, tile_id).cloned())
+}
+
+/// How the phone's panel pages look, as chosen on this PC.
+pub fn panel_config() -> DeckPanelConfig {
+    config().panel
+}
+
+/// One panel choice from the Deck page (`panelPage`, `cpuCard`, …): saved
+/// in `deck.json` and sent to phones in the next `deck.layout`, so the
+/// phone only ever shows what this PC picked. Unknown keys change nothing.
+pub fn set_panel_option(key: &str, on: bool) {
+    commit_config(|cfg| {
+        let panel = &mut cfg.panel;
+        match key {
+            "panelPage" => panel.panel_page = on,
+            "processesPage" => panel.processes_page = on,
+            "buttonsPage" => panel.buttons_page = on,
+            "clock" => panel.clock = on,
+            "media" => panel.media = on,
+            "cpuCard" => panel.cpu_card = on,
+            "gpuCard" => panel.gpu_card = on,
+            "ramCard" => panel.ram_card = on,
+            "pingCard" => panel.ping_card = on,
+            "alwaysFullscreen" => panel.always_fullscreen = on,
+            _ => {}
+        }
+    });
 }
 
 /// Returns the current [`DeckState`].

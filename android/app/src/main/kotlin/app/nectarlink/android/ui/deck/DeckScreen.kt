@@ -39,7 +39,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +53,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,9 +115,15 @@ fun DeckScreen(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val scope = rememberCoroutineScope()
 
-    // Its own key: by position alone, a value another screen saved there could
-    // come back here after Android restores the app, as another type (eccd0ad7cb0b).
-    var fullScreen by rememberSaveable(key = "deck_full_screen") { mutableStateOf(false) }
+    // The Deck is a desk panel: outside Desk it is always full screen, with
+    // no header, tabs or exit button drawn over it. Leaving is the system
+    // back gesture/button (MainActivity's BackHandler), and the pages are
+    // reached by swiping the pager. Embedded in Desk, Desk owns the screen
+    // and the Deck keeps its header and tabs.
+    // What this PC chose to show, from its Deck page (deck.layout panel):
+    // the phone only displays it. No layout yet means everything shown.
+    val panelConfig = device.deckLayout?.panel ?: DefaultDeckPanelConfig
+    val fullScreen = !embeddedInDesk && panelConfig.alwaysFullscreen
     var access by remember(device.id) { mutableStateOf(Core.RemoteAccess.Allowed) }
     var commandsDenied by remember(device.id) { mutableStateOf(false) }
     fun pressTile(tile: DeckTile) {
@@ -172,36 +176,58 @@ fun DeckScreen(
     // every time: a composable skipped by `&&` or `||` shifts the remembered
     // values after it, and one came back as another type (db2955fed729).
     // When embedded inside Desk clock (#1356), DeskScreen owns KeepScreenOn and system bars.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     if (!embeddedInDesk) {
         val charging = app.nectarlink.android.ui.rememberCharging()
         val touched = app.nectarlink.android.ui.rememberTouchedRecently()
         app.nectarlink.android.ui.KeepScreenOn(device.online && (charging || touched))
+        // True immersive: status and navigation bars stay hidden while the
+        // Deck is open. A swipe from the edge reveals them transiently and
+        // the system hides them again; regaining window focus (a dialog or
+        // permission prompt closing) or returning to the foreground hides
+        // them again too, so they never settle over the panel.
         DisposableEffect(view, device.id) {
             val window = (context as? Activity)?.window
+            val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+            val lightStatus = controller?.isAppearanceLightStatusBars
+            val lightNavigation = controller?.isAppearanceLightNavigationBars
+            fun hideBars() {
+                // The PC chose not-always-full-screen: bars stay.
+                if (!fullScreen) return
+                controller?.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                // The panel is near-black; transient bars get light icons.
+                controller?.isAppearanceLightStatusBars = false
+                controller?.isAppearanceLightNavigationBars = false
+                controller?.hide(WindowInsetsCompat.Type.systemBars())
+            }
+            hideBars()
+            val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
+                if (hasFocus) hideBars()
+            }
+            view.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
             onDispose {
-                if (window != null) {
-                    WindowCompat.getInsetsController(window, view)
-                        .show(WindowInsetsCompat.Type.systemBars())
-                }
+                view.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
+                controller?.show(WindowInsetsCompat.Type.systemBars())
+                lightStatus?.let { controller.isAppearanceLightStatusBars = it }
+                lightNavigation?.let { controller.isAppearanceLightNavigationBars = it }
             }
         }
-
-        LaunchedEffect(fullScreen, view) {
+        LaunchedEffect(view, lifecycle) {
             val window = (context as? Activity)?.window ?: return@LaunchedEffect
             val controller = WindowCompat.getInsetsController(window, view)
-            if (fullScreen) {
-                controller.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.hide(WindowInsetsCompat.Type.systemBars())
-            } else {
-                controller.show(WindowInsetsCompat.Type.systemBars())
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                if (fullScreen) {
+                    controller.systemBarsBehavior =
+                        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    controller.hide(WindowInsetsCompat.Type.systemBars())
+                }
             }
         }
     }
 
     // Check remote_input access on entry and poll while denied (only while visible)
     // so the banner clears as soon as the user clicks Allow on the PC.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(device.id, device.online, lifecycle) {
         if (!device.online) {
             access = Core.RemoteAccess.Offline
@@ -231,12 +257,26 @@ fun DeckScreen(
         bluetooth = null,
         locked = null,
     )
-    val pages = layout.pages.ifEmpty { fallbackDefaultLayout(context).pages }
+    // Embedded in Desk the tiles always stay: Desk is the clock already.
+    val pages = if (panelConfig.buttonsPage || embeddedInDesk) {
+        layout.pages.ifEmpty { fallbackDefaultLayout(context).pages }
+    } else {
+        emptyList()
+    }
     // The PC panel and its processes lead the pager, before the tile pages
-    // the PC configured. Desk mode already is a clock, so it keeps tiles only.
-    val panelPages = if (embeddedInDesk) 0 else 2
+    // the PC configured — each only when the PC left it on. Desk mode
+    // already is a clock, so it keeps tiles only.
+    val panelKinds = if (embeddedInDesk) {
+        emptyList()
+    } else {
+        buildList {
+            if (panelConfig.panelPage) add("panel")
+            if (panelConfig.processesPage) add("processes")
+        }
+    }
+    val panelPages = panelKinds.size
     val pagerState = rememberPagerState(pageCount = { panelPages + pages.size })
-    val isFullScreen = !embeddedInDesk && fullScreen
+    val isFullScreen = fullScreen
     val onPanelPage = pagerState.currentPage < panelPages
     // Load readings are asked for only while a panel page is current.
     val panelState = rememberPcPanelState(core, device, active = onPanelPage)
@@ -244,14 +284,16 @@ fun DeckScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .then(if (isFullScreen) Modifier.background(Color.Black) else Modifier)
             .padding(
-                horizontal = 16.dp,
-                vertical = if (isFullScreen || isLandscape) 8.dp else 12.dp,
+                horizontal = if (isFullScreen) 0.dp else 16.dp,
+                vertical = if (isFullScreen) 0.dp else if (isLandscape) 8.dp else 12.dp,
             ),
-        verticalArrangement = Arrangement.spacedBy(if (isLandscape) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isFullScreen) 0.dp else if (isLandscape) 8.dp else 12.dp),
     ) {
-        // Header row: Back, PC name + status dot, Full-screen toggle (hidden when Desk owns full screen)
-        Row(
+        // Header row, embedded in Desk only: full screen draws no chrome
+        // over the panel (no back arrow, no PC name, no exit button).
+        if (!isFullScreen) Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -287,17 +329,6 @@ fun DeckScreen(
                     )
                 }
             }
-            if (!embeddedInDesk) {
-                OutlinedButton(
-                    onClick = { fullScreen = !fullScreen },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        stringResource(if (fullScreen) R.string.deck_exit_fullscreen else R.string.deck_fullscreen),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
         }
 
         // Compact PC audio header bar (volume, mute, and active output device).
@@ -321,26 +352,32 @@ fun DeckScreen(
             DeckBanner(
                 title = stringResource(R.string.remote_offline_text, device.name),
                 text = null,
+                modifier = if (isFullScreen) Modifier.padding(16.dp) else Modifier,
             )
         } else if (access == Core.RemoteAccess.Denied) {
             DeckBanner(
                 title = stringResource(R.string.remote_denied_title, device.name),
                 text = stringResource(R.string.remote_denied_text, device.name),
+                modifier = if (isFullScreen) Modifier.padding(16.dp) else Modifier,
             )
         } else if (commandsDenied) {
             DeckBanner(
                 title = stringResource(R.string.deck_commands_denied_title, device.name),
                 text = stringResource(R.string.deck_commands_denied_text, device.name),
                 onDismiss = { commandsDenied = false },
+                modifier = if (isFullScreen) Modifier.padding(16.dp) else Modifier,
             )
         }
 
-        // Page tabs: the panel pages, then the tile pages
-        if (panelPages + pages.size > 1) {
+        // Page tabs, embedded in Desk only: full screen pages by swiping.
+        if (!isFullScreen && panelPages + pages.size > 1) {
             val tabNames = buildList {
-                if (panelPages > 0) {
-                    add(stringResource(R.string.deck_panel_page))
-                    add(stringResource(R.string.deck_processes_page))
+                panelKinds.forEach { kind ->
+                    add(
+                        stringResource(
+                            if (kind == "panel") R.string.deck_panel_page else R.string.deck_processes_page,
+                        ),
+                    )
                 }
                 pages.forEach { add(it.name) }
             }
@@ -383,14 +420,15 @@ fun DeckScreen(
                 .weight(1f),
         ) { pageIndex ->
             if (pageIndex < panelPages) {
-                if (pageIndex == 0) {
+                if (panelKinds[pageIndex] == "panel") {
                     PcPanelPage(
                         device = device,
                         core = core,
                         liveState = liveState,
                         panel = panelState,
-                        active = pagerState.currentPage == 0,
+                        active = pagerState.currentPage == pageIndex,
                         landscape = isLandscape,
+                        config = panelConfig,
                     )
                 } else {
                     PcProcessesPage(
@@ -422,7 +460,7 @@ fun DeckScreen(
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = if (isFullScreen) 16.dp else 0.dp, vertical = if (isFullScreen) 16.dp else 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -644,8 +682,10 @@ private fun DeckBanner(
     title: String,
     text: String?,
     onDismiss: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
+        modifier = modifier,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -913,6 +953,7 @@ private fun DeckTileButton(
 }
 
 private fun fallbackDefaultLayout(context: Context): DeckLayout = DeckLayout(
+    panel = DefaultDeckPanelConfig,
     pages = listOf(
         DeckPage(
             id = "main",

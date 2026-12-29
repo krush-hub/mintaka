@@ -4183,6 +4183,54 @@
 <context>
     <name>DeckPage</name>
     <message>
+        <source>Panel on the phone</source>
+        <translation>Painel no celular</translation>
+    </message>
+    <message>
+        <source>What the Deck shows on the phone. Every choice is made here; the phone only displays it.</source>
+        <translation>O que a Deck mostra no celular. Toda escolha é feita aqui; o celular só exibe.</translation>
+    </message>
+    <message>
+        <source>Panel page</source>
+        <translation>Página Painel</translation>
+    </message>
+    <message>
+        <source>Processes page</source>
+        <translation>Página Processos</translation>
+    </message>
+    <message>
+        <source>Button pages</source>
+        <translation>Páginas de botões</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Relógio</translation>
+    </message>
+    <message>
+        <source>Now playing</source>
+        <translation>Tocando agora</translation>
+    </message>
+    <message>
+        <source>CPU card</source>
+        <translation>Card CPU</translation>
+    </message>
+    <message>
+        <source>GPU card</source>
+        <translation>Card GPU</translation>
+    </message>
+    <message>
+        <source>RAM card</source>
+        <translation>Card RAM</translation>
+    </message>
+    <message>
+        <source>Ping card</source>
+        <translation>Card Ping</translation>
+    </message>
+    <message>
+        <source>Always full screen on the phone</source>
+        <translation>Sempre em tela cheia no celular</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/DeckPage.qml" line="25"/>
         <location filename="../qml/pages/DeckPage.qml" line="27"/>
         <location filename="../qml/pages/DeckPage.qml" line="31"/>
@@ -8330,6 +8378,14 @@ O que precisa
 </context>
 <context>
     <name>HomePage</name>
+    <message>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <source>Open Deck on phone</source>
+        <translation>Abrir a Deck no celular</translation>
+    </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="142"/>
         <source>%1 B</source>

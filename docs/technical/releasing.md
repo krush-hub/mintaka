@@ -56,10 +56,27 @@ Linux install takes its own kind of package.
    summary paragraph before the first `###`, and a `### Downloads` table
    like the last release's.
 3. **Checks.** `./scripts/check.ps1 -Android` locally, and a green CI run on
-   the commit to release.
+   the commit to release. `python3 .github/scripts/preflight.py` catches the
+   cheap release-breakers in seconds (version drift, QML handler collisions,
+   anchored dialogs, offered languages missing strings); it also runs in CI
+   and at the start of the `Release` workflow.
 4. **Tag and push.** `git tag v<version>` on that commit and push the tag.
-   The `Release` workflow refuses a tag that doesn't match `Cargo.toml`. It
-   builds with `build.yml`, the same workflow nightlies use.
+   **Never tag a commit CI hasn't proven green.** Tagging while CI was still
+   running is how 0.1.10 took five hours (2026-12-28): a Rust compile error,
+   three Kotlin errors and two Android unit-test failures each surfaced only
+   after the tag, every one costing a full build cycle. The `Release`
+   workflow now enforces the rule itself (`.github/scripts/wait-for-ci.sh`,
+   its first job): it waits up to an hour for a CI run still going on the
+   tagged commit, aborts in minutes naming the failed jobs if CI is red, and
+   aborts if the commit has no CI run on `main` at all. A cancelled macOS
+   job is the one tolerated blemish, since the release already survives a
+   missing DMG; a macOS job that actually fails aborts like any other. If
+   the gate refuses, fix on `main`, wait for green CI on the fixed commit,
+   move the tag there and push it again. Waiting for CI is also what makes
+   the release fast: the main-branch CI build populates the sccache the
+   Windows release build restores. The workflow also refuses a tag that
+   doesn't match `Cargo.toml`. It builds with `build.yml`, the same
+   workflow nightlies use.
 5. **Review the draft.** The workflow creates a draft release whose notes
    start with a short summary paragraph, then this version's CHANGELOG.md
    section in a part that opens on a click (`release-notes.py`). The summary

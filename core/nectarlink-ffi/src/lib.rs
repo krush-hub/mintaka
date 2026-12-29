@@ -777,6 +777,11 @@ pub enum Event {
         id: String,
         layout: DeckLayout,
     },
+    /// A paired PC asked this phone to open its Deck full screen now
+    /// (`deck.show`; phones only).
+    DeckShow {
+        id: String,
+    },
     /// A paired PC's live Deck state arrived or changed (phones only).
     DeckState {
         id: String,
@@ -955,15 +960,49 @@ impl From<core::DeckPage> for DeckPage {
     }
 }
 
+/// How a PC wants its Deck panel pages shown on the phone, chosen on the
+/// PC (`docs/protocol/deck.md` §2.1). All true is the default look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct DeckPanelConfig {
+    pub panel_page: bool,
+    pub processes_page: bool,
+    pub buttons_page: bool,
+    pub clock: bool,
+    pub media: bool,
+    pub cpu_card: bool,
+    pub gpu_card: bool,
+    pub ram_card: bool,
+    pub ping_card: bool,
+    pub always_fullscreen: bool,
+}
+
+impl From<core::DeckPanelConfig> for DeckPanelConfig {
+    fn from(p: core::DeckPanelConfig) -> Self {
+        DeckPanelConfig {
+            panel_page: p.panel_page,
+            processes_page: p.processes_page,
+            buttons_page: p.buttons_page,
+            clock: p.clock,
+            media: p.media,
+            cpu_card: p.cpu_card,
+            gpu_card: p.gpu_card,
+            ram_card: p.ram_card,
+            ping_card: p.ping_card,
+            always_fullscreen: p.always_fullscreen,
+        }
+    }
+}
+
 /// A PC's Deck layout (`docs/protocol/deck.md`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct DeckLayout {
     pub pages: Vec<DeckPage>,
+    pub panel: DeckPanelConfig,
 }
 
 impl From<core::DeckLayout> for DeckLayout {
     fn from(l: core::DeckLayout) -> Self {
-        DeckLayout { pages: l.pages.into_iter().map(Into::into).collect() }
+        DeckLayout { pages: l.pages.into_iter().map(Into::into).collect(), panel: l.panel.into() }
     }
 }
 
@@ -3367,6 +3406,7 @@ impl Event {
             NodeEvent::ReconnectChanged { device, on } => {
                 Event::ReconnectChanged { id: device.to_string(), on }
             }
+            NodeEvent::DeckShow { device } => Event::DeckShow { id: device.to_string() },
             NodeEvent::DeckLayout { device, layout } => {
                 Event::DeckLayout { id: device.to_string(), layout: layout.into() }
             }

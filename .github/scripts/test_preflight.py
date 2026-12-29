@@ -122,5 +122,82 @@ class VersionSync(unittest.TestCase):
         self.assertIn("Cargo.lock", problems[0])
 
 
+class LocaleParity(unittest.TestCase):
+    def tree(self, german):
+        root = tempfile.mkdtemp()
+        res = pathlib.Path(root, "android/app/src/main/res")
+        (res / "xml").mkdir(parents=True)
+        (res / "xml/locales_config.xml").write_text(
+            '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">'
+            '<locale android:name="en" /><locale android:name="de" />'
+            "</locale-config>"
+        )
+        (res / "values").mkdir()
+        (res / "values/strings.xml").write_text(
+            "<resources>"
+            '<string name="hello">Hello %1$s</string>'
+            '<string name="brand" translatable="false">Mintaka</string>'
+            '<plurals name="days"><item quantity="other">%d days</item></plurals>'
+            "</resources>"
+        )
+        (res / "values-de").mkdir()
+        (res / "values-de/strings.xml").write_text(german)
+        return root
+
+    def test_fully_translated_is_quiet(self):
+        problems = preflight.locale_problems(
+            self.tree(
+                "<resources>"
+                '<string name="hello">Hallo %1$s</string>'
+                '<plurals name="days"><item quantity="other">%d Tage</item></plurals>'
+                "</resources>"
+            )
+        )
+        self.assertEqual(problems, [])
+
+    def test_missing_string_is_caught(self):
+        # The Deck panel's 18 strings, translated into one language of
+        # fifteen, found by LocalesTest 25 minutes into the Android job.
+        problems = preflight.locale_problems(
+            self.tree(
+                "<resources>"
+                '<plurals name="days"><item quantity="other">%d Tage</item></plurals>'
+                "</resources>"
+            )
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("hello", problems[0])
+
+    def test_blank_string_and_missing_plural_are_caught(self):
+        problems = preflight.locale_problems(
+            self.tree('<resources><string name="hello"> </string></resources>')
+        )
+        self.assertEqual(len(problems), 2)
+
+    def test_format_argument_mismatch_is_caught(self):
+        problems = preflight.locale_problems(
+            self.tree(
+                "<resources>"
+                '<string name="hello">Hallo</string>'
+                '<plurals name="days"><item quantity="other">%d Tage</item></plurals>'
+                "</resources>"
+            )
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("format arguments", problems[0])
+
+    def test_reused_positional_argument_is_fine(self):
+        # Japanese reuses %1$s where English uses it once.
+        problems = preflight.locale_problems(
+            self.tree(
+                "<resources>"
+                '<string name="hello">%1$s, hallo %1$s</string>'
+                '<plurals name="days"><item quantity="other">%d Tage</item></plurals>'
+                "</resources>"
+            )
+        )
+        self.assertEqual(problems, [])
+
+
 if __name__ == "__main__":
     unittest.main()

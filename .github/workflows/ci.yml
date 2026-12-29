@@ -233,6 +233,9 @@ jobs:
         with:
           # Only pushes to main save: PR caches filled the 10 GB limit and pushed out main's.
           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          # Registry only; sccache (below) holds the objects, and the target
+          # cache was eviction fodder in the 10 GB Actions cache.
+          cache-targets: false
       - name: Install Qt
         uses: ./.github/actions/install-qt
         with:
@@ -240,7 +243,17 @@ jobs:
           host: windows
           arch: win64_msvc2022_64
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # Same flags as the release build (build.yml), so the sccache entries
+      # this main run writes are the ones a release tag restores: that is
+      # what takes the workspace crates' compile out of the release path.
+      - uses: mozilla-actions/sccache-action@fd02668681acd5f960e1372061bee5e3e987195c # v0.0.11
       - name: Release build
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: limited
+          CARGO_PROFILE_RELEASE_STRIP: none
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "8"
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
         run: cargo build --locked --release -p nectarlink-desktop -p nectarlink-mcp -p nectarlink-vcam -p nectarlink-credprov -p nectarlink-shellmenu -p nectarlink-thumbprov
       - name: Install NSIS
         shell: pwsh

@@ -297,6 +297,11 @@ pub enum NodeEvent {
         device: DeviceId,
         layout: crate::DeckLayout,
     },
+    /// A paired PC asked this phone to open its Deck full screen now
+    /// (`deck.show`, docs/protocol/deck.md §2.9).
+    DeckShow {
+        device: DeviceId,
+    },
     /// A paired PC's live Deck state arrived or changed (`docs/protocol/deck.md`).
     DeckState {
         device: DeviceId,

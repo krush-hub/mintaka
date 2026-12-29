@@ -9,12 +9,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -51,6 +54,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -61,6 +65,7 @@ import app.nectarlink.android.R
 import app.nectarlink.android.core.Core
 import app.nectarlink.android.core.Device
 import app.nectarlink.android.ui.icons.NectarIcons
+import app.nectarlink.core.DeckPanelConfig
 import app.nectarlink.core.DeckState
 import app.nectarlink.core.Link
 import app.nectarlink.core.MediaAction
@@ -178,6 +183,20 @@ private fun rememberNow(active: Boolean): Long {
 }
 
 @Composable
+/** Everything shown: what a PC that sends no panel choices means. */
+internal val DefaultDeckPanelConfig = DeckPanelConfig(
+    panelPage = true,
+    processesPage = true,
+    buttonsPage = true,
+    clock = true,
+    media = true,
+    cpuCard = true,
+    gpuCard = true,
+    ramCard = true,
+    pingCard = true,
+    alwaysFullscreen = true,
+)
+
 internal fun PcPanelPage(
     device: Device,
     core: Core,
@@ -186,6 +205,8 @@ internal fun PcPanelPage(
     active: Boolean,
     landscape: Boolean,
     weather: PanelWeather? = null,
+    // What this PC chose to show here, in its Deck page (deck.layout).
+    config: DeckPanelConfig = DefaultDeckPanelConfig,
 ) {
     val now = rememberNow(active)
     Column(
@@ -193,26 +214,26 @@ internal fun PcPanelPage(
             .fillMaxSize()
             .clip(RoundedCornerShape(20.dp))
             .background(PanelBg)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 18.dp, vertical = if (landscape) 10.dp else 14.dp),
+        verticalArrangement = Arrangement.spacedBy(if (landscape) 8.dp else 12.dp),
     ) {
         if (landscape) {
             Row(
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(),
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
             ) {
-                ClockBlock(device, now, weather, Modifier.weight(1f))
-                MediaBlock(device, core, liveState, now, Modifier.weight(1.15f))
+                if (config.clock) ClockBlock(device, now, weather, Modifier.weight(1f))
+                if (config.media) MediaBlock(device, core, liveState, now, Modifier.weight(1.15f))
             }
-            StatCards(device, panel)
+            StatCards(device, panel, config = config)
         } else {
             Column(
                 modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                ClockBlock(device, now, weather, Modifier.fillMaxWidth())
-                MediaBlock(device, core, liveState, now, Modifier.fillMaxWidth())
-                StatCards(device, panel, columns = 2)
+                if (config.clock) ClockBlock(device, now, weather, Modifier.fillMaxWidth())
+                if (config.media) MediaBlock(device, core, liveState, now, Modifier.fillMaxWidth())
+                StatCards(device, panel, columns = 2, config = config)
             }
         }
         PanelFootnote(device, panel)
@@ -292,7 +313,18 @@ private fun MediaBlock(
     val players by core.pcMedia.all.collectAsStateWithLifecycle()
     val entry = players.firstOrNull { it.pc == device.id && it.player.playing }
         ?: players.firstOrNull { it.pc == device.id }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Sized by the space it actually gets: in landscape the block shares
+    // the height with the stat cards, and at full size its controls used
+    // to spill over them (Rodrigo's 29/12 photo). Compact in a short
+    // landscape row; full size in portrait's scrolling column. Clipped to
+    // its bounds either way, so it can never draw over the cards.
+    BoxWithConstraints(modifier = modifier.clipToBounds()) {
+    val compact = maxHeight != Dp.Infinity && maxHeight < 230.dp
+    val stackVolume = maxHeight == Dp.Infinity && maxWidth < 360.dp
+    Column(
+        modifier = if (maxHeight == Dp.Infinity) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
+    ) {
         if (entry == null) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.CenterStart) {
                 Text(
@@ -304,7 +336,7 @@ private fun MediaBlock(
         } else {
             val player = entry.player
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Artwork(entry.artwork, Modifier.size(84.dp))
+                Artwork(entry.artwork, Modifier.size(if (compact) 62.dp else 84.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -320,9 +352,9 @@ private fun MediaBlock(
                     Text(
                         player.title?.takeIf { it.isNotBlank() } ?: player.app,
                         color = PanelText,
-                        fontSize = 17.sp,
+                        fontSize = if (compact) 15.sp else 17.sp,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 20.sp,
+                        lineHeight = if (compact) 18.sp else 20.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -359,7 +391,7 @@ private fun MediaBlock(
                         activeTrackColor = PanelText,
                         inactiveTrackColor = PanelMuted.copy(alpha = 0.35f),
                     ),
-                    modifier = Modifier.fillMaxWidth().height(24.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (compact) 20.dp else 24.dp),
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -374,7 +406,10 @@ private fun MediaBlock(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(onClick = { core.pcMedia.command(device.id, player.id, MediaAction.PREVIOUS) }) {
+                IconButton(
+                    onClick = { core.pcMedia.command(device.id, player.id, MediaAction.PREVIOUS) },
+                    modifier = Modifier.size(if (compact) 40.dp else 48.dp),
+                ) {
                     Icon(
                         painter = painterResource(NectarIcons.SkipPrevious),
                         contentDescription = stringResource(R.string.deck_default_previous),
@@ -383,7 +418,7 @@ private fun MediaBlock(
                 }
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(if (compact) 46.dp else 54.dp)
                         .clip(CircleShape)
                         .background(PanelText)
                         .clickable {
@@ -401,19 +436,28 @@ private fun MediaBlock(
                         ),
                         contentDescription = stringResource(R.string.deck_default_play_pause),
                         tint = PanelBg,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(if (compact) 24.dp else 28.dp),
                     )
                 }
-                IconButton(onClick = { core.pcMedia.command(device.id, player.id, MediaAction.NEXT) }) {
+                IconButton(
+                    onClick = { core.pcMedia.command(device.id, player.id, MediaAction.NEXT) },
+                    modifier = Modifier.size(if (compact) 40.dp else 48.dp),
+                ) {
                     Icon(
                         painter = painterResource(NectarIcons.SkipNext),
                         contentDescription = stringResource(R.string.deck_default_next),
                         tint = PanelText,
                     )
                 }
-                VolumeControl(core, device.id, liveState, Modifier.weight(1f))
+                if (!stackVolume) {
+                    VolumeControl(core, device.id, liveState, Modifier.weight(1f))
+                }
+            }
+            if (stackVolume) {
+                VolumeControl(core, device.id, liveState, Modifier.fillMaxWidth())
             }
         }
+    }
     }
 }
 
@@ -473,7 +517,12 @@ private fun VolumeControl(core: Core, pcId: String, liveState: DeckState, modifi
 }
 
 @Composable
-private fun StatCards(device: Device, panel: PcPanelState, columns: Int = 4) {
+private fun StatCards(
+    device: Device,
+    panel: PcPanelState,
+    columns: Int = 4,
+    config: DeckPanelConfig = DefaultDeckPanelConfig,
+) {
     val stats = panel.stats
     val rttMs = (device.link as? Link.Online)?.rttMs?.toInt()?.takeIf { it >= 1 }
     val gpu = stats?.gpu
@@ -488,7 +537,7 @@ private fun StatCards(device: Device, panel: PcPanelState, columns: Int = 4) {
             null
         }
     }
-    val cards = listOf(
+    val allCards = listOf(
         StatCardData(
             title = stringResource(R.string.deck_panel_cpu),
             titleColor = MintakaTeal,
@@ -541,6 +590,10 @@ private fun StatCards(device: Device, panel: PcPanelState, columns: Int = 4) {
             } ?: "",
         ),
     )
+    // Only the cards this PC chose, in the same order.
+    val shown = listOf(config.cpuCard, config.gpuCard, config.ramCard, config.pingCard)
+    val cards = allCards.filterIndexed { index, _ -> shown[index] }
+    if (cards.isEmpty()) return
     if (columns == 4) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -602,6 +655,8 @@ private fun StatCard(card: StatCardData, modifier: Modifier) {
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
+        // Reserved two lines even while empty, so the cards keep their
+        // height when the first reading lands instead of jumping.
         Text(
             card.detail,
             color = PanelMuted,
@@ -609,6 +664,7 @@ private fun StatCard(card: StatCardData, modifier: Modifier) {
             lineHeight = 13.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.heightIn(min = 26.dp),
         )
     }
 }
@@ -634,8 +690,12 @@ private fun PanelFootnote(device: Device, panel: PcPanelState) {
         )
         else -> ""
     }
-    if (text.isNotEmpty()) {
-        Text(text, color = PanelMuted, fontSize = 11.sp, maxLines = 1)
+    // Always one line high, empty or not: the layout must not shift when
+    // the capability arrives and the footnote changes under the cards.
+    Box(Modifier.fillMaxWidth().heightIn(min = 15.dp)) {
+        if (text.isNotEmpty()) {
+            Text(text, color = PanelMuted, fontSize = 11.sp, maxLines = 1)
+        }
     }
 }
 
@@ -687,7 +747,7 @@ internal fun PcProcessesPage(
             .fillMaxSize()
             .clip(RoundedCornerShape(20.dp))
             .background(PanelBg)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = if (landscape) 10.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(

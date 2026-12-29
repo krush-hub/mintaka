@@ -1031,6 +1031,16 @@ fn is_background_rpc(t: &str) -> bool {
     )
 }
 
+/// Message types `crate::deck::handle` answers. The `pc.*` ones must be
+/// named here: the `pc.` guard above routes to `crate::actions`, which
+/// doesn't know them, and a type no guard claims is answered Unsupported
+/// ("unknown message type") — which is how `pc.stats` never reached the
+/// Deck handler in 0.1.10 and the phone's panel said "update the PC" on a
+/// PC that had already announced the capability.
+fn is_deck_message(t: &str) -> bool {
+    t.starts_with("deck.") || t == types::PC_AUDIO_SET || t == types::PC_RADIO_SET || t == types::PC_STATS
+}
+
 /// Handles one incoming message that isn't a reply.
 async fn handle(
     shared: &Arc<Shared>,
@@ -1141,8 +1151,7 @@ async fn handle(
         t if t.starts_with("wallpaper.") && crate::wallpaper::handle(shared, session, &env).await? => {}
         t if (t.starts_with("proximity.") || t == nectarlink_protocol::messages::proximity::BEACON_STATE)
             && crate::proximity::handle(shared, session, &env).await? => {}
-        t if (t.starts_with("deck.") || t == types::PC_AUDIO_SET || t == types::PC_RADIO_SET)
-            && crate::deck::handle(shared, session, &env).await? => {}
+        t if is_deck_message(t) && crate::deck::handle(shared, session, &env).await? => {}
         t if t.starts_with("storage.") && crate::storage::handle(shared, session, &env).await? => {}
         t if t.starts_with("unlock.linux.v1.")
             && crate::linux_unlock::handle(shared, session, &env, unlock).await? => {}
@@ -1521,10 +1530,33 @@ fn received_bytes(session: &Session) -> u64 {
 mod tests {
     use super::{
         Gateway, address_kind, asks_when_unsure, encode_outgoing_into, gateway_at, is_background_rpc,
-        is_current_gateway, is_lan_ip, is_lan_peer_ip, is_on_own_link, is_private_lan_ip,
+        is_current_gateway, is_deck_message, is_lan_ip, is_lan_peer_ip, is_on_own_link, is_private_lan_ip,
         is_same_ipv6_subnet, is_same_subnet, is_tailnet_ip, outgoing_frame, pcm_frame_ok,
     };
     use std::net::{IpAddr, Ipv6Addr, SocketAddr};
+
+    #[test]
+    fn every_deck_message_reaches_the_deck_handler() {
+        use nectarlink_protocol::messages::types;
+        // The pc.* types the Deck handler answers (deck.rs): each one the
+        // session router must claim for it, or it falls through to the
+        // "unknown message type" Unsupported reply.
+        for t in [
+            types::DECK_LAYOUT,
+            types::DECK_STATE,
+            types::DECK_PRESS,
+            types::DECK_SHOW,
+            types::DECK_IMAGE,
+            types::PC_AUDIO_SET,
+            types::PC_RADIO_SET,
+            types::PC_STATS,
+        ] {
+            assert!(is_deck_message(t), "{t} must route to the Deck handler");
+        }
+        // The pc.* types that belong to actions.rs stay there.
+        assert!(!is_deck_message(types::PC_POWER));
+        assert!(!is_deck_message(types::PC_WAKE_INFO));
+    }
 
     #[test]
     fn a_relay_address_is_not_a_direct_path_for_phone_unlock() {

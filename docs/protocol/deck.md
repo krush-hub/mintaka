@@ -21,6 +21,7 @@ never sends commands, file paths, or URLs.
 | `pc.audio` | desktop | Reports active audio output devices in `deck.state` and accepts `pc.audio.set` requests (`media.pc_audio`) |
 | `pc.radios` | desktop | Reports its Wi-Fi and Bluetooth in `deck.state` and accepts `pc.radio.set` requests (#636) |
 | `pc.stats` | desktop | Answers `pc.stats` with one reading of its load (CPU, memory, network, GPU, busiest processes) for the phone's panel page |
+| `deck.show` | phone | Opens its Deck full screen when a paired PC sends `deck.show` (§2.9) |
 
 - **Per-device toggles on the PC:**
   - `remote_input` (**off by default**): required for all `deck.press` requests (and accepted alongside `pc_actions` for `pc.audio.set`). When a paired phone presses a tile or calls `remote.check` while `remote_input` is off, the PC refuses with `DENIED` and emits a one-time consent prompt (`RemoteInputRequested`) for that phone.
@@ -38,6 +39,7 @@ t = "deck.state"    b = DeckState                               // PC → phone,
 t = "deck.press"    id = n  b = { tile: text }                  // phone → PC
 t = "deck.image"    id = n  b = { id: text }                    // phone → PC, answered with deck.image.data
 t = "pc.stats"      id = n  b = {}                              // phone → PC, answered with pc.stats.data
+t = "deck.show"     id = n  b = {}                              // PC → phone, answered ok (§2.9)
 t = "pc.audio.set"  id = n  b = { volume?: uint, muted?: bool } // phone → PC
 t = "audio.pcm"     b = AudioPcmFrame                           // PC → phone, no reply
 t = "ok"            re = n
@@ -51,6 +53,21 @@ user edits the Deck on the PC.
 ```
 DeckLayout = {
   pages: [DeckPage],        // 1..=8 pages
+  panel?: DeckPanelConfig,  // how the panel pages look, chosen on the PC;
+                            // left out when default, ignored by older phones
+}
+
+DeckPanelConfig = {
+  panel_page:        bool,  // the PC panel page (clock, media, load cards)
+  processes_page:    bool,  // the busiest-processes page
+  buttons_page:      bool,  // the tile pages above
+  clock:             bool,  // the big clock on the panel page
+  media:             bool,  // what the PC is playing, with its controls
+  cpu_card:          bool,
+  gpu_card:          bool,
+  ram_card:          bool,
+  ping_card:         bool,
+  always_fullscreen: bool,  // the Deck stays immersive full screen while open
 }
 
 DeckPage = {
@@ -74,6 +91,12 @@ DeckTile = {
 A phone drops, one by one, tiles whose `kind` it doesn't know, and keeps the
 rest of the layout: kinds can be added without breaking older phones. Unknown
 fields are ignored.
+
+Every `panel` field defaults to true, so a layout from an older PC shows
+everything, exactly as before. The PC owns every choice — the phone offers no
+settings for this screen and only displays what the layout says. Turning all
+three pages off is sanitized back to showing the panel page, so the phone is
+never stranded on an empty Deck.
 
 ### 2.2 `deck.state`
 
@@ -275,3 +298,21 @@ The PC answers only a phone it sends its layout to: `DENIED` when both
 doesn't offer `pc.stats`. An older PC never offers the capability, so a
 new phone shows "update the PC" instead of asking; an older phone never
 asks and ignores the capability.
+
+### 2.9 `deck.show`
+
+A paired PC asks the phone to open its Deck full screen now — the desk-panel
+button in the PC app's phone controls — so nobody has to pick the phone up:
+
+```
+DeckShow = {}               // the ask, t = "deck.show"
+```
+
+Only a phone that offers the `deck.show` capability is asked; an older phone
+never offered it and the PC says its app doesn't support that yet instead of
+asking into the void. The phone answers `ok` once it has taken the ask and
+brings its Deck forward for that PC. Opening a screen is changing what the
+phone shows, so the same per-device `toggles` switch that covers
+`phone.toggle.set` covers this: off for that PC, the answer is `DENIED`.
+Android may still refuse to bring a background app forward on newer
+versions; the Deck then opens the next time the app comes to the front.

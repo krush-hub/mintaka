@@ -724,7 +724,7 @@ fn registry() -> Vec<(&'static str, Check, Typed)> {
         PhoneToggles,
         PhoneToggleValue => toggle_values,
         PhoneToggleSet => toggle_sets,
-        DeckTile, DeckPage, DeckLayout, AudioOutputDevice, DeckState,
+        DeckTile, DeckPage, DeckLayout, DeckPanelConfig, DeckShow, AudioOutputDevice, DeckState,
         DeckImageGet, DeckImage, DeckPress, PcAudioSet, PcRadioSet, PcStatsGet, PcStats, PcProcessLoad,
         PcGpuLoad, StorageList, StorageEntry, StorageEntries,
         StorageRead, StorageReadMeta, StorageWriteOffer, StorageWriteAccept, StorageWriteDone, StorageMkdir,

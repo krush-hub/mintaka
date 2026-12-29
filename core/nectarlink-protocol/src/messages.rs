@@ -202,6 +202,9 @@ pub mod types {
     pub const DECK_LAYOUT: &str = "deck.layout";
     pub const DECK_STATE: &str = "deck.state";
     pub const DECK_PRESS: &str = "deck.press";
+    /// PC → phone: open the Deck full screen now (`DeckShow`); answered `ok`
+    /// once the phone has taken it (docs/protocol/deck.md §2.9).
+    pub const DECK_SHOW: &str = "deck.show";
     /// Asks a PC for a Deck tile's image (#490); answered with [`DECK_IMAGE_DATA`].
     pub const DECK_IMAGE: &str = "deck.image";
     pub const DECK_IMAGE_DATA: &str = "deck.image.data";
@@ -5128,6 +5131,10 @@ pub mod deck {
     /// Offered by PCs that answer `pc.stats` with one reading of their load
     /// (CPU, memory, network, GPU, busiest processes) for a phone's panel.
     pub const PC_STATS: &str = "pc.stats";
+    /// Offered by phones that open their Deck full screen when a paired PC
+    /// asks with `deck.show` (docs/protocol/deck.md §2.9). Older phones never
+    /// offer it, so a PC knows not to ask.
+    pub const SHOW: &str = "deck.show";
     /// Most processes one `PcStats` reading carries, busiest first.
     pub const MAX_PC_PROCESSES: usize = 30;
     /// Maximum bytes in a process or GPU name in a `PcStats` reading.
@@ -5504,10 +5511,92 @@ impl std::fmt::Debug for DeckPage {
     }
 }
 
+fn default_true() -> bool {
+    true
+}
+
+/// How the phone's Deck panel pages look, chosen on the PC
+/// (`docs/protocol/deck.md` §2.1): the PC owns every choice and the phone
+/// only shows what it is told. Every field defaults to shown, so a layout
+/// from an older PC (no `panel`) and a phone that doesn't know the field
+/// both keep today's look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeckPanelConfig {
+    /// The PC panel page (clock, media, load cards).
+    #[serde(default = "default_true")]
+    pub panel_page: bool,
+    /// The busiest-processes page.
+    #[serde(default = "default_true")]
+    pub processes_page: bool,
+    /// The tile (button) pages configured on the PC.
+    #[serde(default = "default_true")]
+    pub buttons_page: bool,
+    /// The big clock on the panel page.
+    #[serde(default = "default_true")]
+    pub clock: bool,
+    /// What the PC is playing, with its controls, on the panel page.
+    #[serde(default = "default_true")]
+    pub media: bool,
+    #[serde(default = "default_true")]
+    pub cpu_card: bool,
+    #[serde(default = "default_true")]
+    pub gpu_card: bool,
+    #[serde(default = "default_true")]
+    pub ram_card: bool,
+    #[serde(default = "default_true")]
+    pub ping_card: bool,
+    /// The Deck stays full screen (immersive, no chrome over it) the whole
+    /// time it is open on the phone.
+    #[serde(default = "default_true")]
+    pub always_fullscreen: bool,
+}
+
+impl Default for DeckPanelConfig {
+    fn default() -> Self {
+        DeckPanelConfig {
+            panel_page: true,
+            processes_page: true,
+            buttons_page: true,
+            clock: true,
+            media: true,
+            cpu_card: true,
+            gpu_card: true,
+            ram_card: true,
+            ping_card: true,
+            always_fullscreen: true,
+        }
+    }
+}
+
+impl DeckPanelConfig {
+    /// At least one page stays reachable: turning every page off on the PC
+    /// would strand the phone on an empty Deck, so the panel page comes back.
+    pub fn sanitized(mut self) -> Self {
+        if !self.panel_page && !self.processes_page && !self.buttons_page {
+            self.panel_page = true;
+        }
+        self
+    }
+
+    fn is_default(&self) -> bool {
+        *self == DeckPanelConfig::default()
+    }
+}
+
+/// Body of `deck.show`: a paired PC asks the phone to open its Deck full
+/// screen now (`docs/protocol/deck.md` §2.9). Empty for now; a phone that
+/// doesn't know it never offered the `deck.show` capability.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeckShow {}
+
 /// Body of `deck.layout`: pages and tiles configured on the PC (`docs/protocol/deck.md` §2.1).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeckLayout {
     pub pages: Vec<DeckPage>,
+    /// How the panel pages look, chosen on the PC; left out when it is the
+    /// default, and ignored by phones that don't know it.
+    #[serde(default, skip_serializing_if = "DeckPanelConfig::is_default")]
+    pub panel: DeckPanelConfig,
 }
 
 impl DeckLayout {
@@ -5561,7 +5650,7 @@ impl DeckLayout {
             }
             pages.push(DeckPage { id: page.id, name, tiles });
         }
-        (!pages.is_empty()).then_some(DeckLayout { pages })
+        (!pages.is_empty()).then_some(DeckLayout { pages, panel: self.panel.sanitized() })
     }
 
     /// Finds a tile by ID across all pages.
@@ -5581,6 +5670,7 @@ impl DeckLayout {
             image: None,
         };
         DeckLayout {
+            panel: DeckPanelConfig::default(),
             pages: vec![DeckPage {
                 id: "main".into(),
                 name: "Main".into(),
@@ -9322,6 +9412,7 @@ name"
                 layout.pages[0].clone(),
                 DeckPage { id: "page2".into(), name: "Second".into(), tiles: vec![dup_tile] },
             ],
+            panel: DeckPanelConfig::default(),
         };
         assert!(!with_dup.is_valid());
         let clean = with_dup.sanitized().unwrap();
@@ -9346,8 +9437,30 @@ name"
         assert_eq!(fallback.color, deck_colors::CORAL);
 
         // Empty pages list is rejected.
-        assert!(!DeckLayout { pages: vec![] }.is_valid());
-        assert_eq!(DeckLayout { pages: vec![] }.sanitized(), None);
+        assert!(!DeckLayout { pages: vec![], panel: DeckPanelConfig::default() }.is_valid());
+        assert_eq!(DeckLayout { pages: vec![], panel: DeckPanelConfig::default() }.sanitized(), None);
+
+        // The panel choices ride the layout; a layout without them (an older
+        // PC) reads as everything shown, and turning every page off keeps
+        // the panel page reachable.
+        let mut panel_layout = DeckLayout::default_layout();
+        panel_layout.panel.gpu_card = false;
+        panel_layout.panel.processes_page = false;
+        let env = Envelope::new(types::DECK_LAYOUT, &panel_layout).unwrap();
+        let back: DeckLayout = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(back, panel_layout);
+        // An empty panel map (an older PC sends no `panel` at all, which
+        // serde reads the same way) is everything shown.
+        let old: DeckPanelConfig = ciborium::from_reader(&[0xa0][..]).unwrap();
+        assert_eq!(old, DeckPanelConfig::default());
+        let stranded = DeckPanelConfig {
+            panel_page: false,
+            processes_page: false,
+            buttons_page: false,
+            ..DeckPanelConfig::default()
+        }
+        .sanitized();
+        assert!(stranded.panel_page);
 
         // Live state round-trip and status formatting.
         let state = DeckState {

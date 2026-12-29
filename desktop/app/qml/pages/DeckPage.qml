@@ -27,6 +27,27 @@ Item {
             return [{ id: "main", name: qsTr("Main"), tiles: [] }]
         }
     }
+    // What the phone's panel pages show, chosen here on the PC and sent in
+    // deck.layout; the phone only displays it.
+    readonly property var panelOptions: {
+        try {
+            return JSON.parse(DeckController.panelJson)
+        } catch (e) {
+            return ({})
+        }
+    }
+    readonly property var panelChoices: [
+        { key: "panelPage", label: qsTr("Panel page") },
+        { key: "processesPage", label: qsTr("Processes page") },
+        { key: "buttonsPage", label: qsTr("Button pages") },
+        { key: "clock", label: qsTr("Clock") },
+        { key: "media", label: qsTr("Now playing") },
+        { key: "cpuCard", label: qsTr("CPU card") },
+        { key: "gpuCard", label: qsTr("GPU card") },
+        { key: "ramCard", label: qsTr("RAM card") },
+        { key: "pingCard", label: qsTr("Ping card") },
+        { key: "alwaysFullscreen", label: qsTr("Always full screen on the phone") }
+    ]
     property int currentPageIndex: 0
     readonly property var currentPage: pagesList[Math.min(currentPageIndex, Math.max(0, pagesList.length - 1))] || { id: "main", name: qsTr("Main"), tiles: [] }
     readonly property var currentTiles: currentPage.tiles || []
@@ -348,6 +369,44 @@ Item {
                                 role: "bodySmall"
                                 muted: true
                                 text: DeckController.playing ? qsTr("Media playing") : qsTr("Media paused")
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---- Panel on the phone: chosen here, shown there ----
+            Card {
+                width: parent.width
+                Column {
+                    width: parent.width
+                    spacing: 6
+                    Txt { text: qsTr("Panel on the phone"); role: "headline" }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        text: qsTr("What the Deck shows on the phone. Every choice is made here; the phone only displays it.")
+                    }
+                    Repeater {
+                        model: page.panelChoices
+                        delegate: Row {
+                            required property var modelData
+                            width: parent.width
+                            height: 40
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - panelToggle.width - 12
+                                role: "body"
+                                text: modelData.label
+                            }
+                            Toggle {
+                                id: panelToggle
+                                anchors.verticalCenter: parent.verticalCenter
+                                label: modelData.label
+                                checked: page.panelOptions[modelData.key] !== false
+                                onToggled: (next) => DeckController.setPanelOption(modelData.key, next)
                             }
                         }
                     }

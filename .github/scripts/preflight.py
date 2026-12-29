@@ -13,6 +13,10 @@ that have already broken Mintaka releases:
 - a file/folder dialog built through OnDemand without `fill: false`,
   which anchors it inside its parent Column and breaks the layout (the
   UI check caught this only after a 25-minute release build);
+- an offered Android language missing strings the English file has, or
+  with different format arguments: LocalesTest checks exactly this, but
+  only inside a 25-minute Android CI job (the Deck panel shipped 18 new
+  strings translated into one of fifteen languages, 2026-12-28);
 - tab characters in workflow YAML, which YAML forbids.
 
     python3 .github/scripts/preflight.py [repo-root]
@@ -25,6 +29,7 @@ import os
 import re
 import sys
 import tomllib
+import xml.etree.ElementTree as ET
 
 
 def version_problems(root):
@@ -241,6 +246,110 @@ def qml_problems(root):
     return problems
 
 
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+
+
+def android_strings(path):
+    """Translatable strings (name -> text) and plurals in a strings.xml,
+    plus any duplicated name, which aapt refuses. Mirrors LocalesTest."""
+    strings, plurals, duplicates = {}, set(), []
+    for element in ET.parse(path).getroot():
+        if element.get("translatable") == "false":
+            continue
+        name = element.get("name")
+        if element.tag == "string":
+            if name in strings:
+                duplicates.append(name)
+            strings[name] = "".join(element.itertext())
+        elif element.tag == "plurals":
+            if name in plurals:
+                duplicates.append(name)
+            plurals.add(name)
+    return strings, plurals, duplicates
+
+
+def format_arguments(text):
+    """The format arguments a string consumes: positional ones as a set
+    (a translation may reuse %1$s, Japanese does), plain ones in order."""
+    positional, plain = set(), []
+    for match in re.finditer(r"%(?:(\d+)\$)?([a-zA-Z%])", text):
+        if match.group(2) == "%":
+            continue
+        if match.group(1):
+            positional.add((match.group(1), match.group(2)))
+        else:
+            plain.append(match.group(2))
+    return positional, plain
+
+
+def locale_problems(root):
+    """Every language the app offers is fully translated, with the same
+    format arguments as English. Same rule as LocalesTest, in seconds."""
+    res = os.path.join(root, "android/app/src/main/res")
+    config = os.path.join(res, "xml/locales_config.xml")
+    english_file = os.path.join(res, "values/strings.xml")
+    if not (os.path.exists(config) and os.path.exists(english_file)):
+        return []
+    problems = []
+    try:
+        english, english_plurals, duplicates = android_strings(english_file)
+    except ET.ParseError as error:
+        return [f"android/app/src/main/res/values/strings.xml: {error}"]
+    for name in duplicates:
+        problems.append(f"values/strings.xml: '{name}' is defined twice")
+    offered = [
+        element.get(f"{ANDROID_NS}name")
+        for element in ET.parse(config).getroot()
+        if element.tag == "locale"
+    ]
+    for tag in offered:
+        if tag == "en":
+            continue
+        parts = tag.split("-")
+        folder = f"values-{parts[0]}" + (f"-r{parts[1]}" if len(parts) > 1 else "")
+        relative = f"android/app/src/main/res/{folder}/strings.xml"
+        path = os.path.join(res, folder, "strings.xml")
+        if not os.path.exists(path):
+            problems.append(f"{tag} is offered but has no {relative}")
+            continue
+        try:
+            strings, plurals, duplicates = android_strings(path)
+        except ET.ParseError as error:
+            problems.append(f"{relative}: {error}")
+            continue
+        for name in duplicates:
+            problems.append(f"{folder}/strings.xml: '{name}' is defined twice")
+        missing = [name for name in english if not strings.get(name, "").strip()]
+        if missing:
+            shown = ", ".join(missing[:5])
+            more = f" and {len(missing) - 5} more" if len(missing) > 5 else ""
+            problems.append(
+                f"{folder}/strings.xml: {tag} is offered but misses "
+                f"{len(missing)} string(s): {shown}{more} "
+                f"(LocalesTest would fail the Android job over this)"
+            )
+        missing_plurals = sorted(english_plurals - plurals)
+        if missing_plurals:
+            problems.append(
+                f"{folder}/strings.xml: {tag} is offered but misses "
+                f"plural(s): {', '.join(missing_plurals)}"
+            )
+        mismatched = [
+            name
+            for name, text in english.items()
+            if strings.get(name, "").strip()
+            and format_arguments(text) != format_arguments(strings[name])
+        ]
+        if mismatched:
+            shown = ", ".join(mismatched[:5])
+            more = f" and {len(mismatched) - 5} more" if len(mismatched) > 5 else ""
+            problems.append(
+                f"{folder}/strings.xml: format arguments differ from "
+                f"English in {len(mismatched)} string(s): {shown}{more}"
+            )
+    return problems
+
+
 def workflow_problems(root):
     problems = []
     folder = os.path.join(root, ".github/workflows")
@@ -263,13 +372,21 @@ def main(argv):
     root = argv[1] if len(argv) > 1 else os.path.dirname(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     )
-    problems = version_problems(root) + qml_problems(root) + workflow_problems(root)
+    problems = (
+        version_problems(root)
+        + qml_problems(root)
+        + locale_problems(root)
+        + workflow_problems(root)
+    )
     for problem in problems:
         print(f"  {problem}")
     if problems:
         print(f"preflight: {len(problems)} problem(s) that would break a release")
         return 1
-    print("preflight: version in sync, no QML handler collisions, dialogs unanchored")
+    print(
+        "preflight: version in sync, no QML handler collisions, "
+        "dialogs unanchored, offered languages fully translated"
+    )
     return 0
 
 

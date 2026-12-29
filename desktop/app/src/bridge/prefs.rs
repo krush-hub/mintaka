@@ -664,6 +664,8 @@ pub mod qobject {
         #[qml_element]
         #[qml_singleton]
         #[qproperty(QString, pages_json)]
+        /// The panel choices as JSON (`panelPage`, `cpuCard`, …), chosen here.
+        #[qproperty(QString, panel_json)]
         #[qproperty(i32, volume)]
         #[qproperty(bool, muted)]
         /// `-1`: no mic, `0`: live, `1`: muted.
@@ -709,6 +711,9 @@ pub mod qobject {
         fn test_tile(self: Pin<&mut DeckController>, tile_id: &QString);
         #[qinvokable]
         fn url_to_local_path(self: &DeckController, url: &QString) -> QString;
+        #[qinvokable]
+        #[cxx_name = "setPanelOption"]
+        fn set_panel_option(self: Pin<&mut DeckController>, key: &QString, on: bool);
         #[qinvokable]
         fn set_page_active(self: &DeckController, active: bool);
         /// Makes the picture file at `url` a tile picture, off the UI thread

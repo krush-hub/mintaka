@@ -4,6 +4,7 @@ package app.nectarlink.android.core
 import app.nectarlink.android.webcam.WebcamRequest
 import app.nectarlink.core.Battery
 import app.nectarlink.core.DeckLayout
+import app.nectarlink.core.DeckPanelConfig
 import app.nectarlink.core.DeviceInfo
 import app.nectarlink.core.DeviceKind
 import app.nectarlink.core.DiscoveredDevice
@@ -170,7 +171,7 @@ class CoreStateEventsTest {
         Event.Proximity(PC, proximityView),
         Event.WakeInfoChanged(PC, true),
         Event.ReconnectChanged(PC, false),
-        Event.DeckLayout(PC, DeckLayout(emptyList())),
+        Event.DeckLayout(PC, DeckLayout(emptyList(), DeckPanelConfig(true, true, true, true, true, true, true, true, true, true))),
         Event.DeckState(PC, deckState),
         Event.StorageRequested(PC),
     )
@@ -333,7 +334,7 @@ class CoreStateEventsTest {
         state = state.reduce(Event.ReconnectChanged(PC, false))
         assertFalse(state.device(PC)!!.reconnect)
 
-        val layout = DeckLayout(emptyList())
+        val layout = DeckLayout(emptyList(), DeckPanelConfig(true, true, true, true, true, true, true, true, true, true))
         state = state.reduce(Event.DeckLayout(PC, layout)).reduce(Event.DeckState(PC, deckState))
         assertEquals(layout, state.device(PC)!!.deckLayout)
         assertEquals(deckState, state.device(PC)!!.deckState)

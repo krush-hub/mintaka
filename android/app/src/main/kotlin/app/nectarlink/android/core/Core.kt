@@ -2,6 +2,7 @@
 package app.nectarlink.android.core
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -1154,6 +1155,19 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                 if (asking != null && asking.isAndroid && !asking.controlAllowed) {
                     app.nectarlink.android.elevated.DeviceControlRequest.show(context, asking.id, asking.name)
                 }
+            }
+            // A paired PC asked for the Deck full screen (deck.show): bring
+            // the app forward on that PC's Deck. Android may refuse a
+            // background start on newer versions; then the Deck still opens
+            // next time the app is opened from its notification.
+            is Event.DeckShow -> {
+                runCatching {
+                    context.startActivity(
+                        Intent(context, app.nectarlink.android.ui.MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            .putExtra("deck_pc", event.id),
+                    )
+                }.onFailure { Log.i(TAG, "deck.show couldn't bring the app forward", it) }
             }
             is Event.MediaChanged -> {
                 val peer = peerOf(event.id).first
@@ -3318,6 +3332,8 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             listOf(app.nectarlink.android.notifications.PermissionAsks.CAPABILITY) +
             // Play on phone: shows a PC's playback, streamed from the PC.
             listOf("media.watch") +
+            // A paired PC can ask for the Deck full screen (deck.show).
+            listOf("deck.show") +
             // Shows a paired phone's or tablet's notifications.
             listOf("notify.show") +
             // Sends its home-screen wallpaper to a PC that shows it, or says why it can't.

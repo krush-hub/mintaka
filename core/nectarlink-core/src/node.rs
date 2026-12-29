@@ -1961,6 +1961,14 @@ impl Shared {
             conn.close(VarInt::from_u32(CLOSE_NORMAL), RECONNECT_OFF);
             return None;
         }
+        // The hello's capabilities land even if duplicate resolution below
+        // keeps the existing session and drops this connection: a peer that
+        // updated and reconnected must not keep being judged by the caps
+        // its previous version announced.
+        let caps = features::sanitize_capabilities(remote.caps.clone());
+        if let Err(e) = self.store.update_capabilities(&peer, Some(&caps), Some(remote.power.effective())) {
+            tracing::warn!(error = %e, "failed to update peer capabilities");
+        }
         let is_usb = self.is_usb_connection(&conn);
         // Read before the sessions lock, which the proximity side doesn't nest in.
         let held_while_away = self.holds_while_away(&peer);
@@ -6011,6 +6019,14 @@ impl Node {
     /// The latest live Deck state reported by a connected PC, if any.
     pub fn deck_state(&self, peer: DeviceId) -> Option<crate::DeckState> {
         self.shared.deck.peer_state(&peer)
+    }
+
+    /// Asks a connected phone to open its Deck full screen now
+    /// (`deck.show`, docs/protocol/deck.md §2.9). `Unsupported` when the
+    /// phone's app is too old to offer it.
+    pub async fn show_deck(&self, phone: DeviceId) -> Result<()> {
+        let session = self.connected(&phone)?;
+        crate::deck::show(&self.shared, &session).await
     }
 
     /// Updates this PC's Deck layout and sends it to every connected phone

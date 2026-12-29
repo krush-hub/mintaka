@@ -19,12 +19,12 @@ use std::{
 };
 
 pub use nectarlink_protocol::messages::{
-    AudioOutputDevice, DeckImage, DeckImageGet, DeckLayout, DeckPage, DeckPress, DeckState, DeckTile, KeyMod,
-    PcAudioSet, PcGpuLoad, PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
+    AudioOutputDevice, DeckImage, DeckImageGet, DeckLayout, DeckPage, DeckPanelConfig, DeckPress, DeckShow,
+    DeckState, DeckTile, KeyMod, PcAudioSet, PcGpuLoad, PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
     deck::{
         ACTIONS as DECK_ACTIONS, MAX_ID_BYTES as MAX_DECK_ID_BYTES, MAX_LABEL_BYTES as MAX_DECK_LABEL_BYTES,
         MAX_PAGES as MAX_DECK_PAGES, MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE, PC_AUDIO, PC_RADIOS,
-        PC_STATS,
+        PC_STATS, SHOW as DECK_SHOW,
     },
     deck_colors, deck_icons, deck_image, deck_kinds, is_valid_deck_id, remote_keys,
 };
@@ -474,6 +474,10 @@ impl DeckPageConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeckConfig {
     pub pages: Vec<DeckPageConfig>,
+    /// How the phone's panel pages look, chosen on this PC; sent in every
+    /// `deck.layout` (docs/protocol/deck.md §2.1).
+    #[serde(default)]
+    pub panel: DeckPanelConfig,
     /// The `toggle` tiles that are on (#640), kept across restarts.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub toggles_on: BTreeSet<String>,
@@ -533,7 +537,7 @@ impl DeckConfig {
                     .any(|t| t.id == *id && matches!(t.action, DeckAction::Toggle { .. }))
             })
             .collect();
-        (!pages.is_empty()).then_some(DeckConfig { pages, toggles_on })
+        (!pages.is_empty()).then_some(DeckConfig { pages, panel: self.panel.sanitized(), toggles_on })
     }
 
     /// Presses the `toggle` tile `id`: the action to run now (`off` when
@@ -559,7 +563,7 @@ impl DeckConfig {
 
     /// Converts to the wire [`DeckLayout`] sent to paired phones.
     pub fn to_wire_layout(&self) -> DeckLayout {
-        DeckLayout { pages: self.pages.iter().map(DeckPageConfig::to_wire).collect() }
+        DeckLayout { pages: self.pages.iter().map(DeckPageConfig::to_wire).collect(), panel: self.panel }
     }
 
     /// Finds a tile by ID across all pages.
@@ -598,6 +602,7 @@ impl DeckConfig {
                     tile("lock_pc", DeckAction::LockPc),
                 ],
             }],
+            panel: DeckPanelConfig::default(),
             toggles_on: BTreeSet::new(),
         }
     }
@@ -875,13 +880,20 @@ fn serve_pc_stats(shared: &Shared, peer: &DeviceId) -> Envelope {
     match shared.deck.pc_stats() {
         Some(stats) => Envelope::new(types::PC_STATS_DATA, &stats)
             .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't send the reading")),
-        None => Envelope::error(ErrorCode::Unsupported, "no load collector here"),
+        // The capability was offered, so this PC does support the panel:
+        // the collector just isn't registered yet (startup) or read
+        // nothing. Internal, not Unsupported — Unsupported tells the
+        // phone to say "update the PC", which would be wrong here; the
+        // panel retries Internal and comes to life on its own.
+        None => Envelope::error(ErrorCode::Internal, "no load reading yet"),
     }
 }
 
 /// Phone side: asks a paired PC for one reading of its load (`pc.stats`).
-/// An older PC never offered the capability and answers unsupported,
-/// which the panel shows as "update the PC" rather than retrying blindly.
+/// An older PC never offered the capability, which the panel shows as
+/// "update the PC" rather than retrying blindly. A PC that did offer it
+/// but still answers unsupported is broken, not old: that comes back as a
+/// plain failure the panel retries, never as "update the PC".
 pub(crate) async fn pc_stats(shared: &Arc<Shared>, session: &Arc<Session>) -> Result<PcStats> {
     let peer_caps = shared.store.get_peer(&session.peer)?.map(|p| p.caps).unwrap_or_default();
     if !peer_caps.contains(PC_STATS) {
@@ -889,7 +901,11 @@ pub(crate) async fn pc_stats(shared: &Arc<Shared>, session: &Arc<Session>) -> Re
     }
     let env = Envelope::new(types::PC_STATS, &PcStatsGet::default())?;
     let reply = session.request(env, REQUEST_TIMEOUT).await?;
-    let stats: PcStats = reply.expect_body(types::PC_STATS_DATA)?;
+    let stats: PcStats =
+        reply.expect_body(types::PC_STATS_DATA).map_err(Error::from).map_err(|e| match e {
+            Error::Unsupported => Error::Protocol("PC offered pc.stats but answered unsupported".into()),
+            other => other,
+        })?;
     stats.sanitized().ok_or_else(|| Error::Protocol("empty pc.stats reading".into()))
 }
 
@@ -923,6 +939,19 @@ async fn fetch_images(shared: Arc<Shared>, session: Arc<Session>, ids: Vec<Strin
     if got && let Some(layout) = shared.deck.peer_layout(&peer) {
         shared.emit(NodeEvent::DeckLayout { device: peer, layout });
     }
+}
+
+/// Asks a paired phone to open its Deck full screen now (`deck.show`,
+/// docs/protocol/deck.md §2.9). An older phone never offered the `deck.show`
+/// capability, so this answers unsupported instead of asking into the void.
+pub(crate) async fn show(shared: &Arc<Shared>, session: &Arc<Session>) -> Result<()> {
+    let peer_caps = shared.store.get_peer(&session.peer)?.map(|p| p.caps).unwrap_or_default();
+    if !peer_caps.contains(DECK_SHOW) {
+        return Err(Error::Unsupported);
+    }
+    let env = Envelope::new(types::DECK_SHOW, &DeckShow::default())?;
+    session.request(env, REQUEST_TIMEOUT).await?.expect(types::OK)?;
+    Ok(())
 }
 
 /// Asks a paired PC to run the action bound to `tile` (`deck.press`).
@@ -1045,6 +1074,21 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
             let reply = match env.body::<PcRadioSet>() {
                 Ok(req) => run_pc_radio_set(shared, &peer, req).await,
                 Err(_) => Envelope::error(ErrorCode::BadMessage, "invalid pc.radio.set body"),
+            };
+            session.send(reply.reply_to(env.id)).await?;
+        }
+        types::DECK_SHOW => {
+            // Opening a screen on the phone is changing what it shows, like
+            // a quick-settings toggle: the same `toggles` switch covers it.
+            let reply = if env.body::<DeckShow>().is_err() {
+                Envelope::error(ErrorCode::BadMessage, "invalid deck.show body")
+            } else if !shared.local_capabilities().iter().any(|c| c == DECK_SHOW) {
+                Envelope::error(ErrorCode::Unsupported, "no Deck to show here")
+            } else if !shared.toggle_on(&peer, crate::toggles::TOGGLE) {
+                Envelope::error(ErrorCode::Denied, "phone controls are turned off for this device")
+            } else {
+                shared.emit(NodeEvent::DeckShow { device: peer });
+                Envelope::empty(types::OK)
             };
             session.send(reply.reply_to(env.id)).await?;
         }
@@ -1325,6 +1369,7 @@ mod tests {
                     },
                 ],
             }],
+            panel: DeckPanelConfig::default(),
             toggles_on: BTreeSet::new(),
         };
         let saved = serde_json::to_string(&config).unwrap();
@@ -1351,6 +1396,7 @@ mod tests {
     fn deck_with(tiles: Vec<DeckTileConfig>) -> DeckConfig {
         DeckConfig {
             pages: vec![DeckPageConfig { id: "p".into(), name: "Main".into(), tiles }],
+            panel: DeckPanelConfig::default(),
             toggles_on: BTreeSet::new(),
         }
     }
@@ -1556,5 +1602,24 @@ mod tests {
         assert_eq!(DeckConfig::load(&path), DeckConfig::default_deck());
         assert_eq!(std::fs::read(path.with_extension("json.bad")).unwrap(), b"{not valid json");
         assert!(!dir.path().join("deck.json.tmp").exists());
+    }
+
+    #[test]
+    fn pc_stats_needs_a_registered_collector_with_a_real_reading() {
+        let current = Current::default();
+        // No collector yet (startup): no reading, which serve_pc_stats
+        // answers Internal — never Unsupported, which would tell the
+        // phone to say "update the PC" about a PC that supports it.
+        assert!(current.pc_stats().is_none());
+        // A collector that reads nothing is the same.
+        current.set_pc_stats_source(Arc::new(|| Some(PcStats::default())));
+        assert!(current.pc_stats().is_none());
+        // A real reading passes through sanitized.
+        current.set_pc_stats_source(Arc::new(|| {
+            Some(PcStats { cpu_percent: Some(150.0), mem_total: 32, mem_used: 9, ..Default::default() })
+        }));
+        let stats = current.pc_stats().unwrap();
+        assert_eq!(stats.cpu_percent, Some(100.0));
+        assert_eq!(stats.mem_used, 9);
     }
 }

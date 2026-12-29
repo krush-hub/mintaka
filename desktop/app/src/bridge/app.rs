@@ -535,6 +535,10 @@ pub mod qobject {
         /// `"bluetooth"`, `"location"`).
         #[qinvokable]
         fn set_phone_toggle(self: Pin<&mut AppController>, device: &QString, id: &QString, value: &QString);
+        /// Asks a phone to open its Deck full screen now (`deck.show`).
+        #[qinvokable]
+        #[cxx_name = "showDeckOnPhone"]
+        fn show_deck_on_phone(self: Pin<&mut AppController>, device: &QString);
 
         /// Sends what's copied on this PC to a device.
         #[qinvokable]
@@ -3278,6 +3282,15 @@ impl qobject::AppController {
                         );
                     });
                 }
+            }
+        });
+    }
+
+    pub fn show_deck_on_phone(self: Pin<&mut Self>, device: &QString) {
+        let (Some(device), Some(node)) = (super::parse_device(device), core_host::node()) else { return };
+        core_host::spawn(async move {
+            if let Err(e) = node.show_deck(device).await {
+                show_message(describe_for(device, &e));
             }
         });
     }

@@ -4,6 +4,27 @@ All notable changes to NectarLink. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.1.11 (unreleased)
+
+### Novo
+
+- **Deck ativada e personalizada pelo Mintaka para Windows.** Círculo "Deck" nos
+  Controles do celular abre o painel no aparelho em tela cheia, e a página Deck do
+  PC escolhe páginas, relógio, mídia, cards e tela cheia permanente do painel.
+- **APK assinado na release.** O celular passa a receber atualização automática,
+  como o PC, com 32 e 64 bits no mesmo pacote.
+
+### Corrigido
+
+- **Dados do PC no Painel.** O pedido de leitura morria no roteador de mensagens
+  antes de chegar ao coletor, e o celular dizia "atualize o PC" num PC atualizado.
+  Cards de CPU/GPU/RAM e a lista de processos agora preenchem.
+- **Deck em tela cheia de verdade.** Sem seta de voltar, botão de sair, abas ou
+  botões de navegação do Android sobre o painel; player de mídia sem sobrepor os
+  cards, com controles e volume.
+- **Release com portão de testes e cache.** A publicação espera os testes verdes
+  do mesmo código e reaproveita a compilação, em vez de descobrir um erro por vez.
+
 ## 0.1.10 (unreleased)
 
 ### Novo

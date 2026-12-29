@@ -17,6 +17,7 @@ use crate::{bridge::app::show_message, deck, state::Changes};
 #[derive(Default)]
 pub struct DeckControllerRust {
     pub(super) pages_json: QString,
+    pub(super) panel_json: QString,
     pub(super) volume: i32,
     pub(super) muted: bool,
     pub(super) mic_state: i32,
@@ -191,6 +192,21 @@ impl qobject::DeckController {
             .collect();
         let json = serde_json::to_string(&ui_pages).unwrap_or_else(|_| "[]".into());
         self.as_mut().set_pages_json(QString::from(&json));
+        let panel = cfg.panel;
+        let panel_json = serde_json::json!({
+            "panelPage": panel.panel_page,
+            "processesPage": panel.processes_page,
+            "buttonsPage": panel.buttons_page,
+            "clock": panel.clock,
+            "media": panel.media,
+            "cpuCard": panel.cpu_card,
+            "gpuCard": panel.gpu_card,
+            "ramCard": panel.ram_card,
+            "pingCard": panel.ping_card,
+            "alwaysFullscreen": panel.always_fullscreen,
+        })
+        .to_string();
+        self.as_mut().set_panel_json(QString::from(&panel_json));
         self.as_mut().set_volume(i32::from(st.volume));
         self.as_mut().set_muted(st.muted);
         self.as_mut().set_mic_state(match st.mic_muted {
@@ -306,6 +322,13 @@ impl qobject::DeckController {
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| String::from(url));
         QString::from(raw.trim())
+    }
+
+    /// One panel choice (`panelPage`, `cpuCard`, …) from the Deck page:
+    /// saved on this PC and sent to phones in `deck.layout`.
+    pub fn set_panel_option(self: Pin<&mut Self>, key: &QString, on: bool) {
+        deck::set_panel_option(&String::from(key), on);
+        self.refresh();
     }
 
     pub fn set_page_active(&self, active: bool) {
