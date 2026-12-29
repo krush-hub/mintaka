@@ -1,102 +1,108 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "name": "Pollen",
-  "published": "2026-12-29T01:42:55Z",
-  "notes": "https://github.com/krush-hub/mintaka/releases/tag/v0.1.10",
+  "published": "2026-12-29T18:09:15Z",
+  "notes": "https://github.com/krush-hub/mintaka/releases/tag/v0.1.11",
   "files": [
     {
-      "name": "Mintaka-0.1.10-aarch64.AppImage",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-aarch64.AppImage",
-      "sha256": "9922e5167c13742142918e8926d71ab20012c623e59fd24f4faf839ef351b61f",
-      "size": 64469512
+      "name": "Mintaka-0.1.11-aarch64.AppImage",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-aarch64.AppImage",
+      "sha256": "3ab0885069fc6eea96292d678107c952da024380e8a27b247ca2bdd185a53a11",
+      "size": 66124296
     },
     {
-      "name": "Mintaka-0.1.10-aarch64.AppImage.zsync",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-aarch64.AppImage.zsync",
-      "sha256": "deabe8c3909d2d380cf1ea7e4d620b9d586ca40a0eddeab22da51e8cba456fb5",
-      "size": 220593
+      "name": "Mintaka-0.1.11-aarch64.AppImage.zsync",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-aarch64.AppImage.zsync",
+      "sha256": "437bb38f041e06a772a6c9838c0032f551e732979a681c93437a41c470ddb0cf",
+      "size": 226249
     },
     {
-      "name": "Mintaka-0.1.10-arm64-setup.exe",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-arm64-setup.exe",
-      "sha256": "5d0515abdcdbf76a34b95f1bc2eb404a7387f0e0f7537e43996c5ca3c88011b1",
-      "size": 28887052
+      "name": "Mintaka-0.1.11-android.apk",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-android.apk",
+      "sha256": "7137b5d72d65d07f319be1eafdb31427a4f8a948f93a955e7268c425b287e76f",
+      "size": 67013011
     },
     {
-      "name": "Mintaka-0.1.10-linux-aarch64-cli.tar.xz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-linux-aarch64-cli.tar.xz",
-      "sha256": "8af2f9749b16b5afc19dc8a5cbd18f63f5f157dc7574ff2b98c71023644a9905",
-      "size": 8276112
+      "name": "Mintaka-0.1.11-arm64-setup.exe",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-arm64-setup.exe",
+      "sha256": "4f5ce540b757ec40397021f7cd41ad21ab9bbc7ea26e5515c0b8f9ce18a6ead5",
+      "size": 29439022
     },
     {
-      "name": "Mintaka-0.1.10-linux-aarch64.tar.gz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-linux-aarch64.tar.gz",
-      "sha256": "541d8732d125bb4cb27a11011b481789d92cb8bd1ef0e8a9480629285215f44a",
-      "size": 71038366
+      "name": "Mintaka-0.1.11-linux-aarch64-cli.tar.xz",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-linux-aarch64-cli.tar.xz",
+      "sha256": "5b3ff35d105d296f1c2aeb7ae864b5381309b7c2f52fd2323843077e971b0b54",
+      "size": 9028484
     },
     {
-      "name": "Mintaka-0.1.10-linux-x86_64-cli.tar.xz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-linux-x86_64-cli.tar.xz",
-      "sha256": "01d69a016d2ceed4e45bd93e6a4305427aec3219a38f41c04075c4fe6d04536a",
-      "size": 9601660
+      "name": "Mintaka-0.1.11-linux-aarch64.tar.gz",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-linux-aarch64.tar.gz",
+      "sha256": "5ec56bbf89cfc656e7579e2e08d27c393a7613f49ebf79c2b012726964a6ec46",
+      "size": 73079454
     },
     {
-      "name": "Mintaka-0.1.10-linux-x86_64.tar.gz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-linux-x86_64.tar.gz",
-      "sha256": "afd0dba8a4a1b6a14dc38c99c615e02eec2c396fd78b92f06107144d72c9c0a7",
-      "size": 73623415
+      "name": "Mintaka-0.1.11-linux-x86_64-cli.tar.xz",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-linux-x86_64-cli.tar.xz",
+      "sha256": "9ab9025f5b522a330fbd91a471b025f29fa368c2a8c5b05d258c533a4759a501",
+      "size": 10281224
     },
     {
-      "name": "Mintaka-0.1.10-x64-setup.exe",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-x64-setup.exe",
-      "sha256": "58c4539d1c2b5cac3594f2f990de36cddee7102c3aa91648ff36bcc039679bbd",
-      "size": 34007904
+      "name": "Mintaka-0.1.11-linux-x86_64.tar.gz",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-linux-x86_64.tar.gz",
+      "sha256": "e7a1935da5f3db026631dce3c038093ea3588004a38ac1246b8f8587a7655e81",
+      "size": 75432174
     },
     {
-      "name": "Mintaka-0.1.10-x86_64.AppImage",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-x86_64.AppImage",
-      "sha256": "3278dade44bb50b3e97ac185d6769f70ecb7a728729dadcf9d82b4bda49656b8",
-      "size": 66918904
+      "name": "Mintaka-0.1.11-x64-setup.exe",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-x64-setup.exe",
+      "sha256": "40025792fbaef42a680e353421a77f44344a96b532afa41cbd5c388ef916ab0a",
+      "size": 34366894
     },
     {
-      "name": "Mintaka-0.1.10-x86_64.AppImage.zsync",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/Mintaka-0.1.10-x86_64.AppImage.zsync",
-      "sha256": "ebc468309770009ccad4bdca8ec0a510c8aebbb1e3c4b8cc42379d600b4d6159",
-      "size": 228963
+      "name": "Mintaka-0.1.11-x86_64.AppImage",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-x86_64.AppImage",
+      "sha256": "5787d57df3b009128c4f73d9ce7d665773581c04de6333365f12f9ada24825a6",
+      "size": 68393464
+    },
+    {
+      "name": "Mintaka-0.1.11-x86_64.AppImage.zsync",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/Mintaka-0.1.11-x86_64.AppImage.zsync",
+      "sha256": "9ae8f1fe68306066739898e19aafd9a84e0f91c566ba8d203d1516406c58c02a",
+      "size": 234003
     },
     {
       "name": "install.sh",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/install.sh",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/install.sh",
       "sha256": "c5fc8008611d91149e9860efd49058428e007ef189ca8480ae34ca00e96c22de",
       "size": 24527
     },
     {
-      "name": "nectarlink-0.1.10-1.aarch64.rpm",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/nectarlink-0.1.10-1.aarch64.rpm",
-      "sha256": "9ad8bd2b4c753651cd24d91efcd917f2b87bd3d10bfa87ba846ee07315eedb50",
-      "size": 52242169
+      "name": "nectarlink-0.1.11-1.aarch64.rpm",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/nectarlink-0.1.11-1.aarch64.rpm",
+      "sha256": "b825c4105c62321b1f923d6e790b599d5c8c5122a9b6016d1a18d098875b748d",
+      "size": 53813629
     },
     {
-      "name": "nectarlink-0.1.10-1.x86_64.rpm",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/nectarlink-0.1.10-1.x86_64.rpm",
-      "sha256": "d925dff5dacb9676eee9c1d2c5d856043a1e10dc43e97bc00ce91f190131b7d0",
-      "size": 57192769
+      "name": "nectarlink-0.1.11-1.x86_64.rpm",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/nectarlink-0.1.11-1.x86_64.rpm",
+      "sha256": "807c88114c0e91e403819cc74aef2e8fd1b4b80a0ec7b18fbb49dfcae82cfe9a",
+      "size": 58642505
     },
     {
-      "name": "nectarlink_0.1.10_amd64.deb",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/nectarlink_0.1.10_amd64.deb",
-      "sha256": "6a69f5c4ee9acb144009dc7358b9817ce334a769ffbbaf982761b928a3f0e215",
-      "size": 57181760
+      "name": "nectarlink_0.1.11_amd64.deb",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/nectarlink_0.1.11_amd64.deb",
+      "sha256": "20f3c074c6382ff075a78d461a9aece192623d91c6026b64167d042891ee2f77",
+      "size": 58612740
     },
     {
-      "name": "nectarlink_0.1.10_arm64.deb",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.10/nectarlink_0.1.10_arm64.deb",
-      "sha256": "1e47e8a7aba455272523f67e7ae86f6b15670606797398ce662e1523e6f182ed",
-      "size": 52226112
+      "name": "nectarlink_0.1.11_arm64.deb",
+      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.11/nectarlink_0.1.11_arm64.deb",
+      "sha256": "72d4ab6a00256f525d197b21fedef4e4380717145f8e0b69be18d5b4988a0026",
+      "size": 54089752
     }
   ],
-  "seq": 1798508654,
-  "signed_at": 1798508654
+  "seq": 1798567828,
+  "signed_at": 1798567828
 }
