@@ -592,8 +592,17 @@ mod tests {
         assert!(lock(dir.path()).is_err());
         assert!(lock_shared(dir.path()).is_err(), "no command beside the daemon");
         drop(held);
-        // Commands share it, and keep a daemon out while they run.
-        let command = lock_shared(dir.path()).unwrap();
+        // Commands share it, and keep a daemon out while they run. Same
+        // fork/exec lag as below: a child another test spawned can briefly
+        // share the dropped lock file, so retry for a moment.
+        let command = (0..20)
+            .find_map(|_| {
+                lock_shared(dir.path()).ok().or_else(|| {
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                    None
+                })
+            })
+            .expect("a command shares the folder once the daemon drops it");
         let another = lock_shared(dir.path()).unwrap();
         assert!(lock(dir.path()).is_err(), "no daemon while a command runs");
         drop(command);

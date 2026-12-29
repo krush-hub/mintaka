@@ -52,10 +52,12 @@ pub fn default_data_dir_in(base: &Path) -> PathBuf {
     // isn't there yet, so a running install's state is never merged.
     let aux = base.join(AUX_DIR_NAME);
     let legacy_aux = base.join(LEGACY_AUX_DIR_NAME);
-    if is_dir(&legacy_aux) && !aux.exists() && !is_link(&legacy_aux) {
-        if let Err(e) = fs::rename(&legacy_aux, &aux) {
-            eprintln!("zorya: couldn't move the old state folder: {e}");
-        }
+    if is_dir(&legacy_aux)
+        && !aux.exists()
+        && !is_link(&legacy_aux)
+        && let Err(e) = fs::rename(&legacy_aux, &aux)
+    {
+        eprintln!("zorya: couldn't move the old state folder: {e}");
     }
     new
 }
@@ -167,10 +169,8 @@ fn rename_inside(dir: &Path) {
         ("nectarlink.1.log", "zorya.1.log"),
     ] {
         let (old, new) = (dir.join(old), dir.join(new));
-        if old.is_file() && !new.exists() {
-            if let Err(e) = fs::rename(&old, &new) {
-                eprintln!("zorya: couldn't rename {} inside the data folder: {e}", old.display());
-            }
+        if old.is_file() && !new.exists() && let Err(e) = fs::rename(&old, &new) {
+            eprintln!("zorya: couldn't rename {} inside the data folder: {e}", old.display());
         }
     }
 }

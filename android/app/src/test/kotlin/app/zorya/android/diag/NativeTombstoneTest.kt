@@ -58,7 +58,7 @@ class NativeTombstoneTest {
                 7,
                 frame("/apex/com.android.runtime/lib64/bionic/libc.so", "abort"),
                 frame("/apex/com.android.runtime/lib64/bionic/libc.so", "raise"),
-                frame("/data/app/x/lib/arm64/libzorya_ffi.so", "_ZN15zorya_core12linux_unlock7respond17h0123456789abcdefE"),
+                frame("/data/app/x/lib/arm64/libzorya_ffi.so", "_ZN10zorya_core12linux_unlock7respond17h0123456789abcdefE"),
                 frame("/data/app/x/lib/arm64/libzorya_ffi.so", relPc = 0x1234),
                 frame("/data/app/x/lib/arm64/libzorya_ffi.so", "uniffi_call"),
                 frame("/system/lib64/libart.so", "art::Monitor::Wait(art::Thread*, long, int, bool, art::ThreadState)"),

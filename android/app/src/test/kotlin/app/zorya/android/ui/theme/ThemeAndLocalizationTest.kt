@@ -59,7 +59,7 @@ class ThemeAndLocalizationTest {
             seed = null,
         )
         assertEquals(defaults, fromNulls)
-        assertEquals("zorya", defaults.theme, "a fresh install starts in Zorya")
+        assertEquals("a fresh install starts in Zorya", "zorya", defaults.theme)
 
         // The retired Hive look and the pre-rename name read as Zorya;
         // other saved looks stay theirs (the loop above).

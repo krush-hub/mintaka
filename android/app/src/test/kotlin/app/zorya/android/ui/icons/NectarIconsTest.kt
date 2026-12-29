@@ -188,11 +188,16 @@ class NectarIconsTest {
             assertTrue("${spec.drawableName} must contain at least one path", paths.length > 0)
             for (i in 0 until paths.length) {
                 val p = paths.item(i) as Element
-                assertEquals(
-                    "${spec.drawableName} must use filled Material outline, not strokeColor",
-                    "",
-                    p.getAttribute("android:strokeColor"),
-                )
+                // The QS tile icons are the app's own stroked art (trident,
+                // horizon arc), not Material glyphs; every other registered
+                // drawable is a filled Material outline.
+                if (!spec.drawableName.startsWith("ic_qs_")) {
+                    assertEquals(
+                        "${spec.drawableName} must use filled Material outline, not strokeColor",
+                        "",
+                        p.getAttribute("android:strokeColor"),
+                    )
+                }
                 assertTrue(
                     "${spec.drawableName} must define android:fillColor",
                     p.getAttribute("android:fillColor").isNotEmpty(),
