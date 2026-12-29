@@ -736,6 +736,8 @@ impl AppState {
             | NodeEvent::MirrorEnded { .. }
             | NodeEvent::WakeInfoChanged { .. }
             | NodeEvent::DeckLayout { .. }
+            // Only a phone gets it (a PC asks it to show its Deck).
+            | NodeEvent::DeckShow { .. }
             | NodeEvent::DeckState { .. }
             | NodeEvent::StorageRequested { .. }
             | NodeEvent::StorageChanged { .. }

@@ -182,7 +182,6 @@ private fun rememberNow(active: Boolean): Long {
     return now
 }
 
-@Composable
 /** Everything shown: what a PC that sends no panel choices means. */
 internal val DefaultDeckPanelConfig = DeckPanelConfig(
     panelPage = true,
@@ -197,6 +196,7 @@ internal val DefaultDeckPanelConfig = DeckPanelConfig(
     alwaysFullscreen = true,
 )
 
+@Composable
 internal fun PcPanelPage(
     device: Device,
     core: Core,

@@ -193,8 +193,7 @@ mod windows_impl {
             Foundation::{CloseHandle, FILETIME},
             Graphics::Dxgi::{
                 CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_ERROR_NOT_FOUND,
-                DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter3,
-                IDXGIFactory1,
+                DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter3, IDXGIFactory1,
             },
             NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2},
             System::{
@@ -344,10 +343,8 @@ mod windows_impl {
         let (mut created, mut exited, mut kernel, mut user) =
             (FILETIME::default(), FILETIME::default(), FILETIME::default(), FILETIME::default());
         // SAFETY: four writable FILETIMEs and a live handle.
-        let cpu_ns = if unsafe {
-            GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user)
-        }
-        .is_ok()
+        let cpu_ns = if unsafe { GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user) }
+            .is_ok()
         {
             filetime_ns(kernel) + filetime_ns(user)
         } else {
