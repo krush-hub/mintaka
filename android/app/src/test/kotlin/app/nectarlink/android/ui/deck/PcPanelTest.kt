@@ -41,8 +41,8 @@ class PcPanelTest {
         assertEquals("28:50", formatDuration(28 * 60_000L + 50_000L))
         assertEquals("1:02:03", formatDuration(3_723_000L))
         assertEquals("339 MB", formatBytes(339L * 1_048_576))
-        // Locale decimal separator aside, GB keeps one decimal.
-        assertEquals(5, formatBytes(9_882_116_044L).length)
+        // Locale decimal separator aside, GB keeps one decimal: "9.2 GB".
+        assertEquals(6, formatBytes(9_882_116_044L).length)
     }
 
     @Test
