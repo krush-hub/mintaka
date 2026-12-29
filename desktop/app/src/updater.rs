@@ -46,9 +46,10 @@ use std::{
 
 use sha2::{Digest, Sha256};
 
+#[cfg(test)]
+use crate::feed::RELEASE_DOWNLOADS;
 use crate::{
-    core_host,
-    feed::{self, RELEASE_DOWNLOADS},
+    core_host, feed,
     platform::{autostart, http, toast},
     state::Changes,
     version::{self, Channel},
@@ -66,7 +67,7 @@ const MIN_BETWEEN: Duration = Duration::from_secs(5 * 60);
 /// release ships is under 100 MB (Windows' installers are about 45 MB).
 const MAX_INSTALLER: u64 = 400 * 1024 * 1024;
 /// How the folders the update service downloads into start.
-const SERVICE_DIR_PREFIX: &str = "nectarlink-update-";
+const SERVICE_DIR_PREFIX: &str = "zorya-update-";
 /// How long the app waits to hear how the elevated update went: the time to
 /// read the feed and copy and check the installer, or download it again.
 #[cfg(windows)]
@@ -102,11 +103,11 @@ impl Update {
 }
 
 /// The scheduled task the installer registers (see the module docs).
-pub const TASK: &str = "Mintaka Update";
-/// What the task runs: `nectarlink-desktop.exe --update-service`.
+pub const TASK: &str = "Zorya Update";
+/// What the task runs: `zorya-desktop.exe --update-service`.
 pub const SERVICE_ARG: &str = "--update-service";
 /// What the administrator prompt runs when there's no task (Windows):
-/// `nectarlink-desktop.exe --update-elevated <channel>`.
+/// `zorya-desktop.exe --update-elevated <channel>`.
 pub const ELEVATED_ARG: &str = "--update-elevated";
 /// How long nobody may have used the PC before an update installs by itself.
 const QUIET_FOR: Duration = Duration::from_secs(10 * 60);
@@ -400,7 +401,7 @@ fn installed_copy() -> bool {
 }
 
 /// Explanation shown in Settings when this Linux copy is owned by a package
-/// manager Mintaka doesn't update itself (such as AUR/pacman, Nix or Flatpak).
+/// manager Zorya doesn't update itself (such as AUR/pacman, Nix or Flatpak).
 /// Like [`can_update`], the first call on Linux waits for the package managers.
 pub fn external_update_note() -> Option<String> {
     #[cfg(target_os = "linux")]
@@ -488,7 +489,7 @@ pub fn check_now(told: bool) -> Option<String> {
             if new {
                 announce(&update);
             }
-            Some(tr!("Updater", "Mintaka %1 is available.", update.title()))
+            Some(tr!("Updater", "Zorya %1 is available.", update.title()))
         }
         Ok(None) => {
             mark_checked();
@@ -497,7 +498,7 @@ pub fn check_now(told: bool) -> Option<String> {
             if found().take().is_some() {
                 core_host::host().hub.update(|_| Changes::UPDATE);
             }
-            told.then(|| tr!("Updater", "Mintaka is up to date."))
+            told.then(|| tr!("Updater", "Zorya is up to date."))
         }
         Err(e) => {
             tracing::info!(error = %e, "couldn't check for updates");
@@ -533,9 +534,9 @@ fn announce(update: &Update) {
     toast::show(toast::Toast {
         device: TOAST_GROUP.into(),
         key: update.version.clone(),
-        title: tr!("Updater", "Mintaka %1 is available", update.title()),
+        title: tr!("Updater", "Zorya %1 is available", update.title()),
         body: tr!("Updater", "Update now, or later from Settings."),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: vec![(ACTION_UPDATE.into(), tr!("Updater", "Update"))],
@@ -589,10 +590,12 @@ fn latest_for(channel: Channel, current: &str) -> Result<Option<Update>, String>
 }
 
 /// Where an update's notes are: the project's page on GitHub, and nowhere
-/// else, whatever the feed or the API says.
+/// else, whatever the feed or the API says. In the transition (0.1.12) the
+/// old repository's pages count too (see `feed.rs`); the fallback is always
+/// the new repository.
 fn notes_url(given: &str) -> String {
-    const PROJECT: &str = "https://github.com/krush-hub/mintaka/";
-    let safe = given.starts_with(PROJECT)
+    const PROJECT: &str = "https://github.com/krush-hub/zorya/";
+    let safe = feed::is_project_page(given)
         && given.len() <= 512
         && given.chars().all(|c| c.is_ascii_graphic() && !matches!(c, '"' | '<' | '>' | '\\'));
     if safe { given.to_owned() } else { format!("{PROJECT}releases") }
@@ -609,8 +612,19 @@ fn feed_update_for(found: &feed::Feed, current: &str, suffixes: &[&str]) -> Opti
     if !is_newer(&found.version, current) {
         return None;
     }
-    let file =
-        suffixes.iter().find_map(|suffix| found.files.iter().find(|f| is_installer_name(&f.name, suffix)))?;
+    // The 0.1.12 bridge release lists each file under both names, sorted
+    // Mintaka first; prefer the Zorya name, fall back to the bridge copy.
+    let file = suffixes.iter().find_map(|suffix| {
+        found
+            .files
+            .iter()
+            .find(|f| {
+                is_installer_name(&f.name, suffix)
+                    && !f.name.starts_with("Mintaka-")
+                    && !f.name.starts_with("mintaka_")
+            })
+            .or_else(|| found.files.iter().find(|f| is_installer_name(&f.name, suffix)))
+    })?;
     Some(Update {
         version: found.version.clone(),
         name: found.name.clone(),
@@ -640,9 +654,13 @@ fn is_old_installer(name: &str) -> bool {
 /// a file name under %TEMP%: a plain name only, never a path.
 fn is_installer_name(name: &str, suffix: &str) -> bool {
     name.ends_with(suffix)
-        && (name.starts_with("Mintaka-")
-            || name.starts_with("nectarlink_")
-            || name.starts_with("nectarlink-"))
+        && (name.starts_with("Zorya-")
+            || name.starts_with("zorya_")
+            || name.starts_with("zorya-")
+            // Transition: the 0.1.12 bridge release ships files with the
+            // previous name so 0.1.11 clients accept the update.
+            || name.starts_with("Mintaka-")
+            || name.starts_with("mintaka_"))
         && feed::is_plain_name(name)
 }
 
@@ -694,7 +712,7 @@ enum LinuxInstallKind {
     Tarball,
     /// Owned by a package manager we don't build packages for (AUR/pacman,
     /// Nix, Flatpak, or another distro package under `/usr`). Installing a
-    /// tarball beside it would drop a second copy in `/opt/nectarlink` and
+    /// tarball beside it would drop a second copy in `/opt/zorya` and
     /// relaunch the old binary.
     ExternallyManaged,
 }
@@ -718,8 +736,8 @@ fn classify_linux_install(
         if path.starts_with("/nix/store/") {
             return LinuxInstallKind::ExternallyManaged;
         }
-        if path.starts_with("/opt/nectarlink")
-            || Path::new(path).parent().and_then(|p| p.file_name()).is_some_and(|n| n == "nectarlink-app")
+        if path.starts_with("/opt/zorya")
+            || Path::new(path).parent().and_then(|p| p.file_name()).is_some_and(|n| n == "zorya-app")
         {
             return LinuxInstallKind::Tarball;
         }
@@ -783,14 +801,14 @@ fn detect_linux_install_kind() -> LinuxInstallKind {
     classify_linux_install(
         std::env::var_os("APPIMAGE").is_some(),
         resolved_str.as_deref(),
-        Path::new("/var/lib/dpkg/info/nectarlink.list").is_file(),
+        Path::new("/var/lib/dpkg/info/zorya.list").is_file(),
         rpm_installed(),
         pacman_owned,
         Path::new("/.flatpak-info").is_file(),
     )
 }
 
-/// Whether `pacman` owns `path` (e.g. an Arch / CachyOS AUR install like `nectarlink-bin`).
+/// Whether `pacman` owns `path` (e.g. an Arch / CachyOS AUR install like `zorya-bin`).
 #[cfg(target_os = "linux")]
 fn pacman_owns(path: &Path) -> bool {
     Path::new("/var/lib/pacman").is_dir()
@@ -804,11 +822,11 @@ fn pacman_owns(path: &Path) -> bool {
             .is_ok_and(|s| s.success())
 }
 
-/// Whether the `nectarlink` RPM package is installed.
+/// Whether the `zorya` RPM package is installed.
 #[cfg(target_os = "linux")]
 fn rpm_installed() -> bool {
     std::process::Command::new("rpm")
-        .args(["-q", "--quiet", "nectarlink"])
+        .args(["-q", "--quiet", "zorya"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -843,7 +861,7 @@ fn quiet() -> bool {
         s.transfers.iter().any(|t| {
             matches!(
                 t.transfer.state,
-                nectarlink_core::TransferState::Running | nectarlink_core::TransferState::Waiting
+                zorya_core::TransferState::Running | zorya_core::TransferState::Waiting
             )
         })
     });
@@ -931,7 +949,7 @@ impl std::fmt::Display for StageError {
 }
 
 /// Where the app leaves a downloaded installer for the task:
-/// `%ProgramData%\Mintaka\updates`. Anyone may write here; the task only
+/// `%ProgramData%\Zorya\updates`. Anyone may write here; the task only
 /// runs a copy that matches the release's own sums.
 #[cfg(windows)]
 fn staging_dir() -> PathBuf {
@@ -939,7 +957,7 @@ fn staging_dir() -> PathBuf {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"))
-        .join("Nectarlink")
+        .join("Zorya")
         .join("updates")
 }
 
@@ -953,10 +971,10 @@ fn current_euid() -> u32 {
 #[cfg(not(windows))]
 fn staging_dir() -> PathBuf {
     if let Some(base) = dirs::cache_dir().filter(|p| p.is_absolute()) {
-        base.join("nectarlink").join("updates")
+        base.join("zorya").join("updates")
     } else {
         let uid = current_euid();
-        std::env::temp_dir().join(format!("nectarlink-{uid}")).join("updates")
+        std::env::temp_dir().join(format!("zorya-{uid}")).join("updates")
     }
 }
 
@@ -1119,14 +1137,14 @@ fn relauncher_script(exe: &str, version: &str, arguments: &str) -> String {
         format!("Start-Process -FilePath '{exe}' -ArgumentList '{arguments}'")
     };
     format!(
-        "$key = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Mintaka'\n\
+        "$key = 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Zorya'\n\
          $log = Join-Path (Split-Path -Parent '{exe}') 'update.log'\n\
          $since = Get-Date\n\
          $deadline = $since.AddMinutes(10)\n\
          Start-Sleep -Seconds 3\n\
          while ((Get-Date) -lt $deadline) {{\n\
            $installed = (Get-ItemProperty -Path $key -Name DisplayVersion -ErrorAction SilentlyContinue).DisplayVersion\n\
-           $running = Get-Process -ErrorAction SilentlyContinue | Where-Object {{ $_.Name -like 'Mintaka-*-setup' }}\n\
+           $running = Get-Process -ErrorAction SilentlyContinue | Where-Object {{ $_.Name -like 'Zorya-*-setup' }}\n\
            if ($installed -and $installed -ne '{version}' -and -not $running) {{ break }}\n\
            $logged = Get-Item -LiteralPath $log -ErrorAction SilentlyContinue\n\
            if ($logged -and $logged.LastWriteTime -gt $since -and -not $running) {{\n\
@@ -1170,7 +1188,7 @@ pub fn run_service() -> ExitCode {
 /// After the administrator prompt, when there's no update task (Windows):
 /// does what the task does, on the channel the user follows, and opens the
 /// new version once it's installed. The app only asks; this copy of
-/// Mintaka, installed where only administrators can write, finds the
+/// Zorya, installed where only administrators can write, finds the
 /// release, and checks and runs a copy that only administrators can change.
 pub fn run_elevated(channel: Option<&str>) -> ExitCode {
     if let Some(channel) = channel.and_then(Channel::parse) {
@@ -1299,7 +1317,7 @@ fn install_latest(log: &dyn Fn(&str), open_after: bool) -> ExitCode {
                 .args([
                     "-e",
                     "-c",
-                    "tar -C \"$2\" -xzf \"$1\" && set -- \"$2\"/Mintaka-*/install.sh && [ -x \"$1\" ] && \"$1\"",
+                    "tar -C \"$2\" -xzf \"$1\" && set -- \"$2\"/Zorya-*/install.sh && [ -x \"$1\" ] && \"$1\"",
                     "sh",
                 ])
                 .arg(path)
@@ -1342,8 +1360,8 @@ fn service_accepts_for(
     current: &str,
     suffixes: &[&str],
 ) -> Result<(), &'static str> {
-    let official =
-        |url: &str| url.starts_with(RELEASE_DOWNLOADS) && !url[RELEASE_DOWNLOADS.len()..].contains("..");
+    // Transition (0.1.12): either repository's downloads (see `feed.rs`).
+    let official = feed::is_release_download;
     if version::compare(&update.version, current).is_none() || !is_newer(&update.version, current) {
         return Err("not newer than the installed version");
     }
@@ -1622,16 +1640,16 @@ fn install_with_prompt(_update: &Update, _staged: &Path) -> Result<(), String> {
 }
 
 /// Root-executed shell script that copies a user-staged `.deb` into a
-/// root-owned `0700` directory (`/var/cache/nectarlink-update`), verifies its
+/// root-owned `0700` directory (`/var/cache/zorya-update`), verifies its
 /// SHA-256 digest as root on the root-owned copy, and only then runs
 /// `dpkg -i`. Prevents TOCTOU replacement in the user-writable cache directory.
 #[cfg(target_os = "linux")]
 const PRIVILEGED_DEB_INSTALL_SCRIPT: &str = "\
-dir=\"/var/cache/nectarlink-update\"\n\
+dir=\"/var/cache/zorya-update\"\n\
 rm -rf -- \"$dir\"\n\
 install -d -m 0700 -o 0 -g 0 \"$dir\"\n\
 trap 'rm -rf -- \"$dir\"' EXIT\n\
-dst=\"$dir/nectarlink-update.deb\"\n\
+dst=\"$dir/zorya-update.deb\"\n\
 install -m 0600 -o 0 -g 0 \"$1\" \"$dst\"\n\
 printf '%s  %s\\n' \"$2\" \"$dst\" | sha256sum -c --status -\n\
 apt-get install -y -- \"$dst\" || dpkg -i -- \"$dst\"\n";
@@ -1647,11 +1665,11 @@ else rpm -U --replacepkgs -- \"$1\"; fi";
 /// The `.rpm` counterpart of [`PRIVILEGED_DEB_INSTALL_SCRIPT`].
 #[cfg(target_os = "linux")]
 const PRIVILEGED_RPM_INSTALL_SCRIPT: &str = "\
-dir=\"/var/cache/nectarlink-update\"\n\
+dir=\"/var/cache/zorya-update\"\n\
 rm -rf -- \"$dir\"\n\
 install -d -m 0700 -o 0 -g 0 \"$dir\"\n\
 trap 'rm -rf -- \"$dir\"' EXIT\n\
-dst=\"$dir/nectarlink-update.rpm\"\n\
+dst=\"$dir/zorya-update.rpm\"\n\
 install -m 0600 -o 0 -g 0 \"$1\" \"$dst\"\n\
 printf '%s  %s\\n' \"$2\" \"$dst\" | sha256sum -c --status -\n\
 set -- \"$dst\"\n\
@@ -1661,15 +1679,15 @@ else rpm -U --replacepkgs -- \"$1\"; fi\n";
 
 #[cfg(target_os = "linux")]
 const PRIVILEGED_TAR_INSTALL_SCRIPT: &str = "\
-dir=\"/var/cache/nectarlink-update\"\n\
+dir=\"/var/cache/zorya-update\"\n\
 rm -rf -- \"$dir\"\n\
 install -d -m 0700 -o 0 -g 0 \"$dir\"\n\
 trap 'rm -rf -- \"$dir\"' EXIT\n\
-dst=\"$dir/nectarlink-update.tar.gz\"\n\
+dst=\"$dir/zorya-update.tar.gz\"\n\
 install -m 0600 -o 0 -g 0 \"$1\" \"$dst\"\n\
 printf '%s  %s\\n' \"$2\" \"$dst\" | sha256sum -c --status -\n\
 tar -C \"$dir\" -xzf \"$dst\"\n\
-set -- \"$dir\"/Mintaka-*/install.sh\n\
+set -- \"$dir\"/Zorya-*/install.sh\n\
 [ -x \"$1\" ] && \"$1\"\n";
 
 /// Starts the new version once this one has quit. If that can't be arranged
@@ -1698,7 +1716,7 @@ fn strip_deleted(exe: std::path::PathBuf) -> std::path::PathBuf {
 fn relaunch_after_install(exe: &Path, version: &str) -> Result<(), String> {
     spawn_relauncher(exe, version, true).map_err(|e| {
         tracing::warn!(error = e, "installed, but can't start the new version");
-        tr!("Updater", "The update is installed. Restart Mintaka to use it.")
+        tr!("Updater", "The update is installed. Restart Zorya to use it.")
     })
 }
 
@@ -1802,7 +1820,7 @@ fn install_with_prompt(update: &Update, staged: &Path) -> Result<(), String> {
                 .args([
                     "-e",
                     "-c",
-                    "tar -C \"$2\" -xzf \"$1\" && set -- \"$2\"/Mintaka-*/install.sh && [ -x \"$1\" ] && \"$1\"",
+                    "tar -C \"$2\" -xzf \"$1\" && set -- \"$2\"/Zorya-*/install.sh && [ -x \"$1\" ] && \"$1\"",
                     "sh",
                 ])
                 .arg(staged)
@@ -1854,18 +1872,6 @@ pub fn note_running_version(data_dir: &Path) -> Option<String> {
     previous.filter(|p| is_newer(current, p))
 }
 
-/// A version's release line, its major and minor numbers: `0.1.6-nightly.14`
-/// is `(0, 1)`. Every nightly and patch of a line shares it.
-pub fn release_line(version: &str) -> Option<(u64, u64)> {
-    let mut parts = version.trim().split(['.', '-', '+']);
-    Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
-}
-
-/// Whether an update from `previous` to `current` reached a new release line.
-pub fn new_release_line(previous: &str, current: &str) -> bool {
-    release_line(previous) != release_line(current)
-}
-
 /// Just updated: says so, and when the window was asked for, brings it to
 /// the front. Started from the background, Windows would otherwise leave
 /// the new window behind whatever the user has open.
@@ -1874,7 +1880,7 @@ pub fn announce_update(previous: String, shown: bool) {
     tracing::info!(from = previous, to = current, "updated");
     after_start(
         shown,
-        tr!("Updater", "Mintaka is updated to %1", current),
+        tr!("Updater", "Zorya is updated to %1", current),
         tr!("Updater", "Your phone reconnects on its own."),
     );
 }
@@ -1886,7 +1892,7 @@ pub fn announce_update_failed(shown: bool) {
     after_start(
         shown,
         tr!("Updater", "The update didn't install"),
-        tr!("Updater", "Mintaka is still on the version you had. Try again from Settings."),
+        tr!("Updater", "Zorya is still on the version you had. Try again from Settings."),
     );
 }
 
@@ -1902,7 +1908,7 @@ fn after_start(shown: bool, title: String, body: String) {
             key: "updated".into(),
             title,
             body,
-            attribution: "Mintaka".into(),
+            attribution: "Zorya".into(),
             icon: None,
             image: None,
             actions: Vec::new(),
@@ -1918,28 +1924,22 @@ fn after_start(shown: bool, title: String, body: String) {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn a_release_line_is_major_and_minor() {
-        assert_eq!(super::release_line("0.1.6-nightly.14"), Some((0, 1)));
-        assert_eq!(super::release_line("0.2.0"), Some((0, 2)));
-        assert_eq!(super::release_line("1.0.0-nightly.3+canary.abc"), Some((1, 0)));
-        assert_eq!(super::release_line("junk"), None);
-        assert!(!super::new_release_line("0.1.6-nightly.13", "0.1.6-nightly.14"));
-        assert!(!super::new_release_line("0.1.5", "0.1.6"));
-        assert!(super::new_release_line("0.1.9", "0.2.0-nightly.1"));
-    }
-
-    #[test]
     fn notes_only_open_on_the_projects_page() {
-        let ok = "https://github.com/krush-hub/mintaka/releases/tag/v0.1.6";
+        let ok = "https://github.com/krush-hub/zorya/releases/tag/v0.1.6";
         assert_eq!(notes_url(ok), ok);
+        // Transition (0.1.12): the old repository's notes page counts too.
+        let legacy = "https://github.com/krush-hub/mintaka/releases/tag/v0.1.12";
+        assert_eq!(notes_url(legacy), legacy);
         for bad in [
-            "https://evil.example/krush-hub/mintaka",
+            "https://evil.example/krush-hub/zorya",
+            "https://github.com/krush-hub/zorya.evil.example/x",
             "https://github.com/krush-hub/mintaka.evil.example/x",
+            "http://github.com/krush-hub/zorya/releases",
             "http://github.com/krush-hub/mintaka/releases",
-            "https://github.com/krush-hub/mintaka/releases\" onclick",
+            "https://github.com/krush-hub/zorya/releases\" onclick",
             "file:///C:/Windows/System32/calc.exe",
         ] {
-            assert_eq!(notes_url(bad), "https://github.com/krush-hub/mintaka/releases", "{bad}");
+            assert_eq!(notes_url(bad), "https://github.com/krush-hub/zorya/releases", "{bad}");
         }
     }
 
@@ -1950,28 +1950,28 @@ mod tests {
     fn a_replaced_binary_is_started_again_from_its_own_path() {
         use std::path::PathBuf;
         assert_eq!(
-            strip_deleted(PathBuf::from("/usr/bin/nectarlink-desktop (deleted)")),
-            PathBuf::from("/usr/bin/nectarlink-desktop")
+            strip_deleted(PathBuf::from("/usr/bin/zorya-desktop (deleted)")),
+            PathBuf::from("/usr/bin/zorya-desktop")
         );
         assert_eq!(
-            strip_deleted(PathBuf::from("/usr/bin/nectarlink-desktop")),
-            PathBuf::from("/usr/bin/nectarlink-desktop")
+            strip_deleted(PathBuf::from("/usr/bin/zorya-desktop")),
+            PathBuf::from("/usr/bin/zorya-desktop")
         );
     }
 
     /// A feed for 9.0.0 with every kind of file, as feed.rs leaves it.
     fn feed9() -> feed::Feed {
         let files = [
-            ("Mintaka-9.0.0-x64-setup.exe", "setup"),
-            ("Mintaka-9.0.0-arm64-setup.exe", "setup-arm64"),
-            ("Mintaka-9.0.0-x86_64.AppImage", "appimage-x64"),
-            ("nectarlink_9.0.0_amd64.deb", "deb-amd64"),
-            ("nectarlink-9.0.0-1.x86_64.rpm", "rpm-x86_64"),
-            ("Mintaka-9.0.0-aarch64.AppImage", "appimage-arm64"),
-            ("nectarlink_9.0.0_arm64.deb", "deb-arm64"),
-            ("nectarlink-9.0.0-1.aarch64.rpm", "rpm-aarch64"),
-            ("Mintaka-9.0.0-linux-x86_64.tar.gz", "tarball-x64"),
-            ("Mintaka-9.0.0-linux-aarch64.tar.gz", "tarball-arm64"),
+            ("Zorya-9.0.0-x64-setup.exe", "setup"),
+            ("Zorya-9.0.0-arm64-setup.exe", "setup-arm64"),
+            ("Zorya-9.0.0-x86_64.AppImage", "appimage-x64"),
+            ("zorya_9.0.0_amd64.deb", "deb-amd64"),
+            ("zorya-9.0.0-1.x86_64.rpm", "rpm-x86_64"),
+            ("Zorya-9.0.0-aarch64.AppImage", "appimage-arm64"),
+            ("zorya_9.0.0_arm64.deb", "deb-arm64"),
+            ("zorya-9.0.0-1.aarch64.rpm", "rpm-aarch64"),
+            ("Zorya-9.0.0-linux-x86_64.tar.gz", "tarball-x64"),
+            ("Zorya-9.0.0-linux-aarch64.tar.gz", "tarball-arm64"),
         ];
         feed::Feed {
             schema: 1,
@@ -1979,7 +1979,7 @@ mod tests {
             version: "9.0.0".into(),
             name: None,
             published: None,
-            notes: "https://github.com/krush-hub/mintaka/releases/tag/v9".into(),
+            notes: "https://github.com/krush-hub/zorya/releases/tag/v9".into(),
             files: files
                 .iter()
                 .map(|(name, path)| feed::FeedFile {
@@ -2006,18 +2006,15 @@ mod tests {
 
     #[test]
     fn the_relauncher_waits_for_another_version_then_opens_the_app() {
-        let script = relauncher_script(
-            r"C:\Program Files\Mintaka\nectarlink-desktop.exe",
-            "0.2.0",
-            "--minimized --updated",
-        );
+        let script =
+            relauncher_script(r"C:\Program Files\Zorya\zorya-desktop.exe", "0.2.0", "--minimized --updated");
         // Any other version counts: the task installs the latest, not the one asked for.
         assert!(script.contains("$installed -and $installed -ne '0.2.0'"));
-        assert!(script.contains("Mintaka-*-setup"));
+        assert!(script.contains("Zorya-*-setup"));
         assert!(script.contains(
-            r"Start-Process -FilePath 'C:\Program Files\Mintaka\nectarlink-desktop.exe' -ArgumentList '--minimized --updated'"
+            r"Start-Process -FilePath 'C:\Program Files\Zorya\zorya-desktop.exe' -ArgumentList '--minimized --updated'"
         ));
-        let shown = relauncher_script(r"C:\Program Files\Mintaka\nectarlink-desktop.exe", "0.2.0", "");
+        let shown = relauncher_script(r"C:\Program Files\Zorya\zorya-desktop.exe", "0.2.0", "");
         assert!(!shown.contains("-ArgumentList"));
     }
 
@@ -2040,15 +2037,15 @@ mod tests {
 
     #[test]
     fn the_relauncher_refuses_paths_and_versions_that_could_break_its_quotes() {
-        let odd = Path::new(r"C:\Program Files\it's\nectarlink-desktop.exe");
+        let odd = Path::new(r"C:\Program Files\it's\zorya-desktop.exe");
         assert!(spawn_relauncher(odd, "0.2.0", false).is_err());
-        let fine = Path::new(r"C:\Program Files\Mintaka\nectarlink-desktop.exe");
+        let fine = Path::new(r"C:\Program Files\Zorya\zorya-desktop.exe");
         assert!(spawn_relauncher(fine, "0.2.0'; Remove-Item x; '", false).is_err());
     }
 
     #[test]
     fn installer_names_that_are_not_plain_file_names_are_refused() {
-        for name in [r"..\..\evil-x64-setup.exe", "Mintaka-9/../x-x64-setup.exe", "evil-x64-setup.exe"] {
+        for name in [r"..\..\evil-x64-setup.exe", "Zorya-9/../x-x64-setup.exe", "evil-x64-setup.exe"] {
             let mut found = feed9();
             found.files[0].name = name.into();
             assert!(feed_update_for(&found, "0.0.1", &["-x64-setup.exe"]).is_none(), "{name}");
@@ -2062,7 +2059,7 @@ mod tests {
             (x64.version.as_str(), x64.installer_url.as_str(), x64.sha256.as_str()),
             (
                 "9.0.0",
-                "https://github.com/krush-hub/mintaka/releases/download/v9/setup",
+                "https://github.com/krush-hub/zorya/releases/download/v9/setup",
                 "a".repeat(64).as_str()
             )
         );
@@ -2070,8 +2067,8 @@ mod tests {
         assert_eq!(
             (arm64.installer_name.as_str(), arm64.installer_url.as_str()),
             (
-                "Mintaka-9.0.0-arm64-setup.exe",
-                "https://github.com/krush-hub/mintaka/releases/download/v9/setup-arm64"
+                "Zorya-9.0.0-arm64-setup.exe",
+                "https://github.com/krush-hub/zorya/releases/download/v9/setup-arm64"
             )
         );
         assert!(feed_update_for(&feed9(), "9.0.0", &["-x64-setup.exe"]).is_none(), "not newer");
@@ -2084,33 +2081,30 @@ mod tests {
         assert_eq!(
             (appimage.installer_name.as_str(), appimage.installer_url.as_str()),
             (
-                "Mintaka-9.0.0-x86_64.AppImage",
-                "https://github.com/krush-hub/mintaka/releases/download/v9/appimage-x64"
+                "Zorya-9.0.0-x86_64.AppImage",
+                "https://github.com/krush-hub/zorya/releases/download/v9/appimage-x64"
             )
         );
         let deb = feed_update_for(&feed9(), "0.0.1", &["_amd64.deb"]).unwrap();
         assert_eq!(
             (deb.installer_name.as_str(), deb.installer_url.as_str()),
-            (
-                "nectarlink_9.0.0_amd64.deb",
-                "https://github.com/krush-hub/mintaka/releases/download/v9/deb-amd64"
-            )
+            ("zorya_9.0.0_amd64.deb", "https://github.com/krush-hub/zorya/releases/download/v9/deb-amd64")
         );
         #[cfg(target_os = "linux")]
         {
             let (appimage_name, deb_name, rpm_name, tarball_name) = if cfg!(target_arch = "aarch64") {
                 (
-                    "Mintaka-9.0.0-aarch64.AppImage",
-                    "nectarlink_9.0.0_arm64.deb",
-                    "nectarlink-9.0.0-1.aarch64.rpm",
-                    "Mintaka-9.0.0-linux-aarch64.tar.gz",
+                    "Zorya-9.0.0-aarch64.AppImage",
+                    "zorya_9.0.0_arm64.deb",
+                    "zorya-9.0.0-1.aarch64.rpm",
+                    "Zorya-9.0.0-linux-aarch64.tar.gz",
                 )
             } else {
                 (
-                    "Mintaka-9.0.0-x86_64.AppImage",
-                    "nectarlink_9.0.0_amd64.deb",
-                    "nectarlink-9.0.0-1.x86_64.rpm",
-                    "Mintaka-9.0.0-linux-x86_64.tar.gz",
+                    "Zorya-9.0.0-x86_64.AppImage",
+                    "zorya_9.0.0_amd64.deb",
+                    "zorya-9.0.0-1.x86_64.rpm",
+                    "Zorya-9.0.0-linux-x86_64.tar.gz",
                 )
             };
             let pick = |found: &feed::Feed, kind| feed_update_for(found, "0.0.1", linux_suffixes(kind));
@@ -2138,46 +2132,25 @@ mod tests {
 
     #[test]
     fn linux_install_kind_treats_aur_and_system_packages_as_externally_managed() {
-        // AUR nectarlink-bin unpacks the .deb into /usr/lib/nectarlink without dpkg.
+        // AUR zorya-bin unpacks the .deb into /usr/lib/zorya without dpkg.
         assert_eq!(
-            classify_linux_install(
-                false,
-                Some("/usr/lib/nectarlink/nectarlink-desktop"),
-                false,
-                false,
-                true,
-                false
-            ),
+            classify_linux_install(false, Some("/usr/lib/zorya/zorya-desktop"), false, false, true, false),
             LinuxInstallKind::ExternallyManaged
         );
         // Even without pacman, a /usr copy not owned by dpkg or rpm isn't a tarball.
         assert_eq!(
-            classify_linux_install(
-                false,
-                Some("/usr/lib/nectarlink/nectarlink-desktop"),
-                false,
-                false,
-                false,
-                false
-            ),
+            classify_linux_install(false, Some("/usr/lib/zorya/zorya-desktop"), false, false, false, false),
             LinuxInstallKind::ExternallyManaged
         );
-        // A pacman-owned package placed in /opt/nectarlink still belongs to pacman.
+        // A pacman-owned package placed in /opt/zorya still belongs to pacman.
         assert_eq!(
-            classify_linux_install(
-                false,
-                Some("/opt/nectarlink/nectarlink-desktop"),
-                false,
-                false,
-                true,
-                false
-            ),
+            classify_linux_install(false, Some("/opt/zorya/zorya-desktop"), false, false, true, false),
             LinuxInstallKind::ExternallyManaged
         );
         assert_eq!(
             classify_linux_install(
                 false,
-                Some("/nix/store/abc-nectarlink/bin/nectarlink-desktop"),
+                Some("/nix/store/abc-zorya/bin/zorya-desktop"),
                 false,
                 false,
                 false,
@@ -2186,14 +2159,14 @@ mod tests {
             LinuxInstallKind::ExternallyManaged
         );
         assert_eq!(
-            classify_linux_install(false, Some("/app/bin/nectarlink-desktop"), false, false, false, true),
+            classify_linux_install(false, Some("/app/bin/zorya-desktop"), false, false, false, true),
             LinuxInstallKind::ExternallyManaged
         );
         // Official installs still pick their matching updater.
         assert_eq!(
             classify_linux_install(
                 true,
-                Some("/tmp/.mount_Nectar/usr/bin/nectarlink-desktop"),
+                Some("/tmp/.mount_Nectar/usr/bin/zorya-desktop"),
                 false,
                 false,
                 false,
@@ -2202,42 +2175,21 @@ mod tests {
             LinuxInstallKind::AppImage
         );
         assert_eq!(
-            classify_linux_install(
-                false,
-                Some("/usr/lib/nectarlink/nectarlink-desktop"),
-                true,
-                false,
-                false,
-                false
-            ),
+            classify_linux_install(false, Some("/usr/lib/zorya/zorya-desktop"), true, false, false, false),
             LinuxInstallKind::Deb
         );
         assert_eq!(
-            classify_linux_install(
-                false,
-                Some("/usr/lib/nectarlink/nectarlink-desktop"),
-                false,
-                true,
-                false,
-                false
-            ),
+            classify_linux_install(false, Some("/usr/lib/zorya/zorya-desktop"), false, true, false, false),
             LinuxInstallKind::Rpm
         );
         assert_eq!(
-            classify_linux_install(
-                false,
-                Some("/opt/nectarlink/nectarlink-desktop"),
-                false,
-                false,
-                false,
-                false
-            ),
+            classify_linux_install(false, Some("/opt/zorya/zorya-desktop"), false, false, false, false),
             LinuxInstallKind::Tarball
         );
         assert_eq!(
             classify_linux_install(
                 false,
-                Some("/home/user/.local/share/nectarlink-app/nectarlink-desktop"),
+                Some("/home/user/.local/share/zorya-app/zorya-desktop"),
                 false,
                 false,
                 false,
@@ -2294,7 +2246,7 @@ mod tests {
     }
 
     #[test]
-    fn linux_staging_dir_is_absolute_and_under_nectarlink_updates() {
+    fn linux_staging_dir_is_absolute_and_under_zorya_updates() {
         let dir = staging_dir();
         assert!(dir.is_absolute(), "staging_dir must be absolute: {}", dir.display());
         assert!(dir.ends_with("updates"));
@@ -2302,11 +2254,11 @@ mod tests {
 
     #[test]
     fn staging_clears_only_our_installers() {
-        assert!(is_old_installer("Mintaka-0.1.5-x64-setup.exe"));
-        assert!(is_old_installer("Mintaka-0.1.6-nightly.13-x64-setup.exe.part"));
-        assert!(is_old_installer("nectarlink_0.1.5_amd64.deb"));
+        assert!(is_old_installer("Zorya-0.1.5-x64-setup.exe"));
+        assert!(is_old_installer("Zorya-0.1.6-nightly.13-x64-setup.exe.part"));
+        assert!(is_old_installer("zorya_0.1.5_amd64.deb"));
         for name in
-            ["identity.key", "settings.json", "api-token.json", "notes.txt", "Mintaka", "update-channel"]
+            ["identity.key", "settings.json", "api-token.json", "notes.txt", "Zorya", "update-channel"]
         {
             assert!(!is_old_installer(name), "{name}");
         }
@@ -2327,8 +2279,8 @@ mod tests {
             version: version.into(),
             name: None,
             notes_url: String::new(),
-            installer_url: format!("{RELEASE_DOWNLOADS}v{version}/Mintaka-{version}-x64-setup.exe"),
-            installer_name: format!("Mintaka-{version}-x64-setup.exe"),
+            installer_url: format!("{RELEASE_DOWNLOADS}v{version}/Zorya-{version}-x64-setup.exe"),
+            installer_name: format!("Zorya-{version}-x64-setup.exe"),
             sha256: "a".repeat(64),
             size: 0,
         }
@@ -2354,20 +2306,30 @@ mod tests {
     fn the_service_needs_our_download_and_a_checksum() {
         let ok = |u: &Update| service_accepts_for(u, Channel::Stable, "0.1.5", SETUP);
         for url in [
-            "https://example.com/Mintaka-0.1.6-x64-setup.exe".to_owned(),
-            "https://github.com/someone/nectarlink/releases/download/v0.1.6/Mintaka-0.1.6-x64-setup.exe"
-                .to_owned(),
-            format!("{RELEASE_DOWNLOADS}../../../someone/x/releases/download/v1/Mintaka-0.1.6-x64-setup.exe"),
+            "https://example.com/Zorya-0.1.6-x64-setup.exe".to_owned(),
+            "https://github.com/someone/zorya/releases/download/v0.1.6/Zorya-0.1.6-x64-setup.exe".to_owned(),
+            format!("{RELEASE_DOWNLOADS}../../../someone/x/releases/download/v1/Zorya-0.1.6-x64-setup.exe"),
         ] {
             let mut moved = service_update("0.1.6");
             moved.installer_url = url.clone();
             assert!(ok(&moved).is_err(), "{url}");
         }
-        for name in ["setup.exe", "Mintaka-0.1.6.msi", r"..\Mintaka-0.1.6-x64-setup.exe"] {
+        for name in ["setup.exe", "Zorya-0.1.6.msi", r"..\Zorya-0.1.6-x64-setup.exe"] {
             let mut renamed = service_update("0.1.6");
             renamed.installer_name = name.into();
             assert!(ok(&renamed).is_err(), "{name}");
         }
+        // Transition (0.1.12): the bridge release is downloaded from the old
+        // repository; a look-alike of it is still refused.
+        let mut bridge = service_update("0.1.12");
+        bridge.installer_url =
+            "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe"
+                .into();
+        assert_eq!(ok(&bridge), Ok(()));
+        bridge.installer_url =
+            "https://github.com/krush-hub/mintaka.evil.example/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe"
+                .into();
+        assert!(ok(&bridge).is_err());
         let mut unchecked = service_update("0.1.6");
         unchecked.sha256 = String::new();
         assert!(ok(&unchecked).is_err(), "nothing to check it by");
@@ -2460,7 +2422,7 @@ mod tests {
     #[test]
     fn only_a_file_with_the_releases_checksum_is_held_for_running() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("Mintaka-0.1.6-x64-setup.exe");
+        let path = dir.path().join("Zorya-0.1.6-x64-setup.exe");
         std::fs::write(&path, "hello").unwrap();
         assert!(open_checked(&path, HELLO_SHA256).is_ok());
         assert_eq!(open_checked(&path, &"0".repeat(64)).unwrap_err(), "checksum mismatch");
@@ -2472,7 +2434,7 @@ mod tests {
     #[test]
     fn a_held_installer_cannot_be_changed_renamed_or_deleted() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("Mintaka-0.1.6-x64-setup.exe");
+        let path = dir.path().join("Zorya-0.1.6-x64-setup.exe");
         std::fs::write(&path, "hello").unwrap();
         let held = open_checked(&path, HELLO_SHA256).unwrap();
         assert!(std::fs::OpenOptions::new().write(true).open(&path).is_err());

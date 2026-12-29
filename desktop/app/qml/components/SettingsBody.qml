@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A Settings section's rows, when it has more than one card: the section's
 // one child, which it builds when first wanted (SettingsSection) and sizes

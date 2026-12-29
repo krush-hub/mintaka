@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › Clipboard › Apps kept out of clipboard history (#1279):
 // hidden where the OS can't report clipboard owners (Linux, macOS), and on

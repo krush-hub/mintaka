@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The main window's pages are kept alive while it's open: going back to a
 // page finds the same page, only the shown one is active, the switch

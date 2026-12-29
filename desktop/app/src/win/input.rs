@@ -10,7 +10,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{ButtonAction, KeyMod, MouseButton, PowerAction, SlideAction, TouchAction};
 use windows::Win32::{
     Foundation::{LPARAM, RECT, WPARAM},
     UI::{
@@ -37,6 +36,7 @@ use windows::Win32::{
         },
     },
 };
+use zorya_core::{ButtonAction, KeyMod, MouseButton, PowerAction, SlideAction, TouchAction};
 
 /// Fractional remainders for sub-pixel pointer motion and sub-notch scrolling,
 /// plus which mouse buttons are currently held down by remote input.
@@ -705,8 +705,8 @@ static SWITCHER: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 const SWITCHER_IDLE: Duration = Duration::from_secs(8);
 
 /// A touchpad gesture from the phone, done as Windows' own touchpad does it.
-pub fn gesture(gesture: nectarlink_core::TouchGesture) {
-    use nectarlink_core::TouchGesture as G;
+pub fn gesture(gesture: zorya_core::TouchGesture) {
+    use zorya_core::TouchGesture as G;
     let key = |c: u8| VIRTUAL_KEY(u16::from(c));
     match gesture {
         G::Search => combo(&[VK_LWIN], key(b'S')),
@@ -746,7 +746,7 @@ pub fn gesture(gesture: nectarlink_core::TouchGesture) {
             }
             send_inputs(&inputs);
             if opening {
-                let watching = nectarlink_core::threads::spawn("switcher-idle", || {
+                let watching = zorya_core::threads::spawn("switcher-idle", || {
                     loop {
                         std::thread::sleep(Duration::from_millis(500));
                         let idle = SWITCHER
@@ -783,9 +783,9 @@ pub fn close_switcher() {
 /// Presses `key` with `mods` held, then lets go of all in reverse.
 /// Steps Windows' own Magnifier with its keys: Win+Plus starts it or zooms
 /// in, Win+Minus zooms out, Win+Esc closes it (`crate::magnifier`'s fallback).
-pub fn magnifier_keys(action: nectarlink_core::MagnifyAction) {
-    use nectarlink_core::MagnifyAction;
+pub fn magnifier_keys(action: zorya_core::MagnifyAction) {
     use windows::Win32::UI::Input::KeyboardAndMouse::{VK_OEM_MINUS, VK_OEM_PLUS};
+    use zorya_core::MagnifyAction;
     let key = match action {
         MagnifyAction::In => VK_OEM_PLUS,
         MagnifyAction::Out => VK_OEM_MINUS,

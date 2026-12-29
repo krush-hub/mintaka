@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Shapes
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Icon draws a glyph's stroke drawing from before Material Symbols when it
 // has one, else the Material Symbols glyph, at a size on the ramp, a glyph

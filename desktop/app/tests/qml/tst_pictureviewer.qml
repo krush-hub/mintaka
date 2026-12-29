@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The chat's picture viewer shows one picture at a time, goes through the
 // others with the arrows, asks for Copy, Open in app and Save as by entry

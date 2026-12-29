@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Home you can arrange (#476), free-form: the cards sit on a 12-column grid
 // in order, each under the lowest card in its columns; a narrow window widens

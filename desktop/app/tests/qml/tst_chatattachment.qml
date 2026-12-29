@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A file in the chat sits on the side of whoever sent it, shows its name and
 // size, opens on a click (or shows its folder when it can't open), and offers

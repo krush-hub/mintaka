@@ -133,7 +133,7 @@ jobs:
         run: |
           # The release's name, if Cargo.toml gives one ([workspace.metadata.release]).
           name=$(awk '/^\[workspace.metadata.release\]/{f=1;next} /^\[/{f=0} f && /^name = /{print $3}' source/Cargo.toml | tr -d '"')
-          title="Mintaka ${GITHUB_REF_NAME#v}${name:+ $name}"
+          title="Zorya ${GITHUB_REF_NAME#v}${name:+ $name}"
           bash source/.github/scripts/release-files.sh notes files "${GITHUB_REF_NAME#v}" source
           mapfile -t files < <(bash source/.github/scripts/release-files.sh files files)
           if [ -s files/notes.md ]; then notes=(--notes-file files/notes.md)

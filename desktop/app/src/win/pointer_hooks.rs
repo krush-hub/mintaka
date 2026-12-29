@@ -40,7 +40,6 @@ use std::sync::{
     mpsc,
 };
 
-use nectarlink_core::{DeviceId, MirrorInput, PointerEdge, PointerMove, PointerScreen};
 use windows::Win32::{
     Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
     Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint},
@@ -73,6 +72,7 @@ use windows::Win32::{
     },
 };
 use windows::core::w;
+use zorya_core::{DeviceId, MirrorInput, PointerEdge, PointerMove, PointerScreen};
 
 use super::edge_drop;
 use crate::pointer_flow::{
@@ -164,7 +164,7 @@ pub(super) fn phone_drop_target() -> Option<(DeviceId, Side)> {
     if ON_PHONE.load(Ordering::Acquire) || pc_has_the_mouse().is_some() {
         return None;
     }
-    use nectarlink_core::{DeviceKind, LinkState};
+    use zorya_core::{DeviceKind, LinkState};
     crate::core_host::try_host()?
         .hub
         .read(|s| {
@@ -238,8 +238,8 @@ fn start_hooks() -> Option<u32> {
 }
 
 /// Core events: the phone going away gives the mouse back.
-pub fn on_event(event: &nectarlink_core::NodeEvent) {
-    use nectarlink_core::{LinkState, NodeEvent};
+pub fn on_event(event: &zorya_core::NodeEvent) {
+    use zorya_core::{LinkState, NodeEvent};
     if let NodeEvent::LinkChanged { device, link } = event
         && !matches!(link, LinkState::Online { .. })
         && lock(&TARGET).is_some_and(|(d, _)| d == *device)
@@ -335,7 +335,7 @@ fn hook_thread(ready: mpsc::SyncSender<Option<u32>>) {
 /// under the cursor, it also says what the cursor looks like there: nothing,
 /// while it's hidden (#1329).
 fn create_catcher() -> Option<HWND> {
-    let class_name = w!("NectarLinkScrollCatcher");
+    let class_name = w!("ZoryaScrollCatcher");
     // SAFETY: the running executable's own module handle.
     let hinstance = unsafe { GetModuleHandleW(None) }.ok()?;
     let wc = WNDCLASSEXW {
@@ -355,7 +355,7 @@ fn create_catcher() -> Option<HWND> {
         CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED,
             class_name,
-            w!("NectarLink"),
+            w!("Zorya"),
             WS_POPUP,
             0,
             0,
@@ -611,7 +611,7 @@ enum Out {
     Move(PointerMove),
     Input(MirrorInput),
     /// A key or text for another PC (D432).
-    Remote(nectarlink_core::RemoteInput),
+    Remote(zorya_core::RemoteInput),
     Leave,
 }
 
@@ -657,7 +657,7 @@ fn sender(device: DeviceId, handoff: u32) -> tokio::sync::mpsc::UnboundedSender<
                     }
                     node.pointer_move(device, moved).await
                 }
-                Out::Input(input) => node.mirror_input(device, nectarlink_core::MIRROR_SCREEN, input).await,
+                Out::Input(input) => node.mirror_input(device, zorya_core::MIRROR_SCREEN, input).await,
                 Out::Remote(input) => node.remote_input(device, input).await,
                 Out::Leave => {
                     let _ = node.pointer_leave(device).await;
@@ -770,7 +770,7 @@ struct Flow {
 }
 
 /// Gives the PC its mouse and keyboard back if the flow's thread panics:
-/// with `ON_PHONE` left set, the hooks would swallow them until Mintaka quit.
+/// with `ON_PHONE` left set, the hooks would swallow them until Zorya quit.
 struct GiveBackOnPanic;
 
 impl Drop for GiveBackOnPanic {
@@ -784,7 +784,7 @@ impl Drop for GiveBackOnPanic {
 
 /// Whether `device` is a PC (a desktop or laptop) rather than a phone.
 fn is_pc(device: DeviceId) -> bool {
-    use nectarlink_core::DeviceKind;
+    use zorya_core::DeviceKind;
     crate::core_host::host().hub.read(|s| {
         s.devices
             .iter()
@@ -934,7 +934,7 @@ impl Flow {
                                 Ok(at) => Answer::At(at),
                                 // "The phone's pointer isn't showing": Android
                                 // 13 and older can't say where it is.
-                                Err(nectarlink_core::Error::NotFound) => Answer::CantSay,
+                                Err(zorya_core::Error::NotFound) => Answer::CantSay,
                                 Err(e) => {
                                     tracing::info!(error = %e, "the phone didn't say where its pointer is");
                                     Answer::Failed
@@ -982,12 +982,12 @@ impl Flow {
             (State::OnPhone { out, .. }, Event::BackButton) => {
                 let back = if self.to_pc {
                     // Back in a browser or Explorer.
-                    Out::Remote(nectarlink_core::RemoteInput::Key {
-                        key: nectarlink_core::remote_keys::LEFT.into(),
-                        mods: vec![nectarlink_core::KeyMod::Alt],
+                    Out::Remote(zorya_core::RemoteInput::Key {
+                        key: zorya_core::remote_keys::LEFT.into(),
+                        mods: vec![zorya_core::KeyMod::Alt],
                     })
                 } else {
-                    Out::Input(MirrorInput::Key { key: nectarlink_core::mirror_keys::BACK.into() })
+                    Out::Input(MirrorInput::Key { key: zorya_core::mirror_keys::BACK.into() })
                 };
                 let _ = out.send(back);
             }
@@ -1017,7 +1017,7 @@ impl Flow {
             KeyAction::NewLine => Some(MirrorInput::Text { text: "\n".into() }),
             KeyAction::Paste => match super::clipboard::read_for_paste() {
                 super::clipboard::Clip::Text { text, .. }
-                    if !text.is_empty() && text.len() <= nectarlink_core::MIRROR_MAX_TEXT_BYTES =>
+                    if !text.is_empty() && text.len() <= zorya_core::MIRROR_MAX_TEXT_BYTES =>
                 {
                     Some(MirrorInput::Text { text })
                 }
@@ -1039,13 +1039,13 @@ impl Flow {
 
     /// A key while the mouse is on another PC (D432).
     fn pc_key(&mut self, code: u16, scan: u16, down: bool, win_alone: bool) {
-        use nectarlink_core::RemoteInput;
+        use zorya_core::RemoteInput;
         let State::OnPhone { out, .. } = &self.state else { return };
         if !down {
             // Win pressed and let go on its own: Start over there.
             if (code == vk::LWIN || code == vk::RWIN) && win_alone {
                 let _ = out.send(Out::Remote(RemoteInput::Key {
-                    key: nectarlink_core::remote_keys::WIN.into(),
+                    key: zorya_core::remote_keys::WIN.into(),
                     mods: Vec::new(),
                 }));
             }
@@ -1230,7 +1230,7 @@ mod tests {
     /// Windows hands a precision touchpad's two-finger scroll to the window
     /// under the cursor rather than to the low-level hook (#1329). While the
     /// mouse is on the phone, the window under the held cursor has to be
-    /// Mintaka's, and what it's given has to reach the phone.
+    /// Zorya's, and what it's given has to reach the phone.
     #[test]
     fn touchpad_scrolling_over_the_held_cursor_goes_to_the_phone() {
         // SAFETY: this thread compares screen positions with the hook
@@ -1273,11 +1273,7 @@ mod tests {
         catch_scroll(Some(at));
         let (under, process) = wait_for_ours(at, true);
         // SAFETY: no preconditions.
-        assert_eq!(
-            process,
-            unsafe { GetCurrentProcessId() },
-            "the window under the held cursor is Mintaka's"
-        );
+        assert_eq!(process, unsafe { GetCurrentProcessId() }, "the window under the held cursor is Zorya's");
         assert_eq!(under, CATCHER.load(Ordering::Acquire));
 
         // A touchpad's small steps, sent where Windows sends them.

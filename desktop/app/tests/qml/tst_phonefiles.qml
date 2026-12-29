@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The phone's files in the Photos page (#761, #734): the Files view lists
 // a folder, picks rows by click and by keyboard, asks before deleting (to

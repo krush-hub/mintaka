@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Dragging files out of a mirror window onto the PC (D845): the tray lists
 // what the phone allows, brings a tile over when it's pressed or the pointer
@@ -107,7 +107,7 @@ Item {
             tray.section = "files"
             wait(20)
             compare(find(tray, "dragTrayMessage").text,
-                    "Allow this PC to browse files in the Mintaka app on the phone, then try again.")
+                    "Allow this PC to browse files in the Zorya app on the phone, then try again.")
         }
 
         function test_a_failed_listing_can_be_tried_again() {

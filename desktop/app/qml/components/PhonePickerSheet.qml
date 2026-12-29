@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Choose a photo or a file on the phone to attach to a message. Tabs: Photos
 // (the phone's gallery, newest first) and Files (its folders). A pick is
@@ -425,8 +425,8 @@ Sheet {
                         : PhonePicker.filesStatus === "offline" ? qsTr("%1 isn't connected").arg(sheet.deviceName)
                         : qsTr("Couldn't open the folder")
                     hint: !sheet.filesAvailable ? qsTr("Turn on Phone storage for this phone in Settings first.")
-                        : PhonePicker.filesStatus === "off" ? qsTr("Allow this PC to browse files in the Mintaka app on the phone, then try again.")
-                        : PhonePicker.filesStatus === "unsupported" ? qsTr("Grant access to files in the Mintaka app on %1.").arg(sheet.deviceName)
+                        : PhonePicker.filesStatus === "off" ? qsTr("Allow this PC to browse files in the Zorya app on the phone, then try again.")
+                        : PhonePicker.filesStatus === "unsupported" ? qsTr("Grant access to files in the Zorya app on %1.").arg(sheet.deviceName)
                         : PhonePicker.filesStatus === "offline" ? qsTr("Connect %1 to choose a file.").arg(sheet.deviceName)
                         : qsTr("Unable to list that folder.")
                     onRetried: PhonePicker.openFolder(PhonePicker.folder)

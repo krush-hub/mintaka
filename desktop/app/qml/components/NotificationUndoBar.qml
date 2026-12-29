@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Inline undo bar shown briefly after dismissing a notification, group, or feed.
 Rectangle {

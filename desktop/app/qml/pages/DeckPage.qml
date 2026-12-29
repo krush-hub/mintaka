@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Dialogs
-import app.nectarlink
+import app.zorya
 
 // Deck editor: configure pages of one-tap control tiles for paired phones,
 // preview live PC states (volume, mic mute, media), and test actions locally.
@@ -42,12 +42,132 @@ Item {
         { key: "buttonsPage", label: qsTr("Button pages") },
         { key: "clock", label: qsTr("Clock") },
         { key: "media", label: qsTr("Now playing") },
-        { key: "cpuCard", label: qsTr("CPU card") },
-        { key: "gpuCard", label: qsTr("GPU card") },
-        { key: "ramCard", label: qsTr("RAM card") },
-        { key: "pingCard", label: qsTr("Ping card") },
         { key: "alwaysFullscreen", label: qsTr("Always full screen on the phone") }
     ]
+    // ---- Live phone preview of the panel pages ----
+    // The same screen the phone shows, in phone shape (landscape), with
+    // this PC's real readings (PcStats, sampled only while this page is
+    // up). Cards are switched and reordered on the preview itself; the
+    // theme swatches recolor it. Every choice saves here and rides
+    // deck.layout to the phone, which only displays it.
+    property string previewPage: "panel"
+    property var previewNow: new Date()
+    readonly property var previewStats: {
+        if (PcStats.revision < 0)
+            return ({})
+        try {
+            return JSON.parse(PcStats.snapshotJson)
+        } catch (e) {
+            return ({})
+        }
+    }
+    readonly property var panelThemes: [
+        { name: qsTr("Zorya"), bg: "#050607", card: "#101214", border: "#24ffffff",
+          text: "#f2f5f7", muted: "#9aa3ad", accent: "#2fd8c8",
+          cpu: "#2fd8c8", gpu: "#7ee787", ram: "#b392f0", ping: "#79b8ff" },
+        { name: qsTr("Violet"), bg: "#0b0618", card: "#17102b", border: "#2affffff",
+          text: "#f4f0ff", muted: "#a79bc4", accent: "#b392f0",
+          cpu: "#b392f0", gpu: "#2fd8c8", ram: "#ff8fab", ping: "#79b8ff" },
+        { name: qsTr("Amber"), bg: "#120b04", card: "#211608", border: "#2affffff",
+          text: "#fff6e8", muted: "#c4a87e", accent: "#ffb454",
+          cpu: "#ffb454", gpu: "#7ee787", ram: "#ff8f6b", ping: "#79b8ff" },
+        { name: qsTr("Graphite"), bg: "#0a0a0b", card: "#17181a", border: "#33ffffff",
+          text: "#f2f2f2", muted: "#9a9a9a", accent: "#e8e8e8",
+          cpu: "#e8e8e8", gpu: "#bdbdbd", ram: "#9a9a9a", ping: "#7a7a7a" }
+    ]
+    readonly property int previewThemeIndex: {
+        const t = panelOptions.theme
+        return (typeof t === "number" && t >= 0 && t < panelThemes.length) ? t : 0
+    }
+    readonly property var previewTheme: panelThemes[previewThemeIndex]
+    readonly property var previewCardOrder: {
+        const raw = panelOptions.cardOrder
+        const order = []
+        if (Array.isArray(raw)) {
+            for (const key of raw) {
+                if (["cpu", "gpu", "ram", "ping"].indexOf(key) >= 0 && order.indexOf(key) < 0)
+                    order.push(key)
+            }
+        }
+        for (const key of ["cpu", "gpu", "ram", "ping"]) {
+            if (order.indexOf(key) < 0)
+                order.push(key)
+        }
+        return order
+    }
+    function previewCard(key) {
+        const s = previewStats
+        const gpu = s.gpu || null
+        const fmtBytes = (n) => {
+            if (!n || n <= 0) return "0 MB"
+            if (n >= 1073741824) return (n / 1073741824).toFixed(1) + " GB"
+            return Math.round(n / 1048576) + " MB"
+        }
+        if (key === "cpu")
+            return { key: key, title: qsTr("CPU"), color: previewTheme.cpu, option: "cpuCard",
+                     value: (s.cpuPercent === null || s.cpuPercent === undefined) ? "—" : String(Math.round(s.cpuPercent)),
+                     unit: "%",
+                     detail: s.cpuName ? s.cpuName
+                         : (s.processCount ? qsTr("%1 processes").arg(s.processCount) : "") }
+        if (key === "gpu") {
+            let value = "—"
+            let detail = gpu ? (gpu.name || "") : ""
+            if (gpu && gpu.utilPercent !== null && gpu.utilPercent !== undefined) {
+                value = String(Math.round(gpu.utilPercent))
+            } else if (gpu && gpu.vramTotal > 0 && gpu.vramUsed !== null && gpu.vramUsed !== undefined) {
+                value = String(Math.round(gpu.vramUsed * 100 / gpu.vramTotal))
+                detail = qsTr("VRAM %1 / %2").arg(fmtBytes(gpu.vramUsed)).arg(fmtBytes(gpu.vramTotal))
+                    + (gpu.name ? "\n" + gpu.name : "")
+            }
+            return { key: key, title: qsTr("GPU"), color: previewTheme.gpu, option: "gpuCard",
+                     value: value, unit: "%", detail: detail }
+        }
+        if (key === "ram")
+            return { key: key, title: qsTr("RAM"), color: previewTheme.ram, option: "ramCard",
+                     value: s.memTotalBytes > 0 ? String(Math.round(s.memPercent || 0)) : "—",
+                     unit: "%",
+                     detail: s.memTotalBytes > 0
+                         ? fmtBytes(s.memUsedBytes) + " / " + fmtBytes(s.memTotalBytes) : "" }
+        // The internet ping this PC measures itself, as the phone shows it.
+        return { key: key, title: qsTr("Ping"), color: previewTheme.ping, option: "pingCard",
+                 value: (s.pingMs === null || s.pingMs === undefined) ? "—" : String(Math.round(s.pingMs)),
+                 unit: "ms",
+                 detail: (s.pingAvgMs === null || s.pingAvgMs === undefined) ? ""
+                     : qsTr("Average %1 ms · loss %2%").arg(s.pingAvgMs.toFixed(1))
+                         .arg(Math.round(s.pingLossPercent || 0)) }
+    }
+    function movePreviewCard(key, by) {
+        const order = previewCardOrder.slice()
+        const at = order.indexOf(key)
+        const to = at + by
+        if (at < 0 || to < 0 || to >= order.length)
+            return
+        order.splice(at, 1)
+        order.splice(to, 0, key)
+        DeckController.setPanelCardOrder(JSON.stringify(order))
+    }
+    readonly property var previewProcesses: {
+        const list = Array.isArray(previewStats.processes) ? previewStats.processes : []
+        const byName = ({})
+        for (const proc of list) {
+            if (!byName[proc.name])
+                byName[proc.name] = { name: proc.name, instances: 0, cpu: 0, mem: 0 }
+            byName[proc.name].instances += 1
+            byName[proc.name].cpu += (proc.cpuPercent || 0)
+            byName[proc.name].mem += (proc.memBytes || 0)
+        }
+        return Object.values(byName).sort((a, b) => b.mem - a.mem).slice(0, 10)
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: page.liveActive
+        triggeredOnStart: true
+        onTriggered: {
+            page.previewNow = new Date()
+            PcStats.refresh()
+        }
+    }
     property int currentPageIndex: 0
     readonly property var currentPage: pagesList[Math.min(currentPageIndex, Math.max(0, pagesList.length - 1))] || { id: "main", name: qsTr("Main"), tiles: [] }
     readonly property var currentTiles: currentPage.tiles || []
@@ -388,6 +508,337 @@ Item {
                         role: "bodySmall"
                         muted: true
                         text: qsTr("What the Deck shows on the phone. Every choice is made here; the phone only displays it.")
+                    }
+                    // Page + theme pickers over the preview.
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        Chip {
+                            interactive: true
+                            selected: page.previewPage === "panel"
+                            text: qsTr("Panel")
+                            onClicked: page.previewPage = "panel"
+                        }
+                        Chip {
+                            interactive: true
+                            selected: page.previewPage === "processes"
+                            text: qsTr("Processes")
+                            onClicked: page.previewPage = "processes"
+                        }
+                        Item { width: 16; height: 1 }
+                        Repeater {
+                            model: page.panelThemes
+                            delegate: Row {
+                                required property var modelData
+                                required property int index
+                                spacing: 6
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 22; height: 22; radius: 11
+                                    color: modelData.bg
+                                    border.width: page.previewThemeIndex === index ? 2 : 1
+                                    border.color: page.previewThemeIndex === index
+                                        ? modelData.accent : Theme.outlineVariant
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        width: 10; height: 10; radius: 5
+                                        color: modelData.accent
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: DeckController.setPanelTheme(index)
+                                    }
+                                }
+                                Txt {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    role: "bodySmall"
+                                    muted: page.previewThemeIndex !== index
+                                    text: modelData.name
+                                }
+                            }
+                        }
+                    }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        text: qsTr("Live preview, as on the phone. Use the arrows on a card to move it, and its switch to show or hide it.")
+                    }
+                    // The phone, landscape: what the Deck shows there.
+                    Rectangle {
+                        id: phonePreview
+                        width: parent.width
+                        height: Math.round(width * 0.46)
+                        radius: 28
+                        color: page.previewTheme.bg
+                        border.width: 2
+                        border.color: Theme.outlineVariant
+                        clip: true
+
+                        Column {
+                            anchors.fill: parent
+                            anchors.margins: 18
+                            spacing: 10
+                            visible: page.previewPage === "panel"
+
+                            Row {
+                                width: parent.width
+                                height: parent.height - previewCards.height - 10
+                                spacing: 24
+
+                                Column {
+                                    visible: page.panelOptions.clock !== false
+                                    width: (parent.width - 24) * 0.44
+                                    spacing: 2
+                                    Row {
+                                        spacing: 7
+                                        Rectangle {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 8; height: 8; radius: 4
+                                            color: "#3fb950"
+                                        }
+                                        Txt {
+                                            role: "label"
+                                            color: page.previewTheme.muted
+                                            text: AppController.deviceName.toUpperCase()
+                                        }
+                                    }
+                                    Row {
+                                        spacing: 6
+                                        Txt {
+                                            role: "displayLarge"
+                                            size: 56
+                                            color: page.previewTheme.text
+                                            text: Qt.formatTime(page.previewNow, "HH:mm")
+                                        }
+                                        Txt {
+                                            role: "body"
+                                            color: page.previewTheme.muted
+                                            text: Qt.formatTime(page.previewNow, "ss")
+                                        }
+                                    }
+                                    Txt {
+                                        role: "body"
+                                        color: page.previewTheme.text
+                                        text: Qt.formatDate(page.previewNow, "dddd, d 'de' MMMM")
+                                    }
+                                }
+                                Column {
+                                    visible: page.panelOptions.media !== false
+                                    width: (parent.width - 24) * 0.56
+                                    spacing: 6
+                                    Txt {
+                                        role: "label"
+                                        color: page.previewTheme.accent
+                                        text: qsTr("NOW PLAYING")
+                                    }
+                                    Txt {
+                                        role: "headline"
+                                        color: page.previewTheme.text
+                                        text: DeckController.playing ? qsTr("Playing on this PC") : qsTr("Paused")
+                                    }
+                                    Row {
+                                        spacing: 10
+                                        Icon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            size: 22
+                                            name: DeckController.playing ? Icons.pause : Icons.play
+                                            filled: true
+                                            color: page.previewTheme.text
+                                        }
+                                        Rectangle {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 180; height: 6; radius: 3
+                                            color: page.previewTheme.muted
+                                            opacity: 0.35
+                                            Rectangle {
+                                                width: parent.width * Math.max(0, Math.min(100, DeckController.volume)) / 100
+                                                height: parent.height; radius: 3
+                                                color: page.previewTheme.text
+                                                opacity: 1
+                                            }
+                                        }
+                                        Txt {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            role: "bodySmall"
+                                            color: page.previewTheme.muted
+                                            text: DeckController.muted ? qsTr("Muted") : DeckController.volume + "%"
+                                        }
+                                    }
+                                }
+                            }
+
+                            Row {
+                                id: previewCards
+                                width: parent.width
+                                spacing: 10
+                                Repeater {
+                                    model: page.previewCardOrder
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        required property int index
+                                        readonly property var card: page.previewCard(modelData)
+                                        readonly property bool shown: page.panelOptions[card.option] !== false
+                                        width: (previewCards.width - 30) / 4
+                                        height: 104
+                                        radius: 16
+                                        color: page.previewTheme.card
+                                        border.width: 1
+                                        border.color: page.previewTheme.border
+                                        opacity: shown ? 1 : 0.45
+                                        Column {
+                                            anchors.fill: parent
+                                            anchors.margins: 12
+                                            spacing: 1
+                                            Row {
+                                                width: parent.width
+                                                Txt {
+                                                    width: parent.width - cardTools.width
+                                                    role: "label"
+                                                    color: card.color
+                                                    text: card.title
+                                                }
+                                                Row {
+                                                    id: cardTools
+                                                    spacing: 2
+                                                    Txt {
+                                                        role: "bodySmall"
+                                                        color: page.previewTheme.muted
+                                                        opacity: index > 0 ? 1 : 0.3
+                                                        text: "◀"
+                                                        MouseArea {
+                                                            anchors.fill: parent
+                                                            cursorShape: Qt.PointingHandCursor
+                                                            onClicked: page.movePreviewCard(modelData, -1)
+                                                        }
+                                                    }
+                                                    Txt {
+                                                        role: "bodySmall"
+                                                        color: page.previewTheme.muted
+                                                        opacity: index < 3 ? 1 : 0.3
+                                                        text: "▶"
+                                                        MouseArea {
+                                                            anchors.fill: parent
+                                                            cursorShape: Qt.PointingHandCursor
+                                                            onClicked: page.movePreviewCard(modelData, 1)
+                                                        }
+                                                    }
+                                                    Toggle {
+                                                        compact: true
+                                                        label: card.title
+                                                        checked: shown
+                                                        onToggled: (next) => DeckController.setPanelOption(card.option, next)
+                                                    }
+                                                }
+                                            }
+                                            Row {
+                                                spacing: 3
+                                                Txt {
+                                                    role: "headline"
+                                                    size: 28
+                                                    color: page.previewTheme.text
+                                                    text: card.value
+                                                }
+                                                Txt {
+                                                    anchors.bottom: parent.bottom
+                                                    role: "bodySmall"
+                                                    color: page.previewTheme.muted
+                                                    text: card.unit
+                                                }
+                                            }
+                                            Txt {
+                                                width: parent.width
+                                                role: "bodySmall"
+                                                size: 11
+                                                color: page.previewTheme.muted
+                                                wrapMode: Text.WordWrap
+                                                maximumLineCount: 2
+                                                elide: Text.ElideRight
+                                                text: card.detail
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Column {
+                            anchors.fill: parent
+                            anchors.margins: 18
+                            spacing: 8
+                            visible: page.previewPage === "processes"
+                            Row {
+                                width: parent.width
+                                spacing: 12
+                                Txt {
+                                    role: "label"
+                                    color: page.previewTheme.accent
+                                    text: qsTr("PROCESSES")
+                                }
+                                Txt {
+                                    role: "bodySmall"
+                                    color: page.previewTheme.muted
+                                    text: page.previewStats.processCount
+                                        ? qsTr("CPU %1% · %2 processes")
+                                            .arg(page.previewStats.cpuPercent === null || page.previewStats.cpuPercent === undefined
+                                                ? "—" : Math.round(page.previewStats.cpuPercent))
+                                            .arg(page.previewStats.processCount)
+                                        : qsTr("Reading this PC…")
+                                }
+                            }
+                            Grid {
+                                width: parent.width
+                                columns: 2
+                                spacing: 8
+                                Repeater {
+                                    model: page.previewProcesses
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        width: (parent.width - 8) / 2
+                                        height: 44
+                                        radius: 12
+                                        color: page.previewTheme.card
+                                        Column {
+                                            anchors.fill: parent
+                                            anchors.margins: 10
+                                            spacing: 2
+                                            Row {
+                                                width: parent.width
+                                                Txt {
+                                                    width: parent.width - procMem.width - 8
+                                                    role: "bodySmall"
+                                                    weight: Font.DemiBold
+                                                    elide: Text.ElideRight
+                                                    color: page.previewTheme.text
+                                                    text: modelData.name
+                                                        + (modelData.instances > 1 ? " +" + (modelData.instances - 1) : "")
+                                                }
+                                                Txt {
+                                                    id: procMem
+                                                    role: "bodySmall"
+                                                    color: page.previewTheme.muted
+                                                    text: modelData.mem >= 1073741824
+                                                        ? (modelData.mem / 1073741824).toFixed(1) + " GB"
+                                                        : Math.round(modelData.mem / 1048576) + " MB"
+                                                }
+                                            }
+                                            Rectangle {
+                                                width: parent.width; height: 3; radius: 2
+                                                color: page.previewTheme.muted
+                                                opacity: 0.25
+                                                Rectangle {
+                                                    width: parent.width * Math.min(1, (modelData.cpu || 0) / 100)
+                                                    height: parent.height; radius: 2
+                                                    color: page.previewTheme.accent
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                     Repeater {
                         model: page.panelChoices

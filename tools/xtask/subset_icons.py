@@ -99,7 +99,7 @@ def rename(font, family: str) -> None:
         elif record.nameID == 6:
             record.string = f"{postscript}-Regular"
         elif record.nameID == 3:
-            record.string = f"{postscript}-Regular;NectarLink subset"
+            record.string = f"{postscript}-Regular;Zorya subset"
         elif record.nameID == 25:
             # The variations PostScript name prefix.
             record.string = postscript

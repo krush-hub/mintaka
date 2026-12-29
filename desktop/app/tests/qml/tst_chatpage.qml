@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Single-note deletion and right-click menus on the Chat page (#1302):
 // right-clicking a note opens its menu (Copy, Edit when writable, Delete),

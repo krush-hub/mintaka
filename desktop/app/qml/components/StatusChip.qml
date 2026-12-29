@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A section's problem, on its header (#293): "need" is something switched
 // on that can't work yet (warning outline and icon, so it isn't told by

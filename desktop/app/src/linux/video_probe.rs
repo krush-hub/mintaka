@@ -57,7 +57,7 @@ pub(crate) fn h264_encode() -> bool {
     KNOWN.get().is_some_and(|answer| answer.h264_encode)
 }
 
-/// The probe's own process: `nectarlink-desktop --probe-video-hardware`
+/// The probe's own process: `zorya-desktop --probe-video-hardware`
 /// prints one line (see [`format_answer`]) and exits. `None` for any other
 /// command line.
 pub(crate) fn worker_main() -> Option<ExitCode> {
@@ -141,7 +141,7 @@ pub(crate) fn probe_if_unknown(data_dir: PathBuf, changed: fn()) {
     }
 }
 
-/// Runs `nectarlink-desktop --probe-video-hardware` and reads its line.
+/// Runs `zorya-desktop --probe-video-hardware` and reads its line.
 fn probe_in_child() -> Option<Answer> {
     let exe = std::env::current_exe().ok()?;
     let mut child = match Command::new(exe)

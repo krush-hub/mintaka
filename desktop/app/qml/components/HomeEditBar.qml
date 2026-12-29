@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The bar Home shows while it's arranged (#476): whose Home it is, Undo,
 // Redo, Reset, Add cards and Done, and "Use for all phones" when there's

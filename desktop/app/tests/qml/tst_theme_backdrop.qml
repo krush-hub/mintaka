@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
-// AMOLED stays scoped to the themes that offer it (never leaking into Fluent,
-// and Hive gets its own warm blacks rather than the cool ones), Glass keeps
+// AMOLED stays scoped to the themes that offer it (never leaking into Fluent
+// or Zorya), Glass keeps
 // translucent surfaces even when AMOLED deepens its tint, and each theme asks
 // for the Windows backdrop it should have.
 Item {
@@ -66,20 +66,20 @@ Item {
             verify(!Theme.backdropWanted)
         }
 
-        function test_fluent_and_hive_ignore_the_mica_switch() {
+        function test_fluent_and_zorya_ignore_the_mica_switch() {
             Preferences.theme = "fluent"
             Preferences.backdrop = false
             verify(Theme.backdropWanted, "Fluent follows its own backdrop choice")
             Preferences.fluentBackdrop = "none"
             verify(!Theme.backdropWanted)
-            Preferences.theme = "hive"
+            Preferences.theme = "zorya"
             Preferences.backdrop = true
-            verify(!Theme.backdropWanted, "Hive keeps its fixed colors")
+            verify(!Theme.backdropWanted, "Zorya draws its own navy background")
         }
 
         // Every button and chip has a rim: the other themes build nothing for it.
         function test_glass_rim_builds_only_in_glass() {
-            for (const look of ["bloom", "graphite", "fluent", "hive"]) {
+            for (const look of ["bloom", "graphite", "fluent", "zorya"]) {
                 Preferences.theme = look
                 verify(rim.item === null, look + " builds no rim")
             }
@@ -113,11 +113,11 @@ Item {
             verify(!Theme.micaSwitchShown, "Glass always has its own backdrop")
             Preferences.theme = "fluent"
             verify(!Theme.micaSwitchShown)
-            Preferences.theme = "hive"
+            Preferences.theme = "zorya"
             verify(!Theme.micaSwitchShown)
         }
 
-        function test_amoled_never_leaks_into_fluent_or_hive() {
+        function test_amoled_never_leaks_into_fluent_or_zorya() {
             Preferences.colorMode = "dark"
             Preferences.seed = "black"
             Preferences.amoled = true
@@ -127,68 +127,26 @@ Item {
             verify(Theme.surface !== Qt.color("#000000"), "Fluent keeps its own surface")
             verify(Theme.layerFill.a < 1.0, "Fluent page layer stays translucent over the backdrop")
 
-            Preferences.theme = "hive"
-            verify(!Theme.amoled, "Hive must not take the cool AMOLED ramp")
+            Preferences.theme = "zorya"
+            verify(!Theme.amoled, "Zorya must not take the cool AMOLED ramp")
         }
 
-        // Hive dark with Pure black: its own warm ramp from tokens.json, quieter
-        // comb, hairlines instead of glow, a deeper scrim.
-        function test_hive_dark_amoled_uses_the_warm_ramp() {
-            Preferences.theme = "hive"
-            Preferences.colorMode = "dark"
-            Preferences.amoled = true
-            verify(Theme.hiveAmoled)
-            verify(!Theme.amoled, "not the generic cool override")
-            compare(Theme.surface, Qt.color("#000000"))
-            compare(Theme.surfaceContainerLow, Qt.color("#070605"))
-            compare(Theme.surfaceContainer, Qt.color("#0D0C0B"))
-            compare(Theme.surfaceContainerHigh, Qt.color("#151412"))
-            compare(Theme.surfaceContainerHighest, Qt.color("#1E1C19"))
-            compare(Theme.outlineVariant, Qt.color("#2E2A25"))
-            compare(Theme.secondaryContainer, Qt.color("#221E1A"))
-            // Honey and ink stay Hive's.
-            compare(Theme.primary, Qt.color("#FFB95F"))
-            compare(Theme.surfaceContent, Qt.color("#EDE6DD"))
-
-            fuzzyCompare(Theme.combLine.a, 0.16, 0.005)
-            fuzzyCompare(Theme.combGlow.a, 0.45, 0.005)
-            fuzzyCompare(Theme.cardBorder.a, 0.20, 0.005)
-            fuzzyCompare(Theme.cardColor.a, 0.94, 0.005)
-            fuzzyCompare(Theme.scrim.a, 0.72, 0.005)
-            compare(Theme.glow.a, 0, "no honey halo on black")
-            // The deep honey card, #261806, with a 22% honey hairline.
-            fuzzyCompare(Theme.heroColor.r * 255, 0x26, 1)
-            fuzzyCompare(Theme.heroColor.g * 255, 0x18, 1)
-            fuzzyCompare(Theme.heroColor.b * 255, 0x06, 1)
-            fuzzyCompare(Theme.heroBorder.a, 0.22, 0.005)
-            // Every surface keeps a hair of warmth: red above blue.
-            for (const c of [Theme.surfaceContainerLow, Theme.surfaceContainer,
-                             Theme.surfaceContainerHigh, Theme.surfaceContainerHighest])
-                verify(c.r > c.b, "warm, not cool: " + c)
-        }
-
-        // Pure black changes nothing for Hive light (Wax) or with the switch off.
-        function test_hive_dark_and_wax_are_unchanged() {
-            Preferences.theme = "hive"
-            Preferences.colorMode = "dark"
-            Preferences.amoled = false
-            verify(!Theme.hiveAmoled)
-            compare(Theme.surface, Qt.color("#121214"))
-            compare(Theme.surfaceContainer, Qt.color("#1A1A1D"))
-            compare(Theme.outlineVariant, Qt.color("#34312D"))
-            fuzzyCompare(Theme.combLine.a, 0.27, 0.005)
-            fuzzyCompare(Theme.combGlow.a, 0.70, 0.005)
-            fuzzyCompare(Theme.cardBorder.a, 0.14, 0.005)
-            fuzzyCompare(Theme.scrim.a, 0.5, 0.005)
-            fuzzyCompare(Theme.glow.a, 0.30, 0.005)
-            compare(Theme.heroBorder, Theme.outlineVariant)
-
-            Preferences.colorMode = "light"
-            Preferences.amoled = true
-            verify(!Theme.hiveAmoled, "Pure black is for dark only")
-            compare(Theme.surface, Qt.color("#FFF8F3"))
-            fuzzyCompare(Theme.combLine.a, 0.11, 0.005)
-            fuzzyCompare(Theme.glow.a, 0.22, 0.005)
+        // Zorya is always dark, whatever the mode says, and Pure black
+        // changes nothing: the night palette from tokens.json, as drawn.
+        function test_zorya_is_always_the_night_palette() {
+            Preferences.theme = "zorya"
+            for (const mode of ["light", "dark", "system"]) {
+                Preferences.colorMode = mode
+                Preferences.amoled = true
+                verify(Theme.dark, mode + " still reads dark")
+                verify(!Theme.amoled, mode)
+                compare(Theme.surface, Qt.color("#02040B"))
+                compare(Theme.surfaceContainer, Qt.color("#070D1E"))
+                compare(Theme.surfaceContainerHigh, Qt.color("#0C1428"))
+                compare(Theme.primary, Qt.color("#2FD8C8"))
+                compare(Theme.surfaceContent, Qt.color("#F2F7FF"))
+                fuzzyCompare(Theme.scrim.a, 0.5, 0.005)
+            }
         }
 
         // The other themes' Pure black keeps its cool ramp.
@@ -198,7 +156,6 @@ Item {
             Preferences.amoled = true
             for (const look of ["graphite", "bloom", "glass"]) {
                 Preferences.theme = look
-                verify(!Theme.hiveAmoled, look)
                 compare(Theme.surfaceContainer, Qt.color("#0A0B0E"), look)
                 compare(Theme.surfaceContainerHigh, Qt.color("#121318"), look)
                 compare(Theme.outlineVariant, Qt.color("#22242C"), look)

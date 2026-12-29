@@ -47,7 +47,7 @@ even when the phone is offline.
 
 Concatenate these fields in order, without a length prefix or CBOR encoding.
 
-1. ASCII `nectarlink/linux-unlock/v1` followed by one NUL byte.
+1. ASCII `zorya/linux-unlock/v1` followed by one NUL byte.
 2. The PC ID as 32 raw bytes.
 3. The phone ID as 32 raw bytes.
 4. The UID as four unsigned big-endian bytes.

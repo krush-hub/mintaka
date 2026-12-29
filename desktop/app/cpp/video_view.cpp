@@ -788,7 +788,7 @@ void VideoView::applyWindowChrome()
                     pv.pwszVal = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(text.utf16()));
                     store->SetValue(key, pv);
                 };
-                // Pinned, the window starts its app again, not NectarLink
+                // Pinned, the window starts its app again, not Zorya
                 // (#465). Windows reads these with the ID, so they go first.
                 const QJsonObject relaunch = QJsonDocument::fromJson(m_windowRelaunch.toUtf8()).object();
                 const QString command = relaunch.value(QStringLiteral("command")).toString();

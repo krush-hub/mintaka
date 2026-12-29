@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The Settings sidebar: the sections in their groups (wide windows, Sidebar
 // layout). A short window scrolls it, with a scrollbar beside it, and the

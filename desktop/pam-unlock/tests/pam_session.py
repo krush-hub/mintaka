@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run as root in a disposable Linux-PAM container with Python 3 and OpenSSL.
 
-    python3 pam_session.py /absolute/path/to/libpam_nectarlink_phone_unlock.so
+    python3 pam_session.py /absolute/path/to/libpam_zorya_phone_unlock.so
 """
 
 import contextlib
@@ -16,8 +16,8 @@ import subprocess as sp
 import sys
 import tempfile
 
-SERVICE = "nectarlink-phone-lock"
-SOCKET = "nectarlink-phone-unlock.sock"
+SERVICE = "zorya-phone-lock"
+SOCKET = "zorya-phone-unlock.sock"
 ACCOUNT = pwd.getpwnam("nobody")
 USER = dict(user=ACCOUNT.pw_uid, group=ACCOUNT.pw_gid, extra_groups=[])
 SCRIPT = [sys.executable, str(Path(__file__).resolve())]
@@ -92,7 +92,7 @@ def relay(path, attempts):
 def exercise(module):
     assert os.geteuid() == 0
     assert module.is_file()
-    with tempfile.TemporaryDirectory(dir="/run", prefix="nectarlink-pam-test-") as directory:
+    with tempfile.TemporaryDirectory(dir="/run", prefix="zorya-pam-test-") as directory:
         root = Path(directory)
         root.chmod(0o755)
         runtime = root / "runtime"
@@ -143,7 +143,7 @@ def exercise(module):
             assert challenge["uid"] == enrollment["uid"]
             assert len(challenge["nonce"]) == 32
             transcript = (
-                b"nectarlink/linux-unlock/v1\0" + bytes(challenge["pc"]) + bytes(challenge["phone"])
+                b"zorya/linux-unlock/v1\0" + bytes(challenge["pc"]) + bytes(challenge["phone"])
                 + challenge["uid"].to_bytes(4, "big") + bytes(challenge["nonce"])
             )
             signature = sp.check_output(["openssl", "dgst", "-sha256", "-sign", test_key], input=transcript)
@@ -168,10 +168,10 @@ def exercise(module):
             server.stdin.flush()
             assert server.wait(timeout=10) == 0
 
-        result(pam(), PAM_AUTHINFO_UNAVAIL)  # Relay missing: NectarLink isn't running.
+        result(pam(), PAM_AUTHINFO_UNAVAIL)  # Relay missing: Zorya isn't running.
         result(pam(service="kde-fingerprint"), PAM_AUTHINFO_UNAVAIL)
         with socket.socket(socket.AF_UNIX) as stale:
-            stale.bind(str(socket_path))  # Left behind by a NectarLink that quit.
+            stale.bind(str(socket_path))  # Left behind by a Zorya that quit.
             os.chown(socket_path, ACCOUNT.pw_uid, ACCOUNT.pw_gid)
             os.chmod(socket_path, 0o600)
             result(pam(), PAM_AUTHINFO_UNAVAIL)

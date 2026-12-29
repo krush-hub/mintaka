@@ -22,6 +22,7 @@ never sends commands, file paths, or URLs.
 | `pc.radios` | desktop | Reports its Wi-Fi and Bluetooth in `deck.state` and accepts `pc.radio.set` requests (#636) |
 | `pc.stats` | desktop | Answers `pc.stats` with one reading of its load (CPU, memory, network, GPU, busiest processes) for the phone's panel page |
 | `deck.show` | phone | Opens its Deck full screen when a paired PC sends `deck.show` (§2.9) |
+| `deck.open_state` | phone | Reports whether its Deck is open, and on which page, with `deck.open_state` (§2.10) |
 
 - **Per-device toggles on the PC:**
   - `remote_input` (**off by default**): required for all `deck.press` requests (and accepted alongside `pc_actions` for `pc.audio.set`). When a paired phone presses a tile or calls `remote.check` while `remote_input` is off, the PC refuses with `DENIED` and emits a one-time consent prompt (`RemoteInputRequested`) for that phone.
@@ -68,6 +69,8 @@ DeckPanelConfig = {
   ram_card:          bool,
   ping_card:         bool,
   always_fullscreen: bool,  // the Deck stays immersive full screen while open
+  card_order: [uint; 4],    // load cards in display order: 0 CPU, 1 GPU, 2 RAM, 3 Ping
+  theme:      uint,         // panel color theme; 0 is the Zorya palette
 }
 
 DeckPage = {
@@ -92,8 +95,11 @@ A phone drops, one by one, tiles whose `kind` it doesn't know, and keeps the
 rest of the layout: kinds can be added without breaking older phones. Unknown
 fields are ignored.
 
-Every `panel` field defaults to true, so a layout from an older PC shows
-everything, exactly as before. The PC owns every choice — the phone offers no
+Every `panel` switch defaults to true, `card_order` to CPU/GPU/RAM/Ping
+and `theme` to 0, so a layout from an older PC shows everything, exactly
+as before; an older phone ignores `card_order` and `theme`. A broken
+`card_order` (duplicates, unknown IDs) sanitizes back to a permutation
+and an unknown `theme` to 0. The PC owns every choice — the phone offers no
 settings for this screen and only displays what the layout says. Turning all
 three pages off is sanitized back to showing the panel page, so the phone is
 never stranded on an empty Deck.
@@ -271,6 +277,10 @@ PcStatsGet = {}             // the ask, t = "pc.stats"
 
 PcStats = {                 // the answer, t = "pc.stats.data"
   cpu_percent?: float,      // whole-machine load 0-100; absent on the first reading
+  cpu_name?: text,          // CPU model; absent where unreadable or from an older PC
+  ping_ms?: float,          // internet ping the PC measured, latest probe, ms
+  ping_avg_ms?: float,      // mean of recent successful probes, ms
+  ping_loss_percent?: float,// recent probes lost, 0-100
   mem_total: uint,          // bytes
   mem_used: uint,           // bytes
   net_rx_bps?: uint,        // throughput since the previous reading
@@ -290,8 +300,15 @@ PcStats = {                 // the answer, t = "pc.stats.data"
 
 Percentages the PC could not measure yet (the first reading has no delta)
 are absent rather than zero, and the phone shows a dash. The phone folds
-same-name processes into one row (`Google Chrome +21`), sorts by CPU or
-memory locally, and measures ping from the link's own round trip.
+same-name processes into one row (`Google Chrome +21`) and sorts by CPU or
+memory locally. The Ping card is the provider/internet latency, measured
+by the PC itself — a TCP connect to a stable anycast host (1.1.1.1:443,
+then 8.8.8.8:53), at most once per 5 s and only while a panel page is
+asking, on a side thread so a reading never waits for it; average and
+loss cover the last 20 probes. It is never the phone↔PC link round trip:
+a PC from before these fields sends no ping and the card reads a dash
+until that PC updates. Our own process is named `Zorya` in the list
+even though the binary still carries its pre-rename file name.
 
 The PC answers only a phone it sends its layout to: `DENIED` when both
 `remote_input` and `pc_actions` are off for it, `UNSUPPORTED` when it
@@ -316,3 +333,22 @@ phone shows, so the same per-device `toggles` switch that covers
 `phone.toggle.set` covers this: off for that PC, the answer is `DENIED`.
 Android may still refuse to bring a background app forward on newer
 versions; the Deck then opens the next time the app comes to the front.
+
+### 2.10 `deck.open_state`
+
+The phone tells a paired PC whether its Deck is open for that PC, and on
+which page, so the PC can light its Deck button in the phone controls
+and mirror the page:
+
+```
+DeckOpenState = {
+  open: bool,
+  page: text,   // "panel" | "processes" | "buttons" while open, "" otherwise
+}               // t = "deck.open_state", never answered
+```
+
+Sent when the Deck opens, closes, changes page, or the app leaves the
+foreground (closed). Only a phone that offers the `deck.open_state`
+capability sends it; an older phone never does and reads as closed on
+the PC, and an older PC ignores the message. A page outside the three
+names, or claimed while closed, sanitizes to `""`.

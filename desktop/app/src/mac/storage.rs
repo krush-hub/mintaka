@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! macOS on-demand phone storage mount (`~/Mintaka/<Phone name>`) via a
+//! macOS on-demand phone storage mount (`~/Zorya/<Phone name>`) via a
 //! local loopback WebDAV server mounted into Finder with `/sbin/mount_webdav`.
 //!
 //! Zero third-party kernel extensions (no macFUSE required): every Mac with
@@ -24,7 +24,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{DeviceId, LinkState, NodeEvent, StorageEntry};
+use zorya_core::{DeviceId, LinkState, NodeEvent, StorageEntry};
 
 use crate::{
     core_host,
@@ -684,7 +684,7 @@ fn handle_connection(
             }
             AuthHostCheck::Unauthorized => {
                 let resp = "HTTP/1.1 401 Unauthorized\r\n\
-                            WWW-Authenticate: Basic realm=\"Mintaka\"\r\n\
+                            WWW-Authenticate: Basic realm=\"Zorya\"\r\n\
                             Content-Length: 0\r\n\
                             Connection: close\r\n\r\n";
                 let _ = stream.write_all(resp.as_bytes());
@@ -1338,7 +1338,7 @@ fn handle_proppatch(stream: &mut TcpStream, rel: &str) -> bool {
 }
 
 fn handle_lock(stream: &mut TcpStream, _rel: &str) -> bool {
-    let token = "opaquelocktoken:nectarlink-webdav-1";
+    let token = "opaquelocktoken:zorya-webdav-1";
     let xml = format!(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n\
          <D:prop xmlns:D=\"DAV:\">\n\
@@ -1390,8 +1390,8 @@ fn fetch_entry(
     Ok(entries.into_iter().find(|e| e.name.trim_matches('/') == name))
 }
 
-fn core_err_to_http(error: &nectarlink_core::Error) -> &'static str {
-    use nectarlink_core::Error;
+fn core_err_to_http(error: &zorya_core::Error) -> &'static str {
+    use zorya_core::Error;
     match error {
         Error::Offline | Error::NotPaired => "503 Service Unavailable",
         Error::Denied | Error::Declined | Error::PhoneAway => "403 Forbidden",

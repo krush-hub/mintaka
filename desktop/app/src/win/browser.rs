@@ -14,7 +14,6 @@
 #![allow(unsafe_code)]
 
 use super::window_capture::WindowCapture;
-use nectarlink_protocol::messages::mirror::{MAX_PREVIEW_BYTES, MAX_WINDOWS};
 use windows::{
     Win32::{
         Foundation::{CloseHandle, HWND, LPARAM, RECT},
@@ -44,6 +43,7 @@ use windows::{
     },
     core::{BOOL, BSTR},
 };
+use zorya_protocol::messages::mirror::{MAX_PREVIEW_BYTES, MAX_WINDOWS};
 
 /// The programs a media session's app ID stands for. Browsers report a
 /// short name (or, for Firefox, a hash of its install path); desktop apps
@@ -160,7 +160,7 @@ pub fn shareable_window(id: &str) -> Option<HWND> {
     shareable_apps().take(MAX_WINDOWS).find_map(|(hwnd, candidate, _)| (candidate == id).then_some(hwnd))
 }
 
-pub fn shareable_windows(previews: bool) -> Vec<nectarlink_core::MirrorWindow> {
+pub fn shareable_windows(previews: bool) -> Vec<zorya_core::MirrorWindow> {
     static SNAPSHOTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let mut apps = shareable_apps().peekable();
     let capture = (previews && apps.peek().is_some()).then(|| SNAPSHOTS.try_lock().ok()).flatten();
@@ -176,7 +176,7 @@ pub fn shareable_windows(previews: bool) -> Vec<nectarlink_core::MirrorWindow> {
                     Vec::new()
                 };
             remaining -= preview.len();
-            nectarlink_core::MirrorWindow { id, title, preview }
+            zorya_core::MirrorWindow { id, title, preview }
         })
         .collect()
 }
@@ -315,7 +315,7 @@ fn by_title(windows: Vec<Window>, title: &str) -> Option<Window> {
     }
     let mut matching = windows
         .into_iter()
-        .filter(|w| w.program != "nectarlink-desktop.exe" && w.title.to_lowercase().contains(&wanted));
+        .filter(|w| w.program != "zorya-desktop.exe" && w.title.to_lowercase().contains(&wanted));
     let found = matching.next()?;
     // Two windows with that title: can't tell which one plays.
     matching.next().is_none().then_some(found)
@@ -547,11 +547,11 @@ mod tests {
     }
 
     /// With a Chromium browser showing a page whose title has
-    /// `NECTARLINK_TEST_TAB` in it: reads its address and its video's place.
+    /// `ZORYA_TEST_TAB` in it: reads its address and its video's place.
     #[test]
-    #[ignore = "needs a browser tab titled NECTARLINK_TEST_TAB"]
+    #[ignore = "needs a browser tab titled ZORYA_TEST_TAB"]
     fn reads_a_real_browser() {
-        let wanted = std::env::var("NECTARLINK_TEST_TAB").expect("NECTARLINK_TEST_TAB");
+        let wanted = std::env::var("ZORYA_TEST_TAB").expect("ZORYA_TEST_TAB");
         // SAFETY: COM for this test's thread.
         let _ = unsafe {
             windows::Win32::System::Com::CoInitializeEx(

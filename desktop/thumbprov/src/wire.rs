@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Shared wire protocol, path validation, and registry constants for the
-//! Windows File Explorer thumbnail provider (`nectarlink_thumbprov.dll`, #1333).
+//! Windows File Explorer thumbnail provider (`zorya_thumbprov.dll`, #1333).
 //!
 //! One request/response exchange per pipe connection: the DLL sends a local
-//! path inside a registered NectarLink sync root and the requested square size
+//! path inside a registered Zorya sync root and the requested square size
 //! (`cx`); the running desktop app resolves the phone file, fetches or hits the
 //! existing `storage.thumb` disk cache, decodes and scales to at most `cx` px,
 //! and answers with a status and (on `Ok`) validated 32-bit BGRA pixels.
@@ -11,15 +11,15 @@
 //! Pure `std` code so it compiles and tests on every platform. The desktop app
 //! includes this file by `#[path]` without linking the DLL crate.
 
-/// CLSID of the NectarLink Cloud Files thumbnail provider (matches
-/// `CLSID_NECTARLINK_THUMB_PROVIDER` and `desktop/installer/nectarlink.nsi`).
+/// CLSID of the Zorya Cloud Files thumbnail provider (matches
+/// `CLSID_ZORYA_THUMB_PROVIDER` and `desktop/installer/zorya.nsi`).
 pub const CLSID_TEXT: &str = "{256B36F7-F365-48E4-BF7D-070585F2E415}";
 
 /// Registry path under `HKLM` where Windows Cloud Files sync roots live.
 pub const SYNC_ROOT_MANAGER_KEY: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager";
 
-/// Prefix for NectarLink sync root IDs (`Nectarlink!<device_id>`).
-pub const PROVIDER_PREFIX: &str = "Nectarlink!";
+/// Prefix for Zorya sync root IDs (`Zorya!<device_id>`).
+pub const PROVIDER_PREFIX: &str = "Zorya!";
 
 /// `REG_SZ` value under `SyncRootManager\<sync_root_id>` naming our CLSID.
 pub const THUMBNAIL_PROVIDER_VALUE: &str = "ThumbnailProvider";
@@ -27,15 +27,15 @@ pub const THUMBNAIL_PROVIDER_VALUE: &str = "ThumbnailProvider";
 /// Subkey under `SyncRootManager\<sync_root_id>` mapping user SIDs to local root paths.
 pub const USER_SYNC_ROOTS_SUBKEY: &str = "UserSyncRoots";
 
-/// Per-session named pipe served by `nectarlink-desktop.exe`.
+/// Per-session named pipe served by `zorya-desktop.exe`.
 pub fn pipe_name(session: u32) -> String {
-    format!(r"\\.\pipe\NectarLink.Thumbs.{session}")
+    format!(r"\\.\pipe\Zorya.Thumbs.{session}")
 }
 
-/// Request framing magic (`NLT1` = NectarLink Thumbnails v1).
+/// Request framing magic (`NLT1` = Zorya Thumbnails v1).
 pub const REQ_MAGIC: &[u8; 4] = b"NLT1";
 
-/// Response framing magic (`NLA1` = NectarLink Answer v1).
+/// Response framing magic (`NLA1` = Zorya Answer v1).
 pub const RESP_MAGIC: &[u8; 4] = b"NLA1";
 
 /// Fixed request header length: `magic(4) + cx(4) + path_len(4)`.
@@ -225,7 +225,7 @@ pub fn is_under_any_root<S: AsRef<str>>(full_path: &str, roots: &[S]) -> bool {
     roots.iter().any(|r| relative_file_under_root(r.as_ref(), full_path).is_some())
 }
 
-/// Builds the HKLM subkey path for a given sync root ID (`Nectarlink!<device_id>`).
+/// Builds the HKLM subkey path for a given sync root ID (`Zorya!<device_id>`).
 pub fn sync_root_registry_key(sync_root_id: &str) -> Option<String> {
     if !sync_root_id.starts_with(PROVIDER_PREFIX)
         || sync_root_id.len() <= PROVIDER_PREFIX.len()
@@ -382,24 +382,24 @@ mod tests {
     #[test]
     fn only_photos_and_videos_are_thumbnailable() {
         for good in [
-            r"C:\Users\me\Nectarlink\Pixel 9\DCIM\IMG_1.jpg",
-            r"C:\Users\me\Nectarlink\Pixel 9\DCIM\IMG_1.JPEG",
-            r"C:\Users\me\Nectarlink\Pixel 9\Pictures\shot.HeIc",
-            r"C:\Users\me\Nectarlink\Pixel 9\Movies\clip.mp4",
-            r"C:\Users\me\Nectarlink\Pixel 9\Movies\clip.MOV",
-            r"C:\Users\me\Nectarlink\Pixel 9\Pictures\raw.dng",
-            r"C:\Users\me\Nectarlink\Pixel 9\Pictures\anim.avif",
+            r"C:\Users\me\Zorya\Pixel 9\DCIM\IMG_1.jpg",
+            r"C:\Users\me\Zorya\Pixel 9\DCIM\IMG_1.JPEG",
+            r"C:\Users\me\Zorya\Pixel 9\Pictures\shot.HeIc",
+            r"C:\Users\me\Zorya\Pixel 9\Movies\clip.mp4",
+            r"C:\Users\me\Zorya\Pixel 9\Movies\clip.MOV",
+            r"C:\Users\me\Zorya\Pixel 9\Pictures\raw.dng",
+            r"C:\Users\me\Zorya\Pixel 9\Pictures\anim.avif",
         ] {
             assert!(is_thumbnailable_path(good), "{good}");
         }
         for bad in [
-            r"C:\Users\me\Nectarlink\Pixel 9\Download\report.pdf",
-            r"C:\Users\me\Nectarlink\Pixel 9\Download\notes.txt",
-            r"C:\Users\me\Nectarlink\Pixel 9\Music\song.mp3",
-            r"C:\Users\me\Nectarlink\Pixel 9\Download\app.apk",
-            r"C:\Users\me\Nectarlink\Pixel 9\DCIM\.jpg",
-            r"C:\Users\me\Nectarlink\Pixel 9\DCIM\noext",
-            r"C:\Users\me\Nectarlink\Pixel 9\DCIM\dir.jpg\",
+            r"C:\Users\me\Zorya\Pixel 9\Download\report.pdf",
+            r"C:\Users\me\Zorya\Pixel 9\Download\notes.txt",
+            r"C:\Users\me\Zorya\Pixel 9\Music\song.mp3",
+            r"C:\Users\me\Zorya\Pixel 9\Download\app.apk",
+            r"C:\Users\me\Zorya\Pixel 9\DCIM\.jpg",
+            r"C:\Users\me\Zorya\Pixel 9\DCIM\noext",
+            r"C:\Users\me\Zorya\Pixel 9\DCIM\dir.jpg\",
             "",
         ] {
             assert!(!is_thumbnailable_path(bad), "{bad}");
@@ -408,37 +408,34 @@ mod tests {
 
     #[test]
     fn path_mapping_enforces_sync_root_boundaries() {
-        let root = r"C:\Users\Alice\Nectarlink\Pixel 9";
+        let root = r"C:\Users\Alice\Zorya\Pixel 9";
         assert_eq!(
-            relative_file_under_root(root, r"C:\Users\Alice\Nectarlink\Pixel 9\DCIM\Camera\IMG_1.jpg"),
+            relative_file_under_root(root, r"C:\Users\Alice\Zorya\Pixel 9\DCIM\Camera\IMG_1.jpg"),
             Some("DCIM/Camera/IMG_1.jpg".into())
         );
         // Case-insensitive and extended-path prefix.
         assert_eq!(
-            relative_file_under_root(root, r"\\?\c:\users\ALICE\nectarlink\pixel 9\Pictures\a.png"),
+            relative_file_under_root(root, r"\\?\c:\users\ALICE\zorya\pixel 9\Pictures\a.png"),
             Some("Pictures/a.png".into())
         );
         // The sync root directory itself is not a file inside it.
         assert_eq!(relative_file_under_root(root, root), None);
-        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Nectarlink\Pixel 9\"), None);
+        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Zorya\Pixel 9\"), None);
         // Sibling with matching prefix must be refused.
-        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Nectarlink\Pixel 90\DCIM\a.jpg"), None);
+        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Zorya\Pixel 90\DCIM\a.jpg"), None);
         // Outside sync root or traversal attempts must be refused.
         assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Pictures\a.jpg"), None);
-        assert_eq!(
-            relative_file_under_root(root, r"C:\Users\Alice\Nectarlink\Pixel 9\DCIM\..\secret.jpg"),
-            None
-        );
-        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Nectarlink\Pixel 9\.\a.jpg"), None);
+        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Zorya\Pixel 9\DCIM\..\secret.jpg"), None);
+        assert_eq!(relative_file_under_root(root, r"C:\Users\Alice\Zorya\Pixel 9\.\a.jpg"), None);
 
-        let roots = [root, r"C:\Users\Alice\Nectarlink\Galaxy Tab"];
-        assert!(is_under_any_root(r"C:\Users\Alice\Nectarlink\Galaxy Tab\Movies\v.mp4", &roots));
+        let roots = [root, r"C:\Users\Alice\Zorya\Galaxy Tab"];
+        assert!(is_under_any_root(r"C:\Users\Alice\Zorya\Galaxy Tab\Movies\v.mp4", &roots));
         assert!(!is_under_any_root(r"C:\Windows\System32\calc.jpg", &roots));
     }
 
     #[test]
     fn request_round_trip_and_rejections() {
-        let path = r"C:\Users\me\Nectarlink\Pixel 9\DCIM\IMG_1.jpg";
+        let path = r"C:\Users\me\Zorya\Pixel 9\DCIM\IMG_1.jpg";
         let encoded = encode_request(path, 512).unwrap();
         let decoded = parse_request(&encoded).unwrap();
         assert_eq!(decoded, ThumbRequest { cx: MAX_DIM, path: path.into() });
@@ -449,8 +446,8 @@ mod tests {
 
         // Zero size or non-media or traversal rejected at encode time.
         assert!(encode_request(path, 0).is_none());
-        assert!(encode_request(r"C:\Users\me\Nectarlink\Pixel 9\a.txt", 128).is_none());
-        assert!(encode_request(r"C:\Users\me\Nectarlink\Pixel 9\..\a.jpg", 128).is_none());
+        assert!(encode_request(r"C:\Users\me\Zorya\Pixel 9\a.txt", 128).is_none());
+        assert!(encode_request(r"C:\Users\me\Zorya\Pixel 9\..\a.jpg", 128).is_none());
         assert!(encode_request("C:\\a\0.jpg", 128).is_none());
 
         // Truncated, trailing, bad magic, out-of-range cx rejected at parse time.
@@ -508,15 +505,15 @@ mod tests {
 
     #[test]
     fn registry_and_pipe_names_are_well_formed() {
-        assert_eq!(pipe_name(1), r"\\.\pipe\NectarLink.Thumbs.1");
+        assert_eq!(pipe_name(1), r"\\.\pipe\Zorya.Thumbs.1");
         assert_ne!(pipe_name(1), pipe_name(2));
         assert_eq!(
-            sync_root_registry_key("Nectarlink!abc123").as_deref(),
-            Some(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager\Nectarlink!abc123")
+            sync_root_registry_key("Zorya!abc123").as_deref(),
+            Some(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager\Zorya!abc123")
         );
-        assert_eq!(sync_root_registry_key("Nectarlink!"), None);
+        assert_eq!(sync_root_registry_key("Zorya!"), None);
         assert_eq!(sync_root_registry_key("Other!abc"), None);
-        assert_eq!(sync_root_registry_key(r"Nectarlink!a\b"), None);
+        assert_eq!(sync_root_registry_key(r"Zorya!a\b"), None);
         assert!(sid_ok("S-1-5-21-100-200-300-1001"));
         assert!(!sid_ok(""));
         assert!(!sid_ok("not-a-sid"));

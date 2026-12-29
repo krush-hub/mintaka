@@ -270,10 +270,10 @@ impl PortalRequest {
 
         // The predicted paths also let cancellation close a request whose
         // method call has been sent but whose handle has yet to arrive.
-        self.session = Some(self.path("session", "nectarlink_screen")?);
+        self.session = Some(self.path("session", "zorya_screen")?);
         let results = self
             .request(interface, "CreateSession", "create", |mut opts| {
-                opts.insert("session_handle_token", Value::from("nectarlink_screen"));
+                opts.insert("session_handle_token", Value::from("zorya_screen"));
                 (opts,)
             })
             .await?;
@@ -496,7 +496,7 @@ mod tests {
 
         let runtime =
             tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
-        let path = OwnedObjectPath::try_from(format!("{DESKTOP}/session/1_2/nectarlink_screen")).unwrap();
+        let path = OwnedObjectPath::try_from(format!("{DESKTOP}/session/1_2/zorya_screen")).unwrap();
         let (portal, mut calls) = runtime.block_on(async {
             // Stands in for the portal, to see the session closed.
             let peer = zbus::connection::Builder::address(address)

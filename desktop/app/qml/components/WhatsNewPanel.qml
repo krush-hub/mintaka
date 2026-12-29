@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // What's new (#461): a small panel under the top bar's sparkle button, with
 // one short line per change since the last look, grouped New, Changed and

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Texts and calls backup (#755): keeps an encrypted copy of each phone's
 //! texts, picture messages and call history on this PC
-//! (nectarlink_core::backup, docs/protocol/backup.md), and writes it out as a
+//! (zorya_core::backup, docs/protocol/backup.md), and writes it out as a
 //! file when the user asks.
 //!
 //! Read-only: nothing is written to or deleted from the phone. It runs when a
@@ -22,11 +22,11 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use nectarlink_core::{
+use tokio::sync::Notify;
+use zorya_core::{
     DeviceId, Error, FeatureState, LinkState, NodeEvent,
     backup::{self, BackupSet, Counts, Vault, VaultError},
 };
-use tokio::sync::Notify;
 
 use crate::{core_host, state::Changes};
 
@@ -159,13 +159,13 @@ fn export_marker(dir: &Path, device: DeviceId) -> PathBuf {
 
 /// Opens (or makes) `path`'s backup, for a run.
 fn open(path: &Path) -> Result<Vault, VaultError> {
-    let protector = nectarlink_core::default_protector();
+    let protector = zorya_core::default_protector();
     Vault::open(path, protector.as_ref())
 }
 
 /// Opens `path`'s backup only if it's there.
 fn open_existing(path: &Path) -> Result<Vault, VaultError> {
-    let protector = nectarlink_core::default_protector();
+    let protector = zorya_core::default_protector();
     Vault::open_existing(path, protector.as_ref())
 }
 
@@ -452,7 +452,7 @@ pub fn start() {
 }
 
 /// One backup of one phone.
-async fn run(node: &nectarlink_core::Node, device: DeviceId) {
+async fn run(node: &zorya_core::Node, device: DeviceId) {
     if !state().busy.insert(device) {
         return;
     }
@@ -496,7 +496,7 @@ enum Problem {
     Failed,
 }
 
-async fn back_up(node: &nectarlink_core::Node, device: DeviceId) -> Result<backup::RunReport, Problem> {
+async fn back_up(node: &zorya_core::Node, device: DeviceId) -> Result<backup::RunReport, Problem> {
     let path = file_in(&dir().ok_or(Problem::Failed)?, device);
     let mut vault = match open(&path) {
         Ok(vault) => vault,

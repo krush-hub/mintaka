@@ -7,8 +7,8 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 
-use nectarlink_core::{DeviceId, NodeEvent};
 use serde::{Deserialize, Serialize};
+use zorya_core::{DeviceId, NodeEvent};
 
 use crate::{deck, link_change::LinkChange, platform, settings};
 
@@ -118,9 +118,7 @@ fn on_phone_walked(away: bool) {
     for rule in matching_rules(&rules, trigger) {
         let active = rule.action_kind == ACTION_LOCK_PC
             && *user_active.get_or_insert_with(|| {
-                platform::input::is_user_active_within_ms(
-                    nectarlink_core::proximity::tuning::LOCK_INPUT_GUARD_MS,
-                )
+                platform::input::is_user_active_within_ms(zorya_core::proximity::tuning::LOCK_INPUT_GUARD_MS)
             });
         if may_run_on_move(rule, active) {
             execute_rule(rule);
@@ -148,7 +146,7 @@ fn execute_rule(rule: &AutomationRule) {
     } else {
         // What ran and why, in the words Settings uses; only a confirmation, so brief.
         crate::pc_notifications::forward_briefly(
-            "Mintaka",
+            "Zorya",
             &action_label(&rule.action_kind),
             &trigger_label(&rule.trigger),
             std::time::Duration::from_secs(10),
@@ -245,7 +243,7 @@ thread_local! {
 mod tests {
     use super::*;
     use crate::link_change::LinkTracker;
-    use nectarlink_core::{ConnectionPath, LinkState};
+    use zorya_core::{ConnectionPath, LinkState};
 
     /// The triggers a run of links for one phone fires, as dispatch hands them on.
     fn fired_by(links: &[(LinkState, Option<u64>)]) -> Vec<String> {
@@ -294,7 +292,7 @@ mod tests {
         assert!(may_run_on_move(&lock, false));
         // Anything else runs either way.
         assert!(may_run_on_move(&rule(TRIGGER_PHONE_MOVED_AWAY, ACTION_PAUSE_PC_MEDIA), true));
-        assert_eq!(nectarlink_core::proximity::tuning::LOCK_INPUT_GUARD_MS, 10_000);
+        assert_eq!(zorya_core::proximity::tuning::LOCK_INPUT_GUARD_MS, 10_000);
     }
 
     #[test]

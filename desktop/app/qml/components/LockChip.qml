@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Shown on a locked feature: what unlocks it and how long it takes, e.g.
 // "Elevated · ~2 min". `feature` is AppController.featureState(...).
@@ -57,21 +57,21 @@ Rectangle {
         const s = feature || {}
         switch (lockKind) {
         case "assist":
-            return qsTr("On your phone, open Mintaka › Settings › Power and permissions and tap Allow under Assist.")
+            return qsTr("On your phone, open Zorya › Settings › Power and permissions and tap Allow under Assist.")
         case "elevated":
-            return qsTr("Needs Elevated: set it up in Mintaka › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.")
+            return qsTr("Needs Elevated: set it up in Zorya › Settings › Power and permissions › Elevated, or connect the phone over USB with USB debugging allowed.")
         case "role":
-            return qsTr("On your phone, set Mintaka as the default SMS/Caller ID app when prompted.")
+            return qsTr("On your phone, set Zorya as the default SMS/Caller ID app when prompted.")
         case "permission":
             if (s.target === "notification_access")
-                return qsTr("On your phone, open Mintaka and allow Notification access.")
+                return qsTr("On your phone, open Zorya and allow Notification access.")
             if (s.target === "dnd_access")
-                return qsTr("On your phone, open Mintaka and allow Do Not Disturb access.")
+                return qsTr("On your phone, open Zorya and allow Do Not Disturb access.")
             if (s.target === "write_settings")
-                return qsTr("On your phone, open Mintaka and allow Modify system settings.")
-            return qsTr("Open Mintaka on your phone and grant this permission in Settings.")
+                return qsTr("On your phone, open Zorya and allow Modify system settings.")
+            return qsTr("Open Zorya on your phone and grant this permission in Settings.")
         case "enableAddon":
-            return qsTr("Open Settings › Camera to set up the Mintaka virtual camera add-on.")
+            return qsTr("Open Settings › Camera to set up the Zorya virtual camera add-on.")
         case "enablePath":
             return qsTr("Open Settings › Connection and turn on Connect over mobile data.")
         case "enableToggle":

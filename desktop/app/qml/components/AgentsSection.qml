@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings > AI agents: the switch, the agents with their permissions, how
 // to connect each one, and what they did.
@@ -37,9 +37,9 @@ Column {
     property string byHand: ""
     // The agent whose permissions are open.
     property string editing: ""
-    // When the agent being connected last reached Mintaka, as the card opened.
+    // When the agent being connected last reached Zorya, as the card opened.
     property real shownSince: 0
-    // Whether it has reached Mintaka since.
+    // Whether it has reached Zorya since.
     readonly property bool shownConnected: clients.some(c => c.label === shownLabel && c.lastUsed > shownSince)
 
     function accessOf(grants, scope) {
@@ -102,12 +102,12 @@ Column {
             ListRow {
                 width: parent.width
                 iconPath: StrokeIcons.terminal
-                title: qsTr("Let AI agents use Mintaka")
+                title: qsTr("Let AI agents use Zorya")
                 description: Preferences.agentAccessEnabled
                     ? qsTr("On. Agents only get the permissions you give each one, and sensitive actions always ask you first.")
-                    : qsTr("AI assistants on this PC can read and act through Mintaka, with your approval.")
+                    : qsTr("AI assistants on this PC can read and act through Zorya, with your approval.")
                 Toggle {
-                    label: qsTr("Let AI agents use Mintaka")
+                    label: qsTr("Let AI agents use Zorya")
                     checked: Preferences.agentAccessEnabled
                     onToggled: (on) => Preferences.agentAccessEnabled = on
                 }

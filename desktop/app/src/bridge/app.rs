@@ -15,7 +15,7 @@ use cxx_qt::{CxxQtThread, CxxQtType, Threading};
 use cxx_qt_lib::{
     QHash, QHashPair_QString_QVariant, QList, QMap, QMapPair_QString_QVariant, QString, QStringList, QVariant,
 };
-use nectarlink_core::{DeviceId, Error, FeatureState, LinkState, PhoneToggleValue, features::Upgrade};
+use zorya_core::{DeviceId, Error, FeatureState, LinkState, PhoneToggleValue, features::Upgrade};
 
 use crate::{
     core_host,
@@ -59,6 +59,8 @@ pub mod qobject {
         #[qproperty(i32, toggles_revision)]
         /// Bumped whenever a phone's quick settings toggles change.
         #[qproperty(i32, phone_toggles_revision)]
+        /// Bumped whenever a phone's Deck open state changes.
+        #[qproperty(i32, deck_open_revision, cxx_name = "deckOpenRevision")]
         /// Name of the device making this PC ring ("" when not ringing).
         #[qproperty(QString, ringing_from)]
         #[qproperty(QStringList, ringing_devices)]
@@ -220,11 +222,11 @@ pub mod qobject {
         /// What quitting would stop, as a JSON array of `quit::Live`.
         #[qinvokable]
         fn live_work(self: &AppController) -> QString;
-        /// Whether this desktop shows Mintaka's tray (or menu bar) icon,
+        /// Whether this desktop shows Zorya's tray (or menu bar) icon,
         /// so a closed window can keep running there.
         #[qinvokable]
         fn has_tray(self: &AppController) -> bool;
-        /// Whether Mintaka is on its way out: asked to quit, or the system
+        /// Whether Zorya is on its way out: asked to quit, or the system
         /// is ending the session.
         #[qinvokable]
         fn is_quitting(self: &AppController) -> bool;
@@ -262,7 +264,7 @@ pub mod qobject {
         /// so its banner is left out (macOS: one surface per notification).
         #[qinvokable]
         fn set_island_takes_alerts(self: &AppController, on: bool);
-        /// What Mintaka's menu bar item shows while something is live
+        /// What Zorya's menu bar item shows while something is live
         /// (Nectar Island in the macOS menu bar): `kind` is `ringing`, `call`,
         /// `transfer`, `done`, `media` or `idle`; `seconds` is a call's time,
         /// below zero while it isn't known; `tooltip` says it in words.
@@ -282,7 +284,7 @@ pub mod qobject {
         /// place is unknown, and on other systems).
         #[qinvokable]
         fn menu_bar_panel_position(self: &AppController, width: i32, height: i32) -> QMap_QString_QVariant;
-        /// Whether Mintaka's menu bar item can be seen (macOS): shown, the
+        /// Whether Zorya's menu bar item can be seen (macOS): shown, the
         /// menu bar on screen and not behind the camera housing.
         #[qinvokable]
         fn menu_bar_item_shown(self: &AppController) -> bool;
@@ -508,7 +510,7 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "unlockSetUp"]
         fn unlock_set_up(self: &AppController, device: &QString) -> bool;
-        /// Unlock with phone can't be turned on: this copy of Mintaka isn't
+        /// Unlock with phone can't be turned on: this copy of Zorya isn't
         /// in Program Files, the only place Windows may load its sign-in part
         /// from (#783). Windows only.
         #[qinvokable]
@@ -539,6 +541,16 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "showDeckOnPhone"]
         fn show_deck_on_phone(self: Pin<&mut AppController>, device: &QString);
+        /// Whether `device`'s Deck is open for this PC right now, as the
+        /// phone reported it (`deck.open_state`); older phones read closed.
+        #[qinvokable]
+        #[cxx_name = "deckOpenOnPhone"]
+        fn deck_open_on_phone(self: &AppController, device: &QString) -> bool;
+        /// The page `device`'s Deck is on: "panel", "processes", "buttons"
+        /// or "" when closed or unknown.
+        #[qinvokable]
+        #[cxx_name = "deckPageOnPhone"]
+        fn deck_page_on_phone(self: &AppController, device: &QString) -> QString;
 
         /// Sends what's copied on this PC to a device.
         #[qinvokable]
@@ -790,11 +802,11 @@ pub mod qobject {
         /// something live would stop.
         #[qsignal]
         fn quit_asked(self: Pin<&mut AppController>);
-        /// Mintaka's menu bar item was clicked while something is live
+        /// Zorya's menu bar item was clicked while something is live
         /// (macOS): the Island's card opens under it, or closes.
         #[qsignal]
         fn island_panel_toggled(self: Pin<&mut AppController>);
-        /// A click outside Mintaka while the Island's card is open (macOS).
+        /// A click outside Zorya while the Island's card is open (macOS).
         #[qsignal]
         fn island_panel_dismissed(self: Pin<&mut AppController>);
         /// Show the Connection Doctor.
@@ -839,6 +851,7 @@ pub struct AppControllerRust {
     whats_new_pending: bool,
     toggles_revision: i32,
     phone_toggles_revision: i32,
+    deck_open_revision: i32,
     ringing_from: QString,
     ringing_devices: QStringList,
     system_dark: bool,
@@ -959,13 +972,13 @@ static LAST_TOAST_ACTION: OnceLock<Mutex<Option<ToastAction>>> = OnceLock::new()
 /// screen-lock part isn't running ("linux_setup"), or this isn't Windows or
 /// Linux ("platform").
 #[cfg(windows)]
-fn why_no_unlock(node: &nectarlink_core::Node, peer: DeviceId) -> Option<&'static str> {
-    (!node.peer_offers(peer, nectarlink_core::unlock::KEY)).then_some("phone")
+fn why_no_unlock(node: &zorya_core::Node, peer: DeviceId) -> Option<&'static str> {
+    (!node.peer_offers(peer, zorya_core::unlock::KEY)).then_some("phone")
 }
 
 #[cfg(target_os = "linux")]
-fn why_no_unlock(node: &nectarlink_core::Node, peer: DeviceId) -> Option<&'static str> {
-    if !node.peer_offers(peer, nectarlink_core::linux_unlock::KEY) {
+fn why_no_unlock(node: &zorya_core::Node, peer: DeviceId) -> Option<&'static str> {
+    if !node.peer_offers(peer, zorya_core::linux_unlock::KEY) {
         Some("phone")
     } else if !crate::platform::phone_unlock::available() {
         Some("linux_setup")
@@ -975,7 +988,7 @@ fn why_no_unlock(node: &nectarlink_core::Node, peer: DeviceId) -> Option<&'stati
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
-fn why_no_unlock(_node: &nectarlink_core::Node, _peer: DeviceId) -> Option<&'static str> {
+fn why_no_unlock(_node: &zorya_core::Node, _peer: DeviceId) -> Option<&'static str> {
     Some("platform")
 }
 
@@ -1008,7 +1021,7 @@ pub fn install_update_in_background() {
         object.as_mut().set_update_progress(-1.0);
         object.as_mut().set_update_status(QString::from(&tr!("App", "Downloading the update…")));
         let qt = object.qt_thread();
-        let spawned = nectarlink_core::threads::spawn("update-install", move || {
+        let spawned = zorya_core::threads::spawn("update-install", move || {
             let progress_qt = qt.clone();
             // A panic would leave the update busy until a restart: it's a failure.
             let result = std::panic::catch_unwind(move || {
@@ -1032,7 +1045,7 @@ pub fn install_update_in_background() {
                     object.as_mut().set_update_progress(-1.0);
                     object.as_mut().set_update_status(QString::from(&tr!(
                         "App",
-                        "Installing. Mintaka reopens by itself."
+                        "Installing. Zorya reopens by itself."
                     )));
                 }
                 Err(message) => {
@@ -1250,7 +1263,7 @@ pub(crate) fn show_offline_queued_toast(device: DeviceId, item_id: Option<String
                         i.peer == device
                             && matches!(
                                 i.status,
-                                nectarlink_core::QueueStatus::Waiting | nectarlink_core::QueueStatus::Sending
+                                zorya_core::QueueStatus::Waiting | zorya_core::QueueStatus::Sending
                             )
                     })
                     .map(|i| i.id.clone())
@@ -1349,10 +1362,7 @@ pub(crate) fn on_bluetooth(device: DeviceId) -> bool {
     core_host::host().hub.read(|s| {
         s.devices.iter().any(|d| {
             d.id == device
-                && matches!(
-                    d.link,
-                    LinkState::Online { path: nectarlink_core::ConnectionPath::Bluetooth, .. }
-                )
+                && matches!(d.link, LinkState::Online { path: zorya_core::ConnectionPath::Bluetooth, .. })
         })
     })
 }
@@ -1422,7 +1432,7 @@ impl cxx_qt::Initialize for qobject::AppController {
         self.as_mut().set_layer_shell_supported(layer_shell_available());
         self.as_mut().set_notifications_paused(crate::notifications::paused());
         self.as_mut()
-            .set_whats_new_pending(nectarlink_core::whats_new::pending(&crate::core_host::host().data_dir));
+            .set_whats_new_pending(zorya_core::whats_new::pending(&crate::core_host::host().data_dir));
         self.as_mut().set_current_page(QString::from("home"));
         // Queued: Rust also changes the selection, from inside refresh.
         self.as_mut()
@@ -1543,7 +1553,7 @@ impl cxx_qt::Initialize for qobject::AppController {
         );
 
         let labels = tray::MenuLabels {
-            open: tr!("App", "Open Mintaka"),
+            open: tr!("App", "Open Zorya"),
             now_playing: tr!("App", "Now playing"),
             command_palette: tr!("App", "Command palette"),
             shelf: tr!("App", "Toggle Shelf"),
@@ -1553,11 +1563,11 @@ impl cxx_qt::Initialize for qobject::AppController {
             open_link: tr!("App", "Open copied link on phone"),
             pause_notifications: tr!("App", "Pause phone notifications"),
             resume_notifications: tr!("App", "Resume phone notifications"),
-            quit: tr!("App", "Quit Mintaka"),
+            quit: tr!("App", "Quit Zorya"),
         };
         #[cfg(any(windows, target_os = "linux"))]
         super::subscribe(qt.clone(), Changes::MEDIA | Changes::DEVICES, Self::refresh_media_tray);
-        match tray::Tray::create("Mintaka", labels, move |event| on_tray_event(&qt, event)) {
+        match tray::Tray::create("Zorya", labels, move |event| on_tray_event(&qt, event)) {
             Ok(tray) => {
                 tray.set_notifications_paused(crate::notifications::paused());
                 self.as_mut().rust_mut().tray = Some(tray);
@@ -1704,8 +1714,8 @@ fn dispatch_jump_task(qt: &CxxQtThread<qobject::AppController>, action: String) 
     // A phone app's shortcut (#370): it opens in an app window, nothing else shows.
     if let Some((device, pkg)) = crate::app_shortcuts::parse_task(&action) {
         let data_dir = &core_host::host().data_dir;
-        let fallback = nectarlink_core::parse_app_key(&pkg)
-            .map_or_else(|| pkg.clone(), |(raw_pkg, _)| raw_pkg.to_owned());
+        let fallback =
+            zorya_core::parse_app_key(&pkg).map_or_else(|| pkg.clone(), |(raw_pkg, _)| raw_pkg.to_owned());
         let label = crate::mirror::saved_label(data_dir, &device, &pkg).unwrap_or(fallback);
         crate::mirror::start_app(device, pkg, label);
         return;
@@ -1833,7 +1843,7 @@ fn dispatch_jump_task(qt: &CxxQtThread<qobject::AppController>, action: String) 
 
 /// Formats the tray tooltip summary for a single connected phone: battery level,
 /// charging status, and optional Wi-Fi / cellular signal bars.
-pub(crate) fn format_tray_device_summary(name: &str, b: &nectarlink_core::Battery) -> String {
+pub(crate) fn format_tray_device_summary(name: &str, b: &zorya_core::Battery) -> String {
     let charging = if b.charging { ", charging" } else { "" };
     let mut parts = vec![format!("{name} · {}%{charging}", b.level)];
     if let Some(w) = b.wifi_bars {
@@ -2104,9 +2114,7 @@ fn tray_battery(connected: &[&crate::state::DeviceView]) -> Option<String> {
 fn waiting_in_queue(s: &crate::state::AppState) -> usize {
     s.send_queue
         .iter()
-        .filter(|i| {
-            matches!(i.status, nectarlink_core::QueueStatus::Waiting | nectarlink_core::QueueStatus::Sending)
-        })
+        .filter(|i| matches!(i.status, zorya_core::QueueStatus::Waiting | zorya_core::QueueStatus::Sending))
         .count()
 }
 
@@ -2217,11 +2225,11 @@ impl qobject::AppController {
             tr!("App", "Pause phone notifications")
         };
         let items = [
-            Some(tr!("App", "Open Mintaka")),
+            Some(tr!("App", "Open Zorya")),
             Some(tr!("App", "Island settings")),
             Some(pause),
             None,
-            Some(tr!("App", "Quit Mintaka")),
+            Some(tr!("App", "Quit Zorya")),
         ];
         match popup_menu_at("nectarIsland", x, y, &items) {
             Some(0) => self.activate_requested(),
@@ -2264,13 +2272,11 @@ impl qobject::AppController {
         waiting_count: usize,
     ) {
         let mut tooltip = match (devices, online) {
-            (0, _) => tr!("App", "Mintaka · no devices paired"),
-            (_, 0) => tr!("App", "Mintaka · not connected"),
-            (_, 1) => battery.map_or_else(
-                || tr!("App", "Mintaka · 1 device connected"),
-                |b| tr!("App", "Mintaka · %1", b),
-            ),
-            (_, n) => tr!("App", "Mintaka · %1 devices connected", n),
+            (0, _) => tr!("App", "Zorya · no devices paired"),
+            (_, 0) => tr!("App", "Zorya · not connected"),
+            (_, 1) => battery
+                .map_or_else(|| tr!("App", "Zorya · 1 device connected"), |b| tr!("App", "Zorya · %1", b)),
+            (_, n) => tr!("App", "Zorya · %1 devices connected", n),
         };
         if waiting_count > 0 {
             tooltip.push_str(&format!(" · {waiting_count} waiting"));
@@ -2304,6 +2310,7 @@ impl qobject::AppController {
             current_is_online,
             caps_version,
             toggles_version,
+            deck_open_version,
             battery,
             remote_prompt,
             pc_mirror_prompt,
@@ -2352,6 +2359,7 @@ impl qobject::AppController {
                 current_is_online,
                 s.matrices_version,
                 s.toggles_version,
+                s.deck_open_version,
                 battery,
                 remote_prompt,
                 pc_mirror_prompt,
@@ -2424,6 +2432,7 @@ impl qobject::AppController {
         // Truncation is fine: QML only compares revisions for equality.
         self.as_mut().set_caps_revision(caps_version as i32);
         self.as_mut().set_phone_toggles_revision(toggles_version as i32);
+        self.as_mut().set_deck_open_revision(deck_open_version as i32);
 
         self.apply_tray_tooltip(devices, online, battery, waiting_count);
     }
@@ -2761,7 +2770,7 @@ impl qobject::AppController {
     }
 
     pub fn whats_new(&self) -> QString {
-        QString::from(&nectarlink_core::whats_new::json(&crate::core_host::host().data_dir))
+        QString::from(&zorya_core::whats_new::json(&crate::core_host::host().data_dir))
     }
 
     pub fn open_whats_new(self: Pin<&mut Self>) {
@@ -2769,7 +2778,7 @@ impl qobject::AppController {
     }
 
     pub fn mark_whats_new_seen(mut self: Pin<&mut Self>) {
-        nectarlink_core::whats_new::mark_seen(&crate::core_host::host().data_dir);
+        zorya_core::whats_new::mark_seen(&crate::core_host::host().data_dir);
         self.as_mut().set_whats_new_pending(false);
     }
 
@@ -3028,7 +3037,7 @@ impl qobject::AppController {
             d.id != id
                 && node
                     .device_toggles(d.id)
-                    .is_ok_and(|t| t.iter().any(|(n, v)| *n == nectarlink_core::unlock::TOGGLE && *v))
+                    .is_ok_and(|t| t.iter().any(|(n, v)| *n == zorya_core::unlock::TOGGLE && *v))
         });
         let device = QString::from(&id.to_string());
         let arg = match (on, unlock::is_registered()) {
@@ -3039,7 +3048,7 @@ impl qobject::AppController {
         if arg == unlock::REGISTER_ARG && !unlock::installed_in_program_files() {
             // An administrator couldn't help: Windows loads the sign-in part
             // only from Program Files (#783).
-            tracing::warn!("unlock with phone: Mintaka isn't installed in Program Files; not asking");
+            tracing::warn!("unlock with phone: Zorya isn't installed in Program Files; not asking");
             let _ =
                 qt.queue(move |object| object.unlock_result(device, QString::from("needs_program_files")));
             return;
@@ -3069,7 +3078,7 @@ impl qobject::AppController {
         let unlock_supported = why_no_unlock(&node, id).is_none();
         for (name, on) in node.device_toggles(id).unwrap_or_default() {
             // Clipboard receive is controlled from the phone (#453).
-            if name == "clipboard_receive" || (name == nectarlink_core::unlock::TOGGLE && !unlock_supported) {
+            if name == "clipboard_receive" || (name == zorya_core::unlock::TOGGLE && !unlock_supported) {
                 continue;
             }
             let mut item = QHash::<QHashPair_QString_QVariant>::default();
@@ -3110,7 +3119,7 @@ impl qobject::AppController {
                 |device, toggle| {
                     let (Some(id), Some(node)) = (ids.get(device), node.as_ref()) else { return false };
                     // As device_toggles lists them: unlock only where it can work.
-                    if toggle == nectarlink_core::unlock::TOGGLE && why_no_unlock(node, *id).is_some() {
+                    if toggle == zorya_core::unlock::TOGGLE && why_no_unlock(node, *id).is_some() {
                         return false;
                     }
                     let list =
@@ -3178,7 +3187,7 @@ impl qobject::AppController {
                 return;
             }
             #[cfg(windows)]
-            if name_str == nectarlink_core::unlock::TOGGLE {
+            if name_str == zorya_core::unlock::TOGGLE {
                 Self::unlock_toggled(qt.clone(), id, on);
             }
             if name_str == "storage" {
@@ -3286,6 +3295,19 @@ impl qobject::AppController {
         });
     }
 
+    pub fn deck_open_on_phone(&self, device: &QString) -> bool {
+        let Some(id) = super::parse_device(device) else { return false };
+        core_host::host().hub.read(|s| s.deck_open.get(&id).is_some_and(|(open, _)| *open))
+    }
+
+    pub fn deck_page_on_phone(&self, device: &QString) -> QString {
+        let Some(id) = super::parse_device(device) else { return QString::default() };
+        let page = core_host::host()
+            .hub
+            .read(|s| s.deck_open.get(&id).map(|(_, page)| page.clone()).unwrap_or_default());
+        QString::from(&page)
+    }
+
     pub fn show_deck_on_phone(self: Pin<&mut Self>, device: &QString) {
         let (Some(device), Some(node)) = (super::parse_device(device), core_host::node()) else { return };
         core_host::spawn(async move {
@@ -3301,7 +3323,7 @@ impl qobject::AppController {
         }
         self.as_mut().set_update_busy(true);
         let qt = self.qt_thread();
-        let spawned = nectarlink_core::threads::spawn("update-check", move || {
+        let spawned = zorya_core::threads::spawn("update-check", move || {
             let message = std::panic::catch_unwind(|| crate::updater::check_now(true))
                 .unwrap_or_else(|_| Some(tr!("App", "Couldn't check for updates. Try again.")));
             let _ = qt.queue(move |mut object| {
@@ -3421,7 +3443,7 @@ impl qobject::AppController {
     }
 
     pub fn edit_relay(&self, url: &QString, action: &QString) -> QString {
-        use nectarlink_core::relays::{RelayEdit, RelayEditError};
+        use zorya_core::relays::{RelayEdit, RelayEditError};
         let Some(node) = core_host::node() else {
             return QString::from("unavailable");
         };
@@ -3447,7 +3469,7 @@ impl qobject::AppController {
     pub fn network_interfaces(&self) -> QString {
         #[cfg(target_os = "linux")]
         {
-            let interfaces = nectarlink_core::direct_network::network_interfaces();
+            let interfaces = zorya_core::direct_network::network_interfaces();
             let json = serde_json::to_string(&interfaces).ok();
             QString::from(json.as_deref().unwrap_or("[]"))
         }
@@ -3486,7 +3508,7 @@ impl qobject::AppController {
         self.start_relay_check(node);
     }
 
-    fn start_relay_check(mut self: Pin<&mut Self>, node: nectarlink_core::Node) {
+    fn start_relay_check(mut self: Pin<&mut Self>, node: zorya_core::Node) {
         if let Some(task) = self.as_mut().rust_mut().relay_check_task.take() {
             task.abort();
         }
@@ -4199,7 +4221,7 @@ fn find_guide_file_on_disk(file_stem: &str) -> Option<String> {
 fn load_guide_doc_content(raw_key: &str) -> (String, String) {
     let key = raw_key.trim().trim_end_matches(".md").to_ascii_lowercase();
     let top_level_title = match key.as_str() {
-        "overview" => Some(tr!("Guide", "Mintaka overview")),
+        "overview" => Some(tr!("Guide", "Zorya overview")),
         "setup" => Some(tr!("Guide", "Install and first-time setup")),
         "features" => Some(tr!("Guide", "Features reference")),
         "permissions" => Some(tr!("Guide", "Android permissions and why each is optional")),
@@ -4216,10 +4238,10 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
 
     let (title, body) = match key.as_str() {
         "overview" => (
-            tr!("Guide", "Mintaka overview"),
+            tr!("Guide", "Zorya overview"),
             tr!(
                 "Guide",
-                "Mintaka links your Android phone and your PC directly on your local network or over a USB cable.\n\n\
+                "Zorya links your Android phone and your PC directly on your local network or over a USB cable.\n\n\
              How it works\n\
              - Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).\n\
              - Every connection is mutually authenticated using Ed25519 device keys generated on each device.\n\
@@ -4234,10 +4256,10 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
             tr!("Guide", "Install and first-time setup"),
             tr!(
                 "Guide",
-                "1. Install Mintaka on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).\n\
+                "1. Install Zorya on your PC (Windows, Mac or Linux) and your Android phone (Android 8.0 or newer).\n\
              2. Connect both devices to the same Wi-Fi network, or plug your phone into your PC with a USB cable.\n\
              3. Open the Pair step in the setup walkthrough, or click + (Pair a new device) at the bottom of the left rail.\n\
-             4. Scan the QR code from the Mintaka Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.\n\
+             4. Scan the QR code from the Zorya Android app, or select your phone from the nearby devices list and confirm that the 6-digit code matches on both screens.\n\
              5. Choose which features to share for that phone and grant only the Android permissions you want to use."
             ),
         ),
@@ -4245,7 +4267,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
             tr!("Guide", "Android permissions and why each is optional"),
             tr!(
                 "Guide",
-                "Mintaka never asks for every permission up front. Each feature works independently:\n\n\
+                "Zorya never asks for every permission up front. Each feature works independently:\n\n\
              - Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.\n\
              - SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.\n\
              - Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.\n\
@@ -4257,14 +4279,14 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
             tr!("Guide", "Elevated and Assist modes"),
             tr!(
                 "Guide",
-                "Most Mintaka features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:\n\n\
+                "Most Zorya features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:\n\n\
              Elevated mode (Wireless debugging or root)\n\
              - Captures the phone screen without showing the Android cast confirmation prompt every time.\n\
              - Streams individual phone apps in separate desktop windows (virtual displays).\n\
              - Controls additional system quick toggles.\n\n\
              Assist mode (Android Accessibility Service)\n\
              - Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.\n\
-             - Mintaka never reads screen text or logs keystrokes through the Accessibility service."
+             - Zorya never reads screen text or logs keystrokes through the Accessibility service."
             ),
         ),
         "troubleshooting" => (
@@ -4273,9 +4295,9 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
                 "Guide",
                 "If your phone and PC do not see each other:\n\n\
              1. Open Connection Doctor from Settings › Connection & About or the Command Palette.\n\
-             2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow Mintaka through Windows Firewall.\n\
+             2. Check that your Wi-Fi network profile in Windows is set to Private rather than Public, or click Fix in Connection Doctor to allow Zorya through Windows Firewall.\n\
              3. Verify that both devices are on the same subnet and that guest Wi-Fi client isolation is turned off on your router.\n\
-             4. You can also connect over a USB cable with USB debugging enabled; Mintaka automatically sets up a local tunnel."
+             4. You can also connect over a USB cable with USB debugging enabled; Zorya automatically sets up a local tunnel."
             ),
         ),
         "privacy" => (
@@ -4301,7 +4323,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
              - Settings › Notifications for per-app rules (Show, Silent, or Hidden) and Do Not Disturb sync.\n\
              - Settings › General › Copy one-time codes.\n\n\
              What it needs\n\
-             - Notification Access permission enabled for Mintaka on your Android phone.\n\
+             - Notification Access permission enabled for Zorya on your Android phone.\n\
              - The per-device Notifications toggle enabled on your PC."
             ),
         ),
@@ -4344,7 +4366,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
              - Settings › General › Sync clipboard to phone.\n\n\
              What it needs\n\
              - Automatic PC-to-phone clipboard send works whenever your phone is connected.\n\
-             - Background phone-to-PC clipboard sync on Android 10+ uses notifications, the Mintaka quick tile, or Elevated mode."
+             - Background phone-to-PC clipboard sync on Android 10+ uses notifications, the Zorya quick tile, or Elevated mode."
             ),
         ),
         "transfers" => (
@@ -4352,7 +4374,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
             tr!(
                 "Guide",
                 "What it does\n\
-             Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, Mintaka places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.\n\n\
+             Sends files, folders, links, and text between your phone and PC at local network speed. If your phone is offline when you send, Zorya places the item in the Waiting to send queue and delivers it automatically as soon as your phone reconnects.\n\n\
              Where to find it\n\
              - Home › Send files button, drag-and-drop anywhere on the window, Waiting to send card, and Transfers list.\n\
              - Windows File Explorer › right-click › Send to.\n\n\
@@ -4395,7 +4417,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
                 "What it does\n\
              Streams your PC's screen to your phone so you can view your desktop from across the room and use your phone as a trackpad or laser pointer.\n\n\
              Where to find it\n\
-             - Started from the Mintaka app on your phone.\n\
+             - Started from the Zorya app on your phone.\n\
              - Settings › Devices › Share PC screen to phone.\n\n\
              What it needs\n\
              - The per-device Share PC screen to phone switch on your PC, or one-time approval when your phone requests to view your screen."
@@ -4406,7 +4428,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
             tr!(
                 "Guide",
                 "What it does\n\
-             Streams your phone camera into the Mintaka Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone's rear or front camera at up to 4K.\n\n\
+             Streams your phone camera into the Zorya Virtual Camera on Windows so Zoom, Teams, Meet, Discord, and OBS can use your phone's rear or front camera at up to 4K.\n\n\
              Where to find it\n\
              - Home › Phone as webcam.\n\
              - Settings › Camera & Audio › Start webcam.\n\n\
@@ -4551,7 +4573,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
                 "What it does\n\
              Opens a keyboard-first search bar over actions, contacts, message threads, mirrorable apps, phone quick toggles, clipboard history, and navigation pages.\n\n\
              Where to find it\n\
-             - Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the Mintaka window).\n\
+             - Global hotkey Ctrl+Alt+Space (or Ctrl+K inside the Zorya window).\n\
              - Commands in the top bar.\n\n\
              What it needs\n\
              - Works at any time with zero background memory cost when closed."
@@ -4625,7 +4647,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
             tr!(
                 "Guide",
                 "What it does\n\
-             Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger Mintaka actions.\n\n\
+             Exposes an opt-in localhost HTTP/JSON and Server-Sent Events API on 127.0.0.1 (default port 53320) protected by a bearer token so scripts, CLI tools, and Stream Deck plugins can trigger Zorya actions.\n\n\
              Where to find it\n\
              - Settings › Connection & About › Local automation API.\n\n\
              What it needs\n\
@@ -4723,8 +4745,8 @@ fn unix_ms(ts: i64) -> i64 {
 /// Whether the transfers the Shelf lists, the files incoming ones saved, are
 /// not the ones seen last time: progress and outgoing transfers don't change them.
 fn shelf_transfers_changed() -> bool {
-    use nectarlink_core::{Direction, TransferState};
     use std::hash::{Hash, Hasher};
+    use zorya_core::{Direction, TransferState};
     static SEEN: AtomicU64 = AtomicU64::new(0);
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     core_host::host().hub.read(|s| {
@@ -4752,7 +4774,7 @@ fn shelf_clip_image_extension(mime: &str) -> &'static str {
 }
 
 fn compute_shelf_items_json(current_device_idx: i32) -> String {
-    use nectarlink_core::{ClipboardItemKind, Direction, TimelineKind, TimelineQuery, TransferState};
+    use zorya_core::{ClipboardItemKind, Direction, TimelineKind, TimelineQuery, TransferState};
 
     let (device_opt, device_name, online) = resolve_shelf_device(current_device_idx);
     // Another PC takes what's dropped as well (#731); the Shelf names it then.
@@ -4846,7 +4868,7 @@ fn compute_shelf_items_json(current_device_idx: i32) -> String {
         }
     }
 
-    // 3. Scan Downloads\Mintaka for mirror screenshots ("Screenshot ...")
+    // 3. Scan Downloads\Zorya for mirror screenshots ("Screenshot ...")
     // and saved photos, and the folder chosen for received files.
     let mut dl_dirs = vec![core_host::default_downloads_dir()];
     let received = core_host::downloads_dir();
@@ -5015,7 +5037,7 @@ fn compute_shelf_items_json(current_device_idx: i32) -> String {
 }
 
 /// The LocalSend devices nearby, as Home's LocalSend card reads them.
-fn localsend_peers_json(peers: Vec<nectarlink_core::LocalSendPeer>) -> String {
+fn localsend_peers_json(peers: Vec<zorya_core::LocalSendPeer>) -> String {
     let entries: Vec<serde_json::Value> = peers
         .into_iter()
         .map(|p| {
@@ -5055,7 +5077,7 @@ fn compute_data_retention_json() -> String {
 /// notification history (count, on, image bytes), finished transfers, cached
 /// texts (threads, messages, attachment bytes) and photo thumbnails (files, bytes).
 fn data_retention_json(
-    counts: &nectarlink_core::DataRetentionCounts,
+    counts: &zorya_core::DataRetentionCounts,
     (notification_history, notification_history_enabled, notification_image_bytes): (usize, bool, u64),
     transfer_records: usize,
     (cached_sms_threads, cached_sms_messages, message_attachment_bytes): (usize, usize, u64),
@@ -5197,11 +5219,11 @@ fn watch_home(device: Option<DeviceId>) {
     }
 }
 
-pub(crate) fn update_home_sms(device: DeviceId, threads: &[nectarlink_core::SmsThread]) {
+pub(crate) fn update_home_sms(device: DeviceId, threads: &[zorya_core::SmsThread]) {
     // What was deleted on this PC doesn't count, nor does what is only unread (bold in the list):
     // the new texts, which the phone has a notification for, do.
     let local = crate::messages_local::read(device);
-    let unread_of = |t: &nectarlink_core::SmsThread| {
+    let unread_of = |t: &zorya_core::SmsThread| {
         local.counted_of(&t.id, t.date, t.fresh.map_or(t.unread, |f| f.min(t.unread)))
     };
     let changed = home_store(|s| {
@@ -5221,7 +5243,7 @@ pub(crate) fn update_home_sms(device: DeviceId, threads: &[nectarlink_core::SmsT
     }
 }
 
-pub(crate) fn update_home_calls(device: DeviceId, entries: &[nectarlink_core::CallLogEntry]) {
+pub(crate) fn update_home_calls(device: DeviceId, entries: &[zorya_core::CallLogEntry]) {
     let changed = home_store(|s| {
         let entry = s.devices.entry(device).or_default();
         let missed_calls = entries.iter().filter(|e| e.direction == "missed").count() as u32;
@@ -5249,8 +5271,8 @@ pub(crate) fn update_home_calls(device: DeviceId, entries: &[nectarlink_core::Ca
     }
 }
 
-pub(crate) fn on_home_event(event: &nectarlink_core::NodeEvent) {
-    use nectarlink_core::NodeEvent;
+pub(crate) fn on_home_event(event: &zorya_core::NodeEvent) {
+    use zorya_core::NodeEvent;
     let watched = home_store(|s| s.watched);
     let shelf_active = is_shelf_open();
     match event {
@@ -5471,7 +5493,7 @@ fn refresh_home_if_needed(device: DeviceId, force_sms: bool, force_calls: bool, 
 /// The Shelf window's title as its QML shows it: windows are found by title,
 /// so in another language the English one isn't there.
 fn shelf_title() -> String {
-    crate::i18n::translate("ShelfWindow", "Mintaka Shelf")
+    crate::i18n::translate("ShelfWindow", "Zorya Shelf")
 }
 
 /// Space between the tray media flyout and the taskbar, in logical pixels.
@@ -5514,7 +5536,7 @@ fn native_flyout_position(
 }
 
 fn media_flyout_title() -> String {
-    crate::i18n::translate("MediaFlyoutWindow", "Mintaka Now playing")
+    crate::i18n::translate("MediaFlyoutWindow", "Zorya Now playing")
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -5622,8 +5644,8 @@ fn compute_flyout_position(
 }
 
 /// [`AppController::peer_permissions`]'s JSON.
-fn peer_permissions_json(p: &nectarlink_core::PeerPermissions) -> serde_json::Value {
-    use nectarlink_core::PowerLevel;
+fn peer_permissions_json(p: &zorya_core::PeerPermissions) -> serde_json::Value {
+    use zorya_core::PowerLevel;
     let power = match p.power {
         PowerLevel::Basic => "basic",
         PowerLevel::Assist => "assist",
@@ -5641,7 +5663,7 @@ fn peer_permissions_json(p: &nectarlink_core::PeerPermissions) -> serde_json::Va
 }
 
 fn edge_drop_title() -> String {
-    crate::i18n::translate("EdgeDropWindow", "Mintaka Drop")
+    crate::i18n::translate("EdgeDropWindow", "Zorya Drop")
 }
 
 #[cfg(windows)]
@@ -5786,7 +5808,7 @@ mod tests {
 
     #[test]
     fn peer_permissions_read_as_json() {
-        use nectarlink_core::{PeerPermissions, PowerLevel, features::Permission};
+        use zorya_core::{PeerPermissions, PowerLevel, features::Permission};
         let p = PeerPermissions {
             power: PowerLevel::Assist,
             permissions: vec![(Permission::Contacts, false), (Permission::Phone, true)],
@@ -5817,9 +5839,9 @@ mod tests {
     fn phone_colors_come_from_the_connected_phone_when_an_old_pairing_shares_its_name() {
         let phone = |n: u8, accent: u32, online: bool| crate::state::DeviceView {
             id: DeviceId([n; 32]),
-            info: nectarlink_core::DeviceInfo {
+            info: zorya_core::DeviceInfo {
                 name: "Galaxy".into(),
-                kind: nectarlink_core::DeviceKind::Phone,
+                kind: zorya_core::DeviceKind::Phone,
                 os: "android".into(),
                 os_ver: "16".into(),
                 model: None,
@@ -5829,12 +5851,12 @@ mod tests {
             },
             paired_at: i64::from(n),
             link: if online {
-                LinkState::Online { path: nectarlink_core::ConnectionPath::Lan, rtt_ms: 4 }
+                LinkState::Online { path: zorya_core::ConnectionPath::Lan, rtt_ms: 4 }
             } else {
                 LinkState::Offline { last_seen: None }
             },
             battery: None,
-            power: nectarlink_core::PowerLevel::Basic,
+            power: zorya_core::PowerLevel::Basic,
             reconnect: true,
             proximity: None,
         };
@@ -5850,7 +5872,7 @@ mod tests {
 
     #[test]
     fn tray_summary_includes_battery_and_signal_strength() {
-        let b = nectarlink_core::Battery {
+        let b = zorya_core::Battery {
             level: 85,
             charging: true,
             plugged: Some("usb".into()),
@@ -5863,7 +5885,7 @@ mod tests {
         };
         assert_eq!(format_tray_device_summary("Pixel 9", &b), "Pixel 9 · 85%, charging · Wi-Fi 3/4 · 5G 4/4");
 
-        let basic = nectarlink_core::Battery {
+        let basic = zorya_core::Battery {
             level: 40,
             charging: false,
             plugged: None,
@@ -6019,7 +6041,7 @@ mod tests {
     #[test]
     fn localsend_peers_keep_the_shape_qml_reads() {
         let id = DeviceId([0x5C; 32]);
-        let peer = |device_model: Option<&str>| nectarlink_core::LocalSendPeer {
+        let peer = |device_model: Option<&str>| zorya_core::LocalSendPeer {
             id,
             alias: "Nice Mango".into(),
             device_model: device_model.map(Into::into),
@@ -6060,7 +6082,7 @@ mod tests {
     // Settings' Storage and privacy reads AppController.dataRetentionSummary.
     #[test]
     fn data_retention_keeps_the_shape_qml_reads() {
-        let counts = nectarlink_core::DataRetentionCounts {
+        let counts = zorya_core::DataRetentionCounts {
             clipboard_items: 4,
             clipboard_bytes: 2048,
             timeline_items: 12,
@@ -6096,7 +6118,7 @@ mod tests {
     // which are the core's types as serde writes them.
     #[test]
     fn relay_snapshot_and_probes_keep_the_shape_qml_reads() {
-        use nectarlink_core::relays::{
+        use zorya_core::relays::{
             HomeRelay, RelayProbe, RelayRegion, RelayRoute, RelayServer, RelaySnapshot,
         };
         let url = "https://relay.example.net/";

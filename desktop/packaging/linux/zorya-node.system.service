@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Zorya on a server, as a system service with a user of its own (#731):
+#   sudo systemctl enable --now zorya-node
+# Settings: /etc/zorya/node.toml. Its identity and received files are in
+# /var/lib/zorya; to save files elsewhere, set files.folder and allow the
+# folder with `sudo systemctl edit zorya-node`:
+#   [Service]
+#   ReadWritePaths=/srv/inbox
+# Commands reach it while it runs with:
+#   sudo zorya status --data-dir /var/lib/zorya
+[Unit]
+Description=Zorya headless node
+Documentation=https://github.com/krush-hub/zorya/blob/main/docs/guide/headless.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/zorya daemon
+# Its config is /etc/zorya/node.toml (<config dir>/zorya/node.toml).
+Environment=XDG_CONFIG_HOME=/etc
+Environment=ZORYA_DATA_DIR=/var/lib/zorya
+Environment=HOME=/var/lib/zorya
+DynamicUser=yes
+StateDirectory=zorya
+StateDirectoryMode=0700
+ConfigurationDirectory=zorya
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectProc=invisible
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# What it writes (received files, the clipboard file) is its own user's only.
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

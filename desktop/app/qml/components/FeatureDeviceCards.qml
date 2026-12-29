@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A feature's device cards in Settings (#293): one card per paired device
 // the feature applies to, with that device's switches for it on this PC.
@@ -140,7 +140,7 @@ Column {
                             if (!block) return ""
                             if (asked) return qsTr("Sent. Finish on %1.").arg(card.deviceName)
                             if (block.ask.length > 0 && card.online && !card.perms.canAsk)
-                                return block.text + " " + qsTr("Open Mintaka on %1 to allow it.").arg(card.deviceName)
+                                return block.text + " " + qsTr("Open Zorya on %1 to allow it.").arg(card.deviceName)
                             return block.text
                         }
                         width: parent.width

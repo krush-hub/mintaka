@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma Singleton
 import QtQuick
-import app.nectarlink
+import app.zorya
 
-// The active theme: Mintaka (deep navy-indigo with the logo's teal glow, always
-// dark, the default), Bloom (Material You, seed presets), Hive
-// (honey on charcoal or wax), Glass, Graphite (paper and slate), or Fluent
+// The active theme: Zorya (deep navy-indigo with the logo's teal glow, always
+// dark, the default), Bloom (Material You, seed presets), Glass, Graphite
+// (paper and slate), or Fluent
 // (Windows 11's own look), light or dark, resolved from Preferences and the system. Colors
 // come from Tokens (generated from docs/design/tokens.json); Material's
 // "onX" roles are named "xContent" because QML reserves the "on" prefix.
 QtObject {
     id: theme
 
-    readonly property bool mintaka: Preferences.theme === "mintaka"
-    readonly property bool hive: Preferences.theme === "hive"
+    readonly property bool zorya: Preferences.theme === "zorya"
     readonly property bool graphite: Preferences.theme === "graphite"
     readonly property bool glass: Preferences.theme === "glass" || Preferences.theme === "blurry"
     // Windows 11 (WinUI 3): Mica, layered cards, 4 px controls, the system accent.
@@ -21,59 +20,25 @@ QtObject {
     // Windows' accent ({ light, dark }), or null elsewhere: Fluent then uses its own blue.
     readonly property var systemAccent: AppController.systemAccent !== ""
         ? JSON.parse(AppController.systemAccent) : null
-    // Mintaka is always dark, whatever the mode says.
-    readonly property bool dark: mintaka || Preferences.colorMode === "dark"
+    // Zorya is always dark, whatever the mode says.
+    readonly property bool dark: zorya || Preferences.colorMode === "dark"
                                  || (Preferences.colorMode === "system" && AppController.systemDark)
-    readonly property bool amoled: dark && Preferences.amoled && !fluent && !hive && !mintaka
+    readonly property bool amoled: dark && Preferences.amoled && !fluent && !zorya
         && (graphite || Preferences.seed === "black")
-    // Hive dark with Pure black on: its own warm black ramp (tokens.json
-    // "combBlack") rather than the cool one above, with hairlines in place
-    // of glow.
-    readonly property bool hiveAmoled: hive && dark && Preferences.amoled
     readonly property bool reduceMotion: AppController.reduceMotion
     // Whether the window asks Windows 11 for its backdrop. Glass is
     // translucent by design and always has its Acrylic, AMOLED included;
     // Fluent shows the one picked for it; Bloom and Graphite follow the Mica
-    // switch unless pure black covers it; Hive keeps its own fixed colors.
-    // Mintaka draws its own navy background and teal glow: no backdrop.
-    readonly property bool backdropWanted: !hive && !mintaka
+    // switch unless pure black covers it.
+    // Zorya draws its own navy background and teal glow: no backdrop.
+    readonly property bool backdropWanted: !zorya
         && (glass || (fluent ? Preferences.fluentBackdrop !== "none" : (Preferences.backdrop && !amoled)))
     // The Mica switch in Settings: only for the themes it controls.
-    readonly property bool micaSwitchShown: !hive && !glass && !fluent && !mintaka
+    readonly property bool micaSwitchShown: !glass && !fluent && !zorya
 
-    // ---- Hive's comb ----
-    readonly property var comb: Tokens.data.themes.hive.comb
-    // Breathes and pulses: the user's setting, never with reduced motion or
-    // battery saver (it holds still then).
-    readonly property bool combMotion: hive && Preferences.combMotion && !reduceMotion && !AppController.powerSaver
-                                       && !softwareRendering
     // Windows draws without a graphics driver (the main window says so):
-    // every animated frame then costs CPU, so the comb keeps still.
+    // ambient artwork then holds still instead of costing CPU every frame.
     property bool softwareRendering: false
-    // Lighter on pure black, where the same lines read louder.
-    readonly property color combLine: Qt.rgba(primary.r, primary.g, primary.b,
-                                              hiveAmoled ? comb.lineAlphaAmoled
-                                                         : (dark ? comb.lineAlphaDark : comb.lineAlphaLight))
-    readonly property color combGlow: dark ? Qt.rgba(1.0, 0.62, 0.18, hiveAmoled ? comb.glowAlphaAmoled : comb.glowAlphaDark)
-                                           : Qt.rgba(1.0, 0.72, 0.37, comb.glowAlphaLight)
-    // One clock for every comb in the app (seconds), so two combs never draw
-    // twice as often. The main window runs it while it's in front.
-    property real combTime: 0
-    property bool combClockRunning: false
-    property double _combSince: 0
-    property real _combBase: 0
-    readonly property Timer _combClock: Timer {
-        interval: theme.comb.frameMs
-        repeat: true
-        running: theme.combClockRunning && theme.combMotion
-        onRunningChanged: {
-            if (running)
-                theme._combSince = Date.now()
-            else
-                theme._combBase = theme.combTime
-        }
-        onTriggered: theme.combTime = theme._combBase + (Date.now() - theme._combSince) / 1000
-    }
 
     readonly property var bloomSeeds: Tokens.data.themes.bloom.seeds
     // Colors made from the desktop wallpaper (or null until they're known),
@@ -133,16 +98,14 @@ QtObject {
         : (seed === "phone" || seed.startsWith("phone:"))
           ? activePhoneSeed
           : (seed === "wallpaper" ? wallpaperSeed : bloomSeeds[seed])
-    readonly property var palette: mintaka
-        ? Tokens.data.themes.mintaka.variants.night
-        : hive
-        ? Tokens.data.themes.hive.variants[dark ? (hiveAmoled ? "combBlack" : "comb") : "wax"]
+    readonly property var palette: zorya
+        ? Tokens.data.themes.zorya.variants.night
         : (graphite
             ? Tokens.data.themes.graphite.variants[dark ? "slate" : "paper"]
             : (fluent
                 ? Tokens.data.themes.fluent.variants[dark ? "dark" : "light"]
                 : seedColors[dark ? "dark" : "light"]))
-    readonly property var status: mintaka || graphite || hive || fluent ? palette : Tokens.data.themes.bloom.status[dark ? "dark" : "light"]
+    readonly property var status: zorya || graphite || fluent ? palette : Tokens.data.themes.bloom.status[dark ? "dark" : "light"]
 
     // ---- Color roles ----
     readonly property color primary: fluent && systemAccent ? systemAccent[dark ? "dark" : "light"] : palette.primary
@@ -150,10 +113,8 @@ QtObject {
     // The accent as the dark variant draws it, for surfaces that stay dark
     // in light mode (the Island's pill): the light variant's deep accent
     // barely shows on near-black.
-    readonly property var darkPalette: mintaka
-        ? Tokens.data.themes.mintaka.variants.night
-        : hive
-        ? Tokens.data.themes.hive.variants.comb
+    readonly property var darkPalette: zorya
+        ? Tokens.data.themes.zorya.variants.night
         : (graphite
             ? Tokens.data.themes.graphite.variants.slate
             : (fluent ? Tokens.data.themes.fluent.variants.dark : seedColors.dark))
@@ -188,24 +149,16 @@ QtObject {
 
     // Menus sit above content. Keep the Glass tint over an opaque surface so
     // photos and the desktop wallpaper never bleed through the text.
-    readonly property color menuSurface: mintaka ? "#060B18"
+    readonly property color menuSurface: zorya ? "#060B18"
         : (glass ? Qt.tint(surfaceContainerHigh, cardColor) : surfaceContainerHigh)
 
     // ---- Component colors (docs/design/assets/nl.css) ----
-    // Hive: nearly opaque, so the comb shows through as texture without
-    // ever crossing text.
     // Fluent: WinUI's card fill over the page layer (CardBackgroundFillColorDefault).
-    // Mintaka: dark navy translucent cards over the teal glow, hairline edge.
-    readonly property color cardColor: mintaka
+    // Zorya: dark navy translucent cards over the teal glow, hairline edge.
+    readonly property color cardColor: zorya
         ? Qt.rgba(0.035, 0.055, 0.105, 0.62)
         : fluent
         ? (dark ? Qt.rgba(1, 1, 1, 0.051) : Qt.rgba(1, 1, 1, 0.70))
-        : hive
-        ? (function() {
-            const c = Qt.tint(surfaceContainer, Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b,
-                                                        hiveAmoled ? 0.10 : (dark ? 0.12 : 0.18)))
-            return Qt.rgba(c.r, c.g, c.b, hiveAmoled ? 0.94 : (dark ? 0.90 : 0.92))
-        })()
         : graphite ? "transparent"
         : (glass
             ? (dark
@@ -226,24 +179,18 @@ QtObject {
                     surfaceContainer,
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.28 : 0.36) : (dark ? 0.16 : 0.22))
                 )))
-    // Hive: a faint honey edge, like wax around a cell.
-    readonly property color cardBorder: mintaka
+    readonly property color cardBorder: zorya
         ? Qt.rgba(1, 1, 1, 0.09)
         : fluent
         ? (dark ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(0, 0, 0, 0.059))
-        : hive
-        ? Qt.rgba(primary.r, primary.g, primary.b, hiveAmoled ? 0.20 : (dark ? 0.14 : 0.16))
         : graphite ? outlineVariant
         : (glass
             ? (dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.58))
             : (amoled ? "#1D1F27" : "transparent"))
-    readonly property color tileColor: mintaka
+    readonly property color tileColor: zorya
         ? Qt.rgba(0.045, 0.07, 0.13, 0.72)
         : fluent
         ? (dark ? Qt.rgba(1, 1, 1, 0.061) : Qt.rgba(1, 1, 1, 0.70))
-        : hive
-        ? Qt.tint(surfaceContainerHigh, Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b,
-                                                hiveAmoled ? 0.12 : (dark ? 0.14 : 0.20)))
         : graphite ? "transparent"
         : (glass
             ? Qt.tint(
@@ -256,12 +203,9 @@ QtObject {
                     surfaceContainerHigh,
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.32 : 0.42) : (dark ? 0.18 : 0.24))
                 )))
-    readonly property color heroColor: mintaka
+    readonly property color heroColor: zorya
         ? Qt.rgba(0.02, 0.05, 0.09, 0.66)
         : fluent ? cardColor
-        : hive
-        ? Qt.tint(surface, Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b,
-                                   hiveAmoled ? 0.42 : (dark ? 0.55 : 0.62)))
         : graphite ? "transparent"
         : Qt.tint(
             ambientBlurActive
@@ -269,13 +213,12 @@ QtObject {
                 : (amoled ? "#090A0E" : surface),
             Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, glass ? (dark ? 0.26 : 0.32) : (amoled ? 0.32 : 0.68))
         )
-    // The hero's edge where it draws one (HomeCardFrame): Hive AMOLED's deep
-    // honey card gets a honey hairline instead of glowing.
-    readonly property color heroBorder: mintaka ? Qt.rgba(primary.r, primary.g, primary.b, 0.28)
-        : (hiveAmoled ? Qt.rgba(primary.r, primary.g, primary.b, 0.22) : outlineVariant)
-    readonly property color heroContent: mintaka || graphite || fluent ? surfaceContent : primaryContainerContent
-    // Hive's rail is the comb itself; Fluent's sits straight on Mica.
-    readonly property color railColor: mintaka || graphite || hive || fluent ? "transparent"
+    // The hero's edge where it draws one (HomeCardFrame).
+    readonly property color heroBorder: zorya ? Qt.rgba(primary.r, primary.g, primary.b, 0.28)
+        : outlineVariant
+    readonly property color heroContent: zorya || graphite || fluent ? surfaceContent : primaryContainerContent
+    // Fluent's rail sits straight on Mica; Zorya's and Graphite's are bare.
+    readonly property color railColor: zorya || graphite || fluent ? "transparent"
         : (glass
             ? Qt.rgba(surfaceLow.r, surfaceLow.g, surfaceLow.b, amoled ? 0.40 : (dark ? 0.28 : 0.42))
             : (amoled
@@ -284,12 +227,12 @@ QtObject {
                     surfaceLow,
                     Qt.rgba(primaryContainer.r, primaryContainer.g, primaryContainer.b, isPhoneSeed ? (dark ? 0.24 : 0.32) : (dark ? 0.14 : 0.18))
                 )))
-    readonly property color indicator: mintaka ? Qt.rgba(primary.r, primary.g, primary.b, 0.16)
+    readonly property color indicator: zorya ? Qt.rgba(primary.r, primary.g, primary.b, 0.16)
         : graphite ? surfaceContent
-        : (hive ? primaryContainer : (fluent ? subtleFillSecondary : secondaryContainer))
-    readonly property color indicatorContent: mintaka ? primary
+        : (fluent ? subtleFillSecondary : secondaryContainer)
+    readonly property color indicatorContent: zorya ? primary
         : graphite ? surface
-        : (hive ? primaryContainerContent : (fluent ? surfaceContent : secondaryContainerContent))
+        : (fluent ? surfaceContent : secondaryContainerContent)
 
     // ---- Fluent (WinUI 3) fills and strokes ----
     // Subtle fills: hover, selection and press on borderless things (nav items, list rows).
@@ -308,18 +251,13 @@ QtObject {
     // The page layer over Mica, with its stroke.
     readonly property color layerFill: dark ? Qt.rgba(0.227, 0.227, 0.227, 0.30) : Qt.rgba(1, 1, 1, 0.50)
     readonly property color layerStroke: dark ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(0, 0, 0, 0.059)
-    // Hive: the honey halo around a primary control on hover. None on pure
-    // black (focus rings still show).
-    readonly property color glow: hiveAmoled ? "transparent" : Qt.rgba(primary.r, primary.g, primary.b, dark ? 0.30 : 0.22)
     readonly property color buttonShadow: graphite ? palette.buttonShadow : "transparent"
-    // Black over black needs more to dim what's behind.
-    readonly property color scrim: Qt.rgba(0, 0, 0, hiveAmoled ? 0.72 : (dark ? 0.5 : 0.32))
+    readonly property color scrim: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.32)
 
     // ---- Shape ----
-    readonly property var shape: mintaka ? Tokens.data.themes.mintaka.shape
+    readonly property var shape: zorya ? Tokens.data.themes.zorya.shape
         : graphite ? Tokens.data.themes.graphite.shape
-        : (hive ? Tokens.data.themes.hive.shape
-            : (fluent ? Tokens.data.themes.fluent.shape : Tokens.data.themes.bloom.shape))
+        : (fluent ? Tokens.data.themes.fluent.shape : Tokens.data.themes.bloom.shape)
     readonly property int radiusXs: shape.xs
     readonly property int radiusSm: shape.sm
     readonly property int radiusMd: shape.md
@@ -412,10 +350,9 @@ QtObject {
     readonly property string captionIconFont: _fontFamilies.indexOf("Segoe Fluent Icons") >= 0
         ? "Segoe Fluent Icons" : "Segoe MDL2 Assets"
     readonly property var typography: Tokens.data.typography
-    readonly property var labelStyle: mintaka ? Tokens.data.themes.mintaka.label
+    readonly property var labelStyle: zorya ? Tokens.data.themes.zorya.label
         : graphite ? Tokens.data.themes.graphite.label
-        : (hive ? Tokens.data.themes.hive.label
-            : (fluent ? Tokens.data.themes.fluent.label : Tokens.data.themes.bloom.label))
+        : (fluent ? Tokens.data.themes.fluent.label : Tokens.data.themes.bloom.label)
 
     // ---- Icons (tokens.json "icons"; drawn by Icon and PathIcon) ----
     readonly property var iconTokens: Tokens.data.icons
@@ -451,7 +388,7 @@ QtObject {
     function iconOpticalSize(px) {
         return Math.max(iconTokens.opticalSize.min, Math.min(iconTokens.opticalSize.max, px))
     }
-    // The mark's honey, whatever the theme's seed (tokens.json "brand").
+    // The mark's teal, whatever the theme's seed (tokens.json "brand").
     readonly property color brandMark: dark ? Tokens.data.brand.markDark : Tokens.data.brand.markLight
     // Answer and end call: the one telephony exception to "no green".
     readonly property color callAccept: Tokens.data.call.accept
@@ -461,10 +398,10 @@ QtObject {
 
     // ---- Layout and spacing ----
     readonly property var layout: Tokens.data.layout.desktop
-    readonly property int railWidth: mintaka ? 110 : layout.railWidth
+    readonly property int railWidth: zorya ? 110 : layout.railWidth
     readonly property int topBarHeight: layout.topBarHeight
-    readonly property int contentPadding: mintaka ? 26 : layout.contentPadding
-    readonly property int gutter: mintaka ? 18 : layout.gutter
+    readonly property int contentPadding: zorya ? 26 : layout.contentPadding
+    readonly property int gutter: zorya ? 18 : layout.gutter
     function space(step) { return Tokens.data.spacing.scale[step] }
 
     // Focus rings show for keyboard focus only, not after a click (TapHandler

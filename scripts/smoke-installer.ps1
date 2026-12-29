@@ -20,14 +20,14 @@ if (-not $Setup) {
     if ($match) { $Setup = $match.FullName }
 }
 if (-not $Setup -or -not (Test-Path $Setup)) { throw "no setup installer found to test under target\package" }
-$dir = Join-Path $env:ProgramFiles 'Mintaka'
-$exe = Join-Path $dir 'nectarlink-desktop.exe'
-$uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mintaka'
+$dir = Join-Path $env:ProgramFiles 'Zorya'
+$exe = Join-Path $dir 'zorya-desktop.exe'
+$uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Zorya'
 $thumbClsidKey = 'HKLM:\SOFTWARE\Classes\CLSID\{256B36F7-F365-48E4-BF7D-070585F2E415}'
-$eventLogKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\EventLog\Application\Mintaka Unlock'
-$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Mintaka.lnk'
-$desktopShortcut = Join-Path $env:PUBLIC 'Desktop\Mintaka.lnk'
-$data = if ($env:RUNNER_TEMP) { Join-Path $env:RUNNER_TEMP 'nectarlink-smoke' } else { Join-Path $env:TEMP 'nectarlink-smoke' }
+$eventLogKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\EventLog\Application\Zorya Unlock'
+$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Zorya.lnk'
+$desktopShortcut = Join-Path $env:PUBLIC 'Desktop\Zorya.lnk'
+$data = if ($env:RUNNER_TEMP) { Join-Path $env:RUNNER_TEMP 'zorya-smoke' } else { Join-Path $env:TEMP 'zorya-smoke' }
 
 function Check($what, [bool]$ok) {
     if (-not $ok) { throw "FAILED: $what" }
@@ -37,7 +37,7 @@ function Check($what, [bool]$ok) {
 function FirewallRules([string]$name) {
     @(Get-NetFirewallRule -Direction Inbound -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -ceq $name })
 }
-function FirewallRule { (FirewallRules 'Mintaka phone connections').Count -eq 1 }
+function FirewallRule { (FirewallRules 'Zorya phone connections').Count -eq 1 }
 # Whether an allow entry for `$sid` grants every bit of `$rights`.
 function Test-TaskRights($sd, [string]$sid, [int]$rights) {
     [bool]($sd.DiscretionaryAcl | Where-Object {
@@ -71,29 +71,29 @@ function Test-OthersMayReplace($path) {
 function UpdateTask {
     $scheduler = New-Object -ComObject Schedule.Service
     $scheduler.Connect()
-    try { $scheduler.GetFolder('\').GetTask('Mintaka Update') } catch { $null }
+    try { $scheduler.GetFolder('\').GetTask('Zorya Update') } catch { $null }
 }
 
 Write-Host "Installing $Setup"
 Start-Process $Setup -ArgumentList '/S' -Wait
 Check "the app is installed" (Test-Path $exe)
 Check "an uninstaller is installed" (Test-Path (Join-Path $dir 'uninstall.exe'))
-$thumbDll = Join-Path $dir 'nectarlink_thumbprov.dll'
+$thumbDll = Join-Path $dir 'zorya_thumbprov.dll'
 Check "the thumbnail provider DLL is installed" (Test-Path $thumbDll)
 Check "the thumbnail provider CLSID is registered" (
     (Test-Path $thumbClsidKey) -and
     (Get-ItemProperty $thumbClsidKey).DisableProcessIsolation -eq 1 -and
     (Get-ItemProperty (Join-Path $thumbClsidKey 'InprocServer32')).'(default)' -eq $thumbDll -and
     (Get-ItemProperty (Join-Path $thumbClsidKey 'InprocServer32')).ThreadingModel -eq 'Both')
-$agent = Join-Path $dir 'nectarlink-agent.exe'
+$agent = Join-Path $dir 'zorya-agent.exe'
 Check "the agent command is installed next to the app" (Test-Path $agent)
 & $agent --help | Out-Null
 Check "the agent command runs" ($LASTEXITCODE -eq 0)
 Check "it's in Apps (uninstall entry)" (Test-Path $uninstallKey)
 $eventLog = Get-ItemProperty $eventLogKey -ErrorAction SilentlyContinue
-Check "the unlock event log source points to nectarlink_credprov.dll" (
+Check "the unlock event log source points to zorya_credprov.dll" (
     $null -ne $eventLog -and
-    $eventLog.EventMessageFile -eq (Join-Path $dir 'nectarlink_credprov.dll') -and
+    $eventLog.EventMessageFile -eq (Join-Path $dir 'zorya_credprov.dll') -and
     $eventLog.TypesSupported -eq 7)
 Check "it's in the Start menu" (Test-Path $shortcut)
 Check "a first install adds a desktop shortcut" (Test-Path $desktopShortcut)
@@ -118,15 +118,15 @@ Check "SYSTEM and administrators may change the update task" (
 Check "signed-in users may start the update task" (
     (Test-TaskRights $sd 'S-1-5-11' 0x20) -or (Test-TaskRights $sd 'S-1-5-11' 0x20000000))
 Check "nobody else may change or delete the update task" (-not (Test-OthersMayWrite $sd))
-$shared = Join-Path $env:ProgramData 'Mintaka'
+$shared = Join-Path $env:ProgramData 'Zorya'
 Check "users can't replace the shared update folder" (-not (Test-OthersMayReplace $shared))
 Check "users can't replace the downloads folder in it" (-not (Test-OthersMayReplace (Join-Path $shared 'updates')))
 
 # What Windows makes from its "allow access" prompt, named after the app (#782):
 # an update leaves it, and uninstalling removes it with the app.
-netsh advfirewall firewall add rule name=Mintaka dir=in action=allow program="$exe" enable=yes profile=private protocol=UDP | Out-Null
+netsh advfirewall firewall add rule name=Zorya dir=in action=allow program="$exe" enable=yes profile=private protocol=UDP | Out-Null
 Start-Process $Setup -ArgumentList '/S' -Wait
-Check "an update keeps the rules Windows made from its prompt" ((FirewallRules 'Mintaka').Count -eq 1)
+Check "an update keeps the rules Windows made from its prompt" ((FirewallRules 'Zorya').Count -eq 1)
 Check "an update keeps a single firewall rule of its own" ([bool](FirewallRule))
 
 # The desktop shortcut: an update (no /DESKTOP, as the updater runs it) leaves
@@ -161,17 +161,17 @@ Check "the thumbnail provider CLSID is gone" (-not (Test-Path $thumbClsidKey))
 Check "the unlock event log source is gone" (-not (Test-Path $eventLogKey))
 Check "the Start menu shortcut is gone" (-not (Test-Path $shortcut))
 Check "the desktop shortcut is gone" (-not (Test-Path $desktopShortcut))
-Check "the firewall rule is gone" ((FirewallRules 'Mintaka phone connections').Count -eq 0)
-Check "the prompt's firewall rules are gone" ((FirewallRules 'Mintaka').Count -eq 0)
+Check "the firewall rule is gone" ((FirewallRules 'Zorya phone connections').Count -eq 0)
+Check "the prompt's firewall rules are gone" ((FirewallRules 'Zorya').Count -eq 0)
 Check "the update task is gone" ($null -eq (UpdateTask))
 
 # A folder the user picked (#102), with a space in it, as the setup window
 # passes it: /D last and unquoted. Its parent doesn't exist, so setup
 # creates both and locks them like Program Files.
 $top = 'C:\nl smoke'
-$custom = Join-Path $top 'Apps\Mintaka'
-$customExe = Join-Path $custom 'nectarlink-desktop.exe'
-$reg = 'HKLM:\Software\Mintaka'
+$custom = Join-Path $top 'Apps\Zorya'
+$customExe = Join-Path $custom 'zorya-desktop.exe'
+$reg = 'HKLM:\Software\Zorya'
 function Test-Locked($path) {
     $acl = Get-Acl $path
     $sd = New-Object System.Security.AccessControl.RawSecurityDescriptor $acl.Sddl
@@ -189,7 +189,7 @@ Check "the chosen folder is remembered" ((Get-ItemProperty $reg).InstallDir -eq 
 $customEventLog = Get-ItemProperty $eventLogKey -ErrorAction SilentlyContinue
 Check "the unlock event log source points to the chosen folder" (
     $null -ne $customEventLog -and
-    $customEventLog.EventMessageFile -eq (Join-Path $custom 'nectarlink_credprov.dll') -and
+    $customEventLog.EventMessageFile -eq (Join-Path $custom 'zorya_credprov.dll') -and
     $customEventLog.TypesSupported -eq 7)
 Start-Process $Setup -ArgumentList '/S' -Wait
 Check "an update goes to the chosen folder" ((Test-Path $customExe) -and -not (Test-Path $dir))
@@ -215,11 +215,11 @@ while ((Test-Path $custom) -and (Get-Date) -lt $deadline) { Start-Sleep 1 }
 Check "it uninstalls from there" (-not (Test-Path $custom))
 
 # A folder that already has files in it is refused.
-$busy = Join-Path $top 'Busy\Mintaka'
+$busy = Join-Path $top 'Busy\Zorya'
 New-Item -ItemType Directory -Force $busy | Out-Null
 Set-Content (Join-Path $busy 'someone-elses.txt') 'x'
 $run = Start-Process $Setup -ArgumentList "/S /ADMINONLY=1 /D=$busy" -Wait -PassThru
-Check "a folder with files in it is refused" ($run.ExitCode -ne 0 -and -not (Test-Path (Join-Path $busy 'nectarlink-desktop.exe')))
+Check "a folder with files in it is refused" ($run.ExitCode -ne 0 -and -not (Test-Path (Join-Path $busy 'zorya-desktop.exe')))
 Check "a refused folder leaves no update task" ($null -eq (UpdateTask))
 Remove-Item -Recurse -Force $top
 Write-Host "Installer smoke test passed."

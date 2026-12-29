@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The first close of the main window on a new install, once a phone is
 // paired (#814): keep running in the tray, or quit. The answer becomes
@@ -35,7 +35,7 @@ Sheet {
         spacing: 14
         Txt {
             width: parent.width
-            text: qsTr("Keep Mintaka running in the tray?")
+            text: qsTr("Keep Zorya running in the tray?")
             role: "headline"
             wrapMode: Text.Wrap
         }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A Segmented follows its value and its options as they change, as the
 // webcam's resolution choice does when the phone's camera can't do 4K.
@@ -74,7 +74,7 @@ Item {
                                 Component.onCompleted: if (builtCount < options.length) section.builtLate += 1
                                 onPicked: (v) => value = v
                                 options: [
-                                    { value: "hive", label: "Hive" },
+                                    { value: "zorya", label: "Zorya" },
                                     { value: "bloom", label: "Bloom" },
                                     { value: "glass", label: "Glass" },
                                     { value: "graphite", label: "Graphite" },
@@ -286,7 +286,7 @@ Item {
         function test_a_section_built_while_hidden_lays_its_choices_out_data() {
             const rows = []
             const langs = [["es", root.spanish], ["de", root.german], ["ru", root.russian]]
-            const looks = ["hive", "bloom", "glass", "graphite", "fluent"]
+            const looks = ["zorya", "bloom", "glass", "graphite", "fluent"]
             for (let l = 0; l < langs.length; l++) {
                 for (let k = 0; k < looks.length; k++) {
                     for (const size of [100, 200]) {
@@ -340,11 +340,11 @@ Item {
             if (Theme.glass)
                 return Qt.tint(Qt.rgba(1, 1, 1, Theme.dark ? 0.18 : 0.88),
                                Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.22 : 0.10))
-            return Theme.hive ? Theme.primaryContainer : Theme.surface
+            return Theme.zorya ? Theme.primaryContainer : Theme.surface
         }
 
         function selectedLabelColor() {
-            return Theme.graphite ? Theme.surface : (Theme.hive ? Theme.primaryContainerContent : Theme.surfaceContent)
+            return Theme.graphite ? Theme.surface : (Theme.zorya ? Theme.primaryContainerContent : Theme.surfaceContent)
         }
 
         // The pill sits under the option that holds the value, in the look's
@@ -372,7 +372,7 @@ Item {
 
         function test_a_section_built_while_hidden_highlights_and_picks_in_one_click_data() {
             const rows = []
-            const looks = ["hive", "bloom", "glass", "graphite", "fluent"]
+            const looks = ["zorya", "bloom", "glass", "graphite", "fluent"]
             for (let k = 0; k < looks.length; k++) {
                 for (const mode of ["light", "dark"]) {
                     rows.push({ tag: looks[k] + " " + mode, look: looks[k], mode: mode,

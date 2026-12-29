@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds an AppDir layout (including bundled Qt 6 runtime libraries, plugins,
 # and QML modules) and invokes appimagetool (if present in PATH) to produce
-# dist/Mintaka-<version>-<arch>.AppImage.
+# dist/Zorya-<version>-<arch>.AppImage.
 
 set -euo pipefail
 
@@ -36,35 +36,35 @@ if [[ -z "${QMAKE:-}" ]]; then
     fi
 fi
 
-BIN_PATH="${BIN_PATH:-${REPO_ROOT}/target/release/nectarlink-desktop}"
+BIN_PATH="${BIN_PATH:-${REPO_ROOT}/target/release/zorya-desktop}"
 if [[ ! -f "${BIN_PATH}" ]]; then
-    echo "Building nectarlink-desktop (release)..."
-    (cd "${REPO_ROOT}" && cargo build --release -p nectarlink-desktop -p nectarlink-mcp)
+    echo "Building zorya-desktop (release)..."
+    (cd "${REPO_ROOT}" && cargo build --release -p zorya-desktop -p zorya-mcp)
 fi
 
-STAGE_DIR="$(mktemp -d -t nectarlink-appimage-XXXXXX)"
+STAGE_DIR="$(mktemp -d -t zorya-appimage-XXXXXX)"
 trap 'rm -rf "${STAGE_DIR}"' EXIT
 
 bash "${SCRIPT_DIR}/build-translations.sh" "${STAGE_DIR}/translations"
 
-APPDIR="${STAGE_DIR}/Mintaka.AppDir"
+APPDIR="${STAGE_DIR}/Zorya.AppDir"
 mkdir -p \
     "${APPDIR}/usr/bin" \
     "${APPDIR}/usr/lib" \
-    "${APPDIR}/usr/share/nectarlink" \
+    "${APPDIR}/usr/share/zorya" \
     "${APPDIR}/usr/share/applications" \
     "${APPDIR}/usr/share/metainfo"
 
-install -m 0755 "${BIN_PATH}" "${APPDIR}/usr/bin/nectarlink-desktop"
-AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/nectarlink-agent}"
-[[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${APPDIR}/usr/bin/nectarlink-agent"
-for adapter in "$(dirname "${BIN_PATH}")"/libnectarlink-video-ffmpeg*.so; do
+install -m 0755 "${BIN_PATH}" "${APPDIR}/usr/bin/zorya-desktop"
+AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/zorya-agent}"
+[[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${APPDIR}/usr/bin/zorya-agent"
+for adapter in "$(dirname "${BIN_PATH}")"/libzorya-video-ffmpeg*.so; do
     [[ ! -f "${adapter}" ]] || install -m 0755 "${adapter}" "${APPDIR}/usr/bin/"
 done
 
-for qm in "${STAGE_DIR}"/translations/nectarlink_*.qm; do
+for qm in "${STAGE_DIR}"/translations/zorya_*.qm; do
     if [[ -f "${qm}" ]]; then
-        install -m 0644 "${qm}" "${APPDIR}/usr/share/nectarlink/$(basename "${qm}")"
+        install -m 0644 "${qm}" "${APPDIR}/usr/share/zorya/$(basename "${qm}")"
     fi
 done
 
@@ -74,22 +74,22 @@ awk -v version="${VERSION}" -v arch="${ARCH}" '
     { print }
     /^\[Desktop Entry\]$/ { in_entry = 1; next }
     in_entry && /^StartupWMClass=/ {
-        print "X-AppImage-Name=Mintaka"
+        print "X-AppImage-Name=Zorya"
         print "X-AppImage-Version=" version
         print "X-AppImage-Arch=" arch
-        print "X-AppImage-Homepage=https://github.com/krush-hub/mintaka"
-        print "X-AppImage-UpdateURL=https://github.com/krush-hub/mintaka"
+        print "X-AppImage-Homepage=https://github.com/krush-hub/zorya"
+        print "X-AppImage-UpdateURL=https://github.com/krush-hub/zorya"
         in_entry = 0
     }
-' "${SCRIPT_DIR}/nectarlink.desktop" > "${STAGE_DIR}/nectarlink.desktop"
-install -m 0644 "${STAGE_DIR}/nectarlink.desktop" "${APPDIR}/usr/share/applications/nectarlink.desktop"
-install -m 0644 "${STAGE_DIR}/nectarlink.desktop" "${APPDIR}/nectarlink.desktop"
-install -m 0644 "${SCRIPT_DIR}/org.nectarlink.desktop.metainfo.xml" "${APPDIR}/usr/share/metainfo/org.nectarlink.desktop.metainfo.xml"
+' "${SCRIPT_DIR}/zorya.desktop" > "${STAGE_DIR}/zorya.desktop"
+install -m 0644 "${STAGE_DIR}/zorya.desktop" "${APPDIR}/usr/share/applications/zorya.desktop"
+install -m 0644 "${STAGE_DIR}/zorya.desktop" "${APPDIR}/zorya.desktop"
+install -m 0644 "${SCRIPT_DIR}/org.zorya.desktop.metainfo.xml" "${APPDIR}/usr/share/metainfo/org.zorya.desktop.metainfo.xml"
 
 bash "${SCRIPT_DIR}/install-icons.sh" "${APPDIR}/usr/share/icons/hicolor"
 # The AppImage's own icon, at its top level.
-install -m 0644 "${REPO_ROOT}/assets/brand/icon.svg" "${APPDIR}/nectarlink.svg"
-install -m 0644 "${APPDIR}/usr/share/icons/hicolor/512x512/apps/nectarlink.png" "${APPDIR}/nectarlink.png"
+install -m 0644 "${REPO_ROOT}/assets/brand/icon.svg" "${APPDIR}/zorya.svg"
+install -m 0644 "${APPDIR}/usr/share/icons/hicolor/512x512/apps/zorya.png" "${APPDIR}/zorya.png"
 
 # The Qt install the copy came from and where it went, for the notices.
 QT_NOTICES=()
@@ -121,7 +121,7 @@ QTEOF
 }
 
 bundle_qt_runtime
-bash "${SCRIPT_DIR}/write-notices.sh" "${APPDIR}/usr/share/doc/nectarlink" "${ARCH}" "${QT_NOTICES[@]}"
+bash "${SCRIPT_DIR}/write-notices.sh" "${APPDIR}/usr/share/doc/zorya" "${ARCH}" "${QT_NOTICES[@]}"
 
 cat > "${APPDIR}/AppRun" <<'EOF'
 #!/usr/bin/env sh
@@ -137,17 +137,17 @@ case ";${im};" in
     *";ibus;"*) ;;
     *";fcitx"*) export QT_IM_MODULES="${im};ibus" ;;
 esac
-exec "${HERE}/usr/bin/nectarlink-desktop" "$@"
+exec "${HERE}/usr/bin/zorya-desktop" "$@"
 EOF
 chmod 0755 "${APPDIR}/AppRun"
 
 OUT_DIR="${OUT_DIR:-${REPO_ROOT}/dist}"
 mkdir -p "${OUT_DIR}"
-# A canary is published as Mintaka-canary-<arch>.AppImage: named so here
+# A canary is published as Zorya-canary-<arch>.AppImage: named so here
 # already, its .zsync points at the file the canary release has.
 case "${VERSION}" in
-    *+canary*) OUT_APPIMAGE="${OUT_DIR}/Mintaka-canary-${ARCH}.AppImage" ;;
-    *) OUT_APPIMAGE="${OUT_DIR}/Mintaka-${VERSION}-${ARCH}.AppImage" ;;
+    *+canary*) OUT_APPIMAGE="${OUT_DIR}/Zorya-canary-${ARCH}.AppImage" ;;
+    *) OUT_APPIMAGE="${OUT_DIR}/Zorya-${VERSION}-${ARCH}.AppImage" ;;
 esac
 
 if ! command -v appimagetool >/dev/null 2>&1; then
@@ -166,7 +166,7 @@ fi
 # Nightlies get none: GitHub's newest pre-release is usually the canary, so
 # "latest-pre" would move a Nightly onto canaries. The app's own updater
 # keeps Nightlies current.
-REPOSITORY="${GITHUB_REPOSITORY:-krush-hub/mintaka}"
+REPOSITORY="${GITHUB_REPOSITORY:-krush-hub/zorya}"
 case "${VERSION}" in
     *+canary*) update_tag="canary" ;;
     *-*) update_tag="" ;;
@@ -174,7 +174,7 @@ case "${VERSION}" in
 esac
 update_args=()
 if [[ -n "${update_tag}" ]]; then
-    UPDATE_INFO="gh-releases-zsync|${REPOSITORY%%/*}|${REPOSITORY#*/}|${update_tag}|Mintaka-*-${ARCH}.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPOSITORY%%/*}|${REPOSITORY#*/}|${update_tag}|Zorya-*-${ARCH}.AppImage.zsync"
     update_args=(-u "${UPDATE_INFO}")
 fi
 # zstd, appimagetool's default, at level 19 instead of 15: smaller, and just

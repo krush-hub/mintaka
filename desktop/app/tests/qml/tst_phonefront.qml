@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Home's phone picture keeps to one slot for every screen shape, so the
 // name beside it always starts at the same place (#917), and what's drawn

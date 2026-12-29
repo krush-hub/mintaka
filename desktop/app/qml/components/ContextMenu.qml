@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A small menu over its parent (declare it last, filling the page), opened at
 // a point with `openAt(source, x, y, entries)`. Entries are

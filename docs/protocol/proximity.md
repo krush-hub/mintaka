@@ -146,7 +146,7 @@ path, never on USB.
 
 macOS doesn't let an app put manufacturer data in an advert, so a Mac
 broadcasts the beacon as a 128-bit service UUID instead:
-`BLAKE3-keyed(key, "nectarlink-beacon-uuid-v2" || u64_le(window))[0..16]`,
+`BLAKE3-keyed(key, "zorya-beacon-uuid-v2" || u64_le(window))[0..16]`,
 with the UUIDv4 version (`0100` in the top bits of byte 6) and variant
 (`10` in the top bits of byte 8) set. `key` and `window` are those of §2.3a.
 A phone matches the exact UUIDs of the window before, the current window and

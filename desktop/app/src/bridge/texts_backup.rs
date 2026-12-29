@@ -8,7 +8,7 @@ use std::{collections::HashSet, path::PathBuf, pin::Pin};
 
 use cxx_qt::Threading;
 use cxx_qt_lib::{QString, QUrl};
-use nectarlink_core::{DeviceId, LinkState, backup::BackupSet};
+use zorya_core::{DeviceId, LinkState, backup::BackupSet};
 
 use crate::{
     core_host,
@@ -121,13 +121,13 @@ fn note(summary: &Summary, paired: bool) -> String {
     if skipped(BackupSet::Sms) || skipped(BackupSet::Mms) {
         parts.push(tr!(
             "TextsBackup",
-            "Texts were left out: the phone doesn't let Mintaka read them, or Messages is off for it."
+            "Texts were left out: the phone doesn't let Zorya read them, or Messages is off for it."
         ));
     }
     if skipped(BackupSet::Calls) {
         parts.push(tr!(
             "TextsBackup",
-            "Call history was left out: the phone doesn't let Mintaka read it, or Calls is off for it."
+            "Call history was left out: the phone doesn't let Zorya read it, or Calls is off for it."
         ));
     }
     if summary.unread > 0 {
@@ -240,7 +240,7 @@ impl qobject::TextsBackup {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nectarlink_core::backup::Counts;
+    use zorya_core::backup::Counts;
 
     #[test]
     fn status_says_what_the_backup_holds_or_is_doing() {

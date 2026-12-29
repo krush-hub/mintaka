@@ -12,7 +12,7 @@ use std::{
     time::Duration,
 };
 
-use nectarlink_core::{
+use zorya_core::{
     DeviceId, Error, FeatureState, LinkState, MIRROR_SCREEN, MirrorAudioConfig, MirrorConfig, MirrorSink,
     MirrorStart,
 };
@@ -341,13 +341,13 @@ const COULD_NOT_ASK: &str = "the phone couldn't ask";
 fn start_problem(e: &Error, name: &str) -> String {
     match e {
         Error::Denied => tr!("PhoneSound", "Mirroring is turned off for this phone."),
-        Error::Unsupported => tr!("PhoneSound", "Update Mintaka on %1 to play its sound here.", name),
+        Error::Unsupported => tr!("PhoneSound", "Update Zorya on %1 to play its sound here.", name),
         Error::Offline | Error::NotPaired => tr!("PhoneSound", "The phone isn't connected."),
         Error::Protocol(reason) if reason.ends_with(COULD_NOT_ASK) => {
             tracing::warn!(error = %e, "the phone couldn't ask to share its sound");
             tr!(
                 "PhoneSound",
-                "%1 couldn't ask to share its sound. Restart Elevated on the phone if it's running, or check that Mintaka can show notifications there.",
+                "%1 couldn't ask to share its sound. Restart Elevated on the phone if it's running, or check that Zorya can show notifications there.",
                 name
             )
         }
@@ -540,7 +540,7 @@ mod tests {
     #[test]
     fn requests_target_the_selected_phone_without_falling_back_to_the_first() {
         use crate::state::DeviceView;
-        use nectarlink_core::{CapabilityMatrix, ConnectionPath, DeviceInfo, DeviceKind, PowerLevel};
+        use zorya_core::{CapabilityMatrix, ConnectionPath, DeviceInfo, DeviceKind, PowerLevel};
 
         let mut state = AppState::default();
         for (id, name) in [(FIRST, "Pixel 7a"), (SECOND, "V2443A")] {
@@ -669,7 +669,7 @@ mod tests {
             assert_eq!(said, "GT Pro didn't start sharing its sound. Try again.");
         }
         assert!(start_problem(&Error::Denied, "GT Pro").contains("turned off"));
-        assert!(start_problem(&Error::Unsupported, "GT Pro").contains("Update Mintaka on GT Pro"));
+        assert!(start_problem(&Error::Unsupported, "GT Pro").contains("Update Zorya on GT Pro"));
         assert!(start_problem(&Error::Offline, "GT Pro").contains("isn't connected"));
     }
 }

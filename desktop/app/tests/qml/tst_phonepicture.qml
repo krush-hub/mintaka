@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The phone picture on Home (Settings › Appearance › Phone picture): the
 // theme's look by default, or a picture under a dark scrim that keeps the
@@ -68,23 +68,14 @@ Item {
             compare(front.scrim.opacity, 0)
         }
 
-        function test_hive_keeps_its_comb_until_a_picture_covers_it() {
-            Preferences.theme = "hive"
-            waitForRendering(front)
-            verify(!front.showsPicture)
-            front.picture = root.blue
-            tryVerify(() => front.showsPicture)
-            compare(front.wallpaper.coverage, 1)
-        }
-
         function test_themes_data() {
             return [
                 { tag: "bloom light", theme: "bloom", mode: "light" },
                 { tag: "bloom dark", theme: "bloom", mode: "dark" },
                 { tag: "graphite light", theme: "graphite", mode: "light" },
                 { tag: "graphite dark", theme: "graphite", mode: "dark" },
-                { tag: "hive light", theme: "hive", mode: "light" },
-                { tag: "hive dark", theme: "hive", mode: "dark" }
+                { tag: "zorya light", theme: "zorya", mode: "light" },
+                { tag: "zorya dark", theme: "zorya", mode: "dark" }
             ]
         }
         function test_themes(data) {
@@ -220,7 +211,7 @@ Item {
             Preferences.phonePicture = "wallpaper"
             compare(row.notes.length, 2)
             compare(row.notes[0].name, "Old phone")
-            compare(row.notes[0].text, "Needs Mintaka 0.1.7 on the phone.")
+            compare(row.notes[0].text, "Needs Zorya 0.1.7 on the phone.")
             compare(row.notes[1].name, "Play phone")
             verify(row.notes[1].text.indexOf("Google Play") >= 0)
         }

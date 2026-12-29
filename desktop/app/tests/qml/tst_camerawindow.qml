@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The phone's camera in a window of its own (Discussion 941): it takes the
 // picture's shape, turns only its own picture, stays on top on request,

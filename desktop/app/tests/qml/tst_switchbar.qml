@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A SwitchBar reports the user's choice from a click on the switch or
 // anywhere else on the row (once either way), fills in at the switch's pace,

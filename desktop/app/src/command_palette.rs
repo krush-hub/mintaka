@@ -12,8 +12,8 @@
 use crate::i18n::tr;
 use std::{collections::HashSet, path::PathBuf, sync::Mutex, time::Instant};
 
-use nectarlink_core::{ClipboardItemKind, DeviceId, LinkState, PhoneToggleValue, TimelineKind};
 use serde_json::{Value, json};
+use zorya_core::{ClipboardItemKind, DeviceId, LinkState, PhoneToggleValue, TimelineKind};
 
 use crate::{
     bridge::app::{describe, show_message},
@@ -434,7 +434,7 @@ fn open_voice_recordings(device: DeviceId) {
         core_host::host().hub.read(|s| s.name_of(&device)).unwrap_or_else(|| tr!("App", "your phone"));
     show_message(tr!(
         "CommandPalette",
-        "Opened Recordings folder. Start a voice note in Mintaka on %1 to send it here.",
+        "Opened Recordings folder. Start a voice note in Zorya on %1 to send it here.",
         phone_name
     ));
 }
@@ -656,19 +656,19 @@ fn build_candidates() -> Vec<PaletteCandidate> {
     });
     let (link_title, link_sub, link_badge, link_keywords) = match crate::links::handoff_from_clipboard() {
         Some(h) => match h.kind {
-            nectarlink_core::HandoffKind::MapLocation => (
+            zorya_core::HandoffKind::MapLocation => (
                 tr!("CommandPalette", "Open copied location in Maps on phone"),
                 h.label,
                 tr!("CommandPalette", "Handoff · Map"),
                 "open copied link map location address directions geo handoff phone".to_owned(),
             ),
-            nectarlink_core::HandoffKind::VideoLink => (
+            zorya_core::HandoffKind::VideoLink => (
                 tr!("CommandPalette", "Continue copied video on phone"),
                 h.label,
                 tr!("CommandPalette", "Handoff · Video"),
                 "open copied link video youtube timestamp watch continue handoff phone".to_owned(),
             ),
-            nectarlink_core::HandoffKind::WebLink => (
+            zorya_core::HandoffKind::WebLink => (
                 tr!("CommandPalette", "Open copied link on phone"),
                 h.label,
                 tr!("CommandPalette", "Handoff"),
@@ -755,7 +755,7 @@ fn build_candidates() -> Vec<PaletteCandidate> {
             } else {
                 tr!("CommandPalette", "Use phone as webcam")
             },
-            subtitle: tr!("CommandPalette", "Stream %1's camera into the Mintaka virtual webcam", dev_name),
+            subtitle: tr!("CommandPalette", "Stream %1's camera into the Zorya virtual webcam", dev_name),
             category: tr!("CommandPalette", "Actions"),
             icon: "video".into(),
             badge: dev_name.clone(),
@@ -1095,7 +1095,7 @@ fn build_candidates() -> Vec<PaletteCandidate> {
         for (idx, (pkg, label, profile_kind)) in crate::mirror::palette_apps(*dev_id).into_iter().enumerate()
         {
             let boost = if idx < 5 { 57 } else { 48 };
-            let (_, user_id) = nectarlink_core::parse_app_key(&pkg).unwrap_or((pkg.as_str(), None));
+            let (_, user_id) = zorya_core::parse_app_key(&pkg).unwrap_or((pkg.as_str(), None));
             let badge = match (profile_kind.as_deref(), user_id) {
                 (Some("work"), Some(_)) => tr!("CommandPalette", "%1 · Work", dev_name),
                 (_, Some(_)) => tr!("CommandPalette", "%1 · Clone", dev_name),
@@ -1258,10 +1258,7 @@ fn build_candidates() -> Vec<PaletteCandidate> {
         }
 
         let timeline_entries = node
-            .timeline_page(&nectarlink_core::TimelineQuery {
-                limit: 20,
-                ..nectarlink_core::TimelineQuery::default()
-            })
+            .timeline_page(&zorya_core::TimelineQuery { limit: 20, ..zorya_core::TimelineQuery::default() })
             .map(|p| p.entries)
             .unwrap_or_default();
         for item in timeline_entries.into_iter().take(12) {
@@ -1314,8 +1311,8 @@ fn build_candidates() -> Vec<PaletteCandidate> {
 /// list: copy a number anywhere, open the palette with its shortcut, press
 /// Enter (#83). Nothing when the clipboard holds no number or no phone is paired.
 fn clipboard_number_candidates(candidates: &[PaletteCandidate], clip: &str) -> Vec<PaletteCandidate> {
-    let Some(number) = nectarlink_core::classify_clip(clip)
-        .filter(|s| s.kind == nectarlink_core::ClipKind::PhoneNumber)
+    let Some(number) = zorya_core::classify_clip(clip)
+        .filter(|s| s.kind == zorya_core::ClipKind::PhoneNumber)
         .map(|s| s.target)
     else {
         return Vec::new();
@@ -1353,12 +1350,12 @@ fn clipboard_number_candidates(candidates: &[PaletteCandidate], clip: &str) -> V
     ]
 }
 
-/// Quit Mintaka (#814). Last on an empty search, so it never sits above
+/// Quit Zorya (#814). Last on an empty search, so it never sits above
 /// the everyday actions; "quit", "exit" and the like find it first.
 fn quit_candidate() -> PaletteCandidate {
     PaletteCandidate {
         id: "action:quit".into(),
-        title: tr!("CommandPalette", "Quit Mintaka"),
+        title: tr!("CommandPalette", "Quit Zorya"),
         subtitle: tr!("CommandPalette", "Stop running on this PC until you open it again"),
         category: tr!("CommandPalette", "Actions"),
         icon: "power".into(),
@@ -1780,7 +1777,7 @@ mod tests {
     fn quit_is_found_by_name_and_never_leads_the_empty_list() {
         let mut candidates = sample_candidates();
         candidates.push(quit_candidate());
-        for query in ["quit", "exit", "Quit Mintaka", "shut down"] {
+        for query in ["quit", "exit", "Quit Zorya", "shut down"] {
             assert_eq!(filter_and_rank(&candidates, query)[0].id, "action:quit", "{query}");
         }
         let first = filter_and_rank(&candidates, "");

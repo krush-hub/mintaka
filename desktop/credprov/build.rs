@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Gives `nectarlink_credprov.dll` its version information and a Windows
+//! Gives `zorya_credprov.dll` its version information and a Windows
 //! `RT_MESSAGETABLE` resource for Event ID 1000 (`%1`), so Event Viewer shows
-//! "NectarLink Unlock" entries verbatim without the "description cannot be
+//! "Zorya Unlock" entries verbatim without the "description cannot be
 //! found" prefix.
 
 use std::path::{Path, PathBuf};
@@ -42,13 +42,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "The NectarLink contributors"
-      VALUE "FileDescription", "NectarLink unlock credential provider"
+      VALUE "CompanyName", "The Zorya contributors"
+      VALUE "FileDescription", "Zorya unlock credential provider"
       VALUE "FileVersion", "{version}"
-      VALUE "InternalName", "nectarlink_credprov"
+      VALUE "InternalName", "zorya_credprov"
       VALUE "LegalCopyright", "GPL-3.0-or-later"
-      VALUE "OriginalFilename", "nectarlink_credprov.dll"
-      VALUE "ProductName", "NectarLink"
+      VALUE "OriginalFilename", "zorya_credprov.dll"
+      VALUE "ProductName", "Zorya"
       VALUE "ProductVersion", "{version}"
     END
   END
@@ -66,7 +66,7 @@ LANGUAGE 0x9, 0x1
 "#
     );
 
-    let rc_path = out.join("nectarlink_credprov.rc");
+    let rc_path = out.join("zorya_credprov.rc");
     write_if_changed(&rc_path, rc.as_bytes());
 
     // Every target of this crate: the DLL, and the unit-test binary whose

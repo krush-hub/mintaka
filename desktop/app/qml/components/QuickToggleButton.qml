@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A small square toggle in Home's Phone controls: an icon with a short name
 // under it, lit while on. The phone's own settings (Do Not Disturb, Torch,
@@ -193,10 +193,10 @@ FocusScope {
         onRunningChanged: if (!running) qbtn._pulse = 0
     }
 
-    // Mintaka: the active toggle glows, as in the reference — two static
+    // Zorya: the active toggle glows, as in the reference — two static
     // translucent rings behind it, no blur.
     Rectangle {
-        visible: Theme.mintaka && qbtn.shownActive && qbtn.available
+        visible: Theme.zorya && qbtn.shownActive && qbtn.available
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: -6
@@ -205,7 +205,7 @@ FocusScope {
         color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.10)
     }
     Rectangle {
-        visible: Theme.mintaka && qbtn.shownActive && qbtn.available
+        visible: Theme.zorya && qbtn.shownActive && qbtn.available
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: -2
@@ -215,15 +215,15 @@ FocusScope {
     }
 
     Rectangle {
-        // Mintaka: a round button with its name under it, not a square tile.
+        // Zorya: a round button with its name under it, not a square tile.
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: Theme.mintaka ? 2 : 0
-        width: Theme.mintaka ? 56 : parent.width
-        height: Theme.mintaka ? 56 : parent.height
-        radius: Theme.mintaka ? 28 : Theme.radiusMd
+        anchors.topMargin: Theme.zorya ? 2 : 0
+        width: Theme.zorya ? 56 : parent.width
+        height: Theme.zorya ? 56 : parent.height
+        radius: Theme.zorya ? 28 : Theme.radiusMd
         color: qbtn._fill
-        border.width: Theme.focusVisible(qbtn) ? 2 : (Theme.mintaka || Theme.graphite || Theme.glass || (qbtn.shownActive && !qbtn.available) ? 1 : 0)
+        border.width: Theme.focusVisible(qbtn) ? 2 : (Theme.zorya || Theme.graphite || Theme.glass || (qbtn.shownActive && !qbtn.available) ? 1 : 0)
         border.color: qbtn._border
         opacity: qbtn.available || qbtn.shownActive ? 1 : 0.55
         // The same press as the app's other controls.
@@ -244,9 +244,9 @@ FocusScope {
             id: toggleBody
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: Theme.mintaka ? 17 : Math.max(0, (parent.height - implicitHeight) / 2)
-            width: Theme.mintaka ? qbtn.width - 4 : parent.width - 4
-            spacing: Theme.mintaka ? 18 : 3
+            anchors.topMargin: Theme.zorya ? 17 : Math.max(0, (parent.height - implicitHeight) / 2)
+            width: Theme.zorya ? qbtn.width - 4 : parent.width - 4
+            spacing: Theme.zorya ? 18 : 3
             opacity: 1 - 0.35 * qbtn._pulse
             Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -261,7 +261,7 @@ FocusScope {
                 role: "caption"
                 size: Theme.graphite ? 9 : 11
                 font.letterSpacing: Theme.graphite || Theme.cjk || Theme.arabic ? 0 : (graphiteLabel ? Theme.labelStyle.tracking : spec.tracking) * size
-                color: Theme.mintaka
+                color: Theme.zorya
                     ? (qbtn.shownActive ? Theme.surfaceContent : Theme.surfaceContentVariant)
                     : qbtn._content
                 text: qbtn.shortTitle

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Scrolls `flick` with the wheel the way the system scrolls. Events that
 // carry pixel distances (macOS gives them for a mouse wheel, from the system's

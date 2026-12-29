@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! AI agents (docs/agents/README.md): hosts the gateway from
-//! `nectarlink-actions`, serves it on `127.0.0.1` to `nectarlink mcp` and
-//! `nectarlink do`, keeps each agent's token file, and holds the
+//! `zorya-actions`, serves it on `127.0.0.1` to `zorya mcp` and
+//! `zorya do`, keeps each agent's token file, and holds the
 //! confirmations waiting for the user.
 //!
 //! Off by default. Nothing listens and no token works until the user turns
@@ -14,16 +14,16 @@ use std::{
     time::Duration,
 };
 
-use nectarlink_actions::{
+use serde_json::{Value, json};
+use tokio::{net::TcpListener, sync::oneshot};
+use zorya_actions::{
     ActionDef, ActionError, ActionHost, Caller, Client, Code, ConfirmRequest, Decision, Gateway, Grant,
     Store, Switches,
     deck::{DeckTile, TileEffects},
     host::BoxFuture,
     store::label_ok,
 };
-use nectarlink_core::{DeviceId, MediaPlayer, NodeEvent, Notification, PowerAction};
-use serde_json::{Value, json};
-use tokio::{net::TcpListener, sync::oneshot};
+use zorya_core::{DeviceId, MediaPlayer, NodeEvent, Notification, PowerAction};
 
 use crate::{
     core_host,
@@ -32,7 +32,7 @@ use crate::{
     state::Changes,
 };
 
-/// Where agents find Mintaka on this PC, next to `local_api`'s 53320.
+/// Where agents find Zorya on this PC, next to `local_api`'s 53320.
 pub const DEFAULT_PORT: u16 = 53321;
 /// How long reading a request may take.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
@@ -122,7 +122,7 @@ fn agents() -> Option<&'static Agents> {
 /// preset as it is now, so "Read only" still means every read.
 fn upgrade_presets(store: &Store) {
     for mut c in store.clients().unwrap_or_default() {
-        if let Some(grants) = nectarlink_actions::upgrade_preset(&c.grants) {
+        if let Some(grants) = zorya_actions::upgrade_preset(&c.grants) {
             c.grants = grants;
             if let Err(e) = store.update_client(&c) {
                 tracing::warn!(error = %e, "can't update an agent");
@@ -236,7 +236,7 @@ fn apply(settings: &Settings) {
     }
 }
 
-/// What `server.json` tells `nectarlink-agent` while the app runs (it goes
+/// What `server.json` tells `zorya-agent` while the app runs (it goes
 /// when the app quits), so the agent can say which of "not running", "access
 /// off" and "couldn't start" it is (#1277).
 #[derive(Debug)]
@@ -396,7 +396,7 @@ async fn handle(gateway: &Gateway, port: u16, req: HttpRequest) -> (u16, &'stati
                     Err(_) => return error_response(ActionError::invalid("The body isn't JSON.")),
                 }
             };
-            let channel = req.headers.get("x-nectarlink-channel").map(String::as_str).unwrap_or("http");
+            let channel = req.headers.get("x-zorya-channel").map(String::as_str).unwrap_or("http");
             let channel = if matches!(channel, "mcp-stdio" | "cli") { channel } else { "http" }.to_owned();
             match gateway.invoke(&Caller { token, channel }, &id, args).await {
                 Ok(result) => (200, "OK", json!({ "ok": true, "result": result })),
@@ -547,7 +547,7 @@ impl ActionHost for DesktopHost {
                         "id": t.id,
                         "device": t.device.to_string(),
                         "direction": format!("{:?}", t.direction).to_lowercase(),
-                        "names": t.names.iter().take(20).map(|n| nectarlink_actions::untrusted::clean(n, 200)).collect::<Vec<_>>(),
+                        "names": t.names.iter().take(20).map(|n| zorya_actions::untrusted::clean(n, 200)).collect::<Vec<_>>(),
                         "files": t.files,
                         "bytes_total": t.total,
                         "bytes_done": t.done,
@@ -589,7 +589,7 @@ impl ActionHost for DesktopHost {
                 json!({
                     "device": w.device.to_string(),
                     "app": shown.pkg,
-                    "app_name": shown.app.as_deref().map(|a| nectarlink_actions::untrusted::clean(a, 80)),
+                    "app_name": shown.app.as_deref().map(|a| zorya_actions::untrusted::clean(a, 80)),
                     "showing": matches!(shown.phase, crate::mirror::Phase::Showing),
                 })
             })
@@ -628,8 +628,8 @@ impl ActionHost for DesktopHost {
                 };
                 json!({
                     "id": t.id,
-                    "page": nectarlink_actions::untrusted::clean(&page.name, 80),
-                    "label": nectarlink_actions::untrusted::clean(&t.label, 80),
+                    "page": zorya_actions::untrusted::clean(&page.name, 80),
+                    "label": zorya_actions::untrusted::clean(&t.label, 80),
                     "does": kind,
                     "target": target,
                 })
@@ -665,8 +665,8 @@ impl ActionHost for DesktopHost {
                         "state": c.state,
                         "incoming": c.incoming,
                         "ringing": ringing,
-                        "number": c.number.as_deref().map(|n| nectarlink_actions::untrusted::clean(n, 40)),
-                        "name": c.name.as_deref().map(|n| nectarlink_actions::untrusted::clean(n, 80)),
+                        "number": c.number.as_deref().map(|n| zorya_actions::untrusted::clean(n, 40)),
+                        "name": c.name.as_deref().map(|n| zorya_actions::untrusted::clean(n, 80)),
                     }),
                 )
             })
@@ -678,7 +678,7 @@ impl ActionHost for DesktopHost {
 /// it can't be one.
 pub const TOAST_GROUP: &str = "agents";
 
-/// Action button on a confirmation toast: opens Mintaka to the confirmation
+/// Action button on a confirmation toast: opens Zorya to the confirmation
 /// window. Allowing and denying stay in the app, never on the toast.
 pub const ACTION_OPEN: &str = "open";
 
@@ -695,8 +695,8 @@ fn confirm_toast(id: &str, client: &str, title: &str) -> crate::platform::toast:
         device: TOAST_GROUP.into(),
         key: confirm_toast_key(id),
         title: crate::i18n::tr!("Agents", "%1 is asking", client),
-        body: crate::i18n::tr!("Agents", "%1. Open Mintaka to allow or deny it.", title),
-        attribution: "Mintaka".into(),
+        body: crate::i18n::tr!("Agents", "%1. Open Zorya to allow or deny it.", title),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         // Linux servers already offer an "Open" default action for every
@@ -797,7 +797,7 @@ pub fn update_client(id: &str, f: impl FnOnce(&mut Client)) {
     core_host::host().hub.changed(Changes::PREFS);
 }
 
-pub fn activity(limit: usize) -> Vec<nectarlink_actions::Activity> {
+pub fn activity(limit: usize) -> Vec<zorya_actions::Activity> {
     agents().and_then(|a| a.gateway.store().activity(None, limit).ok()).unwrap_or_default()
 }
 
@@ -819,7 +819,7 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 /// Agents can't restart the PC ([`ActionHost::pc_power`] above), and a Deck
 /// tile mustn't get around that, not even from inside a hand-edited macro.
-fn agent_may_run(action: &nectarlink_core::DeckAction) -> Result<(), String> {
+fn agent_may_run(action: &zorya_core::DeckAction) -> Result<(), String> {
     if TileEffects::of(action).restarts {
         return Err("PC restart is unavailable to agents".into());
     }
@@ -910,24 +910,23 @@ fn filter_event(state: &crate::state::AppState, hidden_keys: &mut HiddenKeys, ev
 }
 
 /// The confirmation window's lines for an agent pressing `tile`, in the
-/// app's language: [`nectarlink_actions::deck::details`], translated.
+/// app's language: [`zorya_actions::deck::details`], translated.
 fn tile_details(tile: &DeckTile) -> Vec<(String, String)> {
     let effects = TileEffects::of(&tile.action);
     let does = if effects.shuts_down {
         Some(crate::i18n::tr!("Agents", "Shuts down the PC"))
-    } else if effects.runs_command && matches!(tile.action, nectarlink_core::DeckAction::RunCommand { .. }) {
+    } else if effects.runs_command && matches!(tile.action, zorya_core::DeckAction::RunCommand { .. }) {
         Some(crate::i18n::tr!("Agents", "Runs a command"))
     } else if effects.runs_command {
         Some(crate::i18n::tr!("Agents", "Runs steps that include a command"))
     } else {
         None
     };
-    let mut lines =
-        vec![(crate::i18n::tr!("Agents", "Tile"), nectarlink_actions::deck::shown_label(&tile.label))];
+    let mut lines = vec![(crate::i18n::tr!("Agents", "Tile"), zorya_actions::deck::shown_label(&tile.label))];
     if let Some(does) = does {
         lines.push((crate::i18n::tr!("Agents", "Does"), does));
     }
-    if let Some(commands) = nectarlink_actions::deck::shown_commands(&tile.action) {
+    if let Some(commands) = zorya_actions::deck::shown_commands(&tile.action) {
         lines.push((crate::i18n::tr!("Agents", "Command"), commands));
     }
     lines
@@ -935,8 +934,8 @@ fn tile_details(tile: &DeckTile) -> Vec<(String, String)> {
 
 #[cfg(test)]
 mod tests {
-    use nectarlink_actions::deck::DeckTile;
-    use nectarlink_core::{DeckAction, DeviceId, MacroStep, NodeEvent, Notification};
+    use zorya_actions::deck::DeckTile;
+    use zorya_core::{DeckAction, DeviceId, MacroStep, NodeEvent, Notification};
 
     use crate::state::{AppRule, AppState};
 
@@ -989,7 +988,7 @@ mod tests {
         assert_eq!(bind(taken).unwrap().local_addr().unwrap().port(), taken);
     }
 
-    /// The shapes `nectarlink-agent` reads (core/nectarlink-mcp/src/client.rs,
+    /// The shapes `zorya-agent` reads (core/zorya-mcp/src/client.rs,
     /// `gateway_port`).
     #[test]
     fn server_file_says_which_state_agent_access_is_in() {
@@ -1032,7 +1031,7 @@ mod tests {
             },
             DeckTile { label: "Play".into(), action: DeckAction::MediaPlayPause },
         ] {
-            assert_eq!(tile_details(&tile), nectarlink_actions::deck::details(&tile), "{}", tile.label);
+            assert_eq!(tile_details(&tile), zorya_actions::deck::details(&tile), "{}", tile.label);
         }
     }
 

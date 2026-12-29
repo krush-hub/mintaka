@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Layouts
-import app.nectarlink
+import app.zorya
 
 // In-app Features Guide page: searchable and filterable reference to every
-// Mintaka feature, live capability status when a phone is connected,
+// Zorya feature, live capability status when a phone is connected,
 // "Show me" navigation, and "Learn more" reader sheet with handbook tabs.
 Item {
     id: guide
@@ -259,7 +259,7 @@ Item {
             area: "camera_audio",
             capKey: "webcam",
             toggleKey: "",
-            summary: qsTr("Use your phone camera as the Mintaka Virtual Camera in Zoom, Teams, Meet, and OBS."),
+            summary: qsTr("Use your phone camera as the Zorya Virtual Camera in Zoom, Teams, Meet, and OBS."),
             whereLabel: qsTr("Home › Phone as webcam"),
             needsLabel: qsTr("Camera permission on phone and Virtual Camera registered on PC"),
             targetId: "settings:camera:webcam",
@@ -595,7 +595,7 @@ Item {
 
             Txt {
                 Layout.fillWidth: true
-                text: qsTr("Every feature in Mintaka, what it needs, and where to find it.")
+                text: qsTr("Every feature in Zorya, what it needs, and where to find it.")
                 role: "body"
                 color: Theme.surfaceContentVariant
                 wrapMode: Text.WordWrap

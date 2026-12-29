@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Builds the QML module `app.nectarlink` (QML files compiled ahead of time,
+//! Builds the QML module `app.zorya` (QML files compiled ahead of time,
 //! Rust QObjects, C++ helpers), compiles in the bundled fonts, gives the
 //! executable its icon and version information, and links the Windows
 //! libraries C++ uses.
@@ -166,7 +166,6 @@ const QML: &[&str] = &[
     "qml/pages/TimelinePage.qml",
     "qml/pages/WalkthroughPage.qml",
     "qml/pages/WelcomePage.qml",
-    "qml/components/HiveBackdrop.qml",
     "qml/setup/SetupButton.qml",
     "qml/setup/SetupWindow.qml",
 ];
@@ -294,7 +293,7 @@ fn icon_file() -> Vec<u8> {
 }
 
 /// Fragment shaders, served under `qrc:/shaders/`.
-const SHADERS: &[&str] = &["darken.frag", "glassrim.frag", "hive.frag"];
+const SHADERS: &[&str] = &["darken.frag", "glassrim.frag"];
 
 /// Compiles the shaders with Qt's `qsb` when it can be found (next to qmake, or on PATH),
 /// otherwise uses the compiled copies committed beside the sources. Returns the qrc path.
@@ -332,7 +331,7 @@ fn shaders_qrc() -> PathBuf {
 /// Task Manager show).
 fn windows_resources() {
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
-    let ico = out.join("nectarlink.ico");
+    let ico = out.join("zorya.ico");
     write_if_changed(&ico, icon_file());
     let version = std::env::var("CARGO_PKG_VERSION").expect("version");
     let numbers: Vec<&str> = version.split(['.', '-', '+']).take(3).collect();
@@ -353,13 +352,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Mintaka (fork of NectarLink by thtbee)"
-      VALUE "FileDescription", "Mintaka"
+      VALUE "CompanyName", "Zorya (fork of Zorya by thtbee)"
+      VALUE "FileDescription", "Zorya"
       VALUE "FileVersion", "{version}"
-      VALUE "InternalName", "nectarlink-desktop"
+      VALUE "InternalName", "zorya-desktop"
       VALUE "LegalCopyright", "GPL-3.0-or-later"
-      VALUE "OriginalFilename", "nectarlink-desktop.exe"
-      VALUE "ProductName", "Mintaka"
+      VALUE "OriginalFilename", "zorya-desktop.exe"
+      VALUE "ProductName", "Zorya"
       VALUE "ProductVersion", "{version}"
     END
   END
@@ -371,7 +370,7 @@ END
 "#,
         ico = ico.display().to_string().replace('\\', "/"),
     );
-    let rc_path = out.join("nectarlink.rc");
+    let rc_path = out.join("zorya.rc");
     write_if_changed(&rc_path, rc);
     embed_resource::compile(&rc_path, embed_resource::NONE).manifest_required().expect("compile resources");
 }
@@ -472,7 +471,7 @@ fn compile_translations() {
         let Some(stem) = ts.file_stem().and_then(|s| s.to_str()) else {
             continue;
         };
-        let Some(lang) = stem.strip_prefix("nectarlink_") else {
+        let Some(lang) = stem.strip_prefix("zorya_") else {
             continue;
         };
         if !offered.contains(lang) {
@@ -514,7 +513,7 @@ fn qmake_query(prop: &str) -> Option<PathBuf> {
 #[cfg(target_os = "linux")]
 fn detect_linux_layer_shell() -> Option<(PathBuf, PathBuf)> {
     for var in [
-        "NECTARLINK_DISABLE_LAYER_SHELL",
+        "ZORYA_DISABLE_LAYER_SHELL",
         "CPATH",
         "CPLUS_INCLUDE_PATH",
         "LIBRARY_PATH",
@@ -525,7 +524,7 @@ fn detect_linux_layer_shell() -> Option<(PathBuf, PathBuf)> {
         println!("cargo:rerun-if-env-changed={var}");
     }
     if matches!(
-        std::env::var("NECTARLINK_DISABLE_LAYER_SHELL").as_deref(),
+        std::env::var("ZORYA_DISABLE_LAYER_SHELL").as_deref(),
         Ok("1" | "true" | "TRUE" | "yes" | "YES")
     ) {
         return None;
@@ -666,7 +665,7 @@ fn main() {
                 .std("c++17")
                 .includes(gst.include_paths.into_iter().chain(video.include_paths))
                 .file("cpp/linux_gst_nvenc.cpp")
-                .compile("nectarlink_gst_nvenc");
+                .compile("zorya_gst_nvenc");
             println!("cargo::rustc-link-lib=dl");
             println!("cargo::rustc-cfg=linux_gst_nvenc");
         }
@@ -694,7 +693,7 @@ fn main() {
     };
     let layer_shell_hdr = out_dir.join("nl_layer_shell_config.h");
     let layer_shell_cfg = format!(
-        "#pragma once\n#define NECTARLINK_HAS_LAYER_SHELL {}\n#define NECTARLINK_HAS_SHELF_FOCUS_GRAB {}\n",
+        "#pragma once\n#define ZORYA_HAS_LAYER_SHELL {}\n#define ZORYA_HAS_SHELF_FOCUS_GRAB {}\n",
         u8::from(layer_shell.is_some()),
         u8::from(focus_grab.is_some()),
     );
@@ -702,7 +701,7 @@ fn main() {
         fs::write(&layer_shell_hdr, layer_shell_cfg).expect("write nl_layer_shell_config.h");
     }
 
-    let module = QmlModule::new("app.nectarlink")
+    let module = QmlModule::new("app.zorya")
         .qml_files(QML.iter().map(|f| QmlFile::from(*f)))
         .qml_files(QML_SINGLETONS.iter().map(|f| QmlFile::from(*f).singleton(true)));
     let mut builder = CxxQtBuilder::new_qml_module(module).qt_module("Quick");
@@ -779,7 +778,7 @@ fn main() {
         cc::Build::new()
             .includes(&wayland.include_paths)
             .file(out_dir.join("hyprland-focus-grab-v1-protocol.c"))
-            .compile("nectarlink_shelf_focus_protocol");
+            .compile("zorya_shelf_focus_protocol");
         for path in wayland.link_paths {
             println!("cargo:rustc-link-search=native={}", path.display());
         }
@@ -826,7 +825,7 @@ fn main() {
             println!("cargo:rustc-link-lib=LayerShellQtInterface");
         }
         println!(
-            "cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN:$ORIGIN/lib:$ORIGIN/../lib:$ORIGIN/../lib/nectarlink/lib"
+            "cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN:$ORIGIN/lib:$ORIGIN/../lib:$ORIGIN/../lib/zorya/lib"
         );
     } else if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         build_macos_audio_loopback();
@@ -873,7 +872,7 @@ fn build_linux_video_codec() {
         ["libavcodec", "libavutil"].map(|name| pkg_config::Config::new().cargo_metadata(false).probe(name));
     let [Ok(codec), Ok(util)] = libraries else { return };
     let mut build = cc::Build::new();
-    build.cpp(true).std("c++17").define("NECTARLINK_BUILTIN_VIDEO", None).file("cpp/linux_video_codec.cpp");
+    build.cpp(true).std("c++17").define("ZORYA_BUILTIN_VIDEO", None).file("cpp/linux_video_codec.cpp");
     for path in codec.include_paths.iter().chain(&util.include_paths) {
         build.include(path);
     }
@@ -881,8 +880,8 @@ fn build_linux_video_codec() {
         .cpp(true)
         .std("c++17")
         .file("cpp/linux_video_dispatch.cpp")
-        .compile("nectarlink_linux_video_dispatch");
-    build.compile("nectarlink_linux_video_codec");
+        .compile("zorya_linux_video_dispatch");
+    build.compile("zorya_linux_video_codec");
     println!("cargo::rustc-link-lib=dl");
     println!("cargo::rustc-cfg=linux_ffmpeg_video");
 }
@@ -893,7 +892,7 @@ fn build_macos_share() {
         .file("cpp/mac_share.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_share");
+        .compile("zorya_mac_share");
 }
 
 fn build_macos_window() {
@@ -902,7 +901,7 @@ fn build_macos_window() {
         .file("cpp/mac_window.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_window");
+        .compile("zorya_mac_window");
 }
 
 fn build_macos_status_item() {
@@ -911,7 +910,7 @@ fn build_macos_status_item() {
         .file("cpp/mac_status_item.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_status_item");
+        .compile("zorya_mac_status_item");
 }
 
 fn build_macos_notify() {
@@ -920,7 +919,7 @@ fn build_macos_notify() {
         .file("cpp/mac_notify.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_notify");
+        .compile("zorya_mac_notify");
 }
 
 fn build_macos_beacon() {
@@ -929,7 +928,7 @@ fn build_macos_beacon() {
         .file("cpp/mac_beacon.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_beacon");
+        .compile("zorya_mac_beacon");
 }
 
 fn build_macos_sysext() {
@@ -938,7 +937,7 @@ fn build_macos_sysext() {
         .file("cpp/mac_sysext.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_sysext");
+        .compile("zorya_mac_sysext");
 }
 
 fn build_macos_audio_loopback() {
@@ -947,7 +946,7 @@ fn build_macos_audio_loopback() {
         .file("cpp/mac_audio_loopback.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_audio_loopback");
+        .compile("zorya_mac_audio_loopback");
 }
 
 fn build_macos_contacts() {
@@ -956,5 +955,5 @@ fn build_macos_contacts() {
         .file("cpp/mac_contacts.mm")
         .flag("-fobjc-arc")
         .flag("-std=c++17")
-        .compile("nectarlink_mac_contacts");
+        .compile("zorya_mac_contacts");
 }

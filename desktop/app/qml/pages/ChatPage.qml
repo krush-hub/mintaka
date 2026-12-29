@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Dialogs
-import app.nectarlink
+import app.zorya
 
 // Chat: notes between this PC and the device shown on Home (#698), oldest
 // at the top. The device's on the left, this PC's on the right, and a box
@@ -22,7 +22,7 @@ Item {
     readonly property bool canWrite: ChatModel.online && ChatModel.supported
     // Why nothing can be written now ("" when it can).
     readonly property string reason: !ChatModel.online ? qsTr("%1 isn't connected").arg(page.name)
-        : !ChatModel.supported ? qsTr("Update Mintaka on %1 to chat").arg(page.name)
+        : !ChatModel.supported ? qsTr("Update Zorya on %1 to chat").arg(page.name)
         : ""
     // The note of this PC's being changed in the box ("" for none).
     property string editingId: ""

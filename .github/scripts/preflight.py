@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Cheap checks that catch, in seconds and before any tag, the mistakes
-that have already broken Mintaka releases:
+that have already broken Zorya releases:
 
 - the version drifting apart between Cargo.toml, Cargo.lock, the Android
   version.properties and CHANGELOG.md (a stale Cargo.lock fails every

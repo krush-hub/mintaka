@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The Shelf's edge indicator (#1239): a bar over the screen-edge trigger,
 // Neutral or Accent, shown while the trigger is armed and the Shelf is

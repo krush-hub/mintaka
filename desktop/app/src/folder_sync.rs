@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Folder Sync (§3.6 P2): one-way (Phone → PC) and two-way folder
-//! synchronization over the Mintaka storage service (`storage.list`,
+//! synchronization over the Zorya storage service (`storage.list`,
 //! `storage.read`, `storage.write`), with conflict-safe renaming so neither
 //! side's edits are ever lost.
 
@@ -16,9 +16,9 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-use nectarlink_core::{ConnectionPath, DeviceId, LinkState, Node, NodeEvent};
 use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
+use zorya_core::{ConnectionPath, DeviceId, LinkState, Node, NodeEvent};
 
 use crate::{core_host, settings};
 
@@ -78,7 +78,7 @@ fn show_progress(rule: &FolderSyncRule, phone: &str, done: usize, total: usize, 
             key: rule.id.clone(),
             title: rule.phone_folder.clone(),
             body: rule.pc_folder.clone(),
-            attribution: "Mintaka".into(),
+            attribution: "Zorya".into(),
             icon: None,
             image: None,
             actions: Vec::new(),
@@ -516,7 +516,7 @@ const CLOCK_SLACK_MS: i64 = 5_000;
 /// answers with the date the file really has, and that's the one recorded.
 /// One before answers with the date asked for, whatever the file kept, so
 /// `window` is kept to check its listing against (see [`keep_listed_phone_dates`]).
-fn pushed(done: &nectarlink_core::StorageWriteDone, pc_ms: Option<i64>, window: WriteWindow) -> Copied {
+fn pushed(done: &zorya_core::StorageWriteDone, pc_ms: Option<i64>, window: WriteWindow) -> Copied {
     // The PC's date from before the copy: an edit made while it went across
     // is still an edit.
     let pc_ms = pc_ms.unwrap_or(done.modified);
@@ -709,7 +709,7 @@ fn read_pc_entries_inner(dir: &Path, prefix: &str, depth: usize, out: &mut Vec<S
         let Ok(name) = item.file_name().into_string() else {
             continue;
         };
-        if name.starts_with('.') || name.ends_with(".nectarlink.part") || name.contains(" (conflict-") {
+        if name.starts_with('.') || name.ends_with(".zorya.part") || name.contains(" (conflict-") {
             continue;
         }
         let Ok(ft) = item.file_type() else {
@@ -774,7 +774,7 @@ fn join_phone_path(folder: &str, rel_path: &str) -> String {
 /// refuses `:`, reserved names such as `CON`, and trailing dots or spaces, and
 /// `C:x` would even resolve to a path on drive C outside the sync folder.
 fn storable_here(name: &str) -> bool {
-    !cfg!(windows) || nectarlink_core::storable_name(name) == name
+    !cfg!(windows) || zorya_core::storable_name(name) == name
 }
 
 /// A phone folder's files, and whether all of its subfolders could be read.
@@ -782,7 +782,7 @@ async fn list_phone_entries(
     node: &Node,
     peer: DeviceId,
     base_folder: &str,
-) -> nectarlink_core::Result<(Vec<SyncEntry>, bool)> {
+) -> zorya_core::Result<(Vec<SyncEntry>, bool)> {
     let mut complete = true;
     let mut out = Vec::new();
     let mut queue = std::collections::VecDeque::new();
@@ -800,7 +800,7 @@ async fn list_phone_entries(
         };
         for entry in entries {
             if entry.name.starts_with('.')
-                || entry.name.ends_with(".nectarlink.part")
+                || entry.name.ends_with(".zorya.part")
                 || entry.name.contains(" (conflict-")
                 || !storable_here(&entry.name)
             {
@@ -824,10 +824,10 @@ async fn list_phone_entries(
 
 fn temp_part_path(dest: &Path) -> Option<PathBuf> {
     let file_name = dest.file_name()?.to_string_lossy();
-    Some(dest.with_file_name(format!(".{file_name}.nectarlink.part")))
+    Some(dest.with_file_name(format!(".{file_name}.zorya.part")))
 }
 
-/// Streams a chunked reader to a `.nectarlink.part` temporary file, verifies
+/// Streams a chunked reader to a `.zorya.part` temporary file, verifies
 /// that the byte count and BLAKE3 digest match the written file on disk, and
 /// atomically renames the temporary file to `dest`.
 #[cfg(test)]
@@ -914,7 +914,7 @@ where
     Ok(streamed_hash)
 }
 
-/// A phone file read into its `.nectarlink.part` file beside `dest`, checked.
+/// A phone file read into its `.zorya.part` file beside `dest`, checked.
 struct Fetched {
     part: PathBuf,
     size: u64,
@@ -939,7 +939,7 @@ async fn pull_phone_file_streaming(
     Ok((fetched.size, fetched.phone_ms))
 }
 
-/// Reads a phone file into a `.nectarlink.part` file beside `dest` and checks
+/// Reads a phone file into a `.zorya.part` file beside `dest` and checks
 /// what landed on disk against what the phone sent. `dest` isn't touched.
 async fn fetch_phone_file(
     node: &Node,
@@ -1349,7 +1349,7 @@ pub async fn sync_now(node: &Node, retry_failed: bool) -> SyncReport {
         };
         let (phone_files, listed_all) = match list_phone_entries(node, peer, &phone_folder).await {
             Ok(listed) => listed,
-            Err(nectarlink_core::Error::Denied) => {
+            Err(zorya_core::Error::Denied) => {
                 report.refused += 1;
                 continue;
             }
@@ -1476,7 +1476,7 @@ pub async fn sync_now(node: &Node, retry_failed: bool) -> SyncReport {
             // A photo or video goes to the phone's trash without confirming. Anything
             // else has to be confirmed, which turning on this folder's option did.
             let removed = match node.storage_delete(peer, remote.clone(), false).await {
-                Err(nectarlink_core::Error::Denied) => node.storage_delete(peer, remote, true).await,
+                Err(zorya_core::Error::Denied) => node.storage_delete(peer, remote, true).await,
                 other => other,
             };
             match removed {
@@ -2053,7 +2053,7 @@ mod tests {
         std::fs::create_dir_all(&sub).unwrap();
         std::fs::write(dir.path().join("root.txt"), b"root").unwrap();
         std::fs::write(sub.join("photo.jpg"), b"123456").unwrap();
-        std::fs::write(sub.join(".photo.jpg.nectarlink.part"), b"partial").unwrap();
+        std::fs::write(sub.join(".photo.jpg.zorya.part"), b"partial").unwrap();
 
         let entries = read_pc_entries(dir.path());
         let paths: Vec<&str> = entries.iter().map(|e| e.rel_path.as_str()).collect();
@@ -2072,7 +2072,7 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), payload);
         assert!(!temp_part_path(&dest).unwrap().exists());
 
-        // Truncated stream must fail and remove the `.nectarlink.part` file.
+        // Truncated stream must fail and remove the `.zorya.part` file.
         let bad_dest = dir.path().join("nested").join("truncated.mp4");
         let res = write_verified_part_file(&payload[..1024], payload.len() as u64, &bad_dest).await;
         assert!(res.is_err());
@@ -2399,7 +2399,7 @@ mod tests {
                     let src = pc.iter().find(|e| &e.rel_path == pc_path).unwrap().clone();
                     let written = now_ms + peer.ahead_ms;
                     put(phone, entry(phone_path, src.size, written));
-                    let done = nectarlink_core::StorageWriteDone {
+                    let done = zorya_core::StorageWriteDone {
                         size: src.size,
                         modified: if peer.answers_actual { written } else { src.modified_ms },
                         actual: peer.answers_actual,

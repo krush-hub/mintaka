@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A chat note sits on the right when this PC wrote it and on the left when
 // the device did; only this PC's can be changed, and either can be deleted.

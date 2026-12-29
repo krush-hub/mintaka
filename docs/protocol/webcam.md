@@ -12,7 +12,7 @@ travel on a dedicated bidirectional QUIC stream (`{ svc: "webcam", op: "video", 
 | `camera.screen` | PC | Can feed a phone's screen mirroring stream (`mirror/video`, session `0`) into its virtual webcam. Phones don't offer it |
 | `camera.virtual` | PC | Receives and decodes a phone's webcam stream |
 | `camera.virtual.hevc` | PC | Also accepts H.265/HEVC webcam video; absence means H.264 only |
-| `addon.vcam` | PC | The Windows virtual camera COM add-on is registered in `HKLM`, so apps (Teams, Meet, Zoom, Windows Camera) see `"NectarLink - <Phone name>"` |
+| `addon.vcam` | PC | The Windows virtual camera COM add-on is registered in `HKLM`, so apps (Teams, Meet, Zoom, Windows Camera) see `"Zorya - <Phone name>"` |
 
 Both devices have a `webcam` per-device toggle (on by default). When turned off
 for a peer, `webcam.start` is refused with `denied` (`4`), incoming `webcam`
@@ -80,7 +80,7 @@ The phone opens a bidirectional stream to the PC and writes the stream header:
 { t: "stream", svc: "webcam", op: "video", v: 1 }
 ```
 
-Followed by a sequence of framed video packets (`core/nectarlink-protocol/src/video.rs`):
+Followed by a sequence of framed video packets (`core/zorya-protocol/src/video.rs`):
 
 ```
 [length: u32 big-endian][kind: u8][timestamp_us: u64 big-endian][payload: length bytes]

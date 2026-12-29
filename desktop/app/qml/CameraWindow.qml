@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // The phone's camera in a window of its own (Discussion 941): the picture
 // the virtual webcam gets, in a frameless window that moves, resizes with
@@ -32,7 +32,7 @@ Window {
         return turned ? f.height / f.width : f.width / f.height
     }
 
-    title: deviceName.length > 0 ? qsTr("Camera · %1").arg(deviceName) : qsTr("Phone camera · Mintaka")
+    title: deviceName.length > 0 ? qsTr("Camera · %1").arg(deviceName) : qsTr("Phone camera · Zorya")
     color: "black"
     flags: Qt.Window | Qt.FramelessWindowHint | (onTop ? Qt.WindowStaysOnTopHint : 0)
     // Room for the controls either way up.

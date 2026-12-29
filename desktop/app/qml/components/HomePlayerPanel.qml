@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Now playing on Home: the player `media` picks, with its controls, or a calm
 // "Nothing playing" while nothing plays. It sits inside the phone card, or is
@@ -91,7 +91,7 @@ Column {
     Rectangle {
         objectName: "playerIdle"
         width: parent.width
-        height: Theme.mintaka ? idleMintakaCol.implicitHeight : idleMediaCol.implicitHeight
+        height: Theme.zorya ? idleZoryaCol.implicitHeight : idleMediaCol.implicitHeight
         visible: panel.nothingPlays
         radius: Theme.radiusLg
         color: "transparent"
@@ -103,7 +103,7 @@ Column {
             y: 0
             width: parent.width
             spacing: 8
-            visible: !Theme.mintaka
+            visible: !Theme.zorya
 
             Row {
                 width: parent.width
@@ -143,17 +143,17 @@ Column {
             }
         }
 
-        // Mintaka: even idle, the player holds its place in the top row
+        // Zorya: even idle, the player holds its place in the top row
         // like the reference — source line, artwork placeholder, title,
         // transport and progress, all honestly at rest (nothing invented:
         // no track, no times, controls disabled).
         Column {
-            id: idleMintakaCol
+            id: idleZoryaCol
             x: 0
             y: 0
             width: parent.width
             spacing: 14
-            visible: Theme.mintaka
+            visible: Theme.zorya
 
             Row {
                 width: parent.width

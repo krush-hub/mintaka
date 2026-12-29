@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Sidebar rail destinations keep horizontal side padding inside the rail and
 // keep their label clear of the window edges (#912).
@@ -102,7 +102,7 @@ Item {
         function test_compact_mode_tightens_item_for_short_windows() {
             const prevTheme = Preferences.theme
             try {
-                Preferences.theme = "hive"
+                Preferences.theme = "zorya"
                 nav.compact = false
                 compare(nav.implicitHeight, 54)
                 nav.compact = true
@@ -127,7 +127,7 @@ Item {
             const icon = root.find(nav, "navIcon")
             const label = root.find(nav, "navLabel")
             verify(icon !== null && label !== null)
-            for (const look of ["graphite", "bloom", "hive", "glass", "fluent"]) {
+            for (const look of ["graphite", "bloom", "zorya", "glass", "fluent"]) {
                 Preferences.theme = look
                 compare(icon.pixelSize, Theme.iconLg, look + " keeps 24 px rail icons")
             }
@@ -153,7 +153,7 @@ Item {
                     compare(badge.ring.a, 0, look + " " + mode + " has no opaque ring")
                     compare(badge.border.width, 0, look + " " + mode + " draws no border")
                 }
-                for (const look of ["bloom", "hive", "graphite"]) {
+                for (const look of ["bloom", "zorya", "graphite"]) {
                     Preferences.theme = look
                     verify(badge.ring.a > 0, look + " " + mode + " keeps its cutout ring")
                     compare(badge.border.width, 2, look + " " + mode + " keeps a 2 px ring")

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › General: the media tray icon (#911), a second tray icon for
 // what's playing, off by default, whether it stays when nothing plays, and

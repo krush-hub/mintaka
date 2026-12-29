@@ -1,11 +1,11 @@
 name: Report from the app
-description: Opened by Report a problem in Mintaka, with the details filled in.
+description: Opened by Report a problem in Zorya, with the details filled in.
 labels: [bug, from-app]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. Mintaka copied your report: paste it into the
+        Thanks for reporting. Zorya copied your report: paste it into the
         **Report** box below. Everything here is public.
   - type: input
     id: area
@@ -27,7 +27,7 @@ body:
     id: report
     attributes:
       label: Report
-      description: Paste the report Mintaka copied (Ctrl+V).
+      description: Paste the report Zorya copied (Ctrl+V).
       render: text
     validations:
       required: true

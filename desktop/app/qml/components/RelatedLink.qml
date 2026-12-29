@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A quiet line in Settings for a setting that lives in another section
 // ("Clipboard history is in Storage and privacy"), with that section as

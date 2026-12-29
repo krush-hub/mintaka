@@ -2,7 +2,7 @@
 //! Unlock this PC with the phone (docs/adr/0009-unlock-with-phone.md), the app's
 //! half on Windows:
 //!
-//! - registers the credential provider (`nectarlink_credprov.dll`, next to the
+//! - registers the credential provider (`zorya_credprov.dll`, next to the
 //!   app in Program Files) when the user turns it on, with one administrator
 //!   prompt, and removes it when it's off;
 //! - serves the unlock pipe the provider asks on: only SYSTEM can open it, only
@@ -21,10 +21,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{
-    DeviceId, Error,
-    unlock::{FromPhoneRefusal, Secret},
-};
 use windows::{
     Win32::{
         Foundation::{
@@ -73,6 +69,10 @@ use windows::{
     core::{HSTRING, PCWSTR, PWSTR},
 };
 use wire::CLSID_TEXT;
+use zorya_core::{
+    DeviceId, Error,
+    unlock::{FromPhoneRefusal, Secret},
+};
 
 /// The unlock pipe's messages, shared with the credential provider by source.
 #[path = "../../../credprov/src/wire.rs"]
@@ -87,8 +87,8 @@ mod system_seal;
 /// Where registering publishes the machine key's public half, under the provider's
 /// class key (so removing the provider removes it too).
 const PUBLIC_KEY_VALUE: &str = "UnlockKey";
-/// Application event log source for `nectarlink_credprov.dll`'s `%1` message table.
-const EVENT_LOG_KEY: &str = r"SYSTEM\CurrentControlSet\Services\EventLog\Application\Mintaka Unlock";
+/// Application event log source for `zorya_credprov.dll`'s `%1` message table.
+const EVENT_LOG_KEY: &str = r"SYSTEM\CurrentControlSet\Services\EventLog\Application\Zorya Unlock";
 /// `EVENTLOG_ERROR_TYPE | EVENTLOG_WARNING_TYPE | EVENTLOG_INFORMATION_TYPE`.
 const EVENT_LOG_TYPES_SUPPORTED: u32 = 7;
 
@@ -163,7 +163,7 @@ const SESSION_LOCKED: i32 = 0;
 const SESSION_UNLOCKED: i32 = 1;
 
 fn dll_path() -> Option<PathBuf> {
-    Some(std::env::current_exe().ok()?.parent()?.join("nectarlink_credprov.dll"))
+    Some(std::env::current_exe().ok()?.parent()?.join("zorya_credprov.dll"))
 }
 
 /// Whether `path` is under Program Files, where only administrators can write.
@@ -184,7 +184,7 @@ pub(crate) fn protected(path: &Path) -> bool {
 }
 
 /// Whether this copy of the app can register the provider: it sits next to
-/// it in Program Files ([`protected`]). Not when Mintaka was installed to
+/// it in Program Files ([`protected`]). Not when Zorya was installed to
 /// a folder of its own choosing (#783).
 pub fn installed_in_program_files() -> bool {
     dll_path().is_some_and(|dll| protected(&dll))
@@ -546,9 +546,8 @@ fn delete_machine_key() {
 
 /// Registers the credential provider (run elevated, with [`REGISTER_ARG`]).
 pub fn register_hklm() -> Result<(), SetupError> {
-    let dll = dll_path().ok_or_else(|| {
-        SetupError::new(SetupFailure::NotInProgramFiles, "can't find nectarlink_credprov.dll")
-    })?;
+    let dll = dll_path()
+        .ok_or_else(|| SetupError::new(SetupFailure::NotInProgramFiles, "can't find zorya_credprov.dll"))?;
     if !protected(&dll) {
         return Err(SetupError::new(
             SetupFailure::NotInProgramFiles,
@@ -562,7 +561,7 @@ pub fn register_hklm() -> Result<(), SetupError> {
     crate::platform::vcam::create_and_set(
         HKEY_LOCAL_MACHINE,
         &class,
-        &[(None, "Mintaka unlock with phone"), (Some(PUBLIC_KEY_VALUE), &public)],
+        &[(None, "Zorya unlock with phone"), (Some(PUBLIC_KEY_VALUE), &public)],
     )
     .map_err(registry)?;
     crate::platform::vcam::create_and_set(
@@ -574,13 +573,13 @@ pub fn register_hklm() -> Result<(), SetupError> {
     crate::platform::vcam::create_and_set(
         HKEY_LOCAL_MACHINE,
         &format!(r"{PROVIDERS}\{CLSID_TEXT}"),
-        &[(None, "Mintaka")],
+        &[(None, "Zorya")],
     )
     .map_err(registry)?;
     register_event_source(dll.as_ref()).map_err(registry)
 }
 
-/// Points Event Viewer's "Mintaka Unlock" source at `dll`'s message table so
+/// Points Event Viewer's "Zorya Unlock" source at `dll`'s message table so
 /// log entries show our text without the "description cannot be found" prefix.
 /// Setup writes this too; doing it here keeps it registered even when the
 /// provider is enabled without re-running the installer. Left in place on
@@ -1019,7 +1018,7 @@ fn process_name(pid: u32) -> Option<String> {
 
 static SERVING: AtomicBool = AtomicBool::new(false);
 
-/// Whether this session has been unlocked, or was unlocked, since Mintaka started.
+/// Whether this session has been unlocked, or was unlocked, since Zorya started.
 /// Windows can sign in by itself after an update and lock the session ("use my
 /// sign-in info to finish setting up"); then nobody has typed the password since
 /// the restart, and the phone mustn't stand in for it (ADR 0009: a restart always
@@ -1030,7 +1029,7 @@ static UNLOCKED_SINCE_START: AtomicBool = AtomicBool::new(false);
 /// few seconds until it is. Only Windows saying "unlocked" counts: a session
 /// whose state can't be read is treated as locked.
 ///
-/// A Mintaka restart inside the same Windows logon (an update installed
+/// A Zorya restart inside the same Windows logon (an update installed
 /// while the PC was locked, a crash) isn't a Windows restart, so a logon that
 /// was already unlocked is noted in [`LOGON_MARKER`] and taken as unlocked again.
 fn watch_first_unlock(session: u32, user: &str) {
@@ -1077,7 +1076,7 @@ fn watch_first_unlock(session: u32, user: &str) {
 }
 
 /// Whether this locked session was unlocked earlier in the same logon, before
-/// Mintaka restarted; if so, it counts as unlocked now.
+/// Zorya restarted; if so, it counts as unlocked now.
 fn same_logon_as_before(session: u32, logon: i64, user: &str) -> bool {
     if !read_marker().is_some_and(|marker| marker_accepted(&marker, session, logon, user)) {
         return false;
@@ -1105,7 +1104,7 @@ fn unlocked(session: u32, logon: i64, user: &str) {
 /// volatile key under it (gone at sign-out and at a restart, with nothing to
 /// clean up) and the value. The app runs as a plain Win32 app even with its
 /// package identity, so this is the user's real registry.
-const LOGON_MARKER: (&str, &str, &str) = (r"Software\Mintaka", "Volatile", "UnlockedLogon");
+const LOGON_MARKER: (&str, &str, &str) = (r"Software\Zorya", "Volatile", "UnlockedLogon");
 
 /// Only a positive "unlocked" with a real logon time is noted: an error or an
 /// unknown state must not turn the password-first rule off for a whole logon.
@@ -1436,7 +1435,7 @@ fn forget_rejected(user: &str) {
                     "Unlock",
                     "Windows didn't accept the password saved for it, so it was probably changed. Set it up again under Unlock this PC with the phone."
                 ),
-                attribution: "Mintaka".into(),
+                attribution: "Zorya".into(),
                 icon: None,
                 image: None,
                 actions: Vec::new(),
@@ -1550,9 +1549,7 @@ pub async fn enroll(phone: DeviceId, password: String) -> Enrolled {
         Err(Error::Denied) => Enrolled::Declined,
         Err(Error::Offline | Error::Timeout) => Enrolled::PhoneAway,
         // Off on the phone, or the phone doesn't offer it at all.
-        Err(Error::Unsupported) if !node.peer_offers(phone, nectarlink_core::unlock::KEY) => {
-            Enrolled::NoBiometric
-        }
+        Err(Error::Unsupported) if !node.peer_offers(phone, zorya_core::unlock::KEY) => Enrolled::NoBiometric,
         Err(Error::Unsupported) => Enrolled::PhoneCant,
         Err(_) => Enrolled::Failed,
     }
@@ -1579,7 +1576,7 @@ mod tests {
         let exe = std::env::current_exe().unwrap();
         // Tests run from the build folder, which any user can write.
         assert!(!protected(&exe));
-        assert!(!protected(Path::new(r"C:\Users\Public\nectarlink_credprov.dll")));
+        assert!(!protected(Path::new(r"C:\Users\Public\zorya_credprov.dll")));
     }
 
     #[test]
@@ -1717,7 +1714,7 @@ mod tests {
 
     #[test]
     fn the_logon_marker_is_written_to_a_volatile_key() {
-        let base = format!(r"Software\NectarlinkTest_Unlock_{}", std::process::id());
+        let base = format!(r"Software\ZoryaTest_Unlock_{}", std::process::id());
         let volatile = format!(r"{base}\Volatile");
         let read = || crate::platform::reg_string(HKEY_CURRENT_USER, &volatile, "UnlockedLogon");
 

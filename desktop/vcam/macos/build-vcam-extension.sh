@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds the macOS virtual camera extension into OUT_DIR (default ./build):
-#   app.nectarlink.desktop.camera-extension.systemextension   the CoreMediaIO extension
-#   NectarLinkCamera.entitlements, HostApp.entitlements        rendered for TEAM_ID
+#   app.zorya.desktop.camera-extension.systemextension   the CoreMediaIO extension
+#   ZoryaCamera.entitlements, HostApp.entitlements        rendered for TEAM_ID
 # The app installs it itself (desktop/app/cpp/mac_sysext.mm).
 # desktop/packaging/macos/build-dmg.sh runs this and embeds the results in
-# NectarLink.app; see README.md for the signing and profile setup.
+# Zorya.app; see README.md for the signing and profile setup.
 #
 #   ARCHS               "arm64", "x86_64" or "universal" (default: this Mac's)
 #   VERSION             extension version (default: 0.0.0)
-#   TEAM_ID             Apple team ID; the App Group becomes <TEAM_ID>.group.com.nectarlink.desktop
-#                       (without it the bare group.com.nectarlink.desktop is used)
+#   TEAM_ID             Apple team ID; the App Group becomes <TEAM_ID>.group.com.zorya.desktop
+#                       (without it the bare group.com.zorya.desktop is used)
 #   PROFILE_KEYS=1      add com.apple.application-identifier and the team identifier to
 #                       the host app's entitlements, which a provisioning-profile-backed
 #                       signature needs
@@ -18,7 +18,7 @@
 #                       the extension's entitlements (sandbox, team-prefixed App Group) aren't
 #                       restricted, so it works without one. When set, its entitlements get
 #                       the identity keys too.
-#   HOST_BUNDLE_ID      the app's bundle ID (default: app.nectarlink.desktop)
+#   HOST_BUNDLE_ID      the app's bundle ID (default: app.zorya.desktop)
 #   CODESIGN_IDENTITY   sign the extension (hardened runtime, timestamp);
 #                       leave it unset when build-dmg.sh signs them
 #   KEYCHAIN_PATH       keychain holding CODESIGN_IDENTITY
@@ -26,7 +26,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT_DIR="${1:-${SCRIPT_DIR}/build}"
-HOST_BUNDLE_ID="${HOST_BUNDLE_ID:-app.nectarlink.desktop}"
+HOST_BUNDLE_ID="${HOST_BUNDLE_ID:-app.zorya.desktop}"
 EXT_ID="${HOST_BUNDLE_ID}.camera-extension"
 EXT_BUNDLE="${OUT_DIR}/${EXT_ID}.systemextension"
 EXT_CONTENTS="${EXT_BUNDLE}/Contents"
@@ -34,7 +34,7 @@ EXT_MACOS="${EXT_CONTENTS}/MacOS"
 VERSION="${VERSION:-0.0.0}"
 BUNDLE_VERSION="${BUNDLE_VERSION:-${VERSION%%-*}}"
 TEAM_ID="${TEAM_ID:-}"
-GROUP_ID="${TEAM_ID:+${TEAM_ID}.}group.com.nectarlink.desktop"
+GROUP_ID="${TEAM_ID:+${TEAM_ID}.}group.com.zorya.desktop"
 PLISTBUDDY=/usr/libexec/PlistBuddy
 
 case "${ARCHS:-$(uname -m)}" in
@@ -50,7 +50,7 @@ esac
 
 rm -rf "${EXT_BUNDLE}"
 mkdir -p "${EXT_MACOS}"
-WORK_DIR="$(mktemp -d -t nectarlink-vcam-XXXXXX)"
+WORK_DIR="$(mktemp -d -t zorya-vcam-XXXXXX)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
 # swift_build <output> <min macOS> <swiftc args...>: one slice per architecture, joined with lipo.
@@ -76,14 +76,14 @@ swift_build "${EXT_MACOS}/${EXT_ID}" 12.3 \
     -framework CoreVideo \
     -framework Foundation \
     -framework IOKit \
-    "${SCRIPT_DIR}/NectarLinkCamera/SharedFrameReader.swift" \
-    "${SCRIPT_DIR}/NectarLinkCamera/CameraProvider.swift" \
-    "${SCRIPT_DIR}/NectarLinkCamera/main.swift"
+    "${SCRIPT_DIR}/ZoryaCamera/SharedFrameReader.swift" \
+    "${SCRIPT_DIR}/ZoryaCamera/CameraProvider.swift" \
+    "${SCRIPT_DIR}/ZoryaCamera/main.swift"
 
 sed -e "s/@VERSION@/${VERSION}/g" \
     -e "s/@BUNDLE_VERSION@/${BUNDLE_VERSION}/g" \
     -e "s/@APP_GROUP_ID@/${GROUP_ID}/g" \
-    "${SCRIPT_DIR}/NectarLinkCamera/Info.plist.in" > "${EXT_CONTENTS}/Info.plist"
+    "${SCRIPT_DIR}/ZoryaCamera/Info.plist.in" > "${EXT_CONTENTS}/Info.plist"
 plutil -lint "${EXT_CONTENTS}/Info.plist" >/dev/null
 
 if [[ -n "${EXT_PROFILE:-}" ]]; then
@@ -104,8 +104,8 @@ render_entitlements() {
     plutil -lint "${output}" >/dev/null
 }
 
-render_entitlements "${SCRIPT_DIR}/NectarLinkCamera/NectarLinkCamera.entitlements" \
-    "${OUT_DIR}/NectarLinkCamera.entitlements" "${EXT_ID}" "$([[ -n "${EXT_PROFILE:-}" ]] && echo 1 || echo 0)"
+render_entitlements "${SCRIPT_DIR}/ZoryaCamera/ZoryaCamera.entitlements" \
+    "${OUT_DIR}/ZoryaCamera.entitlements" "${EXT_ID}" "$([[ -n "${EXT_PROFILE:-}" ]] && echo 1 || echo 0)"
 render_entitlements "${SCRIPT_DIR}/HostApp.entitlements" "${OUT_DIR}/HostApp.entitlements" "${HOST_BUNDLE_ID}" \
     "${PROFILE_KEYS:-0}"
 
@@ -113,7 +113,7 @@ if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
     keychain=()
     [[ -z "${KEYCHAIN_PATH:-}" ]] || keychain=(--keychain "${KEYCHAIN_PATH}")
     codesign --force --options runtime --timestamp ${keychain[@]+"${keychain[@]}"} \
-        --entitlements "${OUT_DIR}/NectarLinkCamera.entitlements" \
+        --entitlements "${OUT_DIR}/ZoryaCamera.entitlements" \
         --sign "${CODESIGN_IDENTITY}" "${EXT_BUNDLE}"
 fi
 

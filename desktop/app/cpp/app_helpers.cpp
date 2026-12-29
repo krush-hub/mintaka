@@ -68,9 +68,9 @@
 #ifdef __linux__
 #include "nl_layer_shell_config.h"
 #include <QtGui/QStyleHints>
-#if NECTARLINK_HAS_LAYER_SHELL
+#if ZORYA_HAS_LAYER_SHELL
 #include <LayerShellQt/window.h>
-#if NECTARLINK_HAS_SHELF_FOCUS_GRAB
+#if ZORYA_HAS_SHELF_FOCUS_GRAB
 #include "shelf_focus_grab.h"
 #endif
 #include <QtCore/QDir>
@@ -266,7 +266,7 @@ void register_qml_app_engine(QQmlApplicationEngine &engine)
 #include <QtCore/QTextStream>
 #include <QtCore/QTimer>
 #include <QtGui/QScreen>
-#ifdef NECTARLINK_QML_DEBUG
+#ifdef ZORYA_QML_DEBUG
 #include <QtQml/qqmldebug.h>
 #endif
 
@@ -278,10 +278,10 @@ void register_qml_app_engine(QQmlApplicationEngine &engine)
 #include <utility>
 #include <vector>
 
-extern "C" void nectarlink_note_qt_fatal(const char *msg, std::size_t len);
+extern "C" void zorya_note_qt_fatal(const char *msg, std::size_t len);
 
 namespace {
-// QSG_RENDER_TIMING, QSG_INFO or NECTARLINK_QT_DEBUG: Qt's debug messages about
+// QSG_RENDER_TIMING, QSG_INFO or ZORYA_QT_DEBUG: Qt's debug messages about
 // rendering (qt.scenegraph.*) and windows (qt.qpa.*) are kept, so frame
 // timings can be read. Every other debug message is dropped, as before.
 // Set once in prepare_qt*, before any other thread starts.
@@ -301,7 +301,7 @@ void readQtDebugSwitch()
     // Qt turns its categories for these on whenever QSG_RENDER_TIMING or
     // QSG_INFO is set, whatever the value; QT_LOGGING_RULES picks others.
     keepQtDebug() = qEnvironmentVariableIsSet("QSG_RENDER_TIMING") || qEnvironmentVariableIsSet("QSG_INFO")
-        || envSwitchOn("NECTARLINK_QT_DEBUG");
+        || envSwitchOn("ZORYA_QT_DEBUG");
 }
 
 bool isKeptDebug(QtMsgType type, const QMessageLogContext &ctx)
@@ -367,7 +367,7 @@ void qtLogMessageHandler(QtMsgType type, const QMessageLogContext &ctx, const QS
     // reason and live stack first (#1354).
     if (type == QtFatalMsg) {
         const QByteArray utf8 = msg.toUtf8();
-        nectarlink_note_qt_fatal(utf8.constData(), static_cast<std::size_t>(utf8.size()));
+        zorya_note_qt_fatal(utf8.constData(), static_cast<std::size_t>(utf8.size()));
     }
     if (type == QtDebugMsg && !isKeptDebug(type, ctx))
         return;
@@ -408,12 +408,12 @@ void qtLogMessageHandler(QtMsgType type, const QMessageLogContext &ctx, const QS
         file.write(line.toUtf8());
 }
 
-// NECTARLINK_FRAME_LOG=1: how evenly each window gets new frames, written to
+// ZORYA_FRAME_LOG=1: how evenly each window gets new frames, written to
 // `<logs>/frames.log` (stderr under --ui-check) every few seconds and at
 // exit. Off, none of this is created. Times are from a monotonic clock:
 // the intervals between a window's presented frames (frameSwapped) and
 // between its animation steps on the GUI thread (afterAnimating). A gap
-// longer than the idle limit (250 ms, NECTARLINK_FRAME_LOG_IDLE_MS) is the
+// longer than the idle limit (250 ms, ZORYA_FRAME_LOG_IDLE_MS) is the
 // window having nothing to draw, so it's counted as a pause, not a frame.
 using FrameClock = std::chrono::steady_clock;
 constexpr int kFrameLogPeriodMs = 5000;
@@ -614,7 +614,7 @@ public:
         : QObject(app)
     {
         bool ok = false;
-        const int idle = qEnvironmentVariableIntValue("NECTARLINK_FRAME_LOG_IDLE_MS", &ok);
+        const int idle = qEnvironmentVariableIntValue("ZORYA_FRAME_LOG_IDLE_MS", &ok);
         idleMs_ = ok ? std::clamp(idle, 50, 2000) : 250;
         timer_.setInterval(kFrameLogPeriodMs);
         connect(&timer_, &QTimer::timeout, this, &FrameLogger::writeAll);
@@ -715,7 +715,7 @@ void startFrameLogger()
 
 void startFrameLoggerIfAsked()
 {
-    if (envSwitchOn("NECTARLINK_FRAME_LOG"))
+    if (envSwitchOn("ZORYA_FRAME_LOG"))
         qAddPreRoutine(startFrameLogger);
 }
 } // namespace
@@ -831,8 +831,8 @@ void prepare_qt_without_log()
     // memory (8 MB by default). 512 KB per stack (1 MB total) is plenty for
     // UI bindings and saves 7 MB of private commit in the tray.
     qputenv("QV4_JS_MAX_STACK_SIZE", "524288");
-#ifdef NECTARLINK_QML_DEBUG
-    // A profiling build only (CXXFLAGS=-DNECTARLINK_QML_DEBUG): lets the QML
+#ifdef ZORYA_QML_DEBUG
+    // A profiling build only (CXXFLAGS=-DZORYA_QML_DEBUG): lets the QML
     // profiler attach with -qmljsdebugger. Never in a release build.
     QQmlDebuggingEnabler::enableDebugging(true);
 #endif
@@ -1229,11 +1229,11 @@ bool install_translator(rust::Str dir, rust::Str language)
             break;
     }
 
-    // NectarLink's own strings, staged beside the executable. A locale with no
-    // translation (`nectarlink_es_ES.qm` missing), or English, stays English.
+    // Zorya's own strings, staged beside the executable. A locale with no
+    // translation (`zorya_es_ES.qm` missing), or English, stays English.
     bool installed = false;
     auto *app = new QTranslator(QCoreApplication::instance());
-    if (app->load(locale, QStringLiteral("nectarlink"), QStringLiteral("_"), folder)) {
+    if (app->load(locale, QStringLiteral("zorya"), QStringLiteral("_"), folder)) {
         installed = QCoreApplication::installTranslator(app);
         appTranslator() = app;
     } else {
@@ -1729,7 +1729,7 @@ bool runOnQtMainThreadSync(F &&fn, uint32_t timeout_ms = 500)
 #endif
 
 #ifdef __APPLE__
-// mac_status_item.mm: NectarLink's menu bar item, native so it can show
+// mac_status_item.mm: Zorya's menu bar item, native so it can show
 // what's live (Nectar Island in the menu bar). Main thread.
 extern "C" {
 bool nl_mac_status_item_create(void *menu);
@@ -1746,7 +1746,7 @@ extern "C" void nl_mac_tray_push_action(const char *action)
 }
 
 namespace {
-// Reopens the main window when the Dock icon is clicked while NectarLink
+// Reopens the main window when the Dock icon is clicked while Zorya
 // lives in the menu bar alone.
 class MacDockReopenFilter final : public QObject {
 public:
@@ -1787,13 +1787,13 @@ std::vector<std::string> processArguments()
         args.emplace_back(argv[i]);
 #endif
     if (args.empty())
-        args.emplace_back("nectarlink");
+        args.emplace_back("zorya");
     return args;
 }
 } // namespace
 #endif
 
-#if defined(__linux__) && NECTARLINK_HAS_LAYER_SHELL
+#if defined(__linux__) && ZORYA_HAS_LAYER_SHELL
 namespace {
 template <typename T, typename = void>
 struct HasActivateOnShow : std::false_type {};
@@ -1869,7 +1869,7 @@ void syncLaserLayer(QWindow *win, LayerShellQt::Window *ls)
         win->requestUpdate();
 }
 
-// Promotes NectarLink's overlay windows (Island, Shelf, Laser) to native
+// Promotes Zorya's overlay windows (Island, Shelf, Laser) to native
 // wlr-layer-shell surfaces on Wayland compositors that advertise
 // zwlr_layer_shell_v1, leaving MainWindow and MirrorWindow as xdg_toplevels.
 void attachLayerShellOverlay(QWindow *win)
@@ -1889,7 +1889,7 @@ void attachLayerShellOverlay(QWindow *win)
             syncIslandLayer(win, LayerShellQt::Window::get(win));
         else if (isLaser)
             syncLaserLayer(win, LayerShellQt::Window::get(win));
-#if NECTARLINK_HAS_SHELF_FOCUS_GRAB
+#if ZORYA_HAS_SHELF_FOCUS_GRAB
         else if (isShelf)
             syncShelfFocusGrab(win);
 #endif
@@ -1918,7 +1918,7 @@ void attachLayerShellOverlay(QWindow *win)
     if (isIsland) {
         ls->setLayer(LayerShellQt::Window::LayerTop);
         ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-        ls->setScope(QStringLiteral("nectarlink-island"));
+        ls->setScope(QStringLiteral("zorya-island"));
         win->setProperty("layerShellActive", true);
         win->setProperty("_nl_ls_attached", true);
         syncIslandLayer(win, ls);
@@ -1927,9 +1927,9 @@ void attachLayerShellOverlay(QWindow *win)
         ls->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorRight));
         ls->setMargins(QMargins(0, 0, 12, 0));
         ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
-        ls->setScope(QStringLiteral("nectarlink-shelf"));
+        ls->setScope(QStringLiteral("zorya-shelf"));
         win->setProperty("_nl_ls_attached", true);
-#if NECTARLINK_HAS_SHELF_FOCUS_GRAB
+#if ZORYA_HAS_SHELF_FOCUS_GRAB
         syncShelfFocusGrab(win);
 #endif
     } else if (isLaser) {
@@ -1937,7 +1937,7 @@ void attachLayerShellOverlay(QWindow *win)
         ls->setAnchors(LayerShellQt::Window::Anchors(
             LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorLeft));
         ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-        ls->setScope(QStringLiteral("nectarlink-laser"));
+        ls->setScope(QStringLiteral("zorya-laser"));
         win->setProperty("_nl_ls_attached", true);
         syncLaserLayer(win, ls);
     }
@@ -1972,7 +1972,7 @@ protected:
 
 bool linux_layer_shell_ready()
 {
-#if defined(__linux__) && NECTARLINK_HAS_LAYER_SHELL
+#if defined(__linux__) && ZORYA_HAS_LAYER_SHELL
     return QGuiApplication::platformName().startsWith(QLatin1String("wayland"))
         && layerShellPluginAvailable();
 #else
@@ -1982,7 +1982,7 @@ bool linux_layer_shell_ready()
 
 void linux_attach_layer_shell_overlays()
 {
-#if defined(__linux__) && NECTARLINK_HAS_LAYER_SHELL
+#if defined(__linux__) && ZORYA_HAS_LAYER_SHELL
     if (!linux_layer_shell_ready())
         return;
     for (QWindow *win : QGuiApplication::topLevelWindows())
@@ -2012,8 +2012,8 @@ std::unique_ptr<QGuiApplication> create_qt_app()
     auto app = std::unique_ptr<QGuiApplication>(new QApplication(s_argc, s_argv_list.data()));
 #ifdef __linux__
     // On Wayland this is the app id, which is how the dock finds our icon and name.
-    QGuiApplication::setDesktopFileName(QStringLiteral("nectarlink"));
-#if NECTARLINK_HAS_LAYER_SHELL
+    QGuiApplication::setDesktopFileName(QStringLiteral("zorya"));
+#if ZORYA_HAS_LAYER_SHELL
     if (linux_layer_shell_ready())
         app->installEventFilter(new WaylandLayerShellFilter(app.get()));
 #endif
@@ -2037,7 +2037,7 @@ std::unique_ptr<QGuiApplication> create_qt_app()
     return app;
 #else
     static int s_argc = 1;
-    static char s_arg0[] = "nectarlink";
+    static char s_arg0[] = "zorya";
     static char *s_argv[] = { s_arg0, nullptr };
     return std::make_unique<QGuiApplication>(s_argc, s_argv);
 #endif
@@ -3135,7 +3135,7 @@ void mac_install_app_menu(rust::Str quit_label)
     // into the app menu, keeps About, Services, Hide and Hide Others there,
     // and hides this menu once it's empty.
     auto *bar = new QMenuBar(nullptr);
-    QMenu *menu = bar->addMenu(QStringLiteral("NectarLink"));
+    QMenu *menu = bar->addMenu(QStringLiteral("Zorya"));
     QAction *quit = menu->addAction(quitStr);
     quit->setMenuRole(QAction::QuitRole);
     quit->setShortcut(QKeySequence::Quit);

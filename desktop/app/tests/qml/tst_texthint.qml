@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The grey hint in a text field (#857): hidden as soon as there is text,
 // including text an input method is still composing. A test can't start an

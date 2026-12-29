@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A phone app in Settings › Notifications: its rule, its initial until its
 // icon loads (#1072), and a menu by mouse or keyboard that takes it off the

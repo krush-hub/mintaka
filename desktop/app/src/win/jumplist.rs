@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Windows Taskbar Jump List: quick user tasks when right-clicking the
-//! Mintaka icon on the taskbar or Start menu (`ICustomDestinationList`).
+//! Zorya icon on the taskbar or Start menu (`ICustomDestinationList`).
 
 #![allow(unsafe_code)]
 
@@ -23,7 +23,7 @@ use windows::{
 use super::with_com;
 use crate::i18n::tr;
 
-/// The command-line flag Jump List tasks pass back to Mintaka.
+/// The command-line flag Jump List tasks pass back to Zorya.
 pub const ARG: &str = "--task";
 
 /// The 5 user tasks shown in the Windows Taskbar Jump List: `(action,
@@ -131,10 +131,10 @@ mod tests {
     #[test]
     fn task_arguments_preserve_custom_data_dir() {
         assert_eq!(build_task_arguments("send-files", None), "--task send-files");
-        let custom = Path::new(r"C:\Temp\nectarlink-test");
+        let custom = Path::new(r"C:\Temp\zorya-test");
         assert_eq!(
             build_task_arguments("find-phone", Some(custom)),
-            r#"--data-dir "C:\Temp\nectarlink-test" --task find-phone"#
+            r#"--data-dir "C:\Temp\zorya-test" --task find-phone"#
         );
         let ids: Vec<&str> = tasks().iter().map(|(id, _, _)| *id).collect();
         assert_eq!(ids, ["send-files", "send-clipboard", "find-phone", "take-photo", "open-timeline"]);

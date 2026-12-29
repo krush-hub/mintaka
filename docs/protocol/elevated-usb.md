@@ -29,10 +29,10 @@ The phone sends `elevated.usb.start`. The PC:
 
 1. Refuses unless the request is valid (§3) and the phone is connected to it
    over USB (through that phone's own adb serial) or over wireless adb after
-   `app.nectarlink.adbprobe` confirms that serial is the requesting phone.
+   `app.zorya.adbprobe` confirms that serial is the requesting phone.
 2. Runs each grant in the phone's shell, waiting up to 10 seconds for each.
 3. Runs `CLASSPATH=<apk> app_process /system/bin
-   app.nectarlink.android.elevated.InputServer <token>` and waits up to 15
+   app.zorya.android.elevated.InputServer <token>` and waits up to 15
    seconds for its first line, `ready <port>`.
 4. Answers `elevated.usb.ready` with that port, or an error.
 
@@ -46,10 +46,10 @@ The PC runs nothing but the app's own helper and grants, and only words the
 shell reads as single words (letters, digits and `._/=~+-:`):
 
 - `apk`: a path under `/data/app/` ending in `/base.apk`, containing
-  `app.nectarlink`, without `..`, at most 512 bytes.
+  `app.zorya`, without `..`, at most 512 bytes.
 - `token`: 32 to 64 hexadecimal characters.
 - `grants`: at most 8, each one of:
-  - `pm grant app.nectarlink android.permission.<NAME>`
-  - `appops set app.nectarlink <OP> allow` (`OP` in capitals and `_`)
-  - `cmd notification allow_dnd app.nectarlink`
-  - `cmd notification allow_listener app.nectarlink/<component>`
+  - `pm grant app.zorya android.permission.<NAME>`
+  - `appops set app.zorya <OP> allow` (`OP` in capitals and `_`)
+  - `cmd notification allow_dnd app.zorya`
+  - `cmd notification allow_listener app.zorya/<component>`

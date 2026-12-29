@@ -20,7 +20,7 @@ use std::{
     time::Instant,
 };
 
-use nectarlink_core::MirrorInput;
+use zorya_core::MirrorInput;
 
 use crate::mirror::{self, Phase, Window};
 use engine::{Engine, Touch};

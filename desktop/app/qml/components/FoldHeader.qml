@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A section's header in the one-page Settings (#813): its icon, title and
 // subtitle, the New pill, a count and its problem chip, and a chevron. It
 // opens and folds the section under it. No card of its own (Bloom,
-// Graphite, Fluent), so the page isn't boxes in boxes; over Hive's comb
-// and Glass' backdrop it gets the card surface, so text never sits on them.
+// Graphite, Fluent, Zorya), so the page isn't boxes in boxes; over Glass'
+// backdrop it gets the card surface, so text never sits on it.
 Item {
     id: header
     // A StrokeIcons path or an Icons glyph (SettingsIcon), with the glyph's
@@ -30,7 +30,7 @@ Item {
 
     // Below this the chips go under the subtitle.
     readonly property bool narrow: width < 560
-    readonly property bool framed: Theme.hive || Theme.glass
+    readonly property bool framed: Theme.glass
     readonly property bool hasChips: isNew || badgeText.length > 0 || chipText.length > 0
     readonly property bool hovered: mouse.containsMouse
 

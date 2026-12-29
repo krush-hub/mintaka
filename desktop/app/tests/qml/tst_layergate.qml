@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A layer's gate (#1260): on as soon as it's wanted, off only after the
 // change that turned it off is done, so a layer never goes off (and deletes

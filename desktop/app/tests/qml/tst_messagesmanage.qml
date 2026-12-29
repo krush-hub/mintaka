@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Selecting, marking unread and deleting conversations and messages on the Messages
 // page: Ctrl+click toggles, Shift+click selects a range, a toolbar acts on the

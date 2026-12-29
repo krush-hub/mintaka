@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The media tray icon on Linux (#911): a second Qt `QSystemTrayIcon` (a
-//! StatusNotifierItem where the desktop has one), beside Mintaka's own
+//! StatusNotifierItem where the desktop has one), beside Zorya's own
 //! (`tray`). It shows what `crate::media_tray::view` works out, with the
 //! Play and Pause signs as symbolic theme icons that panels which recolor
 //! icons (KDE Plasma) match to their own colors, as the main icon's one-color
@@ -29,9 +29,9 @@ use crate::{
 /// The glyphs' names in the icon theme, as the panel looks them up.
 fn icon_name(g: Glyph) -> &'static str {
     match g {
-        Glyph::Playing => "nectarlink-media-pause-symbolic",
-        Glyph::Paused => "nectarlink-media-play-symbolic",
-        Glyph::Idle => "nectarlink-media-idle-symbolic",
+        Glyph::Playing => "zorya-media-pause-symbolic",
+        Glyph::Paused => "zorya-media-play-symbolic",
+        Glyph::Idle => "zorya-media-idle-symbolic",
     }
 }
 
@@ -41,7 +41,7 @@ fn icon_path(data_dir: &Path, g: Glyph) -> PathBuf {
 }
 
 /// Puts the glyphs in the user's hicolor theme, where the panel finds them
-/// by name whatever way Mintaka was installed. Each one's path, or `None`
+/// by name whatever way Zorya was installed. Each one's path, or `None`
 /// where it couldn't be written.
 fn install_icons() -> Vec<(Glyph, Option<PathBuf>)> {
     let data = dirs::data_dir().filter(|p| p.is_absolute());
@@ -217,9 +217,7 @@ mod tests {
     fn the_glyphs_go_in_the_users_icon_theme_by_name() {
         assert_eq!(
             icon_path(Path::new("/home/a/.local/share"), Glyph::Paused),
-            PathBuf::from(
-                "/home/a/.local/share/icons/hicolor/scalable/apps/nectarlink-media-play-symbolic.svg"
-            )
+            PathBuf::from("/home/a/.local/share/icons/hicolor/scalable/apps/zorya-media-play-symbolic.svg")
         );
         let names = [Glyph::Playing, Glyph::Paused, Glyph::Idle].map(icon_name);
         assert!(names.iter().all(|n| n.ends_with("-symbolic")));

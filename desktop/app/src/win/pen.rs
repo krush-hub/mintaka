@@ -14,7 +14,6 @@
 
 use std::{io, time::Instant};
 
-use nectarlink_core::{PenContact, PenSample, PenTool};
 use windows::{
     Win32::{
         Foundation::{CloseHandle, E_INVALIDARG, HANDLE, POINT, RECT},
@@ -40,6 +39,7 @@ use windows::{
     },
     core::PCWSTR,
 };
+use zorya_core::{PenContact, PenSample, PenTool};
 
 use crate::pen_player::{Alarm, Tablet};
 
@@ -431,7 +431,7 @@ impl Alarm for PlatformAlarm {
 }
 
 /// Whether this PC can show the phone's pen (`mirror.pen`). Every Windows
-/// Mintaka runs on (10 version 2004 and newer) makes synthetic pens
+/// Zorya runs on (10 version 2004 and newer) makes synthetic pens
 /// (1809 and newer), so none is made here just to ask: a pen Windows won't
 /// make when it's wanted is tried again a while later (`pen_player`).
 pub fn is_available() -> bool {

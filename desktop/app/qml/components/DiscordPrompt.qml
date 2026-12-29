@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Asks, now and then, to come chat on the Discord server: only after an
 // update, at most once a month, and never again after joining or after

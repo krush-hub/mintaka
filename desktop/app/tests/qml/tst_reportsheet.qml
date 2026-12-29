@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Report a problem: the area starts at the guess, the report is made from
 // what was written, parts can be left out, and Open on GitHub copies the

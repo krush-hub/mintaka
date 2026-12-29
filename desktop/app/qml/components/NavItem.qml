@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A navigation rail destination: an icon in a pill indicator above a label.
 // The selected one shows in the pill and the icon's colour; a stroke icon
@@ -59,10 +59,10 @@ FocusScope {
         }
     }
 
-    // Mintaka: a soft teal fill over the whole item when selected, with a
+    // Zorya: a soft teal fill over the whole item when selected, with a
     // teal bar at its left edge, as the reference dashboard draws it.
     Rectangle {
-        visible: Theme.mintaka
+        visible: Theme.zorya
         anchors.fill: parent
         anchors.leftMargin: 4
         anchors.rightMargin: 4
@@ -104,7 +104,7 @@ FocusScope {
             height: parent.height
             width: item.selected ? parent.width : (item.activeHover ? 42 : 24)
             radius: parent.radius
-            visible: !Theme.fluent && !Theme.mintaka
+            visible: !Theme.fluent && !Theme.zorya
             color: item.selected
                 ? (Theme.glass
                     ? Qt.tint(Qt.rgba(1, 1, 1, Theme.dark ? 0.16 : 0.78), Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.26 : 0.18))
@@ -141,7 +141,7 @@ FocusScope {
             size: Theme.iconLg
             name: item.iconPath
             filled: item.selected
-            color: Theme.mintaka
+            color: Theme.zorya
                 ? (item.selected ? Theme.primary : (item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant))
                 : Theme.fluent
                 ? (item.selected ? Theme.primary : Theme.surfaceContent)
@@ -182,7 +182,7 @@ FocusScope {
         weight: Theme.graphite || Theme.fluent ? 400 : (item.selected ? 600 : 500)
         // Full strength on Glass too: over a see-through rail the softer colour
         // turned faint, small CJK labels most of all (#733).
-        color: Theme.mintaka ? (item.selected || item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant)
+        color: Theme.zorya ? (item.selected || item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant)
             : Theme.fluent || Theme.glass ? Theme.surfaceContent
             : (item.selected || item.activeHover ? Theme.surfaceContent : Theme.surfaceContentVariant)
         Behavior on color {

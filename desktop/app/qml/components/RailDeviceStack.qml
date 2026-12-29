@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The devices pinned to the navigation rail (#873), in the user's order, with
 // More under them for the rest. It fills the room it's given from the bottom:

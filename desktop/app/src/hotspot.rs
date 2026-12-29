@@ -2,7 +2,7 @@
 //! Instant Hotspot, the PC's half: after the phone turns its hotspot on (Home's
 //! Instant Hotspot, through Elevated), the PC joins it, using the Wi-Fi network
 //! the user picked for that phone in Settings. That's a network Windows has
-//! saved from when the user joined the hotspot themselves once, so Mintaka
+//! saved from when the user joined the hotspot themselves once, so Zorya
 //! never handles its password.
 
 use crate::i18n::tr;
@@ -13,7 +13,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::DeviceId;
+use zorya_core::DeviceId;
 
 use crate::{bridge::app::show_message, core_host, platform::wifi::Reach, state::Changes};
 

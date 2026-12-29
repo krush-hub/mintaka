@@ -1,11 +1,11 @@
-# NectarLink for Android
+# Zorya for Android
 
 Kotlin + Jetpack Compose (Material 3) on top of the shared Rust core,
-called through UniFFI (`core/nectarlink-ffi`).
+called through UniFFI (`core/zorya-ffi`).
 
 ## Build
 
-From the repo root, run `./scripts/android-dev.ps1` to build one ABI, install it and tail NectarLink logs.
+From the repo root, run `./scripts/android-dev.ps1` to build one ABI, install it and tail Zorya logs.
 
 Needs the Android SDK (platform 37, NDK 30.0.16248370), Rust with the
 Android targets, and `cargo-ndk`:
@@ -19,7 +19,7 @@ Then, from `android/`:
 
 ```
 ./gradlew assembleGithubDebug                    # phones + x86_64 emulator
-./gradlew assembleGithubDebug -Pnectarlink.abis=x86_64 # emulator only (faster)
+./gradlew assembleGithubDebug -Pzorya.abis=x86_64 # emulator only (faster)
 ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest testFdroidDebugUnitTest
 ./gradlew bundlePlayRelease assembleFdroidRelease  # the Google Play and F-Droid builds
 ```
@@ -33,9 +33,9 @@ optimizations, symbols kept for UniFFI and stripped when packaging) and
 generates the Kotlin bindings from the built library. Both are generated
 sources; nothing generated is checked in except the theme tokens
 (`ui/theme/Tokens.kt`, from `cargo xtask tokens`). CI keeps a hash of the
-bindings in `core/nectarlink-ffi/kotlin-bindings.sha256` and fails when they
+bindings in `core/zorya-ffi/kotlin-bindings.sha256` and fails when they
 change; after changing the ffi on purpose, run
-`python core/nectarlink-ffi/check-bindings.py --update`.
+`python core/zorya-ffi/check-bindings.py --update`.
 
 ## Layout
 
@@ -53,7 +53,7 @@ change; after changing the ffi on purpose, run
   the clipboard once it has focus, as Android requires; and writing text a
   PC sent. `SendActivity` also takes shared files.
 - `files/`: opening files to send, publishing received files to
-  Download/Nectarlink (MediaStore on Android 10+), and the transfer
+  Download/Zorya (MediaStore on Android 10+), and the transfer
   notifications with progress and Cancel.
 - `media/`: this phone's media sessions for PCs (`PhoneMedia`, with
   notification access), and a PC's player in Android's media controls
@@ -66,7 +66,7 @@ change; after changing the ffi on purpose, run
   Material You colors from the wallpaper on Android 12+.
 
 The identity lives in `noBackupFilesDir`, so it's never restored onto
-another phone. `nectarlink://pair?...` links (a PC's QR code scanned with any
+another phone. `zorya://pair?...` links (a PC's QR code scanned with any
 camera app) open the app and pair.
 
 ## Release & Signing
@@ -77,15 +77,15 @@ bindings, Conscrypt, and the Elevated shell helper entrypoint).
 
 No signing keys or passwords are stored in the repository:
 
-- **Android:** set `NECTARLINK_KEYSTORE` (path to the `.jks` keystore, key alias
-  `nectarlink`) and `NECTARLINK_KEYSTORE_PASSWORD` in the environment before
+- **Android:** set `ZORYA_KEYSTORE` (path to the `.jks` keystore, key alias
+  `zorya`) and `ZORYA_KEYSTORE_PASSWORD` in the environment before
   running `./gradlew assembleGithubRelease`. In CI (`.github/workflows/release.yml`),
   these come from the `ANDROID_KEYSTORE` (base64) and
   `ANDROID_KEYSTORE_PASSWORD` repository secrets, and the temporary `.jks` file
-  is deleted immediately after `apksigner verify`. When `NECTARLINK_KEYSTORE` is
+  is deleted immediately after `apksigner verify`. When `ZORYA_KEYSTORE` is
   unset locally, `assembleGithubRelease` signs `app-github-release.apk` with the debug key,
   for testing only; never publish that build.
-- **Windows:** `./scripts/package.ps1` builds `Nectarlink-<version>-x64-setup.exe`,
+- **Windows:** `./scripts/package.ps1` builds `Zorya-<version>-x64-setup.exe`,
   and `.github/workflows/release.yml` publishes `SHA256SUMS.txt` alongside the
   release artifacts so both the Windows and Android in-app updaters verify the
   SHA-256 digest before installing.

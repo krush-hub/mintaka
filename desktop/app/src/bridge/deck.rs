@@ -8,8 +8,8 @@ use std::pin::Pin;
 
 use cxx_qt::Threading;
 use cxx_qt_lib::{QString, QUrl};
-use nectarlink_core::{DeckAction, KeyMod, deck_kinds};
 use serde::Serialize;
+use zorya_core::{DeckAction, KeyMod, deck_kinds};
 
 use super::prefs::qobject;
 use crate::{bridge::app::show_message, deck, state::Changes};
@@ -204,6 +204,13 @@ impl qobject::DeckController {
             "ramCard": panel.ram_card,
             "pingCard": panel.ping_card,
             "alwaysFullscreen": panel.always_fullscreen,
+            "cardOrder": panel.card_order.iter().map(|card| match card {
+                0 => "cpu",
+                1 => "gpu",
+                2 => "ram",
+                _ => "ping",
+            }).collect::<Vec<_>>(),
+            "theme": panel.theme,
         })
         .to_string();
         self.as_mut().set_panel_json(QString::from(&panel_json));
@@ -329,6 +336,22 @@ impl qobject::DeckController {
     pub fn set_panel_option(self: Pin<&mut Self>, key: &QString, on: bool) {
         deck::set_panel_option(&String::from(key), on);
         self.refresh();
+    }
+
+    /// The preview's card order, as a JSON array of card keys
+    /// (`["ping","cpu","gpu","ram"]`): saved and sent to phones.
+    pub fn set_panel_card_order(self: Pin<&mut Self>, order_json: &QString) {
+        let keys: Vec<String> = serde_json::from_str(&String::from(order_json)).unwrap_or_default();
+        deck::set_panel_card_order(&keys);
+        self.refresh();
+    }
+
+    /// The preview's panel theme: saved and sent to phones.
+    pub fn set_panel_theme(self: Pin<&mut Self>, theme: i32) {
+        if let Ok(theme) = u8::try_from(theme) {
+            deck::set_panel_theme(theme);
+            self.refresh();
+        }
     }
 
     pub fn set_page_active(&self, active: bool) {

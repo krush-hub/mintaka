@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The optical finish of a Liquid Glass surface: a subtle outer contact keyline
 // for separation against light and dark wallpapers, a curved overhead sheen, and

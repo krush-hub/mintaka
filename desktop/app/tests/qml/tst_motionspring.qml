@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The motion system's spring: the same curve at 60 and 144 Hz, the overshoot
 // its damping asks for (none when critically damped), a gesture's speed

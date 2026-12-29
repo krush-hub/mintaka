@@ -30,20 +30,20 @@
 # UniFFI generated bindings & callback interfaces (Platform, EventHandler, etc.)
 -keep class uniffi.** { *; }
 -keep interface uniffi.** { *; }
--keep class app.nectarlink.core.** { *; }
--keep interface app.nectarlink.core.** { *; }
+-keep class app.zorya.core.** { *; }
+-keep interface app.zorya.core.** { *; }
 
-# InputServer is invoked via app_process from adb/root shell (`app.nectarlink.android.elevated.InputServer`)
--keep class app.nectarlink.android.elevated.InputServer {
+# InputServer is invoked via app_process from adb/root shell (`app.zorya.android.elevated.InputServer`)
+-keep class app.zorya.android.elevated.InputServer {
     public static void main(java.lang.String[]);
 }
--keep class app.nectarlink.android.elevated.SurfaceControl { *; }
+-keep class app.zorya.android.elevated.SurfaceControl { *; }
 # The helper starts PanelProbe the same way, as a child that may be killed (#1314).
--keep class app.nectarlink.android.elevated.PanelProbe {
+-keep class app.zorya.android.elevated.PanelProbe {
     public static void main(java.lang.String[]);
 }
 # Shizuku creates the Elevated service by name, with a Context (ShizukuShell.kt).
--keep class app.nectarlink.android.elevated.ShizukuShell {
+-keep class app.zorya.android.elevated.ShizukuShell {
     public <init>(android.content.Context);
 }
 
@@ -51,5 +51,5 @@
 -keep class org.conscrypt.** { *; }
 -dontwarn org.conscrypt.**
 
-# The custom ROM's Nectarlink Services contract is kept in the builds that look
+# The custom ROM's Zorya Services contract is kept in the builds that look
 # for it (proguard-services.pro, GitHub and F-Droid), not in the Play build.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings as it is before its sections move to their own files: it loads
 // with the stubs, every section is built with its title, the sidebar and
@@ -268,7 +268,7 @@ Item {
             page.searchQuery = "nectar island"
             verify(page.searchResults.some((r) => r.section === "general" && r.title === "Nectar Island"))
             page.searchQuery = "quit"
-            verify(page.searchResults.some((r) => r.section === "general" && r.title === "Quit Mintaka"))
+            verify(page.searchResults.some((r) => r.section === "general" && r.title === "Quit Zorya"))
             // Install on a phone has no rows, so its name finds the section itself.
             page.searchQuery = page.sectionTitle("install_phone")
             verify(page.searchResults.some((r) => r.section === "install_phone" && r.item === null),
@@ -329,7 +329,7 @@ Item {
             addPhone()
             const page = make()
             waitForSections(page)
-            const looks = ["hive", "bloom", "glass", "graphite", "fluent"]
+            const looks = ["zorya", "bloom", "glass", "graphite", "fluent"]
             let checked = 0
             for (let k = 0; k < looks.length; k++) {
                 Preferences.theme = looks[k]
@@ -428,8 +428,8 @@ Item {
 
             page.showSection("appearance")
             waitForPolish(root.Window.window)
-            const themes = ["hive", "bloom", "glass", "graphite", "fluent"]
-            const looks = ["graphite", "hive", "fluent", "glass", "bloom"]
+            const themes = ["zorya", "bloom", "glass", "graphite", "fluent"]
+            const looks = ["graphite", "zorya", "fluent", "glass", "bloom"]
             for (let k = 0; k < looks.length; k++) {
                 const theme = choiceWith(page, "appearance", themes)
                 verify(theme !== null, "the Theme choice")
@@ -498,7 +498,7 @@ Item {
         // before the rows above had settled.
         function test_a_found_row_is_flashed_on_the_row(data) {
             addPhone()
-            Preferences.recordingsFolder = "C:/Users/me/Documents/Mintaka Recordings"
+            Preferences.recordingsFolder = "C:/Users/me/Documents/Zorya Recordings"
             const page = make()
             if (data.wait)
                 waitForSections(page)
@@ -523,7 +523,7 @@ Item {
 
         function test_the_flash_follows_its_row_when_rows_above_grow() {
             addPhone()
-            Preferences.recordingsFolder = "C:/Users/me/Documents/Mintaka Recordings"
+            Preferences.recordingsFolder = "C:/Users/me/Documents/Zorya Recordings"
             const page = make()
             const row = openFound(page, "files", "Sync on Wi-Fi only")
             const flash = findChild(page, "rowFlash")
@@ -585,7 +585,7 @@ Item {
             const row = page.findRow("clipboard", "passwords")
             verify(row !== null)
             compare(row.title, "Sync copied passwords")
-            // Quit Mintaka, at the foot of General.
+            // Quit Zorya, at the foot of General.
             verify(!page.sectionItem("general").loaded)
             const quit = page.quitRow()
             verify(quit !== null)
@@ -929,19 +929,21 @@ Item {
             compare(Preferences.chatNotesAskedDays, -1)
         }
 
-        // Hive Dark offers Pure black on its own (Hive has no Mica); Wax doesn't.
-        function test_hive_dark_shows_the_pure_black_switch() {
-            Preferences.theme = "hive"
+        // Graphite Dark offers Pure black; Graphite light and Zorya (always
+        // dark, its own navy) don't.
+        function test_graphite_dark_shows_the_pure_black_switch() {
+            Preferences.theme = "graphite"
             Preferences.colorMode = "dark"
             const page = make()
             page.showSection("appearance")
             const pureBlack = () => rowsOf(page, "appearance").find((r) => r.title === "Pure black (AMOLED)")
             tryVerify(() => pureBlack() !== undefined && pureBlack().item.visible, 3000,
-                      "Pure black shows for Hive Dark")
-            verify(!rowsOf(page, "appearance").some((r) => r.title === "Mica backdrop" && r.item.visible),
-                   "without the Mica row")
+                      "Pure black shows for Graphite Dark")
             Preferences.colorMode = "light"
-            tryVerify(() => !pureBlack().item.visible, 3000, "and not for Wax")
+            tryVerify(() => !pureBlack().item.visible, 3000, "and not for Graphite light")
+            Preferences.theme = "zorya"
+            Preferences.colorMode = "dark"
+            tryVerify(() => !pureBlack().item.visible, 3000, "and not for Zorya")
         }
 
         // Shelf auto-close delay (#1344) and clip device label (#1280) live under Clipboard › Shelf.

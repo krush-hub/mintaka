@@ -109,7 +109,7 @@ unsafe extern "C" {
 /// Why the microphone can't be recorded.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MicError {
-    /// macOS' privacy settings keep Mintaka off the microphone.
+    /// macOS' privacy settings keep Zorya off the microphone.
     Denied,
     /// No microphone is plugged in or turned on.
     Missing,
@@ -127,7 +127,7 @@ impl std::fmt::Display for MicError {
     }
 }
 
-/// Whether Mintaka may record the microphone, asking the person the first time and
+/// Whether Zorya may record the microphone, asking the person the first time and
 /// waiting for the answer (up to two minutes). Call it before a call's sound moves here
 /// or when a microphone is chosen, off the UI and runtime threads, so the other party
 /// isn't left in silence while macOS asks.
@@ -328,7 +328,7 @@ mod tests {
     }
 
     /// Needs a microphone, and permission for whatever runs the test:
-    /// `cargo test -p nectarlink-desktop -- --ignored records_a_second`.
+    /// `cargo test -p zorya-desktop -- --ignored records_a_second`.
     #[test]
     #[ignore = "records the microphone"]
     fn records_a_second_of_16_khz_mono() {
@@ -345,7 +345,7 @@ mod tests {
 
     /// Needs a microphone: reads the default one's own format, records two seconds and
     /// checks that what comes is sound at the format asked for, and not silence
-    /// (speak while it runs): `cargo test -p nectarlink-desktop -- --ignored reports_the_format`.
+    /// (speak while it runs): `cargo test -p zorya-desktop -- --ignored reports_the_format`.
     #[test]
     #[ignore = "records the microphone"]
     fn reports_the_format_and_a_level() {

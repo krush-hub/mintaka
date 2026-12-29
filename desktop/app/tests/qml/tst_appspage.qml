@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The Apps page (#762): opening the phone's apps here, and looking after them
 // through Elevated, with a second press before anything is lost.

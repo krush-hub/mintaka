@@ -13,16 +13,16 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOCKER="${DOCKER:-docker}"
-WORK="$(mktemp -d -t nectarlink-test-install-XXXXXX)"
+WORK="$(mktemp -d -t zorya-test-install-XXXXXX)"
 trap 'rm -rf "${WORK}"' EXIT
 DIST="${WORK}/dist"
 mkdir -p "${DIST}" "${WORK}/qt"/{lib,plugins,qml}
 
 # A private Qt that's empty, so the packages need no Qt from the system.
-cp /bin/true "${WORK}/nectarlink-desktop"
+cp /bin/true "${WORK}/zorya-desktop"
 # The CLI beside it, which build-deb.sh packages with the node's units (#731).
-cp /bin/true "${WORK}/nectarlink"
-printf '%s\n' 'stale catalogue' > "${WORK}/nectarlink_xx.qm"
+cp /bin/true "${WORK}/zorya"
+printf '%s\n' 'stale catalogue' > "${WORK}/zorya_xx.qm"
 cat > "${WORK}/qmake" <<EOF
 #!/bin/sh
 case "\$2" in
@@ -47,52 +47,52 @@ done
 IBUS_PLUGIN=plugins/platforminputcontexts/libibusplatforminputcontextplugin.so
 printf '%s\n' 'stand-in notices' > "${WORK}/notices.txt"
 
-export BIN_PATH="${WORK}/nectarlink-desktop" QMAKE="${WORK}/qmake" OUT_DIR="${DIST}" VERSION=9.9.9
+export BIN_PATH="${WORK}/zorya-desktop" QMAKE="${WORK}/qmake" OUT_DIR="${DIST}" VERSION=9.9.9
 export NOTICES="${WORK}/notices.txt"
 "${SCRIPT_DIR}/build-deb.sh" >/dev/null
 "${SCRIPT_DIR}/build-rpm.sh" >/dev/null
 "${SCRIPT_DIR}/build-tarball.sh" >/dev/null
 # A clean build must generate and ship Brazilian Portuguese, rather than
 # depend on .qm files left over from a previous release build.
-dpkg-deb -x "${DIST}/nectarlink_9.9.9_$(dpkg --print-architecture).deb" "${WORK}/deb-content"
-test -s "${WORK}/deb-content/usr/share/nectarlink/nectarlink_pt_BR.qm"
-test ! -e "${WORK}/deb-content/usr/share/nectarlink/nectarlink_xx.qm"
+dpkg-deb -x "${DIST}/zorya_9.9.9_$(dpkg --print-architecture).deb" "${WORK}/deb-content"
+test -s "${WORK}/deb-content/usr/share/zorya/zorya_pt_BR.qm"
+test ! -e "${WORK}/deb-content/usr/share/zorya/zorya_xx.qm"
 # The license and notices, and the QML modules qt-bundle.sh lists.
-test -s "${WORK}/deb-content/usr/share/doc/nectarlink/LICENSE"
-test -s "${WORK}/deb-content/usr/share/doc/nectarlink/THIRD-PARTY-NOTICES.txt"
-test -f "${WORK}/deb-content/usr/lib/nectarlink/qml/QtQuick/Controls/Basic/qmldir"
+test -s "${WORK}/deb-content/usr/share/doc/zorya/LICENSE"
+test -s "${WORK}/deb-content/usr/share/doc/zorya/THIRD-PARTY-NOTICES.txt"
+test -f "${WORK}/deb-content/usr/lib/zorya/qml/QtQuick/Controls/Basic/qmldir"
 # Typing through IBus and Fcitx 5, and compose keys: Qt's input method plugins.
-test -s "${WORK}/deb-content/usr/lib/nectarlink/${IBUS_PLUGIN}"
+test -s "${WORK}/deb-content/usr/lib/zorya/${IBUS_PLUGIN}"
 for plugin in "${PLUGIN_FILES[@]}"; do
-    test -s "${WORK}/deb-content/usr/lib/nectarlink/plugins/${plugin}"
+    test -s "${WORK}/deb-content/usr/lib/zorya/plugins/${plugin}"
 done
-rpm -qlp "${DIST}/nectarlink-9.9.9-1.$(uname -m).rpm" > "${WORK}/rpm-content"
-grep -qx /usr/share/doc/nectarlink/THIRD-PARTY-NOTICES.txt "${WORK}/rpm-content"
-grep -qx "/usr/lib/nectarlink/${IBUS_PLUGIN}" "${WORK}/rpm-content"
+rpm -qlp "${DIST}/zorya-9.9.9-1.$(uname -m).rpm" > "${WORK}/rpm-content"
+grep -qx /usr/share/doc/zorya/THIRD-PARTY-NOTICES.txt "${WORK}/rpm-content"
+grep -qx "/usr/lib/zorya/${IBUS_PLUGIN}" "${WORK}/rpm-content"
 # The CLI and the headless node's units, in both packages (#731).
-for f in /usr/bin/nectarlink /usr/lib/systemd/user/nectarlink-node.service /usr/lib/systemd/system/nectarlink-node.service; do
+for f in /usr/bin/zorya /usr/lib/systemd/user/zorya-node.service /usr/lib/systemd/system/zorya-node.service; do
     test -f "${WORK}/deb-content${f}"
     grep -qx "${f}" "${WORK}/rpm-content"
 done
-tar -tzf "${DIST}/Mintaka-9.9.9-linux-$(uname -m).tar.gz" > "${WORK}/tar-content"
-grep -q '^Mintaka-9.9.9-linux-[^/]*/nectarlink_pt_BR.qm$' "${WORK}/tar-content"
-grep -q '^Mintaka-9.9.9-linux-[^/]*/THIRD-PARTY-NOTICES.txt$' "${WORK}/tar-content"
-grep -q '^Mintaka-9.9.9-linux-[^/]*/LICENSE$' "${WORK}/tar-content"
+tar -tzf "${DIST}/Zorya-9.9.9-linux-$(uname -m).tar.gz" > "${WORK}/tar-content"
+grep -q '^Zorya-9.9.9-linux-[^/]*/zorya_pt_BR.qm$' "${WORK}/tar-content"
+grep -q '^Zorya-9.9.9-linux-[^/]*/THIRD-PARTY-NOTICES.txt$' "${WORK}/tar-content"
+grep -q '^Zorya-9.9.9-linux-[^/]*/LICENSE$' "${WORK}/tar-content"
 for plugin in "${PLUGIN_FILES[@]}"; do
-    grep -qxF "Mintaka-9.9.9-linux-$(uname -m)/plugins/${plugin}" "${WORK}/tar-content"
+    grep -qxF "Zorya-9.9.9-linux-$(uname -m)/plugins/${plugin}" "${WORK}/tar-content"
 done
-if grep -q '/nectarlink_xx.qm$' "${WORK}/tar-content"; then
+if grep -q '/zorya_xx.qm$' "${WORK}/tar-content"; then
     echo "error: stale catalogue was included in the tarball" >&2
     exit 1
 fi
 # One copy of each catalogue, beside the program.
-if grep -q '/share/nectarlink/' "${WORK}/tar-content"; then
+if grep -q '/share/zorya/' "${WORK}/tar-content"; then
     echo "error: the tarball carries a second copy of the catalogues" >&2
     exit 1
 fi
 # The packages are xz inside; the names stay the same.
-ar t "${DIST}/nectarlink_9.9.9_$(dpkg --print-architecture).deb" | grep -qx 'data.tar.xz'
-test "$(rpm -qp --queryformat '%{PAYLOADCOMPRESSOR}' "${DIST}"/nectarlink-9.9.9-1.*.rpm)" = xz
+ar t "${DIST}/zorya_9.9.9_$(dpkg --print-architecture).deb" | grep -qx 'data.tar.xz'
+test "$(rpm -qp --queryformat '%{PAYLOADCOMPRESSOR}' "${DIST}"/zorya-9.9.9-1.*.rpm)" = xz
 cp "${SCRIPT_DIR}/install.sh" "${DIST}/install.sh"
 (cd "${DIST}" && sha256sum ./*.deb ./*.rpm ./*.tar.gz | sed 's| \./| |' > SHA256SUMS.txt)
 
@@ -103,9 +103,9 @@ cp "${SCRIPT_DIR}/install.sh" "${DIST}/install.sh"
 # tarball is built again under the ARM folder name install.sh looks for.
 DIST_ARM="${WORK}/dist-arm64"
 mkdir -p "${DIST_ARM}/bin"
-cp "${DIST}/nectarlink_9.9.9_$(dpkg --print-architecture).deb" "${DIST_ARM}/nectarlink_9.9.9_arm64.deb"
+cp "${DIST}/zorya_9.9.9_$(dpkg --print-architecture).deb" "${DIST_ARM}/zorya_9.9.9_arm64.deb"
 ARCH=aarch64 OUT_DIR="${DIST_ARM}" "${SCRIPT_DIR}/build-tarball.sh" >/dev/null
-test -f "${DIST_ARM}/Mintaka-9.9.9-linux-aarch64.tar.gz"
+test -f "${DIST_ARM}/Zorya-9.9.9-linux-aarch64.tar.gz"
 cp "${SCRIPT_DIR}/install.sh" "${DIST_ARM}/install.sh"
 (cd "${DIST_ARM}" && sha256sum ./*.deb ./*.tar.gz | sed 's| \./| |' > SHA256SUMS.txt)
 cat > "${DIST_ARM}/bin/uname" <<'STANDIN'
@@ -124,7 +124,7 @@ chmod -R a+rX "${WORK}"
 check() {
     local name="$1" image="$2" script="$3" dist="${4:-${DIST}}"
     echo "--- ${name} (${image})"
-    if "${DOCKER}" run --rm -v "${dist}:/dist:ro" -e NECTARLINK_ASSETS_DIR=/dist "${image}" sh -euc "${script}" \
+    if "${DOCKER}" run --rm -v "${dist}:/dist:ro" -e ZORYA_ASSETS_DIR=/dist "${image}" sh -euc "${script}" \
         > "${WORK}/${name}.log" 2>&1; then
         grep -E '^(\[|      [A-Z])' "${WORK}/${name}.log" || true
         echo "--- ${name}: passed"
@@ -137,37 +137,37 @@ check() {
 
 ROOT_ROUND_TRIP='
     sh /dist/install.sh
-    nectarlink-desktop --version >/dev/null
-    test -f /etc/udev/rules.d/70-nectarlink-uinput.rules
+    zorya-desktop --version >/dev/null
+    test -f /etc/udev/rules.d/70-zorya-uinput.rules
     sh /dist/install.sh --uninstall
     hash -r
-    if command -v nectarlink-desktop; then
-        echo "nectarlink-desktop is still installed" >&2
+    if command -v zorya-desktop; then
+        echo "zorya-desktop is still installed" >&2
         exit 1
     fi
-    ! test -e /etc/udev/rules.d/70-nectarlink-uinput.rules'
+    ! test -e /etc/udev/rules.d/70-zorya-uinput.rules'
 
 check deb docker.io/library/ubuntu:24.04 "${ROOT_ROUND_TRIP}"
 check rpm registry.fedoraproject.org/fedora:40 "${ROOT_ROUND_TRIP}"
 check tarball docker.io/library/archlinux:latest "${ROOT_ROUND_TRIP}"
 check home-folder docker.io/library/ubuntu:24.04 '
     useradd -m user
-    su user -c "NECTARLINK_ASSETS_DIR=/dist sh /dist/install.sh"
-    su user -c "~/.local/bin/nectarlink-desktop --version" >/dev/null
-    test -f /home/user/.local/share/applications/nectarlink.desktop
-    su user -c "NECTARLINK_ASSETS_DIR=/dist sh /dist/install.sh --uninstall"
-    ! test -e /home/user/.local/bin/nectarlink-desktop'
+    su user -c "ZORYA_ASSETS_DIR=/dist sh /dist/install.sh"
+    su user -c "~/.local/bin/zorya-desktop --version" >/dev/null
+    test -f /home/user/.local/share/applications/zorya.desktop
+    su user -c "ZORYA_ASSETS_DIR=/dist sh /dist/install.sh --uninstall"
+    ! test -e /home/user/.local/bin/zorya-desktop'
 check bad-checksum docker.io/library/ubuntu:24.04 '
     mkdir /tampered && cp /dist/* /tampered/
-    echo tampered >> /tampered/nectarlink_9.9.9_amd64.deb
-    if NECTARLINK_ASSETS_DIR=/tampered sh /tampered/install.sh > /tmp/tampered.log 2>&1; then
+    echo tampered >> /tampered/zorya_9.9.9_amd64.deb
+    if ZORYA_ASSETS_DIR=/tampered sh /tampered/install.sh > /tmp/tampered.log 2>&1; then
         cat /tmp/tampered.log
         echo "installer accepted a tampered package" >&2
         exit 1
     fi
     cat /tmp/tampered.log
     grep -F "match SHA256SUMS.txt; it may be damaged or tampered with." /tmp/tampered.log
-    ! command -v nectarlink-desktop'
+    ! command -v zorya-desktop'
 # The container's shell expands these.
 # shellcheck disable=SC2016
 check arm64-deb docker.io/library/ubuntu:24.04 '
@@ -175,20 +175,20 @@ check arm64-deb docker.io/library/ubuntu:24.04 '
     sh /dist/install.sh --no-extras > /tmp/install.log 2>&1 || { cat /tmp/install.log; exit 1; }
     cat /tmp/install.log
     grep -F "aarch64, glibc" /tmp/install.log
-    grep -F "Downloading nectarlink_9.9.9_arm64.deb" /tmp/install.log
-    nectarlink-desktop --version >/dev/null
+    grep -F "Downloading zorya_9.9.9_arm64.deb" /tmp/install.log
+    zorya-desktop --version >/dev/null
     sh /dist/install.sh --uninstall
     hash -r
-    ! command -v nectarlink-desktop' "${DIST_ARM}"
+    ! command -v zorya-desktop' "${DIST_ARM}"
 # The container's shell expands these.
 # shellcheck disable=SC2016
 check arm64-home-folder docker.io/library/ubuntu:24.04 '
     useradd -m user
-    su user -c "PATH=/dist/bin:\$PATH NECTARLINK_ASSETS_DIR=/dist sh /dist/install.sh" > /tmp/install.log 2>&1 \
+    su user -c "PATH=/dist/bin:\$PATH ZORYA_ASSETS_DIR=/dist sh /dist/install.sh" > /tmp/install.log 2>&1 \
         || { cat /tmp/install.log; exit 1; }
     cat /tmp/install.log
-    grep -F "Downloading Mintaka-9.9.9-linux-aarch64.tar.gz" /tmp/install.log
-    su user -c "~/.local/bin/nectarlink-desktop --version" >/dev/null' "${DIST_ARM}"
+    grep -F "Downloading Zorya-9.9.9-linux-aarch64.tar.gz" /tmp/install.log
+    su user -c "~/.local/bin/zorya-desktop --version" >/dev/null' "${DIST_ARM}"
 # The container's shell expands these.
 # shellcheck disable=SC2016
 check arm64-32-bit-system docker.io/library/ubuntu:24.04 '
@@ -198,8 +198,8 @@ check arm64-32-bit-system docker.io/library/ubuntu:24.04 '
         exit 1
     fi
     cat /tmp/install.log
-    grep -F "this is a 32-bit system, and Mintaka needs a 64-bit one." /tmp/install.log
-    ! command -v nectarlink-desktop' "${DIST_ARM}"
+    grep -F "this is a 32-bit system, and Zorya needs a 64-bit one." /tmp/install.log
+    ! command -v zorya-desktop' "${DIST_ARM}"
 # The container's shell expands these.
 # shellcheck disable=SC2016
 check other-processor docker.io/library/ubuntu:24.04 '

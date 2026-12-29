@@ -35,7 +35,7 @@ pub mod qobject {
         #[qobject]
         #[qml_element]
         #[qml_singleton]
-        /// "mintaka" (the default), "bloom", "hive", "glass", "graphite" or "fluent".
+        /// "zorya" (the default), "bloom", "glass", "graphite" or "fluent".
         #[qproperty(QString, theme)]
         /// Bloom colors: "wallpaper", or a preset: "honey", "sage", "lavender"
         /// or "ocean".
@@ -48,8 +48,6 @@ pub mod qobject {
         #[qproperty(bool, backdrop)]
         /// Fluent's backdrop: "mica", "mica_alt", "acrylic" or "none".
         #[qproperty(QString, fluent_backdrop, cxx_name = "fluentBackdrop")]
-        /// Hive's comb breathes and pulses.
-        #[qproperty(bool, comb_motion)]
         #[qproperty(bool, close_to_tray)]
         /// The user has said what closing the window does; the first close
         /// asks until then (#814).
@@ -106,7 +104,7 @@ pub mod qobject {
         #[qproperty(QString, call_media, cxx_name = "callMedia")]
         /// Leave PC media alone while a call rings that the phone keeps quiet (#1090).
         #[qproperty(bool, call_media_skip_quiet, cxx_name = "callMediaSkipQuiet")]
-        /// Play one at a time: Play in Mintaka pauses the other players (#867).
+        /// Play one at a time: Play in Zorya pauses the other players (#867).
         #[qproperty(bool, exclusive_playback, cxx_name = "exclusivePlayback")]
         /// What's playing as the Discord status (#925).
         #[qproperty(bool, discord_presence, cxx_name = "discordPresence")]
@@ -211,7 +209,7 @@ pub mod qobject {
         #[qproperty(QString, system_font, cxx_name = "systemFont")]
         /// Folder where voice recordings from phones are saved.
         #[qproperty(QString, recordings_folder)]
-        /// Whether `recordings_folder` is the default (`Documents\Mintaka Recordings`).
+        /// Whether `recordings_folder` is the default (`Documents\Zorya Recordings`).
         #[qproperty(bool, recordings_folder_is_default)]
         /// "m4a", "mp3", "wav" or "flac".
         #[qproperty(QString, recordings_format)]
@@ -221,10 +219,10 @@ pub mod qobject {
         #[qproperty(bool, ring_sound_missing)]
         /// Folder where files received from devices are saved now.
         #[qproperty(QString, received_folder)]
-        /// Whether no folder was chosen for received files (`Downloads\Mintaka`).
+        /// Whether no folder was chosen for received files (`Downloads\Zorya`).
         #[qproperty(bool, received_folder_is_default)]
         /// The folder chosen for received files can't take files, so they
-        /// go to `Downloads\Mintaka` for now.
+        /// go to `Downloads\Zorya` for now.
         #[qproperty(bool, received_folder_unavailable)]
         /// Timeline retention in days (`0` means keep up to 5,000 entries regardless of age).
         #[qproperty(i32, timeline_retention_days)]
@@ -245,7 +243,7 @@ pub mod qobject {
         #[qproperty(bool, type_otp_hotkey_on, cxx_name = "typeOtpHotkeyOn")]
         /// Its keys (e.g. `"Ctrl+Alt+O"`).
         #[qproperty(QString, type_otp_hotkey, cxx_name = "typeOtpHotkey")]
-        /// AI agents may use Mintaka (MCP, the CLI, the v2 API). Off by default.
+        /// AI agents may use Zorya (MCP, the CLI, the v2 API). Off by default.
         #[qproperty(bool, agent_access_enabled)]
         /// Every agent is read-only.
         #[qproperty(bool, agent_read_only)]
@@ -339,8 +337,6 @@ pub mod qobject {
         #[qproperty(bool, whats_new_dismissed)]
         /// The new settings not looked at yet, as JSON `[{ key, section }]` (#656).
         #[qproperty(QString, new_settings, cxx_name = "newSettings")]
-        /// Whether the card on Home inviting to try Hive has been answered.
-        #[qproperty(bool, hive_invite_dismissed)]
         /// Whether the one-time ask for a star on GitHub has been answered.
         #[qproperty(bool, star_prompt_done)]
         /// Updated without having answered it: ask as soon as the window opens.
@@ -371,9 +367,9 @@ pub mod qobject {
         #[qproperty(i32, window_height)]
         /// Whether the main window was maximized when last open.
         #[qproperty(bool, window_maximized)]
-        /// Whether this OS build supports hiding Mintaka windows from screen capture.
+        /// Whether this OS build supports hiding Zorya windows from screen capture.
         #[qproperty(bool, hide_from_screen_capture_supported)]
-        /// Exclude Mintaka windows, mirrored screens, and popups from screen sharing and screenshots.
+        /// Exclude Zorya windows, mirrored screens, and popups from screen sharing and screenshots.
         #[qproperty(bool, hide_from_screen_capture)]
         /// Remove cached photo thumbnails and viewer previews as soon as a phone disconnects.
         #[qproperty(bool, clear_photo_thumbnails_on_disconnect)]
@@ -443,7 +439,7 @@ pub mod qobject {
         /// Connects to OBS with the saved settings and shows the result as a message.
         #[qinvokable]
         fn test_obs(self: &Preferences);
-        /// Use USB debugging as Mintaka started with it, which is what's in
+        /// Use USB debugging as Zorya started with it, which is what's in
         /// effect until it restarts (#439).
         #[qinvokable]
         #[cxx_name = "usbDebuggingAtStart"]
@@ -457,7 +453,7 @@ pub mod qobject {
         /// Sets the folder where voice recordings are saved (from a `file:` URL or path).
         #[qinvokable]
         fn choose_recordings_folder(self: Pin<&mut Preferences>, url: &QString);
-        /// Resets the recordings folder to `Documents\Mintaka Recordings`.
+        /// Resets the recordings folder to `Documents\Zorya Recordings`.
         #[qinvokable]
         fn reset_recordings_folder(self: Pin<&mut Preferences>);
         /// Rings this PC with a sound file (from a `file:` URL or path).
@@ -478,7 +474,7 @@ pub mod qobject {
         /// Sets the folder where received files are saved (from a `file:` URL or path).
         #[qinvokable]
         fn choose_received_folder(self: Pin<&mut Preferences>, url: &QString);
-        /// Saves received files in `Downloads\Mintaka` again.
+        /// Saves received files in `Downloads\Zorya` again.
         #[qinvokable]
         fn reset_received_folder(self: Pin<&mut Preferences>);
         /// Adds a folder sync rule between a phone folder and a PC folder.
@@ -715,6 +711,12 @@ pub mod qobject {
         #[cxx_name = "setPanelOption"]
         fn set_panel_option(self: Pin<&mut DeckController>, key: &QString, on: bool);
         #[qinvokable]
+        #[cxx_name = "setPanelCardOrder"]
+        fn set_panel_card_order(self: Pin<&mut DeckController>, order_json: &QString);
+        #[qinvokable]
+        #[cxx_name = "setPanelTheme"]
+        fn set_panel_theme(self: Pin<&mut DeckController>, theme: i32);
+        #[qinvokable]
         fn set_page_active(self: &DeckController, active: bool);
         /// Makes the picture file at `url` a tile picture, off the UI thread
         /// (#490); `image_chosen` follows.
@@ -741,7 +743,6 @@ pub struct PreferencesRust {
     amoled: bool,
     backdrop: bool,
     fluent_backdrop: QString,
-    comb_motion: bool,
     close_to_tray: bool,
     close_choice_made: bool,
     tray_one_colour: bool,
@@ -899,7 +900,6 @@ pub struct PreferencesRust {
     whats_new_dismissed: bool,
     new_settings: QString,
     seen_new_settings: Vec<String>,
-    hive_invite_dismissed: bool,
     star_prompt_done: bool,
     star_prompt_updated: bool,
     star_prompt_minutes: i32,
@@ -946,7 +946,6 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().set_amoled(settings.amoled);
         self.as_mut().set_backdrop(settings.backdrop);
         self.as_mut().set_fluent_backdrop(QString::from(&settings.fluent_backdrop));
-        self.as_mut().set_comb_motion(settings.comb_motion);
         self.as_mut().set_close_to_tray(settings.close_to_tray);
         self.as_mut().set_close_choice_made(settings.close_choice_made);
         self.as_mut().set_tray_one_colour(settings.tray_one_colour);
@@ -1145,7 +1144,6 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().rust_mut().seen_new_settings = settings.seen_new_settings.clone();
         self.as_mut()
             .set_new_settings(QString::from(&crate::new_settings::json(&settings.seen_new_settings)));
-        self.as_mut().set_hive_invite_dismissed(settings.hive_invite_dismissed);
         self.as_mut().set_star_prompt_done(settings.star_prompt_done);
         self.as_mut().set_star_prompt_updated(settings.star_prompt_updated);
         self.as_mut().set_star_prompt_minutes(settings.star_prompt_minutes.min(i32::MAX as u32) as i32);
@@ -1195,7 +1193,6 @@ impl cxx_qt::Initialize for qobject::Preferences {
         self.as_mut().on_amoled_changed(|p| p.save()).release();
         self.as_mut().on_backdrop_changed(|p| p.save()).release();
         self.as_mut().on_fluent_backdrop_changed(|p| p.save()).release();
-        self.as_mut().on_comb_motion_changed(|p| p.save()).release();
         self.as_mut().on_media_time_changed(|p| p.save()).release();
         self.as_mut().on_media_view_changed(|p| p.save()).release();
         self.as_mut().on_media_layout_changed(|p| p.save()).release();
@@ -1597,9 +1594,9 @@ impl cxx_qt::Initialize for qobject::Preferences {
             .on_timeline_retention_days_changed(|p| {
                 let days = p.timeline_retention_days.max(0) as u32;
                 if let Some(node) = core_host::node() {
-                    let _ = node.set_timeline_retention(nectarlink_core::TimelineRetention {
+                    let _ = node.set_timeline_retention(zorya_core::TimelineRetention {
                         max_days: days,
-                        max_entries: nectarlink_core::DEFAULT_TIMELINE_MAX_ENTRIES,
+                        max_entries: zorya_core::DEFAULT_TIMELINE_MAX_ENTRIES,
                     });
                 }
                 p.save();
@@ -1894,7 +1891,6 @@ impl cxx_qt::Initialize for qobject::Preferences {
             })
             .release();
         self.as_mut().on_whats_new_dismissed_changed(|p| p.save()).release();
-        self.as_mut().on_hive_invite_dismissed_changed(|p| p.save()).release();
         self.as_mut().on_star_prompt_done_changed(|p| p.save()).release();
         self.as_mut().on_star_prompt_minutes_changed(|p| p.save()).release();
         self.as_mut().on_community_prompt_done_changed(|p| p.save()).release();
@@ -1921,7 +1917,7 @@ impl cxx_qt::Initialize for qobject::Preferences {
         super::subscribe(self.qt_thread(), crate::state::Changes::PREFS, Self::refresh_runtime_flags);
         // Asking Windows takes a moment: not on this thread.
         let qt = self.qt_thread();
-        nectarlink_core::threads::spawn("update-channel-shared", move || {
+        zorya_core::threads::spawn("update-channel-shared", move || {
             let shared = crate::updater::task_installs();
             let _ = qt.queue(move |p| p.set_update_channel_shared(shared));
         });
@@ -2749,7 +2745,6 @@ impl qobject::Preferences {
             amoled: p.amoled,
             backdrop: p.backdrop,
             fluent_backdrop: crate::settings::normalize_fluent_backdrop(&String::from(&p.fluent_backdrop)),
-            comb_motion: p.comb_motion,
             close_to_tray: p.close_to_tray,
             close_choice_made: p.close_choice_made,
             tray_one_colour: p.tray_one_colour,
@@ -2952,7 +2947,6 @@ impl qobject::Preferences {
             walkthrough_step: p.walkthrough_step.clamp(0, 6) as u8,
             whats_new_dismissed: p.whats_new_dismissed,
             seen_new_settings: p.seen_new_settings.clone(),
-            hive_invite_dismissed: p.hive_invite_dismissed,
             star_prompt_done: p.star_prompt_done,
             star_prompt_updated: p.star_prompt_updated,
             star_prompt_minutes: p.star_prompt_minutes.max(0) as u32,

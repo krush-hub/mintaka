@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // Home's picture of the paired phone or tablet: its front as measured on
 // the device (screen shape, corners, camera cutout), with a live status bar
@@ -253,44 +253,33 @@ Item {
         readonly property real rBl: root.screenData && root.screenData.corners
             ? Math.max(3, root.screenData.corners.bl * width) : defaultCorner
         readonly property var phonePalette: Theme.phonePalette(root.deviceId)
-        readonly property bool monochrome: !Theme.hive && !Theme.graphite && Preferences.seed === "black"
-        // Match the PC's chosen theme: Hive keeps its honey, Graphite and Monochrome stay neutral,
+        readonly property bool monochrome: !Theme.zorya && !Theme.graphite && Preferences.seed === "black"
+        // Match the PC's chosen theme: Zorya keeps its teal, Graphite and Monochrome stay neutral,
         // and other Bloom/Glass/Fluent presets follow Theme.primary (which tracks the phone when
         // "My phone's colors" is selected).
         readonly property color seedColor: Theme.isPhoneSeed
             ? (phonePalette ? Qt.color(phonePalette.primary)
                 : (root.accent && root.accent.length > 0 ? Qt.color(root.accent) : Theme.primary))
             : Theme.primary
-        readonly property color frameFill: Theme.hive
-            ? (Theme.dark ? "#0E0E10" : "#2A2420")
-            : (Theme.graphite || monochrome)
+        readonly property color frameFill: (Theme.graphite || monochrome)
             ? (Theme.dark ? "#1B1D21" : "#282B30")
             : Qt.darker(seedColor, Theme.dark ? 2.8 : 2.3)
-        // Hive on pure black: a honey edge instead of the glow behind it.
-        readonly property color frameStroke: Theme.hiveAmoled
-            ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.30)
-            : (Theme.graphite || monochrome)
+        readonly property color frameStroke: (Theme.graphite || monochrome)
             ? Theme.outline
             : Qt.rgba(Theme.heroContent.r, Theme.heroContent.g, Theme.heroContent.b, 0.42)
-        readonly property color screenTop: Theme.hive
-            ? (Theme.hiveAmoled ? "#2A1C06" : (Theme.dark ? "#3A2709" : "#FFE2BC"))
-            : (Theme.graphite || monochrome)
+        readonly property color screenTop: (Theme.graphite || monochrome)
             ? (Theme.dark ? "#262930" : "#E4E7EC")
             : (Theme.dark ? Qt.darker(seedColor, 1.85) : Qt.lighter(seedColor, 1.35))
-        readonly property color screenBottom: Theme.hive
-            ? (Theme.hiveAmoled ? "#000000" : (Theme.dark ? "#141210" : "#F1C27F"))
-            : (Theme.graphite || monochrome)
+        readonly property color screenBottom: (Theme.graphite || monochrome)
             ? (Theme.dark ? "#17191D" : "#CFD4DC")
             : (Theme.dark ? Qt.darker(seedColor, 2.55) : Qt.darker(seedColor, 1.25))
         // Over a picture the screen is dark (its scrim), whatever the theme.
         readonly property color screenInk: root.showsPicture
             ? "#FFFFFF"
-            : Theme.hive
-            ? (Theme.dark ? "#FFDDB3" : "#2C1600")
             : ((Theme.graphite || monochrome) && !Theme.dark ? "#1E2025" : "#FFFFFF")
         // The theme's own accent for "charging" (no green), light on a dark
         // screen and dark on a light one, as the ink is.
-        readonly property color screenAccent: (Theme.hive || Theme.graphite || monochrome) && !Theme.dark && !root.showsPicture
+        readonly property color screenAccent: (Theme.graphite || monochrome) && !Theme.dark && !root.showsPicture
             ? Theme.primary : Theme.primaryOnDark
         // Graphite and Monochrome light screens use a light grey well instead of dark glass.
         readonly property bool lightScreen: (Theme.graphite || monochrome) && !Theme.dark && !root.showsPicture
@@ -321,7 +310,7 @@ Item {
             height: parent.height + 18
             radius: Math.max(phoneArt.rTl, phoneArt.rTr) + 9
             color: Theme.graphite ? Theme.primary : phoneArt.seedColor
-            opacity: root.online && !Theme.hiveAmoled ? (Theme.dark ? 0.24 : 0.18) : 0.0
+            opacity: root.online ? (Theme.dark ? 0.24 : 0.18) : 0.0
             visible: opacity > 0
             Behavior on opacity {
                 enabled: root.animate
@@ -367,29 +356,6 @@ Item {
                 }
             }
 
-        }
-
-        // Hive: the comb on the phone's screen, in step with the app's
-        // (resting while a picture covers it).
-        HiveBackdrop {
-            visible: Theme.hive && wallpaperLayer.coverage < 1
-            x: phoneArt.bezel
-            y: phoneArt.bezel
-            width: phoneArt.innerW
-            height: phoneArt.innerH
-            corner: Math.max(2, Math.min(phoneArt.rTl, phoneArt.rTr) - phoneArt.bezel)
-            ownClock: false
-            growIn: false
-            time: Theme.combTime
-            animate: Theme.combMotion
-            cell: 7
-            strength: root.online ? 1 : 0.6
-            frameMs: Theme.comb.frameMs
-            breathSeconds: Theme.comb.breathSeconds
-            pulseSeconds: Theme.comb.pulseSeconds
-            lineColor: Theme.dark ? Qt.rgba(1.0, 0.73, 0.37, 0.26) : Qt.rgba(0.54, 0.32, 0.0, 0.16)
-            glowColor: Theme.combGlow
-            origin: Qt.point(width / 2, height * 0.42)
         }
 
         // The picture on the screen, in the screen's own corners. Two images

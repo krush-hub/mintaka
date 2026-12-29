@@ -1,6 +1,6 @@
 # Security policy
 
-NectarLink handles sensitive data such as notifications, messages, one-time
+Zorya handles sensitive data such as notifications, messages, one-time
 codes and files, so security reports are taken seriously.
 
 ## Reporting a vulnerability
@@ -10,7 +10,7 @@ codes and files, so security reports are taken seriously.
 Report privately through GitHub's private vulnerability reporting: open the
 repository's **Security** tab and choose **Report a vulnerability**.
 
-If you can't use GitHub, email **security@nectarlink.org** instead.
+If you can't use GitHub, email **security@zorya.org** instead.
 
 Please include:
 

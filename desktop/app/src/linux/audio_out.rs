@@ -257,7 +257,7 @@ impl Player {
         let dev_owned = device_id.map(str::to_owned);
         let mut child_cell = Some(initial_child);
 
-        let handle = thread::Builder::new().name("nectarlink-audio-out".into()).spawn(move || {
+        let handle = thread::Builder::new().name("zorya-audio-out".into()).spawn(move || {
             let mut jitter = Jitter::with_buffer(
                 clean_rate,
                 clean_channels,

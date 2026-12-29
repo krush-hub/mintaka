@@ -94,7 +94,7 @@ impl qobject::PhoneInstall {
 
     pub fn open_on_phone(&self, serial: &QString) {
         let serial = String::from(serial);
-        nectarlink_core::threads::spawn("phone-install-open", move || phone_install::open_on_phone(&serial));
+        zorya_core::threads::spawn("phone-install-open", move || phone_install::open_on_phone(&serial));
     }
 
     pub fn dismiss(&self) {
@@ -200,7 +200,7 @@ fn problem_json(problem: &Problem) -> Value {
         Problem::OldAndroid => (
             "oldAndroid",
             tr!("PhoneInstall", "This phone's Android is too old"),
-            tr!("PhoneInstall", "Mintaka needs Android 8.0 or newer."),
+            tr!("PhoneInstall", "Zorya needs Android 8.0 or newer."),
             "",
         ),
         Problem::Restricted => (
@@ -215,7 +215,7 @@ fn problem_json(problem: &Problem) -> Value {
         ),
         Problem::OtherBuild => (
             "otherBuild",
-            tr!("PhoneInstall", "Another build of Mintaka is on this phone"),
+            tr!("PhoneInstall", "Another build of Zorya is on this phone"),
             tr!(
                 "PhoneInstall",
                 "It was signed differently (a test build, or one from another store), so Android \
@@ -227,7 +227,7 @@ fn problem_json(problem: &Problem) -> Value {
         Problem::Newer => (
             "newer",
             tr!("PhoneInstall", "The phone already has a newer version"),
-            tr!("PhoneInstall", "There's nothing to install. Open Mintaka on the phone to pair it."),
+            tr!("PhoneInstall", "There's nothing to install. Open Zorya on the phone to pair it."),
             "",
         ),
         Problem::NoSpace => (

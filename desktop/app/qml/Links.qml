@@ -9,13 +9,13 @@ import QtQuick
 QtObject {
     id: links
 
-    readonly property string discord: "https://discord.gg/nectarlink"
+    readonly property string discord: "https://discord.gg/zorya"
     readonly property string x: "https://x.com/thtbee_"
     readonly property string donate: "https://buymeacoffee.com/thtbee_"
-    readonly property string repo: "https://github.com/krush-hub/mintaka"
-    readonly property string releases: "https://github.com/krush-hub/mintaka/releases"
-    readonly property string latestRelease: "https://github.com/krush-hub/mintaka/releases/latest"
-    readonly property string privacy: "https://github.com/krush-hub/mintaka/blob/main/docs/guide/privacy-and-security.md"
+    readonly property string repo: "https://github.com/krush-hub/zorya"
+    readonly property string releases: "https://github.com/krush-hub/zorya/releases"
+    readonly property string latestRelease: "https://github.com/krush-hub/zorya/releases/latest"
+    readonly property string privacy: "https://github.com/krush-hub/zorya/blob/main/docs/guide/privacy-and-security.md"
     readonly property string androidSdkTerms: "https://developer.android.com/studio/terms"
     readonly property string oemUsb: "https://developer.android.com/studio/run/oem-usb"
 

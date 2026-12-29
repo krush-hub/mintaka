@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The top DevicePillBar appears whenever multiple devices are paired, switches
 // the active device across pages, and offers "All phones" in Notifications (#913).

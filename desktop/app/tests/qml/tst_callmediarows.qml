@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › Calls › Media during calls (#1090): Pause, Lower the volume or
 // Nothing, Pause by default as before, and a switch, on by default and shown

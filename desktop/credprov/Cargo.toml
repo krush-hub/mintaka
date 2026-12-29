@@ -1,5 +1,5 @@
 [package]
-name = "nectarlink-credprov"
+name = "zorya-credprov"
 description = "Unlock a locked Windows session with the phone: the credential provider DLL and its pipe messages"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [lib]
-name = "nectarlink_credprov"
+name = "zorya_credprov"
 crate-type = ["cdylib", "rlib"]
 
 [target.'cfg(windows)'.dependencies]

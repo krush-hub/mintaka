@@ -25,7 +25,7 @@ from pathlib import Path
 # Built into the QML engine: no folder needed.
 BUILTIN = {"QML"}
 IMPORT = re.compile(r"^\s*import\s+([A-Za-z_][\w.]*)", re.MULTILINE)
-APP_MODULE = "app.nectarlink"
+APP_MODULE = "app.zorya"
 
 # What QtQuick.Dialogs' own dialog (drawn when the system's can't be) needs:
 # Controls in the style it uses on each OS, the folder model of its file list.

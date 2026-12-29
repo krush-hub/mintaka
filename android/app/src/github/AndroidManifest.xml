@@ -3,16 +3,16 @@
 <!-- The GitHub build only: it updates itself from GitHub releases. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Updates of Mintaka itself without a prompt (Android 12+), when turned on in Settings. -->
+    <!-- Updates of Zorya itself without a prompt (Android 12+), when turned on in Settings. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
-    <!-- Mintaka Services, the privileged add-on some custom ROMs ship
+    <!-- Zorya Services, the privileged add-on some custom ROMs ship
          (Elevated without Wireless debugging), and what app management asks
          Android about. -->
     <queries>
-        <package android:name="sn.nectarlink.services" />
+        <package android:name="sn.zorya.services" />
         <intent>
-            <action android:name="sn.nectarlink.services.ACTION_BIND" />
+            <action android:name="sn.zorya.services.ACTION_BIND" />
         </intent>
         <!-- Resolve individual accessibility service metadata for banking pause. -->
         <intent>

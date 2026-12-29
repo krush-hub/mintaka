@@ -8,7 +8,7 @@
 //! lists each file's SHA-256, which the updaters check before installing.
 //! The apps read it signed, from `<channel>.sig.json`, and only once its
 //! Ed25519 and ML-DSA-65 signatures hold against the keys built into the app
-//! (`nectarlink-feed-signature`): whoever changes the feed without the key
+//! (`zorya-feed-signature`): whoever changes the feed without the key
 //! changes nothing. The plain `<channel>.json` beside it is for 0.1.6 and
 //! older.
 //!
@@ -22,17 +22,17 @@
 //! ```json
 //! { "schema": 1, "channel": "nightly", "version": "0.1.5-nightly.7",
 //!   "name": "Amber Clover", "published": "2026-11-03T10:17:00Z",
-//!   "notes": "https://github.com/krush-hub/mintaka/releases/tag/v0.1.5-nightly.7",
-//!   "files": [{ "name": "Mintaka-0.1.5-nightly.7-x64-setup.exe",
-//!               "url": "https://github.com/krush-hub/mintaka/releases/download/…",
+//!   "notes": "https://github.com/krush-hub/zorya/releases/tag/v0.1.5-nightly.7",
+//!   "files": [{ "name": "Zorya-0.1.5-nightly.7-x64-setup.exe",
+//!               "url": "https://github.com/krush-hub/zorya/releases/download/…",
 //!               "sha256": "…", "size": 41234567 }],
 //!   "seq": 1762165020, "signed_at": 1762165020 }
 //! ```
 
 use std::{collections::HashMap, path::PathBuf, sync::Mutex};
 
-use nectarlink_feed_signature::{self as signature, Freshness, PublicKeys, Stamp};
 use serde::Deserialize;
+use zorya_feed_signature::{self as signature, Freshness, PublicKeys, Stamp};
 
 use crate::{
     platform::http::{self, Fresh},
@@ -40,11 +40,37 @@ use crate::{
 };
 
 /// Where the feeds are: `<FEEDS><channel>.sig.json`.
-const FEEDS: &str = "https://raw.githubusercontent.com/krush-hub/mintaka/channels/";
+const FEEDS: &str = "https://raw.githubusercontent.com/krush-hub/zorya/channels/";
 /// The only place a feed's files may come from.
-pub const RELEASE_DOWNLOADS: &str = "https://github.com/krush-hub/mintaka/releases/download/";
+pub const RELEASE_DOWNLOADS: &str = "https://github.com/krush-hub/zorya/releases/download/";
 /// Release notes live on the repository's own pages.
-const NOTES: &str = "https://github.com/krush-hub/mintaka/";
+const NOTES: &str = "https://github.com/krush-hub/zorya/";
+
+// Transition (0.1.12, the bridge release): the repository still carries its
+// old name, `krush-hub/mintaka`, so this release's signed feed is published
+// there and points at its downloads. The feed is read from `zorya` first
+// and falls back to `mintaka`, and a feed's files and notes may come from
+// either repository — those two, and no others. Remove the legacy
+// constants once the repository is renamed and a release has shipped from
+// the new name.
+const FEEDS_LEGACY: &str = "https://raw.githubusercontent.com/krush-hub/mintaka/channels/";
+const RELEASE_DOWNLOADS_LEGACY: &str = "https://github.com/krush-hub/mintaka/releases/download/";
+const NOTES_LEGACY: &str = "https://github.com/krush-hub/mintaka/";
+
+/// Whether `url` is a release download of this project: under
+/// [`RELEASE_DOWNLOADS`] (or, in the transition, the old repository's),
+/// with no `..` past that prefix.
+pub fn is_release_download(url: &str) -> bool {
+    [RELEASE_DOWNLOADS, RELEASE_DOWNLOADS_LEGACY]
+        .iter()
+        .any(|prefix| url.starts_with(prefix) && !url[prefix.len()..].contains(".."))
+}
+
+/// Whether `url` is a page of this project's repository (either name, in
+/// the transition).
+pub fn is_project_page(url: &str) -> bool {
+    url.starts_with(NOTES) || url.starts_with(NOTES_LEGACY)
+}
 const SCHEMA: u32 = 1;
 
 /// A channel's newest build.
@@ -107,14 +133,13 @@ fn validated(mut feed: Feed, channel: Channel) -> Result<Feed, String> {
     if version::channel_of(&feed.version) != channel {
         return Err(format!("{} isn't a {} build", feed.version, channel.as_str()));
     }
-    if !feed.notes.starts_with(NOTES) {
+    if !is_project_page(&feed.notes) {
         feed.notes = format!("{NOTES}releases");
     }
     feed.name = feed.name.filter(|n| n.len() <= 64 && !n.chars().any(char::is_control));
     feed.files.retain(|f| {
         is_plain_name(&f.name)
-            && f.url.starts_with(RELEASE_DOWNLOADS)
-            && !f.url[RELEASE_DOWNLOADS.len()..].contains("..")
+            && is_release_download(&f.url)
             && f.sha256.len() == 64
             && f.sha256.chars().all(|c| c.is_ascii_hexdigit())
     });
@@ -208,28 +233,63 @@ fn take(channel: Channel, feed: Feed, stamp: Stamp) -> Option<Feed> {
     }
 }
 
+/// What reading one repository's feed came to.
+enum Fetched {
+    Feed(Feed),
+    /// A signed feed was served, but it isn't news ([`take`]).
+    NoNews,
+    /// No feed is published there (yet).
+    NotPublished,
+}
+
 /// The channel's feed. `Ok(None)`: none is published (yet), or the one
 /// served isn't news ([`take`]). Errors are network trouble or a feed that
 /// isn't one, or isn't signed.
+///
+/// Transition (0.1.12): read from `krush-hub/zorya` first; while no feed is
+/// published there, or it can't be read, fall back to the old repository,
+/// `krush-hub/mintaka`, where this release's feed lives. A feed served from
+/// the new repository that isn't news is not second-guessed by the old one.
 pub fn fetch(channel: Channel) -> Result<Option<Feed>, String> {
-    let url = format!("{FEEDS}{}.sig.json", channel.as_str());
+    match fetch_from(FEEDS, channel) {
+        Ok(Fetched::Feed(feed)) => Ok(Some(feed)),
+        Ok(Fetched::NoNews) => Ok(None),
+        Ok(Fetched::NotPublished) => match fetch_from(FEEDS_LEGACY, channel)? {
+            Fetched::Feed(feed) => Ok(Some(feed)),
+            Fetched::NoNews | Fetched::NotPublished => Ok(None),
+        },
+        Err(first) => match fetch_from(FEEDS_LEGACY, channel) {
+            Ok(Fetched::Feed(feed)) => Ok(Some(feed)),
+            Ok(Fetched::NoNews) => Ok(None),
+            // Nothing under the old name either, or both failed: the new
+            // repository's error is the one to show, not "up to date".
+            Ok(Fetched::NotPublished) | Err(_) => Err(first),
+        },
+    }
+}
+
+fn fetch_from(feeds: &str, channel: Channel) -> Result<Fetched, String> {
+    let url = format!("{feeds}{}.sig.json", channel.as_str());
     let cached =
         CACHE.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|c| c.get(&channel).cloned());
     match http::get_fresh(&url, signature::MAX_ENVELOPE, cached.as_ref().map(|(etag, ..)| etag.as_str())) {
         // Judged again: a feed that sat unchanged may have grown stale.
-        Ok(Fresh::NotModified) => Ok(cached.and_then(|(_, feed, stamp)| take(channel, feed, stamp))),
+        Ok(Fresh::NotModified) => Ok(match cached.and_then(|(_, feed, stamp)| take(channel, feed, stamp)) {
+            Some(feed) => Fetched::Feed(feed),
+            None => Fetched::NoNews,
+        }),
         Ok(Fresh::Changed { body, etag }) => {
             let (feed, stamp) = read_signed(&body, channel, signature::PINNED)?;
-            let Some(feed) = take(channel, feed, stamp) else { return Ok(None) };
+            let Some(feed) = take(channel, feed, stamp) else { return Ok(Fetched::NoNews) };
             let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
             let cache = cache.get_or_insert_default();
             match etag {
                 Some(etag) => cache.insert(channel, (etag, feed.clone(), stamp)),
                 None => cache.remove(&channel),
             };
-            Ok(Some(feed))
+            Ok(Fetched::Feed(feed))
         }
-        Err(e) if e == "HTTP 404" => Ok(None),
+        Err(e) if e == "HTTP 404" => Ok(Fetched::NotPublished),
         Err(e) => Err(e),
     }
 }
@@ -245,10 +305,10 @@ mod tests {
             version: version.into(),
             name: Some("Amber Clover".into()),
             published: None,
-            notes: "https://github.com/krush-hub/mintaka/releases/tag/v1".into(),
+            notes: "https://github.com/krush-hub/zorya/releases/tag/v1".into(),
             files: vec![FeedFile {
-                name: "Mintaka-0.1.5-nightly.7-x64-setup.exe".into(),
-                url: format!("{RELEASE_DOWNLOADS}v0.1.5-nightly.7/Mintaka-0.1.5-nightly.7-x64-setup.exe"),
+                name: "Zorya-0.1.5-nightly.7-x64-setup.exe".into(),
+                url: format!("{RELEASE_DOWNLOADS}v0.1.5-nightly.7/Zorya-0.1.5-nightly.7-x64-setup.exe"),
                 sha256: "A".repeat(64),
                 size: 1,
             }],
@@ -280,7 +340,7 @@ mod tests {
         let mut f = feed("nightly", "0.1.5-nightly.7");
         let good = f.files[0].clone();
         f.files = vec![
-            FeedFile { url: "https://evil.example/Mintaka-setup.exe".into(), ..good.clone() },
+            FeedFile { url: "https://evil.example/Zorya-setup.exe".into(), ..good.clone() },
             FeedFile { url: format!("{RELEASE_DOWNLOADS}../../other/x.exe"), ..good.clone() },
             FeedFile { name: "..\\setup.exe".into(), ..good.clone() },
             FeedFile { sha256: "xyz".into(), ..good.clone() },
@@ -292,9 +352,41 @@ mod tests {
         assert!(checked.notes.starts_with(NOTES));
     }
 
+    // Transition (0.1.12): the bridge release's signed feed is published in
+    // the old repository and points at its downloads; both names pass, and
+    // nothing else does.
+    #[test]
+    fn the_old_repositorys_feed_passes_in_the_transition() {
+        let mut f = feed("stable", "0.1.12");
+        f.notes = "https://github.com/krush-hub/mintaka/releases/tag/v0.1.12".into();
+        f.files[0].name = "Zorya-0.1.12-x64-setup.exe".into();
+        f.files[0].url = format!("{RELEASE_DOWNLOADS_LEGACY}v0.1.12/Zorya-0.1.12-x64-setup.exe");
+        let checked = validated(f, Channel::Stable).unwrap();
+        assert_eq!(checked.files.len(), 1);
+        assert_eq!(checked.notes, "https://github.com/krush-hub/mintaka/releases/tag/v0.1.12");
+        assert!(is_release_download(
+            "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe"
+        ));
+        assert!(is_release_download(
+            "https://github.com/krush-hub/zorya/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe"
+        ));
+        for bad in [
+            "https://github.com/krush-hub/mintaka.evil.example/releases/download/v1/x.exe",
+            "https://github.com/someone/mintaka/releases/download/v1/x.exe",
+            "https://github.com/krush-hub/mintaka/releases/download/../../someone/x.exe",
+            "http://github.com/krush-hub/mintaka/releases/download/v1/x.exe",
+            "https://github.com/krush-hub/zorya-fork/releases/download/v1/x.exe",
+        ] {
+            assert!(!is_release_download(bad), "{bad}");
+        }
+        assert!(is_project_page("https://github.com/krush-hub/mintaka/releases"));
+        assert!(!is_project_page("https://github.com/krush-hub/mintaka.evil.example/"));
+        assert!(!is_project_page("https://github.com/krush-hub/zorya.evil.example/"));
+    }
+
     #[test]
     fn only_a_feed_signed_with_a_pinned_key_is_read() {
-        let json = r#"{"schema":1,"channel":"stable","version":"0.1.7","notes":"https://github.com/krush-hub/mintaka/releases/tag/v0.1.7","files":[]}"#;
+        let json = r#"{"schema":1,"channel":"stable","version":"0.1.7","notes":"https://github.com/krush-hub/zorya/releases/tag/v0.1.7","files":[]}"#;
         let (key, _) = signature::SigningKey::generate("test").unwrap();
         let (ed25519, ml_dsa_65) = key.public_keys();
         let keys = [PublicKeys { id: "test", ed25519: &ed25519, ml_dsa_65: &ml_dsa_65 }];
@@ -319,7 +411,7 @@ mod tests {
     #[test]
     fn a_signed_stamp_is_read_and_an_unstamped_feed_still_reads() {
         let json = format!(
-            r#"{{"schema":1,"channel":"stable","version":"0.1.7","notes":"https://github.com/krush-hub/mintaka/releases/tag/v0.1.7","files":[],"seq":{NOW},"signed_at":{NOW}}}"#
+            r#"{{"schema":1,"channel":"stable","version":"0.1.7","notes":"https://github.com/krush-hub/zorya/releases/tag/v0.1.7","files":[],"seq":{NOW},"signed_at":{NOW}}}"#
         );
         let (key, _) = signature::SigningKey::generate("test").unwrap();
         let (ed25519, ml_dsa_65) = key.public_keys();
@@ -388,9 +480,9 @@ mod tests {
     #[test]
     fn real_json_parses() {
         let json = br#"{"schema":1,"channel":"nightly","version":"0.1.5-nightly.7","name":"Amber Clover",
-            "published":"2026-11-03T10:17:00Z","notes":"https://github.com/krush-hub/mintaka/releases/tag/v0.1.5-nightly.7",
-            "files":[{"name":"Mintaka-0.1.5-nightly.7-android.apk",
-            "url":"https://github.com/krush-hub/mintaka/releases/download/v0.1.5-nightly.7/Mintaka-0.1.5-nightly.7-android.apk",
+            "published":"2026-11-03T10:17:00Z","notes":"https://github.com/krush-hub/zorya/releases/tag/v0.1.5-nightly.7",
+            "files":[{"name":"Zorya-0.1.5-nightly.7-android.apk",
+            "url":"https://github.com/krush-hub/zorya/releases/download/v0.1.5-nightly.7/Zorya-0.1.5-nightly.7-android.apk",
             "sha256":"0000000000000000000000000000000000000000000000000000000000000000","size":12}],"later":"ignored"}"#;
         let parsed: Feed = serde_json::from_slice(json).unwrap();
         assert_eq!(validated(parsed, Channel::Nightly).unwrap().files.len(), 1);

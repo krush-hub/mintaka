@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// GitHub, as the NectarLink Reports app: one repository, Issues only.
+// GitHub, as the Zorya Reports app: one repository, Issues only.
 
 export interface GitHub {
   createIssue(title: string, body: string, labels: string[]): Promise<number>;
@@ -93,7 +93,7 @@ export class AppClient implements GitHub {
 const HEADERS = {
   accept: "application/vnd.github+json",
   "x-github-api-version": "2022-11-28",
-  "user-agent": "nectarlink-reports",
+  "user-agent": "zorya-reports",
   "content-type": "application/json",
 };
 

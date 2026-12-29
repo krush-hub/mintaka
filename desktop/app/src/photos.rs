@@ -4,7 +4,7 @@
 //!   to open, save, or copy it.
 //! - The Photos gallery page: albums, paged items newest-first, on-demand
 //!   batched thumbnails cached on disk, in-app viewer, Save (to a chosen
-//!   folder or `Downloads\Mintaka`), Copy to clipboard, and Open in the
+//!   folder or `Downloads\Zorya`), Copy to clipboard, and Open in the
 //!   Windows Photos app or default video player.
 
 use crate::i18n::tr;
@@ -15,11 +15,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{
+use serde_json::{Value, json};
+use zorya_core::{
     DeviceId, Direction, Error, FeatureState, LinkState, NodeEvent, Photo, PhotoAlbum, PhotoItem, PhotoThumb,
     Transfer, TransferState,
 };
-use serde_json::{Value, json};
 
 use crate::{
     bridge::app::{describe, show_message},
@@ -54,7 +54,7 @@ enum Intent {
     /// Downloaded for the in-app viewer (moved into the gallery cache).
     /// `to_show`: asked only to show it, so it may come as a JPEG of it.
     View { device: DeviceId, item_id: String, to_show: bool },
-    /// Saved from the gallery to `Downloads\Mintaka` or a user-chosen folder.
+    /// Saved from the gallery to `Downloads\Zorya` or a user-chosen folder.
     GallerySave(GalleryDownload),
     /// Handed to the system's share sheet; not kept in Downloads.
     Share,
@@ -217,7 +217,7 @@ fn show(device: DeviceId, photo: &Photo) {
         key: format!("{device} {}", photo.id),
         title: if photo.screenshot { tr!("Photos", "New screenshot") } else { tr!("Photos", "New photo") },
         body: tr!("Photos", "From %1", name),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: preview,
         actions: vec![
@@ -372,7 +372,7 @@ fn deliver(transfer_id: &str, device: DeviceId, intent: Intent, ended: &Ended) {
     if ended.files().is_none()
         && let Intent::Attach { token } = intent
     {
-        crate::phone_picker::failed(token, &nectarlink_core::Error::Internal(String::new()));
+        crate::phone_picker::failed(token, &zorya_core::Error::Internal(String::new()));
         return;
     }
     let saved = ended.files().unwrap_or_default();
@@ -387,7 +387,7 @@ fn deliver(transfer_id: &str, device: DeviceId, intent: Intent, ended: &Ended) {
     }
     let Some(first) = saved.first() else {
         if let Intent::Attach { token } = intent {
-            crate::phone_picker::failed(token, &nectarlink_core::Error::NotFound);
+            crate::phone_picker::failed(token, &zorya_core::Error::NotFound);
         } else if let Intent::DragOut { token } = intent {
             crate::mirror_drag::photo_failed(token);
         }
@@ -556,7 +556,7 @@ fn complete_gallery_batch(
         let size: u64 = final_paths.iter().filter_map(|p| std::fs::metadata(p).ok().map(|m| m.len())).sum();
         node.update_timeline_by_ref(
             transfer_id,
-            nectarlink_core::TimelineKind::Photo,
+            zorya_core::TimelineKind::Photo,
             &title,
             &dest_label,
             &target,
@@ -1987,11 +1987,11 @@ pub fn open_latest_photo(device: DeviceId) {
 
     // Check if the timeline already has a local saved photo for this phone while we also query the phone.
     let timeline_fallback = node
-        .timeline_page(&nectarlink_core::TimelineQuery {
-            kind: Some(nectarlink_core::TimelineKind::Photo),
+        .timeline_page(&zorya_core::TimelineQuery {
+            kind: Some(zorya_core::TimelineKind::Photo),
             device: Some(device),
             limit: 10,
-            ..nectarlink_core::TimelineQuery::default()
+            ..zorya_core::TimelineQuery::default()
         })
         .map(|p| p.entries)
         .unwrap_or_default()
@@ -2003,9 +2003,7 @@ pub fn open_latest_photo(device: DeviceId) {
         });
 
     let online = core_host::host().hub.read(|s| {
-        s.devices
-            .iter()
-            .any(|d| d.id == device && matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+        s.devices.iter().any(|d| d.id == device && matches!(d.link, zorya_core::LinkState::Online { .. }))
     });
     if !online {
         if let Some(path) = timeline_fallback {
@@ -2079,7 +2077,7 @@ struct ClipboardTransfer {
 impl ClipboardTransfer {
     fn next_batch(&self) -> &[String] {
         let remaining = &self.ids[self.downloaded.len()..];
-        let limit = nectarlink_protocol::messages::photos::MAX_GET_ITEMS;
+        let limit = zorya_protocol::messages::photos::MAX_GET_ITEMS;
         &remaining[..remaining.len().min(limit)]
     }
 }
@@ -2089,9 +2087,7 @@ pub fn copy_items(ids: Vec<String>) {
     let mut unique = HashSet::new();
     if ids.is_empty()
         || ids.len() > GALLERY_SELECTION_LIMIT
-        || !ids
-            .iter()
-            .all(|id| nectarlink_protocol::messages::is_valid_photo_id(id) && unique.insert(id.as_str()))
+        || !ids.iter().all(|id| zorya_protocol::messages::is_valid_photo_id(id) && unique.insert(id.as_str()))
     {
         return;
     }
@@ -2155,7 +2151,7 @@ fn complete_clipboard_batch(mut transfer: ClipboardTransfer, device: DeviceId, s
 #[cfg(windows)]
 fn stage_clipboard_files(files: &[PathBuf]) -> Option<(tempfile::TempDir, Vec<PathBuf>, Option<Vec<u8>>)> {
     let result = (|| -> std::io::Result<_> {
-        let directory = tempfile::Builder::new().prefix("nectarlink-photos-").tempdir()?;
+        let directory = tempfile::Builder::new().prefix("zorya-photos-").tempdir()?;
         let mut paths = Vec::with_capacity(files.len());
         // Leave Downloads intact until every file is staged successfully.
         for source in files {
@@ -2248,7 +2244,7 @@ pub fn copy_item(id: String) {
 }
 
 /// Sets the preferred destination folder for saving gallery items (`None`
-/// resets to `Downloads\Mintaka`).
+/// resets to `Downloads\Zorya`).
 pub fn set_save_folder(folder: Option<PathBuf>) {
     gallery_state(|s| s.save_folder = folder);
     gallery_changed();
@@ -2260,7 +2256,7 @@ pub fn delete_items(ids: Vec<String>) {
     let Some(device) = gallery_state(|s| s.device) else { return };
     let Some(node) = core_host::node() else { return };
     // A phone from Google Play asks before anything goes (photos.delete.ask).
-    let asks = node.peer_offers(device, nectarlink_protocol::messages::photos::DELETE_ASKS);
+    let asks = node.peer_offers(device, zorya_protocol::messages::photos::DELETE_ASKS);
     core_host::spawn(async move {
         match node.photos_delete(device, ids.clone()).await {
             Ok(count) if count as usize >= asked => {
@@ -2302,7 +2298,7 @@ pub fn move_items(ids: Vec<String>, phone: DeviceId) -> bool {
     let Some(node) = core_host::node() else { return false };
     // A phone from Google Play asks before it moves them to the trash (photos.delete.ask):
     // the copies are saved first, then the phone asks.
-    let asks = node.peer_offers(phone, nectarlink_protocol::messages::photos::DELETE_ASKS);
+    let asks = node.peer_offers(phone, zorya_protocol::messages::photos::DELETE_ASKS);
     if node.peer_offers(phone, "photos.trash-check") {
         if !node.peer_offers(phone, "photos.trash") && !asks {
             show_message(tr!(
@@ -2314,7 +2310,7 @@ pub fn move_items(ids: Vec<String>, phone: DeviceId) -> bool {
     } else {
         show_message(tr!(
             "Photos",
-            "Update Mintaka on the phone to move originals. You can still save a copy."
+            "Update Zorya on the phone to move originals. You can still save a copy."
         ));
         return false;
     }
@@ -2334,7 +2330,7 @@ struct GalleryDownload {
 
 impl GalleryDownload {
     fn next_batch(&self) -> &[String] {
-        let limit = nectarlink_protocol::messages::photos::MAX_GET_ITEMS;
+        let limit = zorya_protocol::messages::photos::MAX_GET_ITEMS;
         &self.ids[self.processed..(self.processed + limit).min(self.ids.len())]
     }
 
@@ -2343,7 +2339,7 @@ impl GalleryDownload {
     }
 
     fn progress(&self, transfer: &str) -> Value {
-        let limit = nectarlink_protocol::messages::photos::MAX_GET_ITEMS;
+        let limit = zorya_protocol::messages::photos::MAX_GET_ITEMS;
         let folder = self.destination_folder();
         json!({
             "device": self.phone.to_string(),
@@ -2360,7 +2356,7 @@ impl GalleryDownload {
     }
 
     fn finished(&self, stopped: bool, status_text: Option<&str>) -> Value {
-        let limit = nectarlink_protocol::messages::photos::MAX_GET_ITEMS;
+        let limit = zorya_protocol::messages::photos::MAX_GET_ITEMS;
         let folder = self.destination_folder();
         let batches = self.ids.len().div_ceil(limit);
         let can_show_files = self.completed > 0 || !self.saved_paths.is_empty();
@@ -2389,9 +2385,7 @@ fn download_items(ids: Vec<String>, folder: Option<PathBuf>, move_from: Option<D
     }
     let mut unique = HashSet::new();
     if ids.is_empty()
-        || !ids
-            .iter()
-            .all(|id| nectarlink_protocol::messages::is_valid_photo_id(id) && unique.insert(id.as_str()))
+        || !ids.iter().all(|id| zorya_protocol::messages::is_valid_photo_id(id) && unique.insert(id.as_str()))
     {
         return false;
     }
@@ -2502,7 +2496,7 @@ fn trash_after_save(job: GalleryDownload, folder: String) {
         let ids = job.ids.clone();
         let asked = ids.len();
         let asks = core_host::node()
-            .is_some_and(|node| node.peer_offers(phone, nectarlink_protocol::messages::photos::DELETE_ASKS));
+            .is_some_and(|node| node.peer_offers(phone, zorya_protocol::messages::photos::DELETE_ASKS));
         let result = match core_host::node() {
             Some(node) => node.photos_delete(phone, ids.clone()).await,
             None => Err(Error::Offline),
@@ -2566,7 +2560,7 @@ fn finish_clipboard_copy(phone: DeviceId, message: String) {
 /// the phone first unless they're all here already.
 pub fn share_items(ids: Vec<String>) {
     let ids: Vec<String> = ids.into_iter().filter(|id| !id.is_empty()).collect();
-    let limit = nectarlink_protocol::messages::photos::MAX_GET_ITEMS;
+    let limit = zorya_protocol::messages::photos::MAX_GET_ITEMS;
     if ids.len() > limit {
         show_message(tr!("Photos", "Select at most %1 items to share at once.", limit));
         return;
@@ -2589,7 +2583,7 @@ pub fn share_items(ids: Vec<String>) {
     });
     gallery_changed();
     if let Some(files) = cached {
-        let spawned = nectarlink_core::threads::spawn("photos-share", move || {
+        let spawned = zorya_core::threads::spawn("photos-share", move || {
             share_ready(stage_for_share(&share_dir(), files, true));
         });
         if spawned.is_none() {
@@ -2619,7 +2613,7 @@ pub fn share_items(ids: Vec<String>) {
 /// Where shared files wait for the app picked in the sheet to read them. Emptied
 /// by the next share and when the app quits.
 pub(crate) fn share_dir() -> PathBuf {
-    std::env::temp_dir().join("Mintaka-share")
+    std::env::temp_dir().join("Zorya-share")
 }
 
 pub fn clear_shared_files() {
@@ -3444,7 +3438,7 @@ mod tests {
     #[test]
     fn finished_download_stays_visible_until_dismissed_and_never_blocks_new_work() {
         let phone = DeviceId([7; 32]);
-        let dir = PathBuf::from("/tmp/nectarlink-photos-test");
+        let dir = PathBuf::from("/tmp/zorya-photos-test");
         let saved = vec![dir.join("IMG_1.jpg"), dir.join("IMG_2.jpg")];
         let job = GalleryDownload {
             phone,

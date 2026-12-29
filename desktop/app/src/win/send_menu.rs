@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! "Send with Mintaka" in the first level of File Explorer's right-click
-//! menu (#451): `nectarlink_shellmenu.dll`, declared in the sparse package,
+//! "Send with Zorya" in the first level of File Explorer's right-click
+//! menu (#451): `zorya_shellmenu.dll`, declared in the sparse package,
 //! shows the phones this writes to the registry. Kept with the "Send to"
 //! shortcuts, by the same preference.
 
@@ -17,7 +17,7 @@ use windows::{
     core::HSTRING,
 };
 
-use nectarlink_core::DeviceId;
+use zorya_core::DeviceId;
 
 use crate::i18n::tr;
 
@@ -36,7 +36,7 @@ pub fn write(phones: &[(DeviceId, String)]) -> windows::core::Result<()> {
         .map(|(id, name)| menu::Phone {
             id: id.to_string(),
             name: name.clone(),
-            title: tr!("SendTo", "Send to %1 with Mintaka", name),
+            title: tr!("SendTo", "Send to %1 with Zorya", name),
         })
         .collect();
     let mut key = HKEY::default();
@@ -55,7 +55,7 @@ pub fn write(phones: &[(DeviceId, String)]) -> windows::core::Result<()> {
         )
     }
     .ok()?;
-    let title = tr!("SendTo", "Send with Mintaka");
+    let title = tr!("SendTo", "Send with Zorya");
     let result = set(key, menu::TITLE, REG_SZ, &[title])
         .and_then(|()| set(key, menu::PHONES, REG_MULTI_SZ, &menu::encode(&phones)));
     // SAFETY: the key was opened above.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A note in the chat with a device (#698): this PC's on the right, the
 // device's on the left, its time under it. Copy, Edit and Delete sit beside

@@ -9,12 +9,12 @@
 
 use std::path::Path;
 
-use nectarlink_core::diag::crash::{self, CrashRecord};
+use zorya_core::diag::crash::{self, CrashRecord};
 
 /// The crashing process's note, in the diagnostics folder.
 const NOTE_FILE: &str = "native-crash.txt";
 /// The note's first line.
-const NOTE_HEADER: &str = "nectarlink-native-crash 1";
+const NOTE_HEADER: &str = "zorya-native-crash 1";
 /// The most frames a record keeps.
 const MAX_FRAMES: usize = 16;
 /// The longest `cause` line kept on a native crash record.
@@ -29,7 +29,7 @@ const MAX_CAUSE: usize = 200;
 /// readable bytes valid for the duration of this call.
 #[allow(unsafe_code)]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn nectarlink_note_qt_fatal(ptr: *const u8, len: usize) {
+pub unsafe extern "C" fn zorya_note_qt_fatal(ptr: *const u8, len: usize) {
     let text = if ptr.is_null() || len == 0 {
         ""
     } else {
@@ -164,7 +164,7 @@ fn module_or_unknown(module: &str) -> &str {
 /// addresses and raw hex pointer addresses, collapses whitespace to one line,
 /// and keeps only printable ASCII up to [`MAX_CAUSE`] characters.
 fn sanitize_qt_fatal(text: &str) -> String {
-    let redacted = nectarlink_core::diag::redact::text(text);
+    let redacted = zorya_core::diag::redact::text(text);
     let masked = mask_hex_pointers(&redacted);
     let mut out = String::with_capacity(masked.len().min(MAX_CAUSE));
     let mut prev_space = true;
@@ -388,7 +388,7 @@ mod tests {
              <Data Name='ModuleVersion'>6.8.3.0</Data><Data Name='ModuleTimeStamp'>67d0a000</Data>\
              <Data Name='ExceptionCode'>c0000005</Data><Data Name='FaultingOffset'>00000000000a1b2c</Data>\
              <Data Name='ProcessId'>0x1f34</Data><Data Name='ProcessCreationTime'>0x1db65f0a8e7c2b1</Data>\
-             <Data Name='AppPath'>C:\\Users\\Alice\\AppData\\Local\\Programs\\Mintaka\\{app}</Data>\
+             <Data Name='AppPath'>C:\\Users\\Alice\\AppData\\Local\\Programs\\Zorya\\{app}</Data>\
              <Data Name='ModulePath'>C:\\Users\\Alice\\{module}</Data></EventData></Event>"
         )
     }
@@ -396,19 +396,18 @@ mod tests {
     #[test]
     fn the_newest_crash_of_this_app_since_the_run_started() {
         let xml = event("2026-11-20T10:00:05.1234567Z", "other.exe", "x.dll")
-            + &event("2026-11-20T10:00:03.0000000Z", "nectarlink-desktop.exe", "Qt6Gui.dll")
-            + &event("2026-11-19T09:00:00.0000000Z", "nectarlink-desktop.exe", "old.dll");
+            + &event("2026-11-20T10:00:03.0000000Z", "zorya-desktop.exe", "Qt6Gui.dll")
+            + &event("2026-11-19T09:00:00.0000000Z", "zorya-desktop.exe", "old.dll");
         let started = parse_time("2026-11-20T09:59:00Z").unwrap();
-        let record = newest_crash(&xml, "nectarlink-desktop.exe", started, "0.1.6").unwrap();
+        let record = newest_crash(&xml, "zorya-desktop.exe", started, "0.1.6").unwrap();
         assert_eq!(record.kind, "native");
         assert_eq!(record.location, "Qt6Gui.dll+0xa1b2c");
         assert_eq!(record.message, "exception c0000005");
         assert_eq!(record.at, parse_time("2026-11-20T10:00:03Z").unwrap());
         // The same module and code is the same bug at any offset.
         let again = newest_crash(
-            &event("2026-11-20T10:00:03.0Z", "nectarlink-desktop.exe", "qt6gui.dll")
-                .replace("a1b2c", "ffff0"),
-            "nectarlink-desktop.exe",
+            &event("2026-11-20T10:00:03.0Z", "zorya-desktop.exe", "qt6gui.dll").replace("a1b2c", "ffff0"),
+            "zorya-desktop.exe",
             started,
             "0.1.7",
         )
@@ -418,15 +417,15 @@ mod tests {
 
     #[test]
     fn crashes_before_the_run_dont_count() {
-        let xml = event("2026-11-19T09:00:00.0Z", "nectarlink-desktop.exe", "old.dll");
+        let xml = event("2026-11-19T09:00:00.0Z", "zorya-desktop.exe", "old.dll");
         let started = parse_time("2026-11-20T09:59:00Z").unwrap();
-        assert_eq!(newest_crash(&xml, "nectarlink-desktop.exe", started, "0.1.6"), None);
+        assert_eq!(newest_crash(&xml, "zorya-desktop.exe", started, "0.1.6"), None);
     }
 
     #[test]
     fn odd_module_names_arent_kept() {
-        let xml = event("2026-11-20T10:00:03.0Z", "nectarlink-desktop.exe", "C:\\Users\\Alice\\x.dll");
-        let record = newest_crash(&xml, "nectarlink-desktop.exe", 0, "0.1.6").unwrap();
+        let xml = event("2026-11-20T10:00:03.0Z", "zorya-desktop.exe", "C:\\Users\\Alice\\x.dll");
+        let record = newest_crash(&xml, "zorya-desktop.exe", 0, "0.1.6").unwrap();
         assert_eq!(record.location, "<unknown>+0xa1b2c");
     }
 
@@ -440,9 +439,9 @@ mod tests {
     #[test]
     fn the_offset_is_read_from_where_windows_puts_it() {
         // #1099: every report said +0, from reading a name the event doesn't use.
-        let xml = event("2026-12-05T05:09:12.0Z", "nectarlink-desktop.exe", "nectarlink-desktop.exe");
-        let record = newest_crash(&xml, "nectarlink-desktop.exe", 0, "0.1.7-nightly.2").unwrap();
-        assert_eq!(record.location, "nectarlink-desktop.exe+0xa1b2c");
+        let xml = event("2026-12-05T05:09:12.0Z", "zorya-desktop.exe", "zorya-desktop.exe");
+        let record = newest_crash(&xml, "zorya-desktop.exe", 0, "0.1.7-nightly.2").unwrap();
+        assert_eq!(record.location, "zorya-desktop.exe+0xa1b2c");
         // The same bug keeps the signature it was reported under.
         assert_eq!(record.sig, "fb12b5e6490e");
         // Nothing from the paths is kept.
@@ -450,18 +449,18 @@ mod tests {
         // An offset that isn't one says so, rather than pointing at the module's start.
         let odd = xml.replace("00000000000a1b2c", "C:\\x");
         assert_eq!(
-            newest_crash(&odd, "nectarlink-desktop.exe", 0, "v").unwrap().location,
-            "nectarlink-desktop.exe+0x?"
+            newest_crash(&odd, "zorya-desktop.exe", 0, "v").unwrap().location,
+            "zorya-desktop.exe+0x?"
         );
         let zero = xml.replace("00000000000a1b2c", "0x0000000000000000");
         assert_eq!(
-            newest_crash(&zero, "nectarlink-desktop.exe", 0, "v").unwrap().location,
-            "nectarlink-desktop.exe+0x0"
+            newest_crash(&zero, "zorya-desktop.exe", 0, "v").unwrap().location,
+            "zorya-desktop.exe+0x0"
         );
     }
 
-    const NOTE: &str = "nectarlink-native-crash 1\nat 1796447352\ncode c0000005\naccess read null+0x18\n\
-                        frame nectarlink-desktop.exe+0x1a2b3c\nframe nectarlink-desktop.exe+0x44f0\n\
+    const NOTE: &str = "zorya-native-crash 1\nat 1796447352\ncode c0000005\naccess read null+0x18\n\
+                        frame zorya-desktop.exe+0x1a2b3c\nframe zorya-desktop.exe+0x44f0\n\
                         frame Qt6Core.dll+0x2b1c0\nthread QQuickPixmapReader\n";
 
     #[test]
@@ -473,24 +472,24 @@ mod tests {
         assert_eq!(note.thread.as_deref(), Some("QQuickPixmapReader"));
         assert_eq!(
             note.frames,
-            ["nectarlink-desktop.exe+0x1a2b3c", "nectarlink-desktop.exe+0x44f0", "Qt6Core.dll+0x2b1c0"]
+            ["zorya-desktop.exe+0x1a2b3c", "zorya-desktop.exe+0x44f0", "Qt6Core.dll+0x2b1c0"]
         );
         // A note cut short by the crash still counts, as far as it got.
-        let cut = parse_note("nectarlink-native-crash 1\nat 5\ncode c0000005\nframe Qt6Gui.dll+0x1").unwrap();
+        let cut = parse_note("zorya-native-crash 1\nat 5\ncode c0000005\nframe Qt6Gui.dll+0x1").unwrap();
         assert_eq!(cut.frames, ["Qt6Gui.dll+0x1"]);
         assert_eq!(cut.thread, None);
         // Without its header, time or code it isn't a note.
         assert_eq!(parse_note("at 5\ncode c0000005\n"), None);
-        assert_eq!(parse_note("nectarlink-native-crash 1\ncode c0000005\n"), None);
-        assert_eq!(parse_note("nectarlink-native-crash 1\nat 5\ncode 0xc5\n"), None);
+        assert_eq!(parse_note("zorya-native-crash 1\ncode c0000005\n"), None);
+        assert_eq!(parse_note("zorya-native-crash 1\nat 5\ncode 0xc5\n"), None);
     }
 
     #[test]
     fn a_note_keeps_only_places_and_names() {
         let note = parse_note(
-            "nectarlink-native-crash 1\nat 5\ncode C0000005\naccess write 0x7ff6a1b2c3d4\n\
+            "zorya-native-crash 1\nat 5\ncode C0000005\naccess write 0x7ff6a1b2c3d4\n\
              frame C:\\Users\\Alice\\x.dll+0x10\nframe elsewhere\nframe null+0x0\nframe null+0x123456\n\
-             frame nectarlink?.exe+0x1\nthread C:\\Users\\Alice\n",
+             frame zorya?.exe+0x1\nthread C:\\Users\\Alice\n",
         )
         .unwrap();
         assert_eq!(note.code, "c0000005");
@@ -498,18 +497,17 @@ mod tests {
         assert_eq!(note.access, None);
         assert_eq!(note.frames, ["<unknown>+0x10", "elsewhere", "null+0x0", "<unknown>", "<unknown>+0x1"]);
         assert_eq!(note.thread, None);
-        let many = (0..40)
-            .fold(String::from("nectarlink-native-crash 1\nat 5\ncode c0000005\n"), |text, i| {
-                text + &format!("frame Qt6Core.dll+0x{i:x}\n")
-            });
+        let many = (0..40).fold(String::from("zorya-native-crash 1\nat 5\ncode c0000005\n"), |text, i| {
+            text + &format!("frame Qt6Core.dll+0x{i:x}\n")
+        });
         assert_eq!(parse_note(&many).unwrap().frames.len(), MAX_FRAMES);
     }
 
     #[test]
     fn windows_record_and_the_note_make_one_record() {
         let event = newest_crash(
-            &event("2026-12-05T05:09:13.0Z", "nectarlink-desktop.exe", "nectarlink-desktop.exe"),
-            "nectarlink-desktop.exe",
+            &event("2026-12-05T05:09:13.0Z", "zorya-desktop.exe", "zorya-desktop.exe"),
+            "zorya-desktop.exe",
             0,
             "0.1.7-nightly.2",
         );
@@ -517,11 +515,11 @@ mod tests {
         let record = combine(event.clone(), note.clone(), "0.1.7-nightly.2").unwrap();
         // Windows' record says where; the note adds how it got there.
         assert_eq!(record.sig, "fb12b5e6490e");
-        assert_eq!(record.location, "nectarlink-desktop.exe+0xa1b2c");
+        assert_eq!(record.location, "zorya-desktop.exe+0xa1b2c");
         assert_eq!(record.message, "exception c0000005 (read null+0x18)");
         assert_eq!(
             record.frames.as_deref(),
-            Some("nectarlink-desktop.exe+0x1a2b3c, nectarlink-desktop.exe+0x44f0, Qt6Core.dll+0x2b1c0")
+            Some("zorya-desktop.exe+0x1a2b3c, zorya-desktop.exe+0x44f0, Qt6Core.dll+0x2b1c0")
         );
         assert_eq!(record.thread.as_deref(), Some("QQuickPixmapReader"));
         assert_eq!(record.at, event.as_ref().unwrap().at);
@@ -529,7 +527,7 @@ mod tests {
         // Alone, the note stands in for Windows' record, under the same signature.
         let alone = combine(None, note.clone(), "0.1.7-nightly.2").unwrap();
         assert_eq!(alone.sig, "fb12b5e6490e");
-        assert_eq!(alone.location, "nectarlink-desktop.exe+0x1a2b3c");
+        assert_eq!(alone.location, "zorya-desktop.exe+0x1a2b3c");
         assert_eq!(alone.at, 1_796_447_352);
 
         // A note of another crash isn't added to this one.
@@ -541,8 +539,8 @@ mod tests {
 
         // A call through a null pointer: no module, so Windows' "unknown".
         let null = parse_note(
-            "nectarlink-native-crash 1\nat 5\ncode c0000005\naccess execute null+0x0\n\
-                               frame null+0x0\nframe nectarlink-desktop.exe+0x99\nthread main\n",
+            "zorya-native-crash 1\nat 5\ncode c0000005\naccess execute null+0x0\n\
+                               frame null+0x0\nframe zorya-desktop.exe+0x99\nthread main\n",
         );
         let record = combine(None, null, "v").unwrap();
         assert_eq!(record.location, "null+0x0");
@@ -577,20 +575,20 @@ mod tests {
         assert!(!sanitized.contains('\n'));
         assert!(sanitized.len() <= MAX_CAUSE);
 
-        let xml = event("2026-12-11T09:32:00.0Z", "nectarlink-desktop.exe", "Qt6Core.dll")
+        let xml = event("2026-12-11T09:32:00.0Z", "zorya-desktop.exe", "Qt6Core.dll")
             .replace("c0000005", "c0000409")
             .replace("00000000000a1b2c", "000000000001ce68");
-        let ev = newest_crash(&xml, "nectarlink-desktop.exe", 0, "0.1.7-nightly.6");
+        let ev = newest_crash(&xml, "zorya-desktop.exe", 0, "0.1.7-nightly.6");
         let fatal_note = parse_note(&format!(
-            "nectarlink-native-crash 1\nat 1796981520\ncode c0000409\ncause {sanitized}\n\
-             thread main\nframe Qt6Core.dll+0x1ce68\nframe nectarlink-desktop.exe+0x5555\n"
+            "zorya-native-crash 1\nat 1796981520\ncode c0000409\ncause {sanitized}\n\
+             thread main\nframe Qt6Core.dll+0x1ce68\nframe zorya-desktop.exe+0x5555\n"
         ));
         let combined = combine(ev, fatal_note, "0.1.7-nightly.6").unwrap();
         assert_eq!(combined.sig, "90ae54591124");
         assert_eq!(combined.location, "Qt6Core.dll+0x1ce68");
         assert_eq!(combined.cause.as_deref(), Some(sanitized.as_str()));
         assert_eq!(combined.thread.as_deref(), Some("main"));
-        assert_eq!(combined.frames.as_deref(), Some("Qt6Core.dll+0x1ce68, nectarlink-desktop.exe+0x5555"));
+        assert_eq!(combined.frames.as_deref(), Some("Qt6Core.dll+0x1ce68, zorya-desktop.exe+0x5555"));
     }
 
     #[test]
@@ -598,18 +596,17 @@ mod tests {
         for (module, code, sig) in
             [("ntdll.dll", "c0000374", "d0672bf4dda0"), ("Qt6Quick.dll", "c000041d", "9431a8bdd408")]
         {
-            let xml =
-                event("2026-12-11T09:32:00.0Z", "nectarlink-desktop.exe", module).replace("c0000005", code);
-            let ev = newest_crash(&xml, "nectarlink-desktop.exe", 0, "0.1.7");
+            let xml = event("2026-12-11T09:32:00.0Z", "zorya-desktop.exe", module).replace("c0000005", code);
+            let ev = newest_crash(&xml, "zorya-desktop.exe", 0, "0.1.7");
             let note = parse_note(&format!(
-                "nectarlink-native-crash 1\nat 1796981520\ncode {code}\n\
-                 frame {module}+0xa1b2c\nframe nectarlink-desktop.exe+0x42\n"
+                "zorya-native-crash 1\nat 1796981520\ncode {code}\n\
+                 frame {module}+0xa1b2c\nframe zorya-desktop.exe+0x42\n"
             ));
             let combined = combine(ev, note, "0.1.7").unwrap();
             assert_eq!(combined.sig, sig);
             assert_eq!(
                 combined.frames.as_deref(),
-                Some(format!("{module}+0xa1b2c, nectarlink-desktop.exe+0x42").as_str())
+                Some(format!("{module}+0xa1b2c, zorya-desktop.exe+0x42").as_str())
             );
         }
     }

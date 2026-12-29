@@ -1,8 +1,7 @@
-# The Mintaka mark
+# The Zorya mark
 
-Mintaka is named after the star in Orion's Belt: a large four-pointed star
-with two smaller companions, inside an incomplete orbit ring, on a deep
-navy tile with a teal-to-indigo gradient.
+A large four-pointed star with two smaller companions over a horizon
+arc, on a deep navy tile with a teal-to-indigo gradient.
 
 | File | What it is |
 |---|---|
@@ -17,7 +16,6 @@ size) and `android/app/src/main/res/drawable/ic_launcher_*.xml` and
 `ic_notification.xml`.
 
 Colors: tile gradient `#06333a` → `#0d1738` → `#1d1145`, stars `#1fd6c1` →
-`#3fd2e8`, orbit ring `#37d8cf`.
+`#3fd2e8`, horizon arc `#37d8cf`, bright core `#f0fffc`.
 
-Mintaka is a fork of NectarLink (thtbee); this mark replaces the original
-NectarLink mark, which remains the upstream project's trademark.
+Zorya mark, which remains the upstream project's trademark.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings draws either its stroke icons or, for the icons it shares with
 // the rest of the app and for Appearance, an Icons glyph through Icon (which

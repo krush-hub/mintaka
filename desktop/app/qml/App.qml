@@ -3,10 +3,10 @@ import QtQuick
 import QtQuick.Window
 import QtQml
 import QtQml.Models
-import app.nectarlink
+import app.zorya
 
 // Application root. The main window exists only while it's open: closing it
-// destroys it (freeing its GPU resources) and Mintaka keeps running in
+// destroys it (freeing its GPU resources) and Zorya keeps running in
 // the tray. A tray click, a second launch or a ringing request reopens it.
 QtObject {
     id: app
@@ -14,7 +14,7 @@ QtObject {
     readonly property var mainWindow: mainLoader.item
     readonly property Loader mainLoader: Loader {
         active: false
-        source: "qrc:/qt/qml/app/nectarlink/qml/MainWindow.qml"
+        source: "qrc:/qt/qml/app/zorya/qml/MainWindow.qml"
         onLoaded: {
             item.closeRequested.connect(app.onMainClosed)
             item.restoreAndBringToFront()
@@ -28,7 +28,7 @@ QtObject {
     readonly property Loader laserLoader: Loader {
         active: AppController.laserActive
             && (!Qt.platform.pluginName.startsWith("wayland") || AppController.layerShellSupported)
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/LaserOverlay.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/LaserOverlay.qml" : ""
     }
     property var islandWindow: null
     readonly property Component islandWindowComponent: Component {
@@ -316,7 +316,7 @@ QtObject {
     }
 
     // The main window closed for good: MainWindow.handleClose() already chose
-    // to keep running, or Mintaka is on its way out.
+    // to keep running, or Zorya is on its way out.
     function onMainClosed() {
         if (mainLoader.active && mainLoader.item)
             mainLoader.item.saveWindowState()

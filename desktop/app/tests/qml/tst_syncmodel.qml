@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A SyncModel changes only the rows that differ, so a list view over it keeps
 // its place and its delegates when the list is read again.

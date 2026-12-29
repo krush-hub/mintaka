@@ -67,19 +67,19 @@ impl Os {
     }
 
     /// The workspace crates whose programs the package ships: the app, the
-    /// agent (`nectarlink-agent`, from nectarlink-mcp) and, on Windows, the
+    /// agent (`zorya-agent`, from zorya-mcp) and, on Windows, the
     /// add-on DLLs installed beside them.
     fn shipped_packages(self) -> &'static [&'static str] {
         match self {
             Os::Windows => &[
-                "nectarlink-desktop",
-                "nectarlink-mcp",
-                "nectarlink-vcam",
-                "nectarlink-credprov",
-                "nectarlink-shellmenu",
-                "nectarlink-thumbprov",
+                "zorya-desktop",
+                "zorya-mcp",
+                "zorya-vcam",
+                "zorya-credprov",
+                "zorya-shellmenu",
+                "zorya-thumbprov",
             ],
-            Os::Linux | Os::Mac => &["nectarlink-desktop", "nectarlink-mcp"],
+            Os::Linux | Os::Mac => &["zorya-desktop", "zorya-mcp"],
         }
     }
 }
@@ -159,11 +159,11 @@ pub fn run(args: &[&str]) -> Result<()> {
     };
 
     let mut text = String::new();
-    let title = format!("Mintaka for {}: third-party notices", os.name());
+    let title = format!("Zorya for {}: third-party notices", os.name());
     writeln!(text, "{title}\n{}", "=".repeat(title.chars().count()))?;
     writeln!(
         text,
-        "\nMintaka is free software under the GNU General Public License, version 3\n\
+        "\nZorya is free software under the GNU General Public License, version 3\n\
          or later ({}). It includes the software below, under these terms.\n",
         match os {
             Os::Windows => "LICENSE.txt",
@@ -313,7 +313,7 @@ fn env_cargo() -> String {
 }
 
 /// The crates in the normal dependency graphs of `roots`, workspace crates
-/// left out (they're Mintaka's own).
+/// left out (they're Zorya's own).
 fn shipped_crates(metadata: &Value, roots: &[&str]) -> Result<Vec<Crate>> {
     let packages: BTreeMap<&str, &Value> = metadata["packages"]
         .as_array()
@@ -475,7 +475,7 @@ fn write_qt(text: &mut String, root: &Path, os: Os) -> Result<()> {
         }
         Os::Mac => {
             "Qt's libraries are the\n\
-             separate Qt*.framework bundles and plugins inside Mintaka.app\n\
+             separate Qt*.framework bundles and plugins inside Zorya.app\n\
              (Contents/Frameworks, Contents/PlugIns); you may replace them with your own\n\
              builds of the same version."
         }
@@ -512,7 +512,7 @@ fn write_ffmpeg(text: &mut String, root: &Path) -> Result<()> {
     writeln!(text, "\nFFmpeg\n------")?;
     writeln!(
         text,
-        "The video adapters (libnectarlink-video-ffmpeg*.so) are built against the\n\
+        "The video adapters (libzorya-video-ffmpeg*.so) are built against the\n\
          headers of FFmpeg (https://ffmpeg.org) and use the FFmpeg libraries installed\n\
          on your system, when there are any. FFmpeg is under the GNU Lesser General\n\
          Public License version 2.1 or later (below); its source code is available\n\
@@ -603,7 +603,7 @@ mod tests {
         write_ffmpeg(&mut text, &root).unwrap();
         assert!(text.contains("libicu*.so") && text.contains("UNICODE, INC. LICENSE AGREEMENT"));
         assert!(text.contains("ICU License - ICU 1.8.1 to ICU 57.1"));
-        assert!(text.contains("libnectarlink-video-ffmpeg") && text.contains("Version 2.1, February 1999"));
+        assert!(text.contains("libzorya-video-ffmpeg") && text.contains("Version 2.1, February 1999"));
     }
 
     #[test]

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The call in progress on the phone: who, for how long, and its controls.
 // They change what the phone does; On PC moves the call's sound here (call.audio).

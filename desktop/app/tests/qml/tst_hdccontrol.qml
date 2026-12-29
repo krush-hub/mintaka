@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › Control › Control with HDC (HarmonyOS), #541: only for a phone
 // that can't take this PC's input, off by default, its setup shown once on,

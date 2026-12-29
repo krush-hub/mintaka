@@ -32,7 +32,7 @@ const MAX_SUB_AUTHORITIES: usize = 15;
 /// Largest identifier authority a SID can hold (48 bits).
 const MAX_AUTHORITY: u64 = (1 << 48) - 1;
 /// Keeps these hashes apart from any other use of the same inputs.
-const ID_DOMAIN: &[u8] = b"nectarlink-vcam-channel-v1";
+const ID_DOMAIN: &[u8] = b"zorya-vcam-channel-v1";
 
 /// One camera's private channel: who owns it and the names of its mappings.
 #[derive(Clone, PartialEq, Eq)]
@@ -85,23 +85,23 @@ impl CameraChannel {
 
     /// The frame mapping, created by the media source in the Frame Server.
     pub fn frame_name(&self) -> String {
-        format!("Global\\NectarlinkVcamFrame_v3_{}", self.id)
+        format!("Global\\ZoryaVcamFrame_v3_{}", self.id)
     }
 
     /// The frame mapping when the media source runs in the app's own session
     /// (in-process, as in tests) and may not create global objects.
     pub fn local_frame_name(&self) -> String {
-        format!("Local\\NectarlinkVcamFrame_v3_{}", self.id)
+        format!("Local\\ZoryaVcamFrame_v3_{}", self.id)
     }
 
     /// The GPU descriptor mapping, created by the media source.
     pub fn gpu_name(&self) -> String {
-        format!("Global\\NectarlinkVcamGpu_v2_{}", self.id)
+        format!("Global\\ZoryaVcamGpu_v2_{}", self.id)
     }
 
     /// The GPU descriptor mapping in the app's own session.
     pub fn local_gpu_name(&self) -> String {
-        format!("Local\\NectarlinkVcamGpu_v2_{}", self.id)
+        format!("Local\\ZoryaVcamGpu_v2_{}", self.id)
     }
 
     /// Access list for the channel's mappings and shared textures: the system
@@ -239,10 +239,10 @@ mod tests {
         assert!(alice.id().bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')));
         assert!(!alice.id().contains(SECRET), "the name must not carry the secret");
         assert!(!alice.frame_name().contains("3623811015"), "the name must not carry the SID");
-        assert_eq!(alice.frame_name(), format!("Global\\NectarlinkVcamFrame_v3_{}", alice.id()));
-        assert_eq!(alice.local_frame_name(), format!("Local\\NectarlinkVcamFrame_v3_{}", alice.id()));
-        assert_eq!(alice.gpu_name(), format!("Global\\NectarlinkVcamGpu_v2_{}", alice.id()));
-        assert_eq!(alice.local_gpu_name(), format!("Local\\NectarlinkVcamGpu_v2_{}", alice.id()));
+        assert_eq!(alice.frame_name(), format!("Global\\ZoryaVcamFrame_v3_{}", alice.id()));
+        assert_eq!(alice.local_frame_name(), format!("Local\\ZoryaVcamFrame_v3_{}", alice.id()));
+        assert_eq!(alice.gpu_name(), format!("Global\\ZoryaVcamGpu_v2_{}", alice.id()));
+        assert_eq!(alice.local_gpu_name(), format!("Local\\ZoryaVcamGpu_v2_{}", alice.id()));
         for name in [alice.frame_name(), alice.local_frame_name(), alice.gpu_name(), alice.local_gpu_name()] {
             // One namespace prefix, then a single object name within MAX_PATH.
             assert_eq!(name.matches('\\').count(), 1, "{name}");
@@ -256,7 +256,7 @@ mod tests {
         // same version must always agree on the names.
         let channel = CameraChannel::new(ALICE, SECRET).unwrap();
         let mut input = Vec::new();
-        input.extend_from_slice(b"nectarlink-vcam-channel-v1\0");
+        input.extend_from_slice(b"zorya-vcam-channel-v1\0");
         input.extend_from_slice(ALICE.as_bytes());
         input.push(0);
         input.extend_from_slice(SECRET.as_bytes());

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `nectarlink_credprov`: unlock a locked Windows session with the phone
+//! `zorya_credprov`: unlock a locked Windows session with the phone
 //! (docs/adr/0009-unlock-with-phone.md). A credential provider DLL that LogonUI
 //! loads once the user turns the feature on, plus [`wire`], the unlock pipe's
 //! messages, which the desktop app shares.
 //!
-//! The DLL knows nothing about phones: it asks the signed-in user's NectarLink
+//! The DLL knows nothing about phones: it asks the signed-in user's Zorya
 //! over a pipe only SYSTEM can open, and turns the password it gets back into
 //! an unlock credential.
 
@@ -53,8 +53,8 @@ mod com {
 
     use crate::provider::{ACTIVE_OBJECTS, ObjectGuard};
 
-    /// CLSID of the NectarLink unlock credential provider.
-    pub const CLSID_NECTARLINK_UNLOCK: GUID = GUID::from_u128(0xbc7b4bcf_b24c_4c5b_9e55_cb09e19a8799);
+    /// CLSID of the Zorya unlock credential provider.
+    pub const CLSID_ZORYA_UNLOCK: GUID = GUID::from_u128(0xbc7b4bcf_b24c_4c5b_9e55_cb09e19a8799);
 
     #[implement(IClassFactory)]
     struct Factory {
@@ -94,7 +94,7 @@ mod com {
         }
     }
 
-    /// Standard COM entry point: the class factory for [`CLSID_NECTARLINK_UNLOCK`].
+    /// Standard COM entry point: the class factory for [`CLSID_ZORYA_UNLOCK`].
     ///
     /// # Safety
     /// `rclsid`, `riid` and `ppv` must be valid as COM specifies.
@@ -114,7 +114,7 @@ mod com {
                 return E_INVALIDARG;
             }
             // SAFETY: checked non-null.
-            if unsafe { *rclsid } != CLSID_NECTARLINK_UNLOCK {
+            if unsafe { *rclsid } != CLSID_ZORYA_UNLOCK {
                 return CLASS_E_CLASSNOTAVAILABLE;
             }
             let factory: IClassFactory = Factory { _guard: ObjectGuard::new() }.into();
@@ -145,7 +145,7 @@ mod com {
         fn the_dll_makes_a_provider_that_only_unlocks() {
             let mut raw = std::ptr::null_mut();
             // SAFETY: valid pointers to locals.
-            let hr = unsafe { DllGetClassObject(&CLSID_NECTARLINK_UNLOCK, &IClassFactory::IID, &mut raw) };
+            let hr = unsafe { DllGetClassObject(&CLSID_ZORYA_UNLOCK, &IClassFactory::IID, &mut raw) };
             assert_eq!(hr, S_OK);
             // SAFETY: `raw` is the IClassFactory just returned.
             let factory = unsafe { IClassFactory::from_raw(raw) };
@@ -160,7 +160,7 @@ mod com {
                 assert_eq!(provider.GetFieldDescriptorCount().unwrap(), 4);
                 let (mut count, mut default, mut auto) = (9, 0, BOOL(1));
                 provider.GetCredentialCount(&mut count, &mut default, &mut auto).unwrap();
-                // No user array yet, and no NectarLink pipe in a test run: no tile.
+                // No user array yet, and no Zorya pipe in a test run: no tile.
                 assert_eq!((count, auto.as_bool()), (0, false));
             }
             drop(provider);

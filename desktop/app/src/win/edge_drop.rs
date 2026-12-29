@@ -17,7 +17,6 @@ use std::{
     },
 };
 
-use nectarlink_core::DeviceId;
 use windows::{
     Win32::{
         Foundation::{
@@ -63,6 +62,7 @@ use windows::{
     },
     core::{Ref, w},
 };
+use zorya_core::DeviceId;
 
 use super::pointer_hooks;
 use crate::pointer_flow;
@@ -140,7 +140,7 @@ fn has_online_phone() -> bool {
     let Some(host) = crate::core_host::try_host() else {
         return false;
     };
-    host.hub.read(|s| s.devices.iter().any(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. })))
+    host.hub.read(|s| s.devices.iter().any(|d| matches!(d.link, zorya_core::LinkState::Online { .. })))
 }
 
 /// Updates the standalone settings and refreshes the shared worker gate.
@@ -156,8 +156,8 @@ pub(super) fn pointer_target_changed() {
 }
 
 /// Refreshes the edge-drop worker gate and pill online state when devices connect or disconnect.
-pub fn on_event(event: &nectarlink_core::NodeEvent) {
-    use nectarlink_core::NodeEvent;
+pub fn on_event(event: &zorya_core::NodeEvent) {
+    use zorya_core::NodeEvent;
     if matches!(
         event,
         NodeEvent::LinkChanged { .. } | NodeEvent::DeviceRemoved(_) | NodeEvent::DeviceAdded(_)
@@ -307,7 +307,7 @@ fn cleanup_worker(hwnd: HWND) {
 fn create_trigger_window() -> HWND {
     // SAFETY: `GetModuleHandleW(None)` returns the current executable's HINSTANCE.
     let hinstance = unsafe { GetModuleHandleW(None) }.unwrap_or_default();
-    let class_name = w!("NectarLinkEdgeDropTrigger");
+    let class_name = w!("ZoryaEdgeDropTrigger");
     let wc = WNDCLASSEXW {
         cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
         lpfnWndProc: Some(trigger_wnd_proc),
@@ -324,7 +324,7 @@ fn create_trigger_window() -> HWND {
         CreateWindowExW(
             ex,
             class_name,
-            w!("NectarLinkEdgeDropTrigger"),
+            w!("ZoryaEdgeDropTrigger"),
             WS_POPUP,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -921,7 +921,7 @@ fn keep_sendable(paths: Vec<PathBuf>, staged: impl Fn(&Path) -> bool) -> Vec<Pat
 fn accepts_paths(mode: Mode, paths: &[PathBuf]) -> bool {
     !paths.is_empty()
         && (matches!(mode, Mode::Standalone(_))
-            || (paths.len() <= nectarlink_protocol::messages::files::MAX_FILES
+            || (paths.len() <= zorya_protocol::messages::files::MAX_FILES
                 && paths.iter().all(|path| path.is_absolute())))
 }
 

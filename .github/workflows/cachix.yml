@@ -2,11 +2,11 @@
 # Fills the Cachix binary cache for Nix users (README, "With Nix"): after a
 # stable release or a nightly is published, builds the flake's package for
 # x86_64-linux from the commit that release was made from and pushes what it
-# built, so `nix run github:krush-hub/mintaka/<tag>` downloads it instead of
+# built, so `nix run github:krush-hub/zorya/<tag>` downloads it instead of
 # building for twenty minutes. Runs on its own after Release and Nightly, so
 # it never holds up publishing, and Cachix being down can't fail a release.
 #
-# The cache is `vars.CACHIX_CACHE` (default `nectarlink`), written with the
+# The cache is `vars.CACHIX_CACHE` (default `zorya`), written with the
 # CACHIX_AUTH_TOKEN secret. Without the secret (a fork) it says so and stops.
 name: Cachix
 
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      CACHE: ${{ vars.CACHIX_CACHE || 'nectarlink' }}
+      CACHE: ${{ vars.CACHIX_CACHE || 'zorya' }}
       HAS_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN != '' }}
       REF: ${{ github.event.workflow_run.head_sha || inputs.ref }}
     steps:
@@ -90,7 +90,7 @@ jobs:
           name: ${{ env.CACHE }}
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      # The one package holds the desktop app, `nectarlink` (the CLI, what
+      # The one package holds the desktop app, `zorya` (the CLI, what
       # `nix run .#cli` starts) and the MCP server.
       - name: Build the flake's package
         if: steps.tagged.outputs.push == 'true'

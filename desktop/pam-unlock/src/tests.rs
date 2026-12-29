@@ -7,11 +7,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_protocol::{DeviceId, LinuxUnlockChallenge};
 use ring::{
     rand::SystemRandom,
     signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair, KeyPair},
 };
+use zorya_protocol::{DeviceId, LinuxUnlockChallenge};
 
 use crate::relay::{read_signature, verify_signature};
 

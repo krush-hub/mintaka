@@ -10,7 +10,9 @@
 //! app already links, Linux through `/proc`.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
+    net::{SocketAddr, TcpStream},
+    sync::{Arc, Mutex, OnceLock},
     time::{Duration, Instant},
 };
 
@@ -18,6 +20,24 @@ use std::{
 pub const MIN_INTERVAL: Duration = Duration::from_millis(900);
 /// How many processes a snapshot keeps (busiest first).
 pub const TOP_PROCESSES: usize = 30;
+/// Shortest gap between two internet-ping probes. A probe is a TCP connect
+/// on its own thread, so sampling never waits for it;
+/// this only bounds how often the panel's asking may start one.
+pub const PING_INTERVAL: Duration = Duration::from_secs(5);
+/// Probes kept for the ping average/loss (at [`PING_INTERVAL`], ~100 s).
+const PING_HISTORY: usize = 20;
+/// One probe's connect timeout, per host tried.
+const PING_TIMEOUT: Duration = Duration::from_millis(1200);
+/// Stable anycast hosts for the internet ping, tried in order: Cloudflare
+/// DNS over HTTPS, then Google DNS. Literal addresses, so no DNS lookup is
+/// part of the measurement. TCP connect rather than ICMP echo: no raw
+/// socket or elevation on Windows, and routers that drop ICMP still answer
+/// a connect — the number is the provider/internet latency the panel
+/// promises, not the phone↔PC link round trip.
+const PING_HOSTS: [SocketAddr; 2] = [
+    SocketAddr::new(std::net::IpAddr::V4(std::net::Ipv4Addr::new(1, 1, 1, 1)), 443),
+    SocketAddr::new(std::net::IpAddr::V4(std::net::Ipv4Addr::new(8, 8, 8, 8)), 53),
+];
 
 /// One process in a snapshot.
 #[derive(Debug, Clone, PartialEq)]
@@ -45,11 +65,28 @@ pub struct GpuLoad {
     pub util_percent: Option<f32>,
 }
 
+/// The internet ping as the panel shows it: latest probe, mean of the
+/// recent successful ones, and the share of recent probes lost.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Ping {
+    /// Latest probe, milliseconds; `None` when it was lost.
+    pub ms: Option<f32>,
+    /// Mean of the successful probes in the window; `None` when none landed.
+    pub avg_ms: Option<f32>,
+    /// Lost probes in the window, 0–100.
+    pub loss_percent: f32,
+}
+
 /// One reading of the whole machine.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Snapshot {
     /// Whole-machine CPU load 0–100; `None` on the first sweep.
     pub cpu_percent: Option<f32>,
+    /// CPU model (e.g. "Intel Xeon E5-2680 v3"); `None` where unreadable.
+    pub cpu_name: Option<String>,
+    /// Internet ping measured by this PC; `None` before the first probe
+    /// lands. Only ever probed while a panel is asking for readings.
+    pub ping: Option<Ping>,
     pub mem_total: u64,
     pub mem_used: u64,
     /// Network throughput since the previous sweep; `None` on the first.
@@ -92,25 +129,149 @@ pub struct Sampler {
 impl Sampler {
     /// The current snapshot, sweeping the OS counters at most once per
     /// [`MIN_INTERVAL`]. The first call has no CPU/network deltas yet;
-    /// call again after a second for real percentages.
+    /// call again after a second for real percentages. Asking is also what
+    /// keeps the internet ping probing (at most once per
+    /// [`PING_INTERVAL`], on its own thread): no panel asking, no probes.
     pub fn sample(&mut self) -> Snapshot {
         let now = Instant::now();
-        if let Some((at, snap)) = &self.cached
+        let mut snap = if let Some((at, snap)) = &self.cached
             && now.duration_since(*at) < MIN_INTERVAL
         {
-            return snap.clone();
-        }
-        let raw = read_raw();
-        let snap = match self.prev.take() {
-            Some((prev_at, prev)) => {
-                let elapsed = now.duration_since(prev_at);
-                build(&prev, &raw, elapsed, logical_cpus())
-            }
-            None => build(&raw, &raw, Duration::ZERO, logical_cpus()),
+            snap.clone()
+        } else {
+            let raw = read_raw();
+            let snap = match self.prev.take() {
+                Some((prev_at, prev)) => {
+                    let elapsed = now.duration_since(prev_at);
+                    build(&prev, &raw, elapsed, logical_cpus())
+                }
+                None => build(&raw, &raw, Duration::ZERO, logical_cpus()),
+            };
+            self.prev = Some((now, raw));
+            self.cached = Some((now, snap.clone()));
+            snap
         };
-        self.prev = Some((now, raw));
-        self.cached = Some((now, snap.clone()));
+        // Attached fresh even on a cached sweep, so a probe that landed
+        // since shows up without waiting out MIN_INTERVAL.
+        snap.cpu_name = cpu_name().map(str::to_owned);
+        snap.ping = ping_current();
         snap
+    }
+}
+
+/// Internet ping, probed off-thread. One probe stream per process, shared
+/// by every sampler (the phone panel's and the desktop screen's), so two
+/// panels asking never double the probes.
+fn ping_state() -> &'static Arc<Mutex<PingState>> {
+    static STATE: OnceLock<Arc<Mutex<PingState>>> = OnceLock::new();
+    STATE.get_or_init(|| Arc::new(Mutex::new(PingState::default())))
+}
+
+#[derive(Default)]
+struct PingState {
+    last_started: Option<Instant>,
+    in_flight: bool,
+    /// Recent probes, oldest first; `None` is a lost probe.
+    history: VecDeque<Option<f32>>,
+}
+
+/// Never blocks: starts a probe when the last one is [`PING_INTERVAL`]
+/// old and none is in flight, and answers with whatever the window holds.
+fn ping_current() -> Option<Ping> {
+    let shared = ping_state();
+    let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
+    let due = state.last_started.is_none_or(|at| at.elapsed() >= PING_INTERVAL);
+    if due && !state.in_flight {
+        state.in_flight = true;
+        state.last_started = Some(Instant::now());
+        let shared = Arc::clone(shared);
+        std::thread::spawn(move || {
+            let result = probe_once();
+            let mut state = shared.lock().unwrap_or_else(|e| e.into_inner());
+            state.in_flight = false;
+            state.history.push_back(result);
+            while state.history.len() > PING_HISTORY {
+                state.history.pop_front();
+            }
+        });
+    }
+    summarize_ping(&state.history)
+}
+
+/// The window as the panel shows it; `None` before any probe has landed.
+fn summarize_ping(history: &VecDeque<Option<f32>>) -> Option<Ping> {
+    if history.is_empty() {
+        return None;
+    }
+    let landed: Vec<f32> = history.iter().flatten().copied().collect();
+    Some(Ping {
+        ms: history.back().copied().flatten(),
+        avg_ms: (!landed.is_empty()).then(|| landed.iter().sum::<f32>() / landed.len() as f32),
+        loss_percent: (history.len() - landed.len()) as f32 * 100.0 / history.len() as f32,
+    })
+}
+
+/// One probe: a TCP connect to the first [`PING_HOSTS`] entry that answers,
+/// timed. `None` when every host timed out or refused — a lost probe, the
+/// same thing a dropped ICMP echo would say.
+fn probe_once() -> Option<f32> {
+    for host in PING_HOSTS {
+        let started = Instant::now();
+        if TcpStream::connect_timeout(&host, PING_TIMEOUT).is_ok() {
+            return Some(started.elapsed().as_secs_f32() * 1000.0);
+        }
+    }
+    None
+}
+
+/// The CPU model, read once per process: it cannot change under us.
+fn cpu_name() -> Option<&'static str> {
+    static NAME: OnceLock<Option<String>> = OnceLock::new();
+    NAME.get_or_init(|| read_cpu_name().map(|raw| clean_cpu_name(&raw)).filter(|name| !name.is_empty()))
+        .as_deref()
+}
+
+/// Trims the marketing out of a CPU model so the card can show it whole:
+/// "Intel(R) Xeon(R) CPU E5-2680 v3 @ 2.50GHz" → "Intel Xeon E5-2680 v3",
+/// "AMD Ryzen 5 5600 6-Core Processor" → "AMD Ryzen 5 5600".
+fn clean_cpu_name(raw: &str) -> String {
+    let mut name = raw.to_owned();
+    for mark in ["(R)", "(TM)", "(r)", "(tm)", "®", "™"] {
+        name = name.replace(mark, "");
+    }
+    // Clock suffix (" @ 2.50GHz") and core-count tail say nothing the
+    // model doesn't; cut from whichever comes first.
+    for cut in [" @ ", " CPU ", " Processor", "-Core"] {
+        if let Some(at) = name.find(cut) {
+            // " CPU " sits mid-name ("Xeon CPU E5-…"): drop the word, keep
+            // the rest. The others are tails: cut there. A "-Core" tail
+            // starts at its core count ("5600 6-Core"), so back over it.
+            name = if cut == " CPU " {
+                format!("{} {}", &name[..at], &name[at + cut.len()..])
+            } else if cut == "-Core" {
+                let head = name[..at].trim_end();
+                head.rsplit_once(' ').map_or(head.to_owned(), |(before, _)| before.to_owned())
+            } else {
+                name[..at].to_owned()
+            };
+        }
+    }
+    // "…12700K CPU @ 3.60GHz" loses its clock above and leaves the word
+    // trailing; drop it there too.
+    let name = name.trim_end().strip_suffix(" CPU").unwrap_or(name.trim_end());
+    name.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// How a process is named on the panel. Our own binary still carries the
+/// pre-rename name (`zorya-desktop.exe`); the panel is Zorya's, so
+/// it says Zorya. The binary itself is not renamed here — that is the
+/// phase-2 rename, with its pairing/installer consequences.
+fn display_process_name(name: &str) -> String {
+    let lower = name.to_ascii_lowercase();
+    if lower == "zorya-desktop" || lower == "zorya-desktop.exe" {
+        "Zorya".to_owned()
+    } else {
+        name.to_owned()
     }
 }
 
@@ -141,7 +302,7 @@ fn build(prev: &Raw, raw: &Raw, elapsed: Duration, cpus: u32) -> Snapshot {
         .iter()
         .map(|(pid, name, cpu_ns, mem)| ProcessLoad {
             pid: *pid,
-            name: name.clone(),
+            name: display_process_name(name),
             cpu_percent: (have_delta && capacity_ns > 0.0).then(|| {
                 let before = prev_cpu.get(pid).copied().unwrap_or(*cpu_ns);
                 (cpu_ns.saturating_sub(before) as f64 * 100.0 / capacity_ns) as f32
@@ -159,6 +320,10 @@ fn build(prev: &Raw, raw: &Raw, elapsed: Duration, cpus: u32) -> Snapshot {
     processes.truncate(TOP_PROCESSES);
     Snapshot {
         cpu_percent,
+        // Filled by Sampler::sample: the model is read once per process
+        // and the ping probes off-thread, neither is a counter sweep.
+        cpu_name: None,
+        ping: None,
         mem_total: raw.mem_total,
         mem_used: raw.mem_total.saturating_sub(raw.mem_avail),
         net_rx_bps: per_sec(raw.net_rx, prev.net_rx),
@@ -185,12 +350,27 @@ fn read_raw() -> Raw {
 }
 
 #[cfg(windows)]
+fn read_cpu_name() -> Option<String> {
+    windows_impl::cpu_name()
+}
+
+#[cfg(target_os = "linux")]
+fn read_cpu_name() -> Option<String> {
+    linux_impl::cpu_name()
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn read_cpu_name() -> Option<String> {
+    None
+}
+
+#[cfg(windows)]
 mod windows_impl {
     #![allow(unsafe_code)]
 
     use windows::{
         Win32::{
-            Foundation::{CloseHandle, FILETIME},
+            Foundation::{CloseHandle, ERROR_SUCCESS, FILETIME},
             Graphics::Dxgi::{
                 CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_ERROR_NOT_FOUND,
                 DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter3, IDXGIFactory1,
@@ -202,13 +382,14 @@ mod windows_impl {
                     TH32CS_SNAPPROCESS,
                 },
                 ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS},
+                Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW},
                 SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX},
                 Threading::{
                     GetProcessTimes, GetSystemTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
                 },
             },
         },
-        core::Interface,
+        core::{HSTRING, Interface},
     };
 
     use super::{GpuLoad, Raw};
@@ -216,6 +397,33 @@ mod windows_impl {
     fn filetime_ns(t: FILETIME) -> u64 {
         // 100 ns units since 1601; only deltas matter.
         ((u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime)) * 100
+    }
+
+    /// CPU model from the registry value Windows itself shows in Task
+    /// Manager (`ProcessorNameString` of the first processor).
+    pub fn cpu_name() -> Option<String> {
+        let mut buffer = [0u16; 256];
+        let mut size = (buffer.len() * 2) as u32;
+        // SAFETY: buffer/size describe a live 512-byte buffer; RegGetValueW
+        // writes at most `size` bytes and reports what it wrote.
+        let status = unsafe {
+            RegGetValueW(
+                HKEY_LOCAL_MACHINE,
+                &HSTRING::from(r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"),
+                &HSTRING::from("ProcessorNameString"),
+                RRF_RT_REG_SZ,
+                None,
+                Some(buffer.as_mut_ptr().cast()),
+                Some(&mut size),
+            )
+        };
+        if status != ERROR_SUCCESS {
+            return None;
+        }
+        let units = (size as usize / 2).min(buffer.len());
+        let name = String::from_utf16_lossy(&buffer[..units]);
+        let name = name.trim_end_matches('\0').trim();
+        (!name.is_empty()).then(|| name.to_owned())
     }
 
     pub fn read_raw() -> Raw {
@@ -372,6 +580,23 @@ mod linux_impl {
 
     use super::Raw;
 
+    /// CPU model from `/proc/cpuinfo` ("model name" on x86; some ARM
+    /// kernels only name the SoC under "Hardware"/"Model").
+    pub fn cpu_name() -> Option<String> {
+        let cpuinfo = std::fs::read_to_string("/proc/cpuinfo").ok()?;
+        for key in ["model name", "Hardware", "Model"] {
+            for line in cpuinfo.lines() {
+                if let Some((name, value)) = line.split_once(':')
+                    && name.trim() == key
+                    && !value.trim().is_empty()
+                {
+                    return Some(value.trim().to_owned());
+                }
+            }
+        }
+        None
+    }
+
     pub fn read_raw() -> Raw {
         let mut raw = Raw::default();
         if let Ok(stat) = std::fs::read_to_string("/proc/stat")
@@ -488,6 +713,42 @@ mod tests {
         assert_eq!(snap.process_count, 100);
         assert_eq!(snap.processes.len(), TOP_PROCESSES);
         assert_eq!(snap.processes[0].pid, 99);
+    }
+
+    #[test]
+    fn cpu_model_loses_the_marketing() {
+        assert_eq!(clean_cpu_name("Intel(R) Xeon(R) CPU E5-2680 v3 @ 2.50GHz"), "Intel Xeon E5-2680 v3");
+        assert_eq!(clean_cpu_name("AMD Ryzen 5 5600 6-Core Processor"), "AMD Ryzen 5 5600");
+        assert_eq!(clean_cpu_name("Intel(R) Core(TM) i7-12700K CPU @ 3.60GHz"), "Intel Core i7-12700K");
+        assert_eq!(clean_cpu_name("  Apple M2  "), "Apple M2");
+    }
+
+    #[test]
+    fn our_process_is_zorya_on_the_panel() {
+        assert_eq!(display_process_name("zorya-desktop.exe"), "Zorya");
+        assert_eq!(display_process_name("zorya-desktop"), "Zorya");
+        assert_eq!(display_process_name("Zorya-Desktop.EXE"), "Zorya");
+        assert_eq!(display_process_name("chrome.exe"), "chrome.exe");
+        // And through build(), where the panel list is made.
+        let only = raw(0, 0, vec![(10, "zorya-desktop.exe", 0, 100)]);
+        let snap = build(&only, &only, Duration::ZERO, 1);
+        assert_eq!(snap.processes[0].name, "Zorya");
+    }
+
+    #[test]
+    fn ping_window_averages_what_landed() {
+        assert_eq!(summarize_ping(&VecDeque::new()), None);
+        let history: VecDeque<Option<f32>> = [Some(30.0), None, Some(40.0)].into_iter().collect();
+        let ping = summarize_ping(&history).unwrap();
+        assert_eq!(ping.ms, Some(40.0));
+        assert_eq!(ping.avg_ms, Some(35.0));
+        assert!((ping.loss_percent - 100.0 / 3.0).abs() < 0.01);
+        // Latest lost: no current number, average/loss still real.
+        let history: VecDeque<Option<f32>> = [Some(30.0), None].into_iter().collect();
+        let ping = summarize_ping(&history).unwrap();
+        assert_eq!(ping.ms, None);
+        assert_eq!(ping.avg_ms, Some(30.0));
+        assert_eq!(ping.loss_percent, 50.0);
     }
 
     #[cfg(any(windows, target_os = "linux"))]

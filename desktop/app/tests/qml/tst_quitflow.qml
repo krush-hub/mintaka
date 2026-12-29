@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Every Quit asks only when quitting would cut something off, and the first
 // close of the main window asks once on a new install (#814).

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // An icon in Settings: one of Settings' stroke icons (a StrokeIcons path) or
 // a glyph from Icons. Settings keeps its stroke icons, apart from the ones

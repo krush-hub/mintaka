@@ -1,11 +1,11 @@
 {
-  description = "NectarLink - Android and Linux PC working as one";
+  description = "Zorya - Android and Linux PC working as one";
 
   # Builds of stable releases and recent nightlies, pushed by CI
   # (.github/workflows/cachix.yml): Nix asks once whether to use them.
   nixConfig = {
-    extra-substituters = [ "https://nectarlink.cachix.org" ];
-    extra-trusted-public-keys = [ "nectarlink.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=" ];
+    extra-substituters = [ "https://zorya.cachix.org" ];
+    extra-trusted-public-keys = [ "zorya.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=" ];
   };
 
   inputs = {
@@ -27,7 +27,7 @@
             pkgs.qt6.qttools
           ];
         in pkgs.rustPlatform.buildRustPackage {
-          pname = "nectarlink";
+          pname = "zorya";
           version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
           src = ./.;
 
@@ -87,9 +87,9 @@ EOF
           '';
 
           cargoBuildFlags = [
-            "-p" "nectarlink-desktop"
-            "-p" "nectarlink-cli"
-            "-p" "nectarlink-mcp"
+            "-p" "zorya-desktop"
+            "-p" "zorya-cli"
+            "-p" "zorya-mcp"
           ];
 
           doCheck = false;
@@ -111,40 +111,40 @@ EOF
               ffmpeg_8
               openh264
               lame
-            ])}" $out/bin/.nectarlink-desktop-wrapped
+            ])}" $out/bin/.zorya-desktop-wrapped
           '';
 
           postInstall = ''
             # Translations
-            mkdir -p $out/share/nectarlink
-            for qm in target/*/*/nectarlink_*.qm target/*/nectarlink_*.qm; do
+            mkdir -p $out/share/zorya
+            for qm in target/*/*/zorya_*.qm target/*/zorya_*.qm; do
               if [ -f "$qm" ]; then
-                cp -n "$qm" $out/share/nectarlink/ || true
+                cp -n "$qm" $out/share/zorya/ || true
               fi
             done
 
             # Desktop integration
-            install -Dm644 desktop/packaging/linux/nectarlink.desktop $out/share/applications/nectarlink.desktop
-            install -Dm644 desktop/packaging/linux/org.nectarlink.desktop.metainfo.xml $out/share/metainfo/org.nectarlink.desktop.metainfo.xml
+            install -Dm644 desktop/packaging/linux/zorya.desktop $out/share/applications/zorya.desktop
+            install -Dm644 desktop/packaging/linux/org.zorya.desktop.metainfo.xml $out/share/metainfo/org.zorya.desktop.metainfo.xml
 
             # Icons
             if [ -f assets/brand/icon.svg ]; then
-              install -Dm644 assets/brand/icon.svg $out/share/icons/hicolor/scalable/apps/nectarlink.svg
-              install -Dm644 assets/brand/icon.svg $out/share/pixmaps/nectarlink.svg
+              install -Dm644 assets/brand/icon.svg $out/share/icons/hicolor/scalable/apps/zorya.svg
+              install -Dm644 assets/brand/icon.svg $out/share/pixmaps/zorya.svg
             fi
             if [ -f assets/brand/icon-512.png ]; then
-              install -Dm644 assets/brand/icon-512.png $out/share/icons/hicolor/512x512/apps/nectarlink.png
-              install -Dm644 assets/brand/icon-512.png $out/share/pixmaps/nectarlink.png
+              install -Dm644 assets/brand/icon-512.png $out/share/icons/hicolor/512x512/apps/zorya.png
+              install -Dm644 assets/brand/icon-512.png $out/share/pixmaps/zorya.png
             fi
           '';
 
           meta = with pkgs.lib; {
             description = "Your Android phone and your PC, working as one";
-            homepage = "https://github.com/thtbee/nectarlink";
+            homepage = "https://github.com/thtbee/zorya";
             license = licenses.gpl3Plus;
             maintainers = with maintainers; [ ];
             platforms = platforms.linux;
-            mainProgram = "nectarlink-desktop";
+            mainProgram = "zorya-desktop";
           };
         };
     in
@@ -161,18 +161,18 @@ EOF
         ];
       in {
         packages.default = packageBuilder system;
-        packages.nectarlink = packageBuilder system;
+        packages.zorya = packageBuilder system;
 
         apps.default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/nectarlink-desktop";
-          meta.description = "NectarLink desktop application";
+          program = "${self.packages.${system}.default}/bin/zorya-desktop";
+          meta.description = "Zorya desktop application";
         };
 
         apps.cli = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/nectarlink";
-          meta.description = "NectarLink command-line client";
+          program = "${self.packages.${system}.default}/bin/zorya";
+          meta.description = "Zorya command-line client";
         };
 
         devShells.default = pkgs.mkShell {
@@ -243,7 +243,7 @@ EOF
       })
     ) // {
       overlays.default = final: prev: {
-        nectarlink = packageBuilder final.system;
+        zorya = packageBuilder final.system;
       };
     };
 }

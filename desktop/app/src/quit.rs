@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! What quitting Mintaka would cut off (#814).
+//! What quitting Zorya would cut off (#814).
 //!
 //! Every way to quit (the keyboard, Settings, the palette, the tray, the
 //! Island, the macOS app menu) asks the same question: with nothing live it
 //! quits at once, otherwise one sheet lists what would stop. This gathers that
 //! list; `QuitFlow.qml` words it and decides.
 
-use nectarlink_core::{DeviceId, Direction, Transfer, TransferState};
 use serde::Serialize;
+use zorya_core::{DeviceId, Direction, Transfer, TransferState};
 
 use crate::core_host;
 
-/// One thing that stops when Mintaka quits.
+/// One thing that stops when Zorya quits.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Live {
@@ -98,7 +98,7 @@ pub fn live_mirrors(
         .collect()
 }
 
-/// Whether a closed main window can keep Mintaka running in the tray (the
+/// Whether a closed main window can keep Zorya running in the tray (the
 /// menu bar on macOS). Windows and macOS always have one; on Linux it's up to
 /// the desktop, and without one closing the window quits.
 pub fn has_tray() -> bool {

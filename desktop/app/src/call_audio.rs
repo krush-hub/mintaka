@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use nectarlink_core::{DeviceId, MicSink, MirrorAudioConfig};
+use zorya_core::{DeviceId, MicSink, MirrorAudioConfig};
 
 use crate::{
     bridge::app::{describe, show_message},
@@ -41,7 +41,7 @@ struct State {
     /// The PC's microphone, going into the call.
     #[cfg(any(windows, target_os = "macos"))]
     recorder: Option<crate::platform::audio_in::Recorder>,
-    uplink: Option<Arc<nectarlink_core::MirrorStream>>,
+    uplink: Option<Arc<zorya_core::MirrorStream>>,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -60,7 +60,7 @@ pub fn available(device: DeviceId) -> bool {
         && crate::calls::active(device).is_some()
         && core_host::host().hub.read(|s| {
             s.matrices.get(&device).and_then(|m| m.state("calls.audio"))
-                == Some(nectarlink_core::FeatureState::Available)
+                == Some(zorya_core::FeatureState::Available)
         })
 }
 
@@ -87,10 +87,10 @@ pub fn start(device: DeviceId) {
             tracing::info!(error = %e, "the phone didn't move the call's sound");
             end(device);
             show_message(match e {
-                nectarlink_core::Error::Unsupported => {
-                    tr!("Calls", "This phone doesn't let Mintaka reach its calls' sound.")
+                zorya_core::Error::Unsupported => {
+                    tr!("Calls", "This phone doesn't let Zorya reach its calls' sound.")
                 }
-                nectarlink_core::Error::NotFound => tr!("Calls", "That call is over."),
+                zorya_core::Error::NotFound => tr!("Calls", "That call is over."),
                 e => describe(&e),
             });
             return;
@@ -168,12 +168,12 @@ pub(crate) fn mic_message(e: &MicError) -> String {
         #[cfg(windows)]
         MicError::Denied => tr!(
             "Calls",
-            "Windows keeps Mintaka off the microphone. Turn on Settings › Privacy & security › Microphone › Let desktop apps access your microphone, then try again."
+            "Windows keeps Zorya off the microphone. Turn on Settings › Privacy & security › Microphone › Let desktop apps access your microphone, then try again."
         ),
         #[cfg(target_os = "macos")]
         MicError::Denied => tr!(
             "Calls",
-            "macOS keeps Mintaka off the microphone. Turn on System Settings › Privacy & Security › Microphone › Mintaka, then try again."
+            "macOS keeps Zorya off the microphone. Turn on System Settings › Privacy & Security › Microphone › Zorya, then try again."
         ),
         #[cfg(any(windows, target_os = "macos"))]
         MicError::Missing => tr!("Calls", "No microphone on this PC to talk with."),
@@ -185,10 +185,10 @@ pub(crate) fn mic_message(e: &MicError) -> String {
 }
 
 #[cfg(any(windows, target_os = "macos"))]
-fn record_into(uplink: &Arc<nectarlink_core::MirrorStream>, device: DeviceId) -> Result<(), MicError> {
-    let rate = nectarlink_core::CALLS_AUDIO_RATE;
-    let config = MirrorAudioConfig { codec: nectarlink_core::MIRROR_PCM.into(), rate, channels: 1 };
-    uplink.send(nectarlink_core::PacketKind::Config, 0, config.to_cbor());
+fn record_into(uplink: &Arc<zorya_core::MirrorStream>, device: DeviceId) -> Result<(), MicError> {
+    let rate = zorya_core::CALLS_AUDIO_RATE;
+    let config = MirrorAudioConfig { codec: zorya_core::MIRROR_PCM.into(), rate, channels: 1 };
+    uplink.send(zorya_core::PacketKind::Config, 0, config.to_cbor());
     let recorder = recorder(uplink)?;
     state(|s| {
         if s.phase == Phase::Starting(device) {
@@ -200,12 +200,10 @@ fn record_into(uplink: &Arc<nectarlink_core::MirrorStream>, device: DeviceId) ->
 
 /// Records the chosen microphone into `uplink`. Blocks a moment.
 #[cfg(any(windows, target_os = "macos"))]
-fn recorder(
-    uplink: &Arc<nectarlink_core::MirrorStream>,
-) -> Result<crate::platform::audio_in::Recorder, MicError> {
+fn recorder(uplink: &Arc<zorya_core::MirrorStream>) -> Result<crate::platform::audio_in::Recorder, MicError> {
     let stream = uplink.clone();
     recorder_with(move |time_us, pcm| {
-        stream.send(nectarlink_core::PacketKind::Frame, time_us, pcm);
+        stream.send(zorya_core::PacketKind::Frame, time_us, pcm);
     })
 }
 
@@ -217,7 +215,7 @@ fn recorder(
 pub(crate) fn recorder_with(
     mut on_pcm: impl FnMut(u64, Vec<u8>) + Send + 'static,
 ) -> Result<crate::platform::audio_in::Recorder, MicError> {
-    let rate = nectarlink_core::CALLS_AUDIO_RATE;
+    let rate = zorya_core::CALLS_AUDIO_RATE;
     let mut samples = 0u64;
     crate::platform::audio_in::Recorder::start(chosen_mic(), rate, move |pcm| {
         let time_us = samples * 1_000_000 / u64::from(rate);
@@ -257,11 +255,11 @@ pub fn chosen_mic() -> Option<String> {
 
 /// The PC's microphones, and the one calls record: the chosen one while
 /// it's there, else Windows' default communications microphone.
-pub fn mics() -> (Vec<nectarlink_core::AudioOutputDevice>, Option<String>) {
+pub fn mics() -> (Vec<zorya_core::AudioOutputDevice>, Option<String>) {
     #[cfg(any(windows, target_os = "macos"))]
     let devices = crate::platform::audio::input_devices();
     #[cfg(not(any(windows, target_os = "macos")))]
-    let devices: Vec<nectarlink_core::AudioOutputDevice> = Vec::new();
+    let devices: Vec<zorya_core::AudioOutputDevice> = Vec::new();
     let chosen = chosen_mic().filter(|id| devices.iter().any(|d| &d.id == id));
     let current = chosen.or_else(|| devices.iter().find(|d| d.is_default).map(|d| d.id.clone()));
     (devices, current)
@@ -314,7 +312,7 @@ fn switch_mic() {
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
-fn record_into(_uplink: &Arc<nectarlink_core::MirrorStream>, _device: DeviceId) -> Result<(), MicError> {
+fn record_into(_uplink: &Arc<zorya_core::MirrorStream>, _device: DeviceId) -> Result<(), MicError> {
     Err(MicError::Other("not on this system".into()))
 }
 
@@ -353,7 +351,7 @@ pub fn end(device: DeviceId) -> bool {
 }
 
 /// The phone stopped carrying the call's sound by itself while the call went
-/// on (#1183): its system stopped letting Mintaka reach the sound. The
+/// on (#1183): its system stopped letting Zorya reach the sound. The
 /// sound is back on the phone, and the person hears why instead of seeing it
 /// flip back with no word.
 pub fn lost(device: DeviceId) {

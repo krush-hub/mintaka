@@ -21,14 +21,7 @@ const WORKER: &str = "--pc-mirror-nvenc-worker";
 const MAX_PACKET: usize = 8 * 1024 * 1024;
 
 unsafe extern "C" {
-    fn nectarlink_run_nvenc_worker(
-        fd: i32,
-        target: *const c_char,
-        w: u32,
-        h: u32,
-        fps: u32,
-        bitrate: u32,
-    ) -> i32;
+    fn zorya_run_nvenc_worker(fd: i32, target: *const c_char, w: u32, h: u32, fps: u32, bitrate: u32) -> i32;
 }
 
 fn valid_pipewire_target(target: &str) -> bool {
@@ -76,7 +69,7 @@ pub(crate) fn worker_main() -> Option<ExitCode> {
     let Ok(target) = CString::new(target) else { return Some(ExitCode::FAILURE) };
     // The desktop passes the portal connection as fd 3. The worker borrows
     // the validated, NUL-terminated source arguments for the duration of this call.
-    Some(if unsafe { nectarlink_run_nvenc_worker(3, target.as_ptr(), w, h, fps, bitrate) } == 0 {
+    Some(if unsafe { zorya_run_nvenc_worker(3, target.as_ptr(), w, h, fps, bitrate) } == 0 {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE
@@ -84,7 +77,7 @@ pub(crate) fn worker_main() -> Option<ExitCode> {
 }
 
 pub(crate) fn enabled() -> bool {
-    std::env::var_os("NECTARLINK_DISABLE_WAYLAND_NVENC").as_deref() != Some("1".as_ref())
+    std::env::var_os("ZORYA_DISABLE_WAYLAND_NVENC").as_deref() != Some("1".as_ref())
         && nvidia_outputs(Path::new("/sys/class/drm"))
 }
 

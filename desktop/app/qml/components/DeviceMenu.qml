@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The paired devices in a card by the navigation rail, to pick the one the
 // pages show, and to pin them to the rail (#873). A click anywhere else, or

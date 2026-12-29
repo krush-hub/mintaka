@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // One section of Settings (#813, #293). In the sidebar layout only the
 // picked section shows, under the page's own heading; on one page (and in

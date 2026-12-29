@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Add cards (#476): the cards not on Home, each with what it does, its sizes
 // and Add; and the cards on Home with Hide, so Home can be arranged here

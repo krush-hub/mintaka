@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
-// A filled vector mark from Icons (the Mintaka mark, the brands), on a
+// A filled vector mark from Icons (the Zorya mark, the brands), on a
 // 24×24 grid, drawn at a whole-pixel size on whole pixels. With `largePath`
 // (Icons.markLarge), that form is drawn from 32 device pixels up.
 Item {

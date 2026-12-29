@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or idea
-    url: https://github.com/krush-hub/mintaka/discussions
+    url: https://github.com/krush-hub/zorya/discussions
     about: Ask a question, talk through an idea, or show your setup.
   - name: Chat on Discord
-    url: https://discord.gg/nectarlink
-    about: Quick help and chat with other Mintaka users in the Hive.
+    url: https://discord.gg/zorya
+    about: Quick help and chat with other Zorya users in the Hive.
   - name: Security issue
-    url: https://github.com/krush-hub/mintaka/security/advisories/new
+    url: https://github.com/krush-hub/zorya/security/advisories/new
     about: Report security problems privately, never in a public issue.

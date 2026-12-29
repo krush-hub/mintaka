@@ -19,7 +19,6 @@ use std::{
     time::SystemTime,
 };
 
-use nectarlink_core::{DeviceId, MediaAction};
 use windows::{
     Foundation::{TimeSpan, TypedEventHandler},
     Media::{
@@ -42,6 +41,7 @@ use windows::{
     },
     core::{HSTRING, w},
 };
+use zorya_core::{DeviceId, MediaAction};
 
 use crate::state::PlayerView;
 
@@ -131,14 +131,14 @@ fn run(updates: mpsc::Receiver<Option<Shown>>) -> windows::core::Result<()> {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(window_proc),
             hInstance: instance.into(),
-            lpszClassName: w!("Mintaka.Media"),
+            lpszClassName: w!("Zorya.Media"),
             ..Default::default()
         };
         RegisterClassExW(&class);
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
-            w!("Mintaka.Media"),
-            w!("Mintaka media"),
+            w!("Zorya.Media"),
+            w!("Zorya media"),
             WS_OVERLAPPED,
             0,
             0,

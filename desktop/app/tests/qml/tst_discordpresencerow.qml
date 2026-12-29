@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › Sound and media › Show what's playing in Discord (#925): no row
 // at all until the app has a Discord application, then a switch that's off

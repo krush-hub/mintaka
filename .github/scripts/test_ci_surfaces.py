@@ -42,14 +42,14 @@ class Modes(unittest.TestCase):
 
 class PullRequests(unittest.TestCase):
     def test_android_only(self):
-        result = pr("android/app/src/main/kotlin/app/nectarlink/android/MainActivity.kt")
+        result = pr("android/app/src/main/kotlin/app/zorya/android/MainActivity.kt")
         self.assertEqual(ran(result), {"code", "android", "fast_profile"})
         self.assertEqual(result["core_os"], ["ubuntu-latest"])
         self.assertEqual(result["linux_arch"], [])
 
     def test_the_store_recipes_build_the_android_app(self):
         # The F-Droid recipe and the store texts go with the app's store builds.
-        self.assertEqual(ran(pr("metadata/app.nectarlink.yml")), {"code", "android", "fast_profile"})
+        self.assertEqual(ran(pr("metadata/app.zorya.yml")), {"code", "android", "fast_profile"})
         self.assertEqual(ran(pr("fastlane/metadata/android/en-US/full_description.txt")), {"code", "android", "fast_profile"})
 
     def test_desktop_only(self):
@@ -58,22 +58,22 @@ class PullRequests(unittest.TestCase):
         self.assertEqual(result["linux_arch"], ["x64"])
 
     def test_a_shared_core_crate_reaches_both_apps(self):
-        result = pr("core/nectarlink-core/src/files.rs")
+        result = pr("core/zorya-core/src/files.rs")
         self.assertTrue({"core", "desktop", "android"} <= ran(result))
         self.assertEqual(result["core_os"], ["ubuntu-latest", "windows-latest"])
 
     def test_ffi_reaches_android_not_desktop(self):
-        result = pr("core/nectarlink-ffi/src/lib.rs")
+        result = pr("core/zorya-ffi/src/lib.rs")
         self.assertIn("android", ran(result))
         self.assertNotIn("desktop", ran(result))
 
     def test_mcp_reaches_desktop_not_android(self):
-        result = pr("core/nectarlink-mcp/src/lib.rs")
+        result = pr("core/zorya-mcp/src/lib.rs")
         self.assertIn("desktop", ran(result))
         self.assertNotIn("android", ran(result))
 
     def test_cli_builds_the_arm64_tarball(self):
-        result = pr("core/nectarlink-cli/src/main.rs")
+        result = pr("core/zorya-cli/src/main.rs")
         self.assertIn("ubuntu-24.04-arm", result["core_os"])
         self.assertNotIn("desktop", ran(result))
 
@@ -91,7 +91,7 @@ class PullRequests(unittest.TestCase):
     def test_linux_packaging(self):
         result = pr("desktop/packaging/linux/build-rpm.sh")
         self.assertEqual(ran(result), {"code", "linux_pkg", "fast_profile"})
-        self.assertIn("linux_pkg", ran(pr("desktop/app/i18n/nectarlink_de.ts")))
+        self.assertIn("linux_pkg", ran(pr("desktop/app/i18n/zorya_de.ts")))
 
     def test_the_bundled_qt_runs_the_linux_release_build(self):
         # It packages the real app and checks every library finds what it links.
@@ -116,7 +116,7 @@ class PullRequests(unittest.TestCase):
         self.assertNotIn("linux_release", ran(pr("tools/xtask/src/main.rs")))
 
     def test_design_tokens_are_core(self):
-        # nectarlink-core embeds tokens.json and its tests and xtask's read it.
+        # zorya-core embeds tokens.json and its tests and xtask's read it.
         result = pr("docs/design/tokens.json")
         self.assertIn("core", ran(result))
         self.assertEqual(result["core_os"], ["ubuntu-latest", "windows-latest"])
@@ -124,7 +124,7 @@ class PullRequests(unittest.TestCase):
 
     def test_the_linux_tray_icon_is_desktop_code(self):
         # linux/tray.rs embeds it with include_str!.
-        result = pr("desktop/packaging/linux/nectarlink-symbolic.svg")
+        result = pr("desktop/packaging/linux/zorya-symbolic.svg")
         self.assertTrue({"desktop", "linux_pkg", "linux_release"} <= ran(result))
         self.assertEqual(result["linux_arch"], ["x64", "arm64"])
 
@@ -177,23 +177,23 @@ class PlatformCode(unittest.TestCase):
         return path
 
     def test_apple_code_in_core_runs_core_on_macos(self):
-        path = self.write("core/nectarlink-core/src/identity.rs", '#[cfg(target_os = "macos")]\nfn a() {}\n')
+        path = self.write("core/zorya-core/src/identity.rs", '#[cfg(target_os = "macos")]\nfn a() {}\n')
         self.assertIn("macos-latest", pr(path, root=self.root)["core_os"])
 
     def test_code_for_neither_windows_nor_linux_runs_core_on_macos(self):
-        path = self.write("core/nectarlink-cli/src/main.rs", '#[cfg(not(any(windows, target_os = "linux")))]\nfn a() {}\n')
+        path = self.write("core/zorya-cli/src/main.rs", '#[cfg(not(any(windows, target_os = "linux")))]\nfn a() {}\n')
         self.assertIn("macos-latest", pr(path, root=self.root)["core_os"])
 
     def test_arm64_code_in_core_runs_core_on_arm64(self):
-        path = self.write("core/nectarlink-core/src/simd.rs", '#[cfg(target_arch = "aarch64")]\nfn a() {}\n')
+        path = self.write("core/zorya-core/src/simd.rs", '#[cfg(target_arch = "aarch64")]\nfn a() {}\n')
         self.assertIn("ubuntu-24.04-arm", pr(path, root=self.root)["core_os"])
 
     def test_portable_core_code_stays_on_linux_and_windows(self):
-        path = self.write("core/nectarlink-core/src/files.rs", "fn a() {}\n")
+        path = self.write("core/zorya-core/src/files.rs", "fn a() {}\n")
         self.assertEqual(pr(path, root=self.root)["core_os"], ["ubuntu-latest", "windows-latest"])
 
     def test_a_deleted_file_counts_as_portable(self):
-        self.assertEqual(pr("core/nectarlink-core/src/gone.rs", root=self.root)["core_os"], ["ubuntu-latest", "windows-latest"])
+        self.assertEqual(pr("core/zorya-core/src/gone.rs", root=self.root)["core_os"], ["ubuntu-latest", "windows-latest"])
 
 
 class Outputs(unittest.TestCase):
@@ -225,7 +225,7 @@ class AgreesWithDocsOnly(unittest.TestCase):
     PATHS = [
         "README.md", "docs/guide/a.md", "docs/design/tokens.json", "docs/adr/0001.md", "docs/img/a.png",
         "LICENSES/MIT.txt", "LICENSE", ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/dependabot.yml",
-        "desktop/app/README.md", "core/nectarlink-core/src/lib.rs", "CHANGELOG.md",
+        "desktop/app/README.md", "core/zorya-core/src/lib.rs", "CHANGELOG.md",
     ]
 
     def test_each_path(self):

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › Clipboard: apps whose copies are kept out of clipboard history
 // and never sent (#1279). Built only where the OS reports which app owns the

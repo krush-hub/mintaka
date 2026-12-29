@@ -33,7 +33,7 @@ use serde_json::{Map, Value};
 
 const TOKENS: &str = "docs/design/tokens.json";
 const QML_OUT: &str = "desktop/app/qml/Tokens.qml";
-const KOTLIN_OUT: &str = "android/app/src/main/kotlin/app/nectarlink/android/ui/theme/Tokens.kt";
+const KOTLIN_OUT: &str = "android/app/src/main/kotlin/app/zorya/android/ui/theme/Tokens.kt";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -131,7 +131,7 @@ fn validate(tokens: &Value) -> Result<()> {
         }
     }
     // Fixed-palette themes carry their own status colors.
-    for theme in ["graphite", "hive", "fluent", "mintaka"] {
+    for theme in ["graphite", "fluent", "zorya"] {
         let variants = themes
             .pointer(&format!("/{theme}/variants"))
             .and_then(Value::as_object)
@@ -304,7 +304,7 @@ fn render_kotlin(tokens: &Value) -> Result<String> {
     let mut out: Vec<String> = vec![
         "// SPDX-License-Identifier: GPL-3.0-or-later".into(),
         "// Generated from docs/design/tokens.json by `cargo xtask tokens`. Do not edit.".into(),
-        "package app.nectarlink.android.ui.theme".into(),
+        "package app.zorya.android.ui.theme".into(),
         String::new(),
         "import androidx.compose.runtime.Immutable".into(),
         "import androidx.compose.ui.graphics.Color".into(),
@@ -340,39 +340,18 @@ fn render_kotlin(tokens: &Value) -> Result<String> {
     out.push(String::new());
     out.push(format!("    val graphiteSlate = {}", kotlin_palette(&variants["slate"], 4)?));
     out.push(String::new());
-    let hive = tokens.pointer("/themes/hive/variants").context("missing hive variants")?;
-    out.push(format!("    val hiveWax = {}", kotlin_palette(&hive["wax"], 4)?));
+    let zorya = tokens.pointer("/themes/zorya/variants").context("missing zorya variants")?;
+    out.push("    /** Zorya, the default look: always dark (themes.zorya.variants.night). */".into());
+    out.push(format!("    val zoryaNight = {}", kotlin_palette(&zorya["night"], 4)?));
     out.push(String::new());
-    out.push(format!("    val hiveComb = {}", kotlin_palette(&hive["comb"], 4)?));
-    out.push(String::new());
-    out.push("    /** Hive dark with Pure black (AMOLED) on: warm blacks under the same honey. */".into());
-    out.push(format!("    val hiveCombBlack = {}", kotlin_palette(&hive["combBlack"], 4)?));
-    out.push(String::new());
-    for (name, mode) in [("Wax", "wax"), ("Comb", "comb")] {
-        for key in ["warning", "error"] {
-            let hex = hive
-                .pointer(&format!("/{mode}/{key}"))
-                .and_then(Value::as_str)
-                .context("missing hive status")?;
-            let field = format!("hive{name}{}", if key == "warning" { "Warning" } else { "Error" });
-            out.push(format!("    val {field} = {}", kotlin_color(hex)));
-        }
+    for key in ["warning", "error"] {
+        let hex = zorya
+            .pointer(&format!("/night/{key}"))
+            .and_then(Value::as_str)
+            .context("missing zorya status")?;
+        let field = format!("zorya{}", if key == "warning" { "Warning" } else { "Error" });
+        out.push(format!("    val {field} = {}", kotlin_color(hex)));
     }
-    let comb = tokens.pointer("/themes/hive/comb").context("missing hive comb")?;
-    let number =
-        |key: &str| comb.get(key).and_then(Value::as_f64).with_context(|| format!("missing comb.{key}"));
-    out.push(String::new());
-    out.push("    /** The honeycomb backdrop (themes.hive.comb). */".into());
-    out.push(format!("    const val COMB_CELL_DP = {}f", number("cell")?));
-    out.push(format!("    const val COMB_LINE_ALPHA_DARK = {}f", number("lineAlphaDark")?));
-    out.push(format!("    const val COMB_LINE_ALPHA_LIGHT = {}f", number("lineAlphaLight")?));
-    out.push(format!("    const val COMB_GLOW_ALPHA_DARK = {}f", number("glowAlphaDark")?));
-    out.push(format!("    const val COMB_GLOW_ALPHA_LIGHT = {}f", number("glowAlphaLight")?));
-    out.push(format!("    const val COMB_LINE_ALPHA_AMOLED = {}f", number("lineAlphaAmoled")?));
-    out.push(format!("    const val COMB_GLOW_ALPHA_AMOLED = {}f", number("glowAlphaAmoled")?));
-    out.push(format!("    const val COMB_BREATH_SECONDS = {}f", number("breathSeconds")?));
-    out.push(format!("    const val COMB_PULSE_SECONDS = {}f", number("pulseSeconds")?));
-    out.push(format!("    const val COMB_FRAME_MS = {}L", number("frameMs")? as i64));
     out.push(String::new());
     out.push(format!("    val warningLight = {}", status_color("light", "warning")?));
     out.push(format!("    val warningDark = {}", status_color("dark", "warning")?));

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! What LogonUI asked the provider and what it answered, in the Application
-//! event log (source "NectarLink Unlock"), to find out why a tile was or
+//! event log (source "Zorya Unlock"), to find out why a tile was or
 //! wasn't shown. Never account names, security identifiers or passwords. The
 //! event log rather than a file: LogonUI runs as SYSTEM, and a file in a folder
 //! users can write to could be swapped for a link to somewhere else.
@@ -21,7 +21,7 @@ pub fn write(args: std::fmt::Arguments<'_>) {
     let text = HSTRING::from(format!("pid {}: {args}", std::process::id()));
     // SAFETY: plain calls with strings that outlive them; the handle is closed below.
     unsafe {
-        let Ok(source) = RegisterEventSourceW(PCWSTR::null(), w!("NectarLink Unlock")) else {
+        let Ok(source) = RegisterEventSourceW(PCWSTR::null(), w!("Zorya Unlock")) else {
             return;
         };
         let strings = [PCWSTR(text.as_ptr())];
@@ -51,7 +51,7 @@ mod tests {
     #[test]
     fn event_message_table_formats_text_verbatim_for_neutral_and_english() {
         // SAFETY: NULL returns the current module handle, which carries the same
-        // RT_MESSAGETABLE resource embedded in nectarlink_credprov.dll.
+        // RT_MESSAGETABLE resource embedded in zorya_credprov.dll.
         let module = unsafe { GetModuleHandleW(PCWSTR::null()) }.expect("module handle");
         let sample = "pid 42: unlock: pipe busy (100% verbatim)";
         let insertion = HSTRING::from(sample);

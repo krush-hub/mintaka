@@ -1,6 +1,6 @@
 # Two PCs Together
 
-NectarLink isn't only for a phone and a PC. Two PCs, Windows, Mac or Linux in any mix, pair with each other the same way and work together with no phone involved.
+Zorya isn't only for a phone and a PC. Two PCs, Windows, Mac or Linux in any mix, pair with each other the same way and work together with no phone involved.
 
 ## Pairing two PCs
 
@@ -45,4 +45,4 @@ With a switch off, what the other PC sends for it is refused and that PC is told
 - A Mac can't take another PC's mouse and keyboard yet.
 - Phone features such as messages, calls, notifications, photos and mirroring are between a phone and a PC only.
 - Every pairing is between two devices. Pairing three PCs means pairing each pair, and nothing is passed on from one to another.
-- A computer without a screen joins as a server instead: see [NectarLink on a Server](headless.md).
+- A computer without a screen joins as a server instead: see [Zorya on a Server](headless.md).

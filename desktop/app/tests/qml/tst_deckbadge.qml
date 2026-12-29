@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A Deck tile shows its picture instead of its icon (#490), and its icon
 // again when the picture is gone or can't be read.

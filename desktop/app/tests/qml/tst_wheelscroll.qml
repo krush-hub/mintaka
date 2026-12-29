@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // WheelScroll smooths mouse-wheel notches, moves pixel and fine-grained wheel
 // motion directly (gathered once a frame), leaves non-overflowing views

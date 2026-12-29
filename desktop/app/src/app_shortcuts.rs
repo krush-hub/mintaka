@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A phone app on this PC's desktop (Windows) or app menu (Linux), #370: a
-//! shortcut that starts Mintaka with `--task open-app:<phone>:<package>`,
+//! shortcut that starts Zorya with `--task open-app:<phone>:<package>`,
 //! which the running copy (or this one) answers by opening the app in an app
-//! window. The shortcut carries the app's own icon, from the icons Mintaka
+//! window. The shortcut carries the app's own icon, from the icons Zorya
 //! keeps for the Apps page.
 
 use std::path::{Path, PathBuf};
 
-use nectarlink_core::DeviceId;
+use zorya_core::DeviceId;
 
 /// The task a shortcut passes, before `<phone>:<package>`.
 pub const TASK_PREFIX: &str = "open-app:";
@@ -22,7 +22,7 @@ pub fn parse_task(action: &str) -> Option<(DeviceId, String)> {
     let rest = action.strip_prefix(TASK_PREFIX)?;
     let (device, pkg) = rest.split_once(':')?;
     let device: DeviceId = device.parse().ok()?;
-    nectarlink_core::is_app_key(pkg).then(|| (device, pkg.to_owned()))
+    zorya_core::is_app_key(pkg).then(|| (device, pkg.to_owned()))
 }
 
 /// Whether this system gets such shortcuts.
@@ -50,10 +50,10 @@ fn file_stem(label: &str, pkg: &str) -> String {
 
 /// How Windows starts an app window again from the taskbar (#465): the
 /// command, and the app's icon as a resource (`path,0`) when there is one.
-/// Without these, pinning an app window pinned Mintaka itself.
+/// Without these, pinning an app window pinned Zorya itself.
 #[cfg(windows)]
 pub fn relaunch(data_dir: &Path, device: DeviceId, pkg: &str) -> Option<(String, String)> {
-    if !nectarlink_core::is_app_key(pkg) {
+    if !zorya_core::is_app_key(pkg) {
         return None;
     }
     let exe = std::env::current_exe().ok()?;
@@ -65,9 +65,9 @@ pub fn relaunch(data_dir: &Path, device: DeviceId, pkg: &str) -> Option<(String,
     Some((command, icon))
 }
 
-/// The shortcuts Mintaka made for `pkg` on `device` that are still there.
+/// The shortcuts Zorya made for `pkg` on `device` that are still there.
 pub fn existing(device: DeviceId, pkg: &str) -> Vec<PathBuf> {
-    if !nectarlink_core::is_app_key(pkg) {
+    if !zorya_core::is_app_key(pkg) {
         return Vec::new();
     }
     imp::existing(&task(&device, pkg), pkg)
@@ -92,7 +92,7 @@ fn runs_task(text: &str, task: &str) -> bool {
 
 /// Adds the shortcut for `pkg` (shown as `label`) on `device`; where it went.
 pub fn add(data_dir: &Path, device: DeviceId, pkg: &str, label: &str) -> Result<PathBuf, String> {
-    if !nectarlink_core::is_app_key(pkg) {
+    if !zorya_core::is_app_key(pkg) {
         return Err("not an app".into());
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
@@ -181,11 +181,11 @@ mod imp {
     ) -> Result<PathBuf, String> {
         let apps = dirs::data_dir().ok_or("no XDG data directory")?.join("applications");
         std::fs::create_dir_all(&apps).map_err(|e| e.to_string())?;
-        let path = apps.join(format!("nectarlink-app-{pkg}.desktop"));
+        let path = apps.join(format!("zorya-app-{pkg}.desktop"));
         let launcher = crate::platform::autostart::launcher(exe);
         let exec = crate::platform::autostart::escape_desktop_exec_arg(&launcher.to_string_lossy());
         let single = |s: &str| s.replace(['\n', '\r'], " ");
-        let icon_line = icon.map_or_else(|| "nectarlink".to_owned(), |p| single(&p.to_string_lossy()));
+        let icon_line = icon.map_or_else(|| "zorya".to_owned(), |p| single(&p.to_string_lossy()));
         let content = format!(
             "[Desktop Entry]\nType=Application\nName={}\nExec=\"{exec}\" {} {task}\nIcon={icon_line}\nTerminal=false\n",
             single(&super::file_stem(label, pkg)),
@@ -198,7 +198,7 @@ mod imp {
     /// The app menu entry for `pkg`, when it opens `task` (this phone's).
     pub fn existing(task: &str, pkg: &str) -> Vec<PathBuf> {
         let Some(apps) = dirs::data_dir().map(|d| d.join("applications")) else { return Vec::new() };
-        let path = apps.join(format!("nectarlink-app-{pkg}.desktop"));
+        let path = apps.join(format!("zorya-app-{pkg}.desktop"));
         let opens_task = std::fs::read_to_string(&path).is_ok_and(|text| {
             text.lines()
                 .any(|line| line.strip_prefix("Exec=").is_some_and(|exec| super::runs_task(exec, task)))
@@ -267,7 +267,7 @@ mod tests {
         let device = DeviceId([7; 32]);
         let t = task(&device, "com.example.app");
         assert!(runs_task(&format!("--task {t}"), &t));
-        assert!(runs_task(&format!("\"/opt/nectarlink\" --task \"{t}\""), &t));
+        assert!(runs_task(&format!("\"/opt/zorya\" --task \"{t}\""), &t));
         assert!(!runs_task(&format!("--task {t}.pro"), &t), "another app whose name starts the same");
         assert!(
             !runs_task(&format!("--task {}", task(&DeviceId([8; 32]), "com.example.app")), &t),

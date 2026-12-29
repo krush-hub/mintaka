@@ -2,7 +2,7 @@
 //! Reaching a paired phone over Bluetooth when nothing else does (#313).
 //!
 //! While the setting is on and a paired phone is offline, this opens an
-//! RFCOMM link to the phone's Mintaka service on a phone Windows is paired
+//! RFCOMM link to the phone's Zorya service on a phone Windows is paired
 //! with (Settings › Bluetooth & devices), and hands it to the core on a
 //! loopback port, like an adb forward. The core checks it's really that
 //! phone and runs the usual encrypted session over it (light messages only).
@@ -21,7 +21,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{DeviceId, Node};
+use zorya_core::{DeviceId, Node};
 
 use crate::bluetooth_link::{self as pace, Facts, LinkStatus, Pacer};
 use windows::{
@@ -36,12 +36,12 @@ use windows::{
     core::GUID,
 };
 
-/// [`nectarlink_core::bluetooth::SERVICE_UUID`].
+/// [`zorya_core::bluetooth::SERVICE_UUID`].
 const SERVICE: GUID = GUID::from_u128(0xa3f6b0e2_5c1d_4b7e_9e2a_7d4c1f8b6e53);
 const AF_BTH: u16 = 32;
 const BTHPROTO_RFCOMM: i32 = 3;
 /// How long a forwarded link waits for the core to connect: it does at once,
-/// giving up after 3 s ([`nectarlink_core::usb`]'s hello timeout).
+/// giving up after 3 s ([`zorya_core::usb`]'s hello timeout).
 const CORE_CONNECT_WAIT: Duration = Duration::from_secs(10);
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
@@ -173,7 +173,7 @@ fn paired_phones() -> windows::core::Result<Vec<(u64, String)>> {
     Ok(phones)
 }
 
-/// An RFCOMM link to a phone's Mintaka service.
+/// An RFCOMM link to a phone's Zorya service.
 struct Link(SOCKET);
 
 // The socket is only used from one thread at a time, or for one direction each.
@@ -223,7 +223,7 @@ impl Link {
         let up = {
             let link = link.clone();
             let mut core_write = core;
-            nectarlink_core::threads::spawn("bt-link-up", move || {
+            zorya_core::threads::spawn("bt-link-up", move || {
                 let mut buf = vec![0u8; 16 * 1024];
                 // SAFETY: recv into a buffer this thread owns.
                 loop {
@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn the_service_matches_the_core() {
-        assert_eq!(format!("{SERVICE:?}").to_lowercase(), nectarlink_core::bluetooth::SERVICE_UUID);
+        assert_eq!(format!("{SERVICE:?}").to_lowercase(), zorya_core::bluetooth::SERVICE_UUID);
     }
 
     #[test]

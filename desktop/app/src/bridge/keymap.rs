@@ -125,7 +125,7 @@ impl qobject::Keymap {
 
     pub fn open(self: Pin<&mut Self>, key: &QString, app: &QString) {
         let app = String::from(app);
-        let app = nectarlink_core::is_package_name(&app).then_some(app);
+        let app = zorya_core::is_package_name(&app).then_some(app);
         keymap::open(&String::from(key), app);
         self.changed();
     }
@@ -216,7 +216,7 @@ impl qobject::Keymap {
     pub fn import_file(self: Pin<&mut Self>, key: &QString, url: &QString) -> bool {
         let done = local_path(url).is_some_and(|path| keymap::import(&String::from(key), &path));
         if !done {
-            crate::bridge::app::show_message(tr!("Keymap", "This isn't a key mapping Mintaka can read."));
+            crate::bridge::app::show_message(tr!("Keymap", "This isn't a key mapping Zorya can read."));
         }
         self.changed();
         done

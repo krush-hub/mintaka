@@ -1,18 +1,18 @@
 # macOS Virtual Camera (CoreMediaIO Camera Extension)
 
-`NectarLinkCamera` is a macOS 12.3+ CoreMediaIO Camera Extension
-(`com.apple.cmio.camera-extension`) that exposes `"NectarLink Webcam"` to
+`ZoryaCamera` is a macOS 12.3+ CoreMediaIO Camera Extension
+(`com.apple.cmio.camera-extension`) that exposes `"Zorya Webcam"` to
 video conferencing apps (Zoom, Microsoft Teams, Google Meet, FaceTime, Photo Booth).
 It is what a phone's **Start webcam** feeds on a Mac.
 
 ## Architecture
 
-- **`NectarLinkCamera/`**: Swift `CMIOExtensionProviderSource` / `CMIOExtensionDeviceSource` /
+- **`ZoryaCamera/`**: Swift `CMIOExtensionProviderSource` / `CMIOExtensionDeviceSource` /
   `CMIOExtensionStreamSource` reading seqlock-synchronized `BGRX` (`kCVPixelFormatType_32BGRA`)
   frames from `SharedFrameMapping` (`NLVC` v1, defined in `desktop/vcam/src/shm.rs`).
   `Info.plist.in` is a template (version, App Group) that the build fills in.
 - **`desktop/app/cpp/mac_sysext.mm`**: asks `OSSystemExtensionManager` to activate (or remove) the
-  extension, from NectarLink's own executable. It has to be the app's main executable: macOS only
+  extension, from Zorya's own executable. It has to be the app's main executable: macOS only
   honors the restricted `com.apple.developer.system-extension.install` entitlement, backed by the
   app's provisioning profile, for that binary. A separate helper executable beside it is killed
   at launch (tried and confirmed). Errors map to messages in `desktop/app/src/mac/vcam.rs`.
@@ -26,9 +26,9 @@ Identifiers (they have to agree everywhere):
 
 | What | Value |
 | --- | --- |
-| Host app bundle ID | `app.nectarlink.desktop` |
-| Extension bundle ID | `app.nectarlink.desktop.camera-extension` (must start with the host's ID, or macOS refuses to install it) |
-| App Group | `<TEAMID>.group.com.nectarlink.desktop` (`group.com.nectarlink.desktop` in builds without a team) |
+| Host app bundle ID | `app.zorya.desktop` |
+| Extension bundle ID | `app.zorya.desktop.camera-extension` (must start with the host's ID, or macOS refuses to install it) |
+| App Group | `<TEAMID>.group.com.zorya.desktop` (`group.com.zorya.desktop` in builds without a team) |
 | Mach service | `<App Group>.camera-extension` (must start with an App Group the extension is in) |
 
 ## How the DMG gets it
@@ -37,7 +37,7 @@ Identifiers (they have to agree everywhere):
 architectures (universal by default) and puts the result in the app:
 
 ```
-NectarLink.app/Contents/Library/SystemExtensions/app.nectarlink.desktop.camera-extension.systemextension
+Zorya.app/Contents/Library/SystemExtensions/app.zorya.desktop.camera-extension.systemextension
 ```
 
 Everything is signed inside out (extension first, then the app) with the hardened runtime and
@@ -48,10 +48,10 @@ and `addon.vcam` once macOS reports it `[activated enabled]`.
 Check a build:
 
 ```bash
-codesign --verify --deep --strict --verbose=2 NectarLink.app
-find NectarLink.app/Contents/Library -maxdepth 3
-lipo -archs NectarLink.app/Contents/Library/SystemExtensions/*.systemextension/Contents/MacOS/*
-codesign -d --entitlements - NectarLink.app/Contents/Library/SystemExtensions/*.systemextension
+codesign --verify --deep --strict --verbose=2 Zorya.app
+find Zorya.app/Contents/Library -maxdepth 3
+lipo -archs Zorya.app/Contents/Library/SystemExtensions/*.systemextension/Contents/MacOS/*
+codesign -d --entitlements - Zorya.app/Contents/Library/SystemExtensions/*.systemextension
 ```
 
 ## Provisioning profile (Apple Developer portal)
@@ -67,7 +67,7 @@ signed with its usual entitlements only.
 ### Release (Developer ID)
 
 1. At <https://developer.apple.com/account> → Certificates, Identifiers & Profiles →
-   **Identifiers**, register the **App ID** `app.nectarlink.desktop` (macOS) with the
+   **Identifiers**, register the **App ID** `app.zorya.desktop` (macOS) with the
    **System Extension** capability (and **App Groups** if the portal offers it for macOS).
 2. Under **Profiles**, create a **Developer ID** (distribution outside the App Store) provisioning
    profile for it, using the *Developer ID Application* certificate the DMG is signed with.
@@ -87,12 +87,12 @@ launch, which the DMG check in `build.yml` catches.
 ### Trying it locally (Apple Development, no portal clicks)
 
 Xcode can make a development profile for you. In a throwaway project, signed with your own team:
-an application target `app.nectarlink.desktop` (entitlement `com.apple.developer.system-extension.install`
-and the App Group `$(TeamIdentifierPrefix)group.com.nectarlink.desktop`) and a system-extension
-target `app.nectarlink.desktop.camera-extension`. Run
+an application target `app.zorya.desktop` (entitlement `com.apple.developer.system-extension.install`
+and the App Group `$(TeamIdentifierPrefix)group.com.zorya.desktop`) and a system-extension
+target `app.zorya.desktop.camera-extension`. Run
 `xcodebuild -allowProvisioningUpdates ... build`; Xcode registers the App IDs and writes the profile
 to `~/Library/Developer/Xcode/UserData/Provisioning Profiles/` ("Mac Team Provisioning Profile:
-app.nectarlink.desktop"). Then:
+app.zorya.desktop"). Then:
 
 ```bash
 HOST_PROVISIONING_PROFILE=/path/that.provisionprofile REQUIRE_VCAM=1 \
@@ -109,13 +109,13 @@ DMG with `APPLE_CERT_P12`, `APPLE_CERT_PASSWORD` and the `APPLE_API_*` key. To s
 camera extension installs:
 
 1. **App ID.** In the Apple Developer portal of the team that signs releases, register the App ID
-   `app.nectarlink.desktop` (macOS) if it isn't there, and enable its **System Extension**
-   capability (Identifiers → `app.nectarlink.desktop` → Capabilities). The extension's ID
-   `app.nectarlink.desktop.camera-extension` and the App Group need nothing registered.
+   `app.zorya.desktop` (macOS) if it isn't there, and enable its **System Extension**
+   capability (Identifiers → `app.zorya.desktop` → Capabilities). The extension's ID
+   `app.zorya.desktop.camera-extension` and the App Group need nothing registered.
 2. **Developer ID profile.** Profiles → **+** → *Developer ID* (macOS) → pick that App ID → pick the
    *Developer ID Application* certificate that is in `APPLE_CERT_P12` → name it, download the
    `.provisionprofile`. A profile made for another certificate fails the signature check.
-3. **Secret.** `base64 -i NectarLink_DeveloperID.provisionprofile | pbcopy`, then add the repository
+3. **Secret.** `base64 -i Zorya_DeveloperID.provisionprofile | pbcopy`, then add the repository
    secret `APPLE_HOST_PROFILE` (Settings → Secrets and variables → Actions). Nothing else changes:
    `nightly.yml` and `release.yml` already pass it to `build.yml`.
 4. **Run it.** Start a Nightly (or push a tag). The log must show `Building the virtual camera
@@ -123,7 +123,7 @@ camera extension installs:
    secret set the build runs with `REQUIRE_VCAM=1` and fails instead of shipping a camera that
    can't install. The step "Check the DMG launches cleanly" runs the signed app, which fails if
    the profile doesn't match the signature.
-5. **Test the DMG** from the release on a Mac that never ran a dev build: drag NectarLink to
+5. **Test the DMG** from the release on a Mac that never ran a dev build: drag Zorya to
    Applications, Settings → Virtual camera add-on → Set up, approve in System Settings, start
    **Start webcam** on the phone.
 6. **Renew.** Profiles expire (see the date in the portal). An expired or revoked profile makes
@@ -138,8 +138,8 @@ universal (x86_64) slice of the extension. The development-profile path above is
 ## What users see
 
 - **Settings → Virtual camera add-on → Set up** asks macOS to install the extension. macOS shows a notification
-  that a system extension was blocked; NectarLink shows "Waiting for your approval…" until the
-  user turns on **NectarLink Webcam** in **System Settings → General → Login Items & Extensions →
+  that a system extension was blocked; Zorya shows "Waiting for your approval…" until the
+  user turns on **Zorya Webcam** in **System Settings → General → Login Items & Extensions →
   Camera Extensions**, then reports Ready. It stops waiting after 15 minutes.
 - A failure (not in `/Applications`, missing entitlement, rejected signature, a restart
   needed) is shown in the same row.

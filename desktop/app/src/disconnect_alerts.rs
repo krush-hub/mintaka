@@ -12,7 +12,7 @@ use std::{
     time::Duration,
 };
 
-use nectarlink_core::{DeviceId, LinkState, NodeEvent};
+use zorya_core::{DeviceId, LinkState, NodeEvent};
 
 use crate::{
     core_host,
@@ -45,7 +45,7 @@ pub fn set_enabled(on: bool) {
     }
 }
 
-/// Stops any pending or future disconnect alerts while Mintaka quits.
+/// Stops any pending or future disconnect alerts while Zorya quits.
 pub fn shutdown() {
     SHUTTING_DOWN.store(true, Ordering::Release);
     tracker(Tracker::clear);
@@ -108,7 +108,7 @@ fn build_toast(device: DeviceId, name: &str) -> Toast {
         key: device.to_string(),
         title: tr!("DisconnectAlerts", "%1 disconnected", display),
         body: tr!("DisconnectAlerts", "Lost connection to this PC."),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),

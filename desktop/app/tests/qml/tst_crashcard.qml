@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The crash card: shows for a crash, sends it, opens Report a problem to
 // look first, and goes away for good with "Don't ask about crashes".

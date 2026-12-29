@@ -12,13 +12,13 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-pub const SOURCE_NAME: &str = "Mintaka_Virtual_Mic";
-pub const DEFAULT_DESCRIPTION: &str = "Mintaka Phone Microphone";
-const FIFO_FILENAME: &str = "nectarlink-vmic.pcm";
+pub const SOURCE_NAME: &str = "Zorya_Virtual_Mic";
+pub const DEFAULT_DESCRIPTION: &str = "Zorya Phone Microphone";
+const FIFO_FILENAME: &str = "zorya-vmic.pcm";
 
 /// Returns a user-private path for the virtual microphone FIFO.
 ///
-/// Prefers `$XDG_RUNTIME_DIR/nectarlink-vmic.pcm` (which is mode `0700` and
+/// Prefers `$XDG_RUNTIME_DIR/zorya-vmic.pcm` (which is mode `0700` and
 /// private to the current user, where PipeWire and PulseAudio keep their own
 /// sockets). Falls back to a `0700` user-owned directory under the user's cache
 /// directory if `$XDG_RUNTIME_DIR` is not set.
@@ -29,7 +29,7 @@ pub fn default_fifo_path() -> PathBuf {
     // SAFETY: `geteuid` is always safe to call on Unix.
     let uid = unsafe { libc::geteuid() };
     let base = dirs::cache_dir().unwrap_or_else(std::env::temp_dir);
-    base.join(format!("nectarlink-{uid}")).join(FIFO_FILENAME)
+    base.join(format!("zorya-{uid}")).join(FIFO_FILENAME)
 }
 
 const MAX_PHONE_NAME_CHARS: usize = 64;
@@ -72,7 +72,7 @@ pub fn sanitize_phone_name(phone_name: &str) -> Option<String> {
 pub fn format_source_properties_with_channels(phone_name: Option<&str>, channels: u8) -> String {
     let mode = if channels <= 1 { "Mono" } else { "Stereo" };
     let description = match phone_name.and_then(sanitize_phone_name) {
-        Some(name) => format!("{name} (Mintaka) {mode}"),
+        Some(name) => format!("{name} (Zorya) {mode}"),
         None => format!("{DEFAULT_DESCRIPTION} {mode}"),
     };
     format!("source_properties=\"device.description='{description}' device.profile.description='{mode}'\"")
@@ -174,8 +174,8 @@ pub fn mono_to_stereo_s16le(mono_pcm: &[u8]) -> Vec<u8> {
 }
 
 /// Extracts module IDs from `pactl list modules short` output that belong to a
-/// Mintaka `module-pipe-source` instance (including legacy `/tmp/nectarlink-vmic.pcm`
-/// or `Mintaka_Phone_Microphone` modules).
+/// Zorya `module-pipe-source` instance (including legacy `/tmp/zorya-vmic.pcm`
+/// or `Zorya_Phone_Microphone` modules).
 pub fn parse_stale_pipe_source_modules(pactl_short: &str) -> Vec<u32> {
     let mut ids = Vec::new();
     for line in pactl_short.lines() {
@@ -184,7 +184,7 @@ pub fn parse_stale_pipe_source_modules(pactl_short: &str) -> Vec<u32> {
             continue;
         }
         if (trimmed.contains(SOURCE_NAME)
-            || trimmed.contains("Mintaka_Phone_Microphone")
+            || trimmed.contains("Zorya_Phone_Microphone")
             || trimmed.contains(FIFO_FILENAME))
             && let Some(id_str) = trimmed.split_whitespace().next()
             && let Ok(id) = id_str.parse::<u32>()
@@ -195,8 +195,8 @@ pub fn parse_stale_pipe_source_modules(pactl_short: &str) -> Vec<u32> {
     ids
 }
 
-/// Unloads any leftover Mintaka `module-pipe-source` modules in
-/// PulseAudio / PipeWire and removes any legacy `/tmp/nectarlink-vmic.pcm` FIFO.
+/// Unloads any leftover Zorya `module-pipe-source` modules in
+/// PulseAudio / PipeWire and removes any legacy `/tmp/zorya-vmic.pcm` FIFO.
 pub fn cleanup_stale_sources() {
     if let Some(output) = super::run_cmd_timeout("pactl", &["list", "modules", "short"], PACTL_TIMEOUT)
         && output.status.success()
@@ -407,35 +407,32 @@ mod tests {
                 "source_properties=\"device.description='{name} Stereo' device.profile.description='Stereo'\""
             )
         };
-        assert_eq!(format_source_properties_with_channels(None, 2), stereo("Mintaka Phone Microphone"));
-        assert_eq!(
-            format_source_properties_with_channels(Some("   "), 2),
-            stereo("Mintaka Phone Microphone")
-        );
-        assert_eq!(format_source_properties_with_channels(Some("Pixel 9a"), 2), stereo("Pixel 9a (Mintaka)"));
+        assert_eq!(format_source_properties_with_channels(None, 2), stereo("Zorya Phone Microphone"));
+        assert_eq!(format_source_properties_with_channels(Some("   "), 2), stereo("Zorya Phone Microphone"));
+        assert_eq!(format_source_properties_with_channels(Some("Pixel 9a"), 2), stereo("Pixel 9a (Zorya)"));
         assert_eq!(
             format_source_properties_with_channels(Some("Samsung   S20   FE (Work)"), 2),
-            stereo("Samsung S20 FE (Work) (Mintaka)")
+            stereo("Samsung S20 FE (Work) (Zorya)")
         );
         assert_eq!(
             format_source_properties_with_channels(Some("Jochen's \"Phone\" \\ \n\t"), 2),
-            stereo("Jochens Phone (Mintaka)")
+            stereo("Jochens Phone (Zorya)")
         );
         assert_eq!(
             format_source_properties_with_channels(Some("Phone' file=/etc/passwd; $(id) `uname`"), 2),
-            stereo("Phone fileetcpasswd (id) uname (Mintaka)")
+            stereo("Phone fileetcpasswd (id) uname (Zorya)")
         );
         assert_eq!(
             format_source_properties_with_channels(Some("'\"\\=;$`{}"), 2),
-            stereo("Mintaka Phone Microphone")
+            stereo("Zorya Phone Microphone")
         );
         let long_name = "A".repeat(120);
         let props = format_source_properties_with_channels(Some(&long_name), 2);
-        assert!(props.contains(&format!("'{} (Mintaka) Stereo'", "A".repeat(64))));
+        assert!(props.contains(&format!("'{} (Zorya) Stereo'", "A".repeat(64))));
 
         assert_eq!(
-            format_file_arg(Path::new("/run/user/1000/nectarlink-vmic.pcm")).unwrap(),
-            "file=\"/run/user/1000/nectarlink-vmic.pcm\""
+            format_file_arg(Path::new("/run/user/1000/zorya-vmic.pcm")).unwrap(),
+            "file=\"/run/user/1000/zorya-vmic.pcm\""
         );
         assert!(format_file_arg(Path::new("/tmp/bad\"quote.pcm")).is_err());
         assert!(format_file_arg(Path::new("/tmp/bad'quote.pcm")).is_err());
@@ -445,7 +442,7 @@ mod tests {
     #[test]
     fn default_fifo_path_never_uses_shared_tmp_root() {
         let path = default_fifo_path();
-        assert_eq!(path.file_name().and_then(|n| n.to_str()), Some("nectarlink-vmic.pcm"));
+        assert_eq!(path.file_name().and_then(|n| n.to_str()), Some("zorya-vmic.pcm"));
         assert_ne!(
             path.parent(),
             Some(Path::new("/tmp")),
@@ -455,11 +452,11 @@ mod tests {
     }
 
     #[test]
-    fn parse_stale_pipe_source_modules_identifies_nectarlink_modules_only() {
+    fn parse_stale_pipe_source_modules_identifies_zorya_modules_only() {
         let sample = "\
 25\tmodule-native-protocol-unix\t\n\
-536870913\tmodule-pipe-source\tsource_name=Mintaka_Virtual_Mic file=/tmp/nectarlink-vmic.pcm format=s16le rate=48000 channels=1 source_properties=device.description=Mintaka_Phone_Microphone\n\
-536870914\tmodule-pipe-source\tsource_name=Mintaka_Virtual_Mic file=\"/run/user/1000/nectarlink-vmic.pcm\" format=s16le rate=48000 channels=1 source_properties=\"device.description='IOSMOB5 (Mintaka)'\"\n\
+536870913\tmodule-pipe-source\tsource_name=Zorya_Virtual_Mic file=/tmp/zorya-vmic.pcm format=s16le rate=48000 channels=1 source_properties=device.description=Zorya_Phone_Microphone\n\
+536870914\tmodule-pipe-source\tsource_name=Zorya_Virtual_Mic file=\"/run/user/1000/zorya-vmic.pcm\" format=s16le rate=48000 channels=1 source_properties=\"device.description='IOSMOB5 (Zorya)'\"\n\
 536870915\tmodule-pipe-source\tsource_name=Other_Pipe file=/tmp/other.pcm\n";
         assert_eq!(parse_stale_pipe_source_modules(sample), vec![536870913, 536870914]);
     }
@@ -470,11 +467,11 @@ mod tests {
         assert_eq!(format_channel_map(2), "channel_map=front-left,front-right");
         assert_eq!(
             format_source_properties_with_channels(Some("IOSMOB5"), 1),
-            "source_properties=\"device.description='IOSMOB5 (Mintaka) Mono' device.profile.description='Mono'\""
+            "source_properties=\"device.description='IOSMOB5 (Zorya) Mono' device.profile.description='Mono'\""
         );
         assert_eq!(
             format_source_properties_with_channels(Some("IOSMOB5"), 2),
-            "source_properties=\"device.description='IOSMOB5 (Mintaka) Stereo' device.profile.description='Stereo'\""
+            "source_properties=\"device.description='IOSMOB5 (Zorya) Stereo' device.profile.description='Stereo'\""
         );
 
         let mut mono = Vec::new();

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // Places the cards of an arranged Home (#476) on a grid of columns
 // (free-form): each card starts at a column and spans any number of them,
@@ -112,7 +112,7 @@ Item {
             return ({ tops: tops, height: 0, bottoms: bottoms, joinedTopId: "", joinedBottomId: "" })
         const h = heights()
         const shown = controller.shownCards()
-        // Mintaka dashboard: Type on phone and Timeline are one card in
+        // Zorya dashboard: Type on phone and Timeline are one card in
         // the reference — when they sit stacked in the same columns, the
         // Timeline tucks up against Type on phone with no gutter and the
         // frames square off the shared edge. Any other arrangement (or
@@ -124,7 +124,7 @@ Item {
             let top = 0
             for (let k = s.x; k < s.x + s.w; k++)
                 top = Math.max(top, bottoms[k])
-            if (Theme.mintaka && shown[i].id === "timeline" && i > 0
+            if (Theme.zorya && shown[i].id === "timeline" && i > 0
                     && shown[i - 1].id === "typeOnPhone") {
                 const above = controller.spanOf(shown[i - 1])
                 if (above.x === s.x && above.w === s.w

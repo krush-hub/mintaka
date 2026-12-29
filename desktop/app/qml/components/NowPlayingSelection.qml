@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Which MediaList row a Now playing card shows: the phone's player or this PC's,
 // following whichever started playing last unless the user picked a source.
@@ -145,7 +145,7 @@ QtObject {
     }
 
     // The player the tray acts on when nothing plays (#1083): the one last
-    // played, paused, skipped or picked in Mintaka, or that last started
+    // played, paused, skipped or picked in Zorya, or that last started
     // playing. The card follows it, and tells the app what's picked here, so
     // the card, the tray and the flyout all act on the same player.
     readonly property string remembered: MediaList.remembered

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // In a right-to-left language (Arabic) every window mirrors (#1251): the
 // pieces that used to stay on the left, or run off the window's left edge,

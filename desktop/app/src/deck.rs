@@ -13,7 +13,7 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
-use nectarlink_core::{
+use zorya_core::{
     DeckAction, DeckConfig, DeckLayout, DeckPageConfig, DeckState, DeckTileConfig, DeviceId, KeyMod,
     deck_colors, deck_icons, deck_kinds,
 };
@@ -62,9 +62,9 @@ fn sample_live_state() -> DeckState {
     let locked = platform::session_lock_state();
     let mut output_devices = platform::audio::output_devices();
     if crate::pc_audio_stream::is_enabled() {
-        output_devices.push(nectarlink_core::AudioOutputDevice {
-            id: "nectarlink:phone_speaker".to_owned(),
-            name: "Phone speaker (Mintaka)".to_owned(),
+        output_devices.push(zorya_core::AudioOutputDevice {
+            id: "zorya:phone_speaker".to_owned(),
+            name: "Phone speaker (Zorya)".to_owned(),
             is_default: false,
         });
     }
@@ -84,18 +84,22 @@ fn sample_live_state() -> DeckState {
 /// One load reading for a phone's PC panel, from the same collector the
 /// desktop panel uses. Its own sampler: the QML bridge keeps another, and
 /// each only sweeps when asked (at most once per 900 ms).
-fn pc_stats_reading() -> Option<nectarlink_core::PcStats> {
+fn pc_stats_reading() -> Option<zorya_core::PcStats> {
     static SAMPLER: Mutex<Option<crate::pc_stats::Sampler>> = Mutex::new(None);
     let mut guard = lock(&SAMPLER);
     let sampler = guard.get_or_insert_with(crate::pc_stats::Sampler::default);
     let snap = sampler.sample();
-    Some(nectarlink_core::PcStats {
+    Some(zorya_core::PcStats {
         cpu_percent: snap.cpu_percent,
+        cpu_name: snap.cpu_name,
+        ping_ms: snap.ping.and_then(|ping| ping.ms),
+        ping_avg_ms: snap.ping.and_then(|ping| ping.avg_ms),
+        ping_loss_percent: snap.ping.map(|ping| ping.loss_percent),
         mem_total: snap.mem_total,
         mem_used: snap.mem_used,
         net_rx_bps: snap.net_rx_bps,
         net_tx_bps: snap.net_tx_bps,
-        gpu: snap.gpu.map(|gpu| nectarlink_core::PcGpuLoad {
+        gpu: snap.gpu.map(|gpu| zorya_core::PcGpuLoad {
             name: gpu.name,
             vram_total: gpu.vram_total,
             vram_used: gpu.vram_used,
@@ -105,7 +109,7 @@ fn pc_stats_reading() -> Option<nectarlink_core::PcStats> {
         processes: snap
             .processes
             .into_iter()
-            .map(|p| nectarlink_core::PcProcessLoad {
+            .map(|p| zorya_core::PcProcessLoad {
                 pid: p.pid,
                 name: p.name,
                 cpu_percent: p.cpu_percent,
@@ -405,14 +409,14 @@ pub async fn refresh_live_state() {
     }
 }
 
-fn update_local_media_playing(players: &[nectarlink_core::MediaPlayer]) -> bool {
+fn update_local_media_playing(players: &[zorya_core::MediaPlayer]) -> bool {
     HAS_MEDIA_SESSION.store(!players.is_empty(), Ordering::Relaxed);
     let playing = players.iter().any(|p| p.playing);
     MEDIA_PLAYING.swap(playing, Ordering::Relaxed) != playing
 }
 
 /// Called by `crate::media::local_changed` when the PC's SMTC media sessions change.
-pub fn on_local_media_changed(players: &[nectarlink_core::MediaPlayer]) {
+pub fn on_local_media_changed(players: &[zorya_core::MediaPlayer]) {
     if update_local_media_playing(players) {
         core_host::spawn(async {
             refresh_live_state().await;
@@ -452,6 +456,33 @@ pub fn set_panel_option(key: &str, on: bool) {
             _ => {}
         }
     });
+}
+
+/// The panel cards' order from the Deck page preview, as card keys
+/// (`"cpu"`, `"gpu"`, `"ram"`, `"ping"`): saved in `deck.json` and sent
+/// to phones in the next `deck.layout`. Unknown or repeated keys are
+/// dropped by sanitizing, missing cards come back at the end.
+pub fn set_panel_card_order(keys: &[String]) {
+    let id = |key: &str| match key {
+        "cpu" => Some(0u8),
+        "gpu" => Some(1),
+        "ram" => Some(2),
+        "ping" => Some(3),
+        _ => None,
+    };
+    let mut order = [0u8, 1, 2, 3];
+    for (slot, key) in keys.iter().take(4).enumerate() {
+        if let Some(card) = id(key) {
+            order[slot] = card;
+        }
+    }
+    commit_config(|cfg| cfg.panel.card_order = order);
+}
+
+/// The panel's color theme from the Deck page preview: saved in
+/// `deck.json` and sent to phones in the next `deck.layout`.
+pub fn set_panel_theme(theme: u8) {
+    commit_config(|cfg| cfg.panel.theme = theme);
 }
 
 /// Returns the current [`DeckState`].
@@ -499,7 +530,7 @@ pub fn handle_press(peer: &DeviceId, tile_id: &str) -> Result<(), String> {
 /// Whether `peer` may run Deck tiles with shell commands (its `commands` toggle).
 fn commands_allowed(peer: &DeviceId) -> bool {
     core_host::node().and_then(|node| node.device_toggles(*peer).ok()).is_some_and(|toggles| {
-        toggles.iter().any(|(name, on)| *name == nectarlink_core::DECK_COMMANDS_TOGGLE && *on)
+        toggles.iter().any(|(name, on)| *name == zorya_core::DECK_COMMANDS_TOGGLE && *on)
     })
 }
 
@@ -507,10 +538,8 @@ fn commands_allowed(peer: &DeviceId) -> bool {
 /// (`Platform::set_pc_audio`).
 pub fn handle_set_audio(peer: &DeviceId, volume: Option<u8>, muted: Option<bool>) -> Result<(), String> {
     if let Some(level) = volume {
-        if level == nectarlink_core::deck::PHONE_SPEAKER_OFF
-            || level == nectarlink_core::deck::PHONE_SPEAKER_ON
-        {
-            let on = level == nectarlink_core::deck::PHONE_SPEAKER_ON;
+        if level == zorya_core::deck::PHONE_SPEAKER_OFF || level == zorya_core::deck::PHONE_SPEAKER_ON {
+            let on = level == zorya_core::deck::PHONE_SPEAKER_ON;
             // Everything the PC plays, a call's other side too, would go to the
             // phone: one this PC hasn't allowed asks here first. Stopping never asks.
             if on && !crate::settings::pc_audio_phones().contains(&peer.to_string()) {
@@ -687,9 +716,9 @@ fn execute_action(action: &DeckAction) -> Result<(), String> {
             platform::input::press_key("tab", &[KeyMod::Alt]);
             Ok(())
         }
-        DeckAction::ZoomIn => crate::magnifier::apply(nectarlink_core::MagnifyAction::In),
-        DeckAction::ZoomOut => crate::magnifier::apply(nectarlink_core::MagnifyAction::Out),
-        DeckAction::MagnifierOff => crate::magnifier::apply(nectarlink_core::MagnifyAction::Off),
+        DeckAction::ZoomIn => crate::magnifier::apply(zorya_core::MagnifyAction::In),
+        DeckAction::ZoomOut => crate::magnifier::apply(zorya_core::MagnifyAction::Out),
+        DeckAction::MagnifierOff => crate::magnifier::apply(zorya_core::MagnifyAction::Off),
         DeckAction::Screenshot => {
             #[cfg(target_os = "linux")]
             {
@@ -744,7 +773,7 @@ fn execute_action(action: &DeckAction) -> Result<(), String> {
 
 /// Runs a macro's steps in order, pausing after each as set. A step that
 /// fails is logged and the rest still run, as with keys pressed by hand.
-fn run_macro(steps: &[nectarlink_core::deck::MacroStep]) {
+fn run_macro(steps: &[zorya_core::deck::MacroStep]) {
     for (i, step) in steps.iter().enumerate() {
         if let Err(e) = execute_action(&step.action) {
             tracing::info!(step = i, kind = step.action.kind(), error = %e, "a macro step didn't run");
@@ -777,7 +806,7 @@ fn new_tile_id(existing: &mut HashSet<String>, legacy_id: Option<&str>) -> Strin
         let mut uuid: [u8; 16] = rand::random();
         uuid[6] = (uuid[6] & 0x0f) | 0x40;
         uuid[8] = (uuid[8] & 0x3f) | 0x80;
-        let uuid = nectarlink_core::beacon::uuid_string(&uuid);
+        let uuid = zorya_core::beacon::uuid_string(&uuid);
         let id = if let Some(old) = legacy_id { format!("{old}.{uuid}") } else { uuid };
         if existing.insert(id.clone()) {
             return id;
@@ -834,7 +863,7 @@ pub fn add_page(name: &str) -> String {
     let page_name = if trimmed.is_empty() { "New Page" } else { trimmed };
     let mut created_id = String::new();
     commit_config(|cfg| {
-        if cfg.pages.len() >= nectarlink_core::MAX_DECK_PAGES {
+        if cfg.pages.len() >= zorya_core::MAX_DECK_PAGES {
             return;
         }
         let ids: Vec<String> = cfg.pages.iter().map(|p| p.id.clone()).collect();
@@ -1017,14 +1046,14 @@ pub struct EditorStep {
 
 /// A macro's steps from the editor's JSON list (#490), each checked as its
 /// own action, with the step's number in what's wrong.
-pub fn build_macro_steps(json: &str) -> Result<Vec<nectarlink_core::MacroStep>, String> {
+pub fn build_macro_steps(json: &str) -> Result<Vec<zorya_core::MacroStep>, String> {
     let steps: Vec<EditorStep> =
         serde_json::from_str(json).map_err(|_| tr!("Deck", "Add the macro's steps."))?;
     if steps.is_empty() {
         return Err(tr!("Deck", "Add the macro's steps."));
     }
-    if steps.len() > nectarlink_core::MAX_MACRO_STEPS {
-        return Err(tr!("Deck", "A macro can have up to %1 steps.", nectarlink_core::MAX_MACRO_STEPS));
+    if steps.len() > zorya_core::MAX_MACRO_STEPS {
+        return Err(tr!("Deck", "A macro can have up to %1 steps.", zorya_core::MAX_MACRO_STEPS));
     }
     let mut out = Vec::with_capacity(steps.len());
     for (i, step) in steps.iter().enumerate() {
@@ -1033,12 +1062,12 @@ pub fn build_macro_steps(json: &str) -> Result<Vec<nectarlink_core::MacroStep>, 
         if !action.fits_in_macro() {
             return Err(tr!("Deck", "Step %1: restart, shut down and macros can't be steps.", i + 1));
         }
-        if step.delay > nectarlink_core::MAX_MACRO_DELAY_MS {
+        if step.delay > zorya_core::MAX_MACRO_DELAY_MS {
             return Err(tr!("Deck", "Step %1: wait at most 10 seconds.", i + 1));
         }
-        out.push(nectarlink_core::MacroStep { action, delay_ms: step.delay });
+        out.push(zorya_core::MacroStep { action, delay_ms: step.delay });
     }
-    if out.iter().map(|s| s.delay_ms).sum::<u32>() > nectarlink_core::MAX_MACRO_TOTAL_DELAY_MS {
+    if out.iter().map(|s| s.delay_ms).sum::<u32>() > zorya_core::MAX_MACRO_TOTAL_DELAY_MS {
         return Err(tr!("Deck", "A macro can wait 30 seconds in all."));
     }
     Ok(out)
@@ -1113,7 +1142,7 @@ pub fn save_tile(
             return;
         };
         if tile_id.is_empty() {
-            if page.tiles.len() >= nectarlink_core::MAX_DECK_TILES_PER_PAGE {
+            if page.tiles.len() >= zorya_core::MAX_DECK_TILES_PER_PAGE {
                 err = Some(tr!("Deck", "This page already has the maximum number of tiles (24)."));
                 return;
             }
@@ -1267,7 +1296,7 @@ mod tests {
 
     #[test]
     fn local_media_playing_change_only_triggers_on_transitions() {
-        let player = |playing| nectarlink_core::MediaPlayer {
+        let player = |playing| zorya_core::MediaPlayer {
             id: "player.1".into(),
             app: "Browser".into(),
             title: Some("Track".into()),

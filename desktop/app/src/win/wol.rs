@@ -8,7 +8,6 @@
 
 use std::net::Ipv4Addr;
 
-use nectarlink_core::{PcWakeInfo, format_mac, ipv4_broadcast, parse_mac};
 use windows::{
     Win32::{
         Foundation::ERROR_SUCCESS,
@@ -20,6 +19,7 @@ use windows::{
     },
     core::HSTRING,
 };
+use zorya_core::{PcWakeInfo, format_mac, ipv4_broadcast, parse_mac};
 
 const IF_TYPE_ETHERNET_CSMACD: u32 = 6;
 const IF_TYPE_IEEE80211: u32 = 71;

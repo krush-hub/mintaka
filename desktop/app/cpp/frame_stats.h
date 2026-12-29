@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The numbers behind NECTARLINK_FRAME_LOG (app_helpers.cpp): frame intervals
+// The numbers behind ZORYA_FRAME_LOG (app_helpers.cpp): frame intervals
 // in milliseconds, kept and summed up without Qt so a plain test can check them.
 // (std::min) and (std::max) stay clear of windows.h's macros.
 #pragma once

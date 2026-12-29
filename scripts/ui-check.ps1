@@ -5,9 +5,9 @@
   QML warning or error.
 
 .DESCRIPTION
-  Runs nectarlink-desktop.exe --ui-check with a new data folder under
+  Runs zorya-desktop.exe --ui-check with a new data folder under
   target\ui-check, so the user's own data is never touched, and without
-  USB (NECTARLINK_NO_ADB=1). The app shows the main window, quits after a
+  USB (ZORYA_NO_ADB=1). The app shows the main window, quits after a
   few seconds and exits with an error if QML reported a problem, such as a
   component that didn't load. The QML tests can't catch that for the app's
   windows, which need the Rust singletons and NativeWindow.
@@ -34,7 +34,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $Exe) { $Exe = Join-Path $repo 'target\package\Mintaka\nectarlink-desktop.exe' }
+if (-not $Exe) { $Exe = Join-Path $repo 'target\package\Zorya\zorya-desktop.exe' }
 if (-not (Test-Path $Exe)) { throw "$Exe not found; run scripts\package.ps1 -StageOnly first, or pass -Exe" }
 
 # Settings loads only when opened: one pass for each layout, the sidebar
@@ -53,13 +53,13 @@ foreach ($pass in @('walkthrough', 'home', 'settings-sidebar', 'settings-one-pag
     }
     if ($settingsPasses.ContainsKey($pass)) {
         [System.IO.File]::WriteAllText((Join-Path $data 'desktop-settings.json'), $settingsPasses[$pass])
-        $env:NECTARLINK_UI_CHECK_PAGE = 'settings'
+        $env:ZORYA_UI_CHECK_PAGE = 'settings'
     } else {
-        $env:NECTARLINK_UI_CHECK_PAGE = ''
+        $env:ZORYA_UI_CHECK_PAGE = ''
     }
     $stderr = Join-Path $data 'stderr.txt'
 
-    $env:NECTARLINK_NO_ADB = '1'
+    $env:ZORYA_NO_ADB = '1'
     $app = Start-Process $Exe -ArgumentList '--ui-check', '--data-dir', "`"$data`"" `
         -RedirectStandardError $stderr -PassThru -NoNewWindow
     # Without the handle, ExitCode stays empty after the process exits.

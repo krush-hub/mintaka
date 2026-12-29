@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The device the Shelf sends to, under its title (#1167). With more than one
 // device paired it opens a list of them in `menu` (a ContextMenu over the

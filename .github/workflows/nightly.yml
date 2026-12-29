@@ -193,7 +193,7 @@ jobs:
         with:
           path: files
           merge-multiple: true
-      # All of it: signing the feed builds core/nectarlink-feed-signature.
+      # All of it: signing the feed builds core/zorya-feed-signature.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: source
@@ -203,6 +203,9 @@ jobs:
         run: |
           set -euo pipefail
           cd files
+          # Bridge copies under the old Mintaka names, so a 0.1.11 install
+          # on Nightly can cross to Zorya (see release-files.sh).
+          bash ../source/.github/scripts/release-files.sh bridge .
           # Whatever this build produced: without the Android signing
           # secrets there's no .apk (build.yml), so absent kinds drop out
           # instead of failing the sums on an unmatched glob.
@@ -234,13 +237,13 @@ jobs:
             "" \
             "$CHANGES" \
             "" \
-            "A build for trying what's new before it's released, with the latest fixes and features and sometimes new bugs. Mintaka installs on the Nightly channel update to it by themselves; to get it, pick **Nightly** under Settings, Updates, in the PC app or on the phone." \
+            "A build for trying what's new before it's released, with the latest fixes and features and sometimes new bugs. Zorya installs on the Nightly channel update to it by themselves; to get it, pick **Nightly** under Settings, Updates, in the PC app or on the phone." \
             "" \
             "$compare" \
             "" \
             "$missing_note" \
             "" \
-            "Trying it out? Tell us how it goes in the Hive on Discord: https://discord.gg/nectarlink" > notes.md
+            "Trying it out? Tell us how it goes in the Hive on Discord: https://discord.gg/zorya" > notes.md
           gh release create "v$VERSION" "${files[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --prerelease \
             --title "Nightly $NUMBER · $NAME ($VERSION)" --notes-file notes.md

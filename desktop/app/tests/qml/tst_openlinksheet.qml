@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Open a link on another PC (#731): the copied link is filled in, only a
 // link or address can be sent, and sending goes to that PC and closes.

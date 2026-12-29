@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! A note of where Mintaka crashed outside Rust, written by the crashing
+//! A note of where Zorya crashed outside Rust, written by the crashing
 //! process itself (#1099). Windows' own record of such a crash
 //! (`crash_events`) names only the module and the offset it stopped at; this
 //! adds what makes the crash readable with the build's symbols: the code, the
@@ -152,7 +152,7 @@ pub fn note_fatal(cause: &str) {
     let Some(file) = NoteFile::create(path) else { return };
     let mut line = Line::new();
     let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let _ = write!(line, "nectarlink-native-crash 1\nat {at}\ncode {FAST_FAIL:08x}\n");
+    let _ = write!(line, "zorya-native-crash 1\nat {at}\ncode {FAST_FAIL:08x}\n");
     file.write(&mut line);
     if !cause.is_empty() {
         line.push_str("cause ");
@@ -219,7 +219,7 @@ unsafe fn note(info: *const EXCEPTION_POINTERS) {
     let Some(file) = NoteFile::create(path) else { return };
     let mut line = Line::new();
     let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let _ = write!(line, "nectarlink-native-crash 1\nat {at}\ncode {code:08x}\n");
+    let _ = write!(line, "zorya-native-crash 1\nat {at}\ncode {code:08x}\n");
     file.write(&mut line);
     if (code == ACCESS_VIOLATION || code == IN_PAGE_ERROR) && record.NumberParameters >= 2 {
         let kind = match record.ExceptionInformation[0] {

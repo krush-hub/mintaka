@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › General: what closing the main window does (#814). Keep in tray
 // (menu bar on a Mac) or Quit, on Preferences.closeToTray. Choosing one
@@ -18,9 +18,9 @@ ListRow {
     iconPath: StrokeIcons.window
     title: qsTr("When closing the window")
     description: !trayAvailable
-        ? qsTr("Your desktop has no system tray, so closing the window quits Mintaka.")
-        : (mac ? qsTr("Keep Mintaka running in the menu bar, or quit it.")
-               : qsTr("Keep Mintaka running in the tray, or quit it."))
+        ? qsTr("Your desktop has no system tray, so closing the window quits Zorya.")
+        : (mac ? qsTr("Keep Zorya running in the menu bar, or quit it.")
+               : qsTr("Keep Zorya running in the tray, or quit it."))
 
     function choose(choice) {
         if (!trayAvailable)

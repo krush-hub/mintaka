@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // After a crash: a small card in the main window (not a dialog, and never
 // on a minimized start) offering to send a crash report. Once per crash per
@@ -51,7 +51,7 @@ Rectangle {
             width: parent.width
             role: "title"
             wrapMode: Text.WordWrap
-            text: card.sent ? qsTr("Thanks, the crash report is sent") : qsTr("Mintaka closed unexpectedly")
+            text: card.sent ? qsTr("Thanks, the crash report is sent") : qsTr("Zorya closed unexpectedly")
         }
         Txt {
             width: parent.width
@@ -60,10 +60,10 @@ Rectangle {
             muted: true
             wrapMode: Text.WordWrap
             text: Report.crashFixedIn !== ""
-                ? qsTr("This crash is fixed in Mintaka %1. Update to get the fix.").arg(Report.crashFixedIn)
+                ? qsTr("This crash is fixed in Zorya %1. Update to get the fix.").arg(Report.crashFixedIn)
                 : Report.crashState === "failed"
                 ? qsTr("The crash report couldn't be sent. Use Look first to send it another way.")
-                : qsTr("A crash report helps fix it. It becomes a public issue on GitHub, with where in Mintaka it happened, your devices' versions, systems and models, their checks and how features have been doing.")
+                : qsTr("A crash report helps fix it. It becomes a public issue on GitHub, with where in Zorya it happened, your devices' versions, systems and models, their checks and how features have been doing.")
         }
         Flow {
             width: parent.width

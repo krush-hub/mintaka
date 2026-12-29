@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Picking the phone side of a synced folder by browsing the phone (#1358):
 // it lists the phone's storage when started, opens folders and goes back up,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // An icon from Icons. A glyph that had a stroke drawing before Material
 // Symbols (Icons.strokes) is drawn as that stroke, as it always was: an SVG

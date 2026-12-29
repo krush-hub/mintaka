@@ -6,7 +6,7 @@
 
 use std::sync::Mutex;
 
-use nectarlink_core::{DeviceId, Error, NodeEvent};
+use zorya_core::{DeviceId, Error, NodeEvent};
 
 use crate::{
     bridge::app::{describe, show_message},
@@ -16,7 +16,7 @@ use crate::{
 };
 
 /// The notifications' group; each device's latest note is keyed by its ID.
-pub const TOAST_GROUP: &str = "nectarlink-chat";
+pub const TOAST_GROUP: &str = "zorya-chat";
 
 /// Where the Chat page is: the device it shows, and whether it's in front.
 struct Front {
@@ -100,7 +100,7 @@ pub fn delete(peer: DeviceId, id: String) {
 /// A failed chat command in a sentence.
 fn explain(error: &Error) -> String {
     match error {
-        Error::Unsupported => tr!("Chat", "Update Mintaka on the device to chat."),
+        Error::Unsupported => tr!("Chat", "Update Zorya on the device to chat."),
         Error::Protocol(_) => tr!("Chat", "A note can have up to 8192 characters."),
         other => describe(other),
     }
@@ -123,7 +123,7 @@ fn received(device: DeviceId, text: &str) {
         key: device.to_string(),
         title: if name.is_empty() { tr!("Chat", "New note") } else { name },
         body: text.to_owned(),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),

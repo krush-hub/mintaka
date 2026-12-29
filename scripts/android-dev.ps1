@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 <#
 .SYNOPSIS
-    Builds a single-ABI Android debug APK, installs it and tails Mintaka logs.
+    Builds a single-ABI Android debug APK, installs it and tails Zorya logs.
 
 .PARAMETER Abi
     Android ABI to build. Defaults to arm64-v8a.
@@ -16,13 +16,13 @@
 .PARAMETER NoLogcat
     Skips the log tail. Otherwise press Ctrl+C to stop it.
 .PARAMETER Launch
-    Opens Mintaka on the device after any install.
+    Opens Zorya on the device after any install.
 .PARAMETER DryRun
     Prints the commands without checking for a device or build tools.
 
 .NOTES
     A debug build is signed with the debug key, so it can't replace a
-    Mintaka installed from a release: the install fails and leaves that
+    Zorya installed from a release: the install fails and leaves that
     one as it is. Use an emulator or a test phone.
 
 .EXAMPLE
@@ -89,7 +89,7 @@ if (-not $NoBuild) {
                 if (Test-Path $candidate) { $env:JAVA_HOME = $candidate }
             }
         }
-        Invoke-DevCommand $gradle @("--console=plain", $task, "-Pnectarlink.abis=$Abi") "The Android debug build failed"
+        Invoke-DevCommand $gradle @("--console=plain", $task, "-Pzorya.abis=$Abi") "The Android debug build failed"
     } finally {
         $env:JAVA_HOME = $javaHome
         Pop-Location
@@ -103,15 +103,15 @@ if (-not $NoInstall) {
     Invoke-DevCommand adb ($adbTarget + @("install", "-r", $apk)) "APK installation failed"
 }
 if ($Launch) {
-    Invoke-DevCommand adb ($adbTarget + @("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", "app.nectarlink")) "Mintaka did not launch"
+    Invoke-DevCommand adb ($adbTarget + @("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", "app.zorya")) "Zorya did not launch"
 }
 if (-not $NoLogcat) {
     # Everything the running app logs (its screens use many tags); before it
     # runs, the core's and unlock's own tags.
-    $filter = @("Mintaka:V", "NectarLinkUnlock:V", "*:S")
+    $filter = @("Zorya:V", "ZoryaUnlock:V", "*:S")
     if (-not $DryRun) {
         $ErrorActionPreference = "Continue"
-        $appPid = (& adb @adbTarget shell pidof -s app.nectarlink 2>$null | Out-String).Trim()
+        $appPid = (& adb @adbTarget shell pidof -s app.zorya 2>$null | Out-String).Trim()
         $ErrorActionPreference = "Stop"
         if ($appPid -match '^\d+$') { $filter = @("--pid=$appPid") }
     }

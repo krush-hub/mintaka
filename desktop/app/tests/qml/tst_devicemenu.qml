@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The device list by the rail with devices pinned (#873): pins in the rail
 // are left out, pins that didn't fit come first, and the pin button pins

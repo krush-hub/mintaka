@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Dialogs
-import app.nectarlink
+import app.zorya
 
 // Editor for apps kept out of clipboard history and clipboard sync (#1279).
 // Shows the current list (name, icon where available, Remove) and an Add view

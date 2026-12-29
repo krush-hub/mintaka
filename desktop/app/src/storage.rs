@@ -2,7 +2,7 @@
 //! Phone storage in File Explorer (`docs/protocol/storage.md`, `PLAN.md` §3.6).
 //!
 //! Registers a Windows Cloud Files (`cfapi`) sync root per paired phone under
-//! `%USERPROFILE%\Mintaka\<Phone name>` when the phone's `storage` toggle is
+//! `%USERPROFILE%\Zorya\<Phone name>` when the phone's `storage` toggle is
 //! enabled. Placeholders are populated on demand when folders are opened
 //! (`CF_CALLBACK_TYPE_FETCH_PLACEHOLDERS`) and hydrated on open via ranged
 //! reads (`CF_CALLBACK_TYPE_FETCH_DATA`). Renames, deletes, and new or modified
@@ -26,9 +26,6 @@ mod imp {
         time::Duration,
     };
 
-    use nectarlink_core::{DeviceId, NodeEvent};
-    #[cfg(windows)]
-    use nectarlink_core::{LinkState, StorageEntry};
     #[cfg(windows)]
     use windows::{
         Security::Cryptography::{BinaryStringEncoding, CryptographicBuffer},
@@ -81,6 +78,9 @@ mod imp {
         },
         core::{HSTRING, PCWSTR},
     };
+    use zorya_core::{DeviceId, NodeEvent};
+    #[cfg(windows)]
+    use zorya_core::{LinkState, StorageEntry};
 
     #[cfg(windows)]
     use crate::i18n::tr;
@@ -88,9 +88,9 @@ mod imp {
     use crate::state::{Changes, CoreStatus};
     use crate::{core_host, platform};
 
-    /// Provider prefix for sync root IDs (`Mintaka!<device_id>`).
+    /// Provider prefix for sync root IDs (`Zorya!<device_id>`).
     #[cfg(windows)]
-    const PROVIDER_PREFIX: &str = "Mintaka!";
+    const PROVIDER_PREFIX: &str = "Zorya!";
 
     /// Whether this PC has the Cloud Files API. Some trimmed Windows builds
     /// remove `cldapi.dll`, so build.rs delay-loads it: without it the phone
@@ -202,10 +202,10 @@ mod imp {
     /// Reads a folder of `device`'s, at most [`LISTINGS_PER_PHONE`] at once.
     #[cfg(windows)]
     async fn list_folder(
-        node: &nectarlink_core::Node,
+        node: &zorya_core::Node,
         device: DeviceId,
         rel_path: &str,
-    ) -> Result<Vec<StorageEntry>, nectarlink_core::Error> {
+    ) -> Result<Vec<StorageEntry>, zorya_core::Error> {
         let limit = lock(&LISTINGS)
             .get_or_insert_with(HashMap::new)
             .entry(device)
@@ -302,7 +302,7 @@ mod imp {
         for (device, root_path) in roots {
             if let Some(rel) = relative_path_under_root(&root_path, full_path)
                 && !rel.is_empty()
-                && nectarlink_core::is_valid_storage_path(&rel)
+                && zorya_core::is_valid_storage_path(&rel)
             {
                 return Some((device, rel));
             }
@@ -472,7 +472,7 @@ mod imp {
         platform::storage::shutdown();
     }
 
-    /// Unregisters all `Mintaka!*` sync roots from Windows (`--uninstall`).
+    /// Unregisters all `Zorya!*` sync roots from Windows (`--uninstall`).
     #[cfg(windows)]
     pub fn unregister_all() {
         shutdown();
@@ -509,7 +509,7 @@ mod imp {
         platform::storage::unregister_all();
     }
 
-    /// Returns the local sync root path for a paired phone (`%USERPROFILE%\Mintaka\<Phone name>`).
+    /// Returns the local sync root path for a paired phone (`%USERPROFILE%\Zorya\<Phone name>`).
     pub fn sync_root_path_for(device: DeviceId) -> Option<PathBuf> {
         #[cfg(windows)]
         if let Some(active) = get_active_root(&device) {
@@ -525,7 +525,7 @@ mod imp {
         Some(base_sync_dir()?.join(folders.remove(&device)?))
     }
 
-    /// Each phone's folder under `Mintaka`: its name, or its name and
+    /// Each phone's folder under `Zorya`: its name, or its name and
     /// short ID when another paired phone has the same name, so two phones
     /// of the same model never share one folder (or remove each other's).
     pub fn folder_names<'a>(
@@ -561,7 +561,7 @@ mod imp {
     }
 
     pub(crate) fn base_sync_dir() -> Option<PathBuf> {
-        dirs::home_dir().map(|h| h.join("Mintaka"))
+        dirs::home_dir().map(|h| h.join("Zorya"))
     }
 
     #[cfg(windows)]
@@ -596,7 +596,7 @@ mod imp {
     /// path outside the folder.
     #[cfg_attr(not(windows), allow(dead_code))]
     fn windows_can_store(name: &str) -> bool {
-        nectarlink_core::storable_name(name) == name
+        zorya_core::storable_name(name) == name
     }
 
     /// Converts a Unix timestamp in milliseconds to Windows FILETIME 100ns ticks
@@ -1117,12 +1117,12 @@ mod imp {
 
     /// What Explorer is told when the phone couldn't list or read something.
     /// A refusal (storage access off, or no All files access) isn't a network
-    /// problem: it's "access denied", and Mintaka says what to turn on.
+    /// problem: it's "access denied", and Zorya says what to turn on.
     #[cfg(windows)]
-    fn failure_status(device: DeviceId, error: &nectarlink_core::Error) -> NTSTATUS {
+    fn failure_status(device: DeviceId, error: &zorya_core::Error) -> NTSTATUS {
         match error {
-            nectarlink_core::Error::Denied | nectarlink_core::Error::Unsupported => {
-                explain_refusal(device, matches!(error, nectarlink_core::Error::Unsupported));
+            zorya_core::Error::Denied | zorya_core::Error::Unsupported => {
+                explain_refusal(device, matches!(error, zorya_core::Error::Unsupported));
                 STATUS_ACCESS_DENIED
             }
             _ => STATUS_CLOUD_NETWORK_UNAVAILABLE,
@@ -1146,16 +1146,16 @@ mod imp {
         let name =
             core_host::host().hub.read(|s| s.name_of(&device)).unwrap_or_else(|| tr!("App", "your phone"));
         let body = if no_all_files_access {
-            tr!("Storage", "On the phone, allow All files access for Mintaka.")
+            tr!("Storage", "On the phone, allow All files access for Zorya.")
         } else {
-            tr!("Storage", "On the phone, turn on Browse this phone's storage in File Explorer in Mintaka.")
+            tr!("Storage", "On the phone, turn on Browse this phone's storage in File Explorer in Zorya.")
         };
         crate::platform::toast::show(crate::platform::toast::Toast {
             device: crate::transfers::TOAST_GROUP.into(),
             key: format!("storage-refused-{device}"),
             title: tr!("Storage", "%1's files aren't shared with this PC", name),
             body,
-            attribution: "Mintaka".into(),
+            attribution: "Zorya".into(),
             icon: None,
             image: None,
             actions: Vec::new(),
@@ -1434,8 +1434,8 @@ mod imp {
                         // must not be overwritten unseen.
                         let status = match node.storage_rename(root.device, &old_rel, &new_rel, false).await {
                             Ok(()) => STATUS_SUCCESS,
-                            Err(nectarlink_core::Error::Offline) => STATUS_CLOUD_NETWORK_UNAVAILABLE,
-                            Err(nectarlink_core::Error::Denied) => STATUS_ACCESS_DENIED,
+                            Err(zorya_core::Error::Offline) => STATUS_CLOUD_NETWORK_UNAVAILABLE,
+                            Err(zorya_core::Error::Denied) => STATUS_ACCESS_DENIED,
                             Err(e) => {
                                 tracing::warn!(error = %e, "the phone couldn't move or rename a file");
                                 STATUS_CLOUD_UNSUCCESSFUL
@@ -1458,7 +1458,7 @@ mod imp {
 
     /// Lets a file or folder move out of the phone's folder: it's deleted on
     /// the phone, and what leaves is made of plain files, so it opens and can
-    /// be restored without Mintaka. On success the item stays marked as
+    /// be restored without Zorya. On success the item stays marked as
     /// being removed until Windows has moved it ([`Leaving::end_once_moved`]).
     ///
     /// Explorer deletes for good what's only on the phone and sends the rest
@@ -1477,7 +1477,7 @@ mod imp {
     #[cfg(windows)]
     async fn leave_phone_folder(
         root: &Arc<ActiveRoot>,
-        node: &nectarlink_core::Node,
+        node: &zorya_core::Node,
         rel: &str,
         is_dir: bool,
         to_recycle_bin: bool,
@@ -1816,7 +1816,7 @@ mod imp {
     }
 
     /// Turns placeholders back into plain files and folders, contents first.
-    /// Out of the phone's folder a placeholder still needs Mintaka, and
+    /// Out of the phone's folder a placeholder still needs Zorya, and
     /// one put back would pass for a copy of the phone's and never be sent.
     /// Fails if any can't be turned. A file among those is marked as changed
     /// here, so the app sends it to the phone again rather than taking it
@@ -1980,13 +1980,13 @@ mod imp {
 
     /// What a delete on the phone means for Windows.
     #[cfg(windows)]
-    fn delete_status(result: nectarlink_core::Result<()>) -> NTSTATUS {
+    fn delete_status(result: zorya_core::Result<()>) -> NTSTATUS {
         match result {
             // Already gone from the phone: deleted, as asked.
-            Ok(()) | Err(nectarlink_core::Error::NotFound) => STATUS_SUCCESS,
-            Err(nectarlink_core::Error::Offline) => STATUS_CLOUD_NETWORK_UNAVAILABLE,
+            Ok(()) | Err(zorya_core::Error::NotFound) => STATUS_SUCCESS,
+            Err(zorya_core::Error::Offline) => STATUS_CLOUD_NETWORK_UNAVAILABLE,
             // With neither All files access nor a folder picked, the phone can't.
-            Err(nectarlink_core::Error::Denied | nectarlink_core::Error::Unsupported) => {
+            Err(zorya_core::Error::Denied | zorya_core::Error::Unsupported) => {
                 tracing::warn!("the phone doesn't let this PC delete its files");
                 STATUS_ACCESS_DENIED
             }
@@ -2071,7 +2071,7 @@ mod imp {
         lock(&root.populated_dirs).insert(rel_folder.to_owned());
 
         // A full listing (it stops at MAX_LISTED otherwise) says what's no longer there.
-        if entries.len() < nectarlink_core::MAX_STORAGE_LISTED {
+        if entries.len() < zorya_core::MAX_STORAGE_LISTED {
             let on_phone: HashSet<&str> = entries.iter().map(|e| e.name.as_str()).collect();
             remove_gone(&root, rel_folder, &local_dir, &on_phone);
         }
@@ -2567,30 +2567,24 @@ mod imp {
 
         #[test]
         fn normalizes_relative_paths_and_sanitizes_folder_names() {
-            let root = Path::new(r"C:\Users\alice\Mintaka\Pixel 9");
+            let root = Path::new(r"C:\Users\alice\Zorya\Pixel 9");
             assert_eq!(relative_path_under_root(root, root), Some(String::new()));
             assert_eq!(
-                relative_path_under_root(
-                    root,
-                    Path::new(r"C:\Users\alice\Mintaka\Pixel 9\DCIM\Camera\a.jpg")
-                ),
+                relative_path_under_root(root, Path::new(r"C:\Users\alice\Zorya\Pixel 9\DCIM\Camera\a.jpg")),
                 Some("DCIM/Camera/a.jpg".into())
             );
             assert_eq!(
-                relative_path_under_root(root, Path::new(r"C:\Users\alice\Mintaka\Pixel 9 Pro\DCIM")),
+                relative_path_under_root(root, Path::new(r"C:\Users\alice\Zorya\Pixel 9 Pro\DCIM")),
                 None
             );
             // "İ" lowercases to two characters: the path still splits in the right place.
-            let turkish = Path::new(r"C:\Users\alice\Mintaka\İpek's Phone");
+            let turkish = Path::new(r"C:\Users\alice\Zorya\İpek's Phone");
             assert_eq!(
-                relative_path_under_root(
-                    turkish,
-                    Path::new(r"C:\Users\alice\Mintaka\İpek's Phone\DCIM\a.jpg")
-                ),
+                relative_path_under_root(turkish, Path::new(r"C:\Users\alice\Zorya\İpek's Phone\DCIM\a.jpg")),
                 Some("DCIM/a.jpg".into())
             );
             assert_eq!(
-                relative_path_under_root(root, Path::new(r"c:\users\ALICE\mintaka\pixel 9\Download")),
+                relative_path_under_root(root, Path::new(r"c:\users\ALICE\zorya\pixel 9\Download")),
                 Some("Download".into())
             );
 
@@ -2667,7 +2661,7 @@ mod imp {
         #[cfg(windows)]
         #[test]
         fn maps_the_phone_s_answer_to_a_delete() {
-            use nectarlink_core::Error;
+            use zorya_core::Error;
             assert_eq!(delete_status(Ok(())), STATUS_SUCCESS);
             assert_eq!(delete_status(Err(Error::NotFound)), STATUS_SUCCESS);
             assert_eq!(delete_status(Err(Error::Offline)), STATUS_CLOUD_NETWORK_UNAVAILABLE);
@@ -2816,8 +2810,8 @@ mod imp {
 mod imp {
     #![allow(dead_code)]
 
-    use nectarlink_core::{DeviceId, NodeEvent};
     use std::path::{Path, PathBuf};
+    use zorya_core::{DeviceId, NodeEvent};
 
     pub fn start() {}
 

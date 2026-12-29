@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Home as it is before its cards move to their own files: it loads with the
 // stubs, a paired phone gets its page with every card Home knows, the cards
@@ -335,7 +335,7 @@ Item {
 
         function test_offline_actions_stay_clear_of_now_playing_data() {
             const rows = []
-            const themes = ["mintaka", "bloom", "hive", "graphite", "glass", "fluent"]
+            const themes = ["zorya", "bloom", "graphite", "glass", "fluent"]
             for (const theme of themes)
                 for (const textSize of [100, 150])
                     for (const size of ["m", "l"])
@@ -368,9 +368,9 @@ Item {
             const button = find(device, "offlineActionButton")
             const info = find(device, "deviceInfo")
             const divider = find(device, "deviceDivider")
-            // The Mintaka dashboard's player is its own card beside the
+            // The Zorya dashboard's player is its own card beside the
             // phone card, never inside it.
-            const player = data.theme === "mintaka" ? frames(page, {})["nowPlaying"]
+            const player = data.theme === "zorya" ? frames(page, {})["nowPlaying"]
                                                     : find(device, "devicePlayer")
             verify(actions && chip && button && info && divider && player)
             tryVerify(() => actions.visible && chip.visible && button.visible)
@@ -381,7 +381,7 @@ Item {
             // The actions sit in a Flow: their widths settle by binding at
             // once, but the Flow places them on polish. Measuring before
             // that reads both at the Flow's origin, on top of each other
-            // (the Mintaka rows, where the player card beside the phone
+            // (the Zorya rows, where the player card beside the phone
             // card shows at once and nothing else waits a frame).
             waitForPolish(actions)
 
@@ -418,12 +418,12 @@ Item {
             verify(shownTexts(device, []).indexOf("Stop reconnecting") < 0)
         }
 
-        // The Mintaka dashboard holds its reference composition: the top
+        // The Zorya dashboard holds its reference composition: the top
         // row's three cards share a height even with nothing playing,
         // Notifications matches the right column, and Type on phone and
         // Timeline sit joined as one card with no gutter between them.
-        function test_mintaka_dashboard_composition() {
-            Preferences.theme = "mintaka"
+        function test_zorya_dashboard_composition() {
+            Preferences.theme = "zorya"
             addPhone()
             // The dashboard layout Rust ships (home_layout.rs), not the
             // stub's small stand-in: the top row of three, Quick actions
@@ -494,33 +494,6 @@ Item {
             const texts = shownTexts(page, [])
             verify(texts.indexOf("No phone paired yet") >= 0)
             compare(page.currentDeviceId, "")
-        }
-
-        // The Try Hive card's sample comb keeps its own time and holds still
-        // a while after the card shows, so an idle Home stops redrawing.
-        function test_the_try_hive_sample_rests_on_an_idle_home() {
-            Preferences.hiveInviteDismissed = false
-            AppController.reduceMotion = false
-            try {
-                const page = make()
-                const comb = findChild(page, "hiveSampleComb")
-                const awake = findChild(page, "hiveSampleAwake")
-                verify(comb !== null && awake !== null)
-                tryVerify(() => comb.visible, 2000, "the invitation shows")
-                verify(comb.ownClock, "its own clock, not the app's")
-                verify(comb.animate)
-                verify(awake.running, "it plays when the card shows")
-                awake.interval = 50
-                awake.restart()
-                tryCompare(awake, "running", false)
-                verify(comb.paused, "then holds its frame")
-                const held = comb.time
-                wait(150)
-                compare(comb.time, held, "and nothing redraws it")
-            } finally {
-                AppController.reduceMotion = true
-                Preferences.hiveInviteDismissed = true
-            }
         }
 
         // #1303: the clipboard history sheet's Clear history keeps pinned clips,

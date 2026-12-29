@@ -1,0 +1,6 @@
+# The generated Kotlin bindings of zorya-ffi, reduced by check-bindings.py
+# and hashed (SHA-256). CI fails when they change. When you change the ffi
+# surface on purpose (or update UniFFI), run
+#   python core/zorya-ffi/check-bindings.py --update
+# and commit this file with the change.
+d31a282c8e1b54d76d9476b743680549787c79894276cc48c515fa5fe05996bc

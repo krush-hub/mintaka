@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Notifications: active phone notifications across paired phones, newest first,
 // grouped by app with search, phone filter, inline reply, copy, and dismiss.
@@ -531,7 +531,7 @@ Item {
                     : DeviceList.count === 0
                         ? qsTr("Pair your phone to view and dismiss notifications here.")
                         : page.needsNotificationAccess
-                            ? qsTr("Turn on Notification access in Mintaka on your phone to see alerts here.")
+                            ? qsTr("Turn on Notification access in Zorya on your phone to see alerts here.")
                             : page.notificationsToggleOff
                                 ? qsTr("Turn on Notifications for this phone in Settings.")
                                 : page.notificationsAvailable

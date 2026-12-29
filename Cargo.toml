@@ -1,14 +1,14 @@
 [workspace]
 resolver = "3"
 members = [
-    "core/nectarlink-adb",
-    "core/nectarlink-protocol",
-    "core/nectarlink-feed-signature",
-    "core/nectarlink-core",
-    "core/nectarlink-cli",
-    "core/nectarlink-ffi",
-    "core/nectarlink-actions",
-    "core/nectarlink-mcp",
+    "core/zorya-adb",
+    "core/zorya-protocol",
+    "core/zorya-feed-signature",
+    "core/zorya-core",
+    "core/zorya-cli",
+    "core/zorya-ffi",
+    "core/zorya-actions",
+    "core/zorya-mcp",
     "desktop/app",
     "desktop/credprov",
     "desktop/pam-unlock",
@@ -22,11 +22,11 @@ members = [
 exclude = ["third_party"]
 
 [workspace.package]
-version = "0.1.11"
+version = "0.1.12"
 edition = "2024"
 rust-version = "1.97"
-authors = ["The NectarLink contributors", "Mintaka contributors"]
-repository = "https://github.com/krush-hub/mintaka"
+authors = ["The Zorya contributors", "Zorya contributors"]
+repository = "https://github.com/krush-hub/zorya"
 
 # Each release's name, from a bee's life (0.1 Pollen, …); the release
 # workflow puts it in the release's title.
@@ -34,13 +34,13 @@ repository = "https://github.com/krush-hub/mintaka"
 name = "Pollen"
 
 [workspace.dependencies]
-nectarlink-adb = { path = "core/nectarlink-adb", version = "0.1.11" }
-nectarlink-protocol = { path = "core/nectarlink-protocol", version = "0.1.11" }
-nectarlink-feed-signature = { path = "core/nectarlink-feed-signature", version = "0.1.11" }
-nectarlink-core = { path = "core/nectarlink-core", version = "0.1.11" }
-nectarlink-actions = { path = "core/nectarlink-actions", version = "0.1.11" }
-nectarlink-mcp = { path = "core/nectarlink-mcp", version = "0.1.11" }
-nectarlink-vcam = { path = "desktop/vcam", version = "0.1.11" }
+zorya-adb = { path = "core/zorya-adb", version = "0.1.12" }
+zorya-protocol = { path = "core/zorya-protocol", version = "0.1.12" }
+zorya-feed-signature = { path = "core/zorya-feed-signature", version = "0.1.12" }
+zorya-core = { path = "core/zorya-core", version = "0.1.12" }
+zorya-actions = { path = "core/zorya-actions", version = "0.1.12" }
+zorya-mcp = { path = "core/zorya-mcp", version = "0.1.12" }
+zorya-vcam = { path = "desktop/vcam", version = "0.1.12" }
 
 anyhow = "1"
 ciborium = "0.2"
@@ -119,6 +119,6 @@ strip = "symbols"
 inherits = "release"
 strip = "debuginfo"
 
-# iroh's mDNS with one fix, until upstream has it: third_party/iroh-mdns-address-lookup/NECTARLINK.md.
+# iroh's mDNS with one fix, until upstream has it: third_party/iroh-mdns-address-lookup/ZORYA.md.
 [patch.crates-io]
 iroh-mdns-address-lookup = { path = "third_party/iroh-mdns-address-lookup" }

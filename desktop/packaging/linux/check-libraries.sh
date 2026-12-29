@@ -9,7 +9,7 @@
 # still links.
 #
 #   check-libraries.sh FOLDER   the folder with lib/, plugins/ and qml/
-#                               (/usr/lib/nectarlink, the unpacked tarball,
+#                               (/usr/lib/zorya, the unpacked tarball,
 #                               the AppImage's usr/)
 
 set -euo pipefail
@@ -22,13 +22,13 @@ while IFS= read -r -d '' file; do
         # Optional, loaded only when what they need is there: the FFmpeg
         # video adapters (one per libavcodec version), Qt's GTK theme and its
         # embedded (eglfs) display plugin.
-        */libnectarlink-video-ffmpeg*.so | */platformthemes/libqgtk3.so | */platforms/libqeglfs.so) continue ;;
+        */libzorya-video-ffmpeg*.so | */platformthemes/libqgtk3.so | */platforms/libqeglfs.so) continue ;;
     esac
     head -c 4 "${file}" | grep -q 'ELF' || continue
     checked=$((checked + 1))
     unresolved="$(LD_LIBRARY_PATH="${DIR}/lib" ldd "${file}" 2>&1 | grep 'not found' | sed "s|^|${file#"${DIR}"/}:|" || true)"
     [[ -z "${unresolved}" ]] || missing+="${unresolved}"$'\n'
-done < <(find "${DIR}" -type f \( -name '*.so' -o -name '*.so.*' -o -name 'nectarlink-desktop' -o -name 'nectarlink-agent' \) -print0)
+done < <(find "${DIR}" -type f \( -name '*.so' -o -name '*.so.*' -o -name 'zorya-desktop' -o -name 'zorya-agent' \) -print0)
 
 if [[ "${checked}" -eq 0 ]]; then
     echo "error: no programs or libraries in ${DIR}" >&2

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Your reports: the problem reports this PC sent, with what was answered on
 // them, and a field to reply from here, so people without a GitHub account
@@ -24,7 +24,7 @@ Sheet {
 
     function whoLabel(answer) {
         switch (answer.who) {
-        case "team": return qsTr("Mintaka")
+        case "team": return qsTr("Zorya")
         case "you": return qsTr("You")
         case "other": return qsTr("Someone with the same problem")
         default: return answer.login
@@ -74,7 +74,7 @@ Sheet {
             width: parent.width
             wrapMode: Text.WordWrap
             muted: true
-            text: qsTr("Reports sent from Mintaka stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.")
+            text: qsTr("Reports sent from Zorya stay here for 30 days, with the answers to them. You can reply from here without a GitHub account. Replies are public on GitHub, like the report.")
         }
 
         Txt {
@@ -200,7 +200,7 @@ Sheet {
                         wrapMode: Text.WordWrap
                         role: "bodySmall"
                         muted: true
-                        text: qsTr("This report was sent before replies from Mintaka, so answer it on GitHub.")
+                        text: qsTr("This report was sent before replies from Zorya, so answer it on GitHub.")
                     }
 
                     // The reply field.

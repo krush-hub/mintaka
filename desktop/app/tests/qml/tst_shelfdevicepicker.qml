@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The Shelf's device picker (#1167): with one device it's just its name; with
 // more it lists them, the one in use checked, and picking one, by mouse or

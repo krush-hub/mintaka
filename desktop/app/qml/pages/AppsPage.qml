@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Dialogs
-import app.nectarlink
+import app.zorya
 
 // Apps: every app on the phone, to open one in a window of its own on this PC
 // (Elevated: the phone runs it on a display of its own). Searchable; Enter
@@ -108,8 +108,8 @@ Item {
             return qsTr("Opening apps in windows needs Android %1 or newer on the phone.").arg(f.reason.slice(8))
         // Over a cable, Elevated starts only with adb on this PC (#1250).
         if (f.action === "raisePower" && f.target === "elevated")
-            return qsTr("Opening apps in windows needs Elevated running on the phone. Set it up in Mintaka on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.")
-        return f.reason || qsTr("Set up Wireless debugging in Mintaka on the phone to open its apps here.")
+            return qsTr("Opening apps in windows needs Elevated running on the phone. Set it up in Zorya on the phone, or plug the phone into this PC with USB debugging on. A cable also needs adb on this PC: Settings › Install on a phone gets it.")
+        return f.reason || qsTr("Set up Wireless debugging in Zorya on the phone to open its apps here.")
     }
     // How many times a tap was turned away since the page opened: the note says why.
     property int windowsNoteNudges: 0

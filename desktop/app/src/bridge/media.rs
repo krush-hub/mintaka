@@ -6,7 +6,7 @@ use std::{pin::Pin, time::UNIX_EPOCH};
 
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::{QByteArray, QHash, QHashPair_i32_QByteArray, QList, QModelIndex, QString, QUrl, QVariant};
-use nectarlink_core::{DeviceId, MediaAction};
+use zorya_core::{DeviceId, MediaAction};
 
 use super::{Edit, diff};
 use crate::{
@@ -495,7 +495,7 @@ impl qobject::MediaList {
                         .set_phone_toggle(
                             device,
                             "volume".into(),
-                            nectarlink_core::PhoneToggleValue::Level(target),
+                            zorya_core::PhoneToggleValue::Level(target),
                         )
                         .await;
                 });
@@ -512,7 +512,7 @@ impl qobject::MediaList {
 mod tests {
     use std::path::PathBuf;
 
-    use nectarlink_core::MediaPlayer;
+    use zorya_core::MediaPlayer;
 
     use super::*;
 

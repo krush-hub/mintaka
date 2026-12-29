@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Sets up a key mapping on the phone's picture (#739). Right-click adds a
 // tap or a joystick; drag moves one; click one, then press the key (or

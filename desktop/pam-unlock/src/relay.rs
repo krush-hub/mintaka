@@ -10,17 +10,17 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_protocol::LinuxUnlockChallenge;
 use ring::signature::{ECDSA_P256_SHA256_ASN1, UnparsedPublicKey};
 use rustix::{
     fs::{Mode, OFlags, openat},
     net::{AddressFamily, SocketAddrUnix, SocketFlags, SocketType, connect, socket_with, sockopt},
 };
 use serde::{Deserialize, Serialize};
+use zorya_protocol::LinuxUnlockChallenge;
 
 use crate::store::{descriptor_path, open_trusted_directory};
 
-const SOCKET_NAME: &str = "nectarlink-phone-unlock.sock";
+const SOCKET_NAME: &str = "zorya-phone-unlock.sock";
 const VERSION: u32 = 2;
 const MAX_REPLY: usize = 1024;
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A switch. Bind `checked` to the source of truth and handle `toggled`.
 //
@@ -13,7 +13,7 @@ import app.nectarlink
 // settings) confirms it at once.
 //
 // The knob and the colors follow one number, `pos` (0 off, 1 on), on a
-// spring: a hair of overshoot in Bloom, Graphite, Hive and Glass, none in
+// spring: a hair of overshoot in Bloom, Graphite and Glass, none in
 // Fluent. Hover and press are transforms, so nothing fights the knob's
 // travel. With reduced motion it jumps and only the colors fade.
 FocusScope {
@@ -267,16 +267,6 @@ FocusScope {
                 toggle._pulse = 0
             }
         }
-    }
-
-    // Hive: a soft honey halo around a switch that's on.
-    Rectangle {
-        visible: Theme.hive && opacity > 0
-        anchors.fill: track
-        anchors.margins: -3
-        radius: track.radius + 3
-        color: Theme.glow
-        opacity: toggle.tone * (0.55 + 0.45 * toggle._hover)
     }
 
     // Fluent: WinUI's ToggleSwitch. Off, a stroked track with a dark knob; on,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Dialogs
-import app.nectarlink
+import app.zorya
 
 // Settings › Control › a HarmonyOS phone (#541): control its mirrored screen
 // through Huawei's HDC tool. Only for phones that can't take this PC's input

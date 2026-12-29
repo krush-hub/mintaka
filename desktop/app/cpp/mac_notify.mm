@@ -26,7 +26,7 @@ typedef void (*NlNotifyEvent)(
 typedef void (*NlNotifyStatus)(int32_t status);
 }
 
-// What macOS allows NectarLink: not read yet, not asked yet, allowed, turned
+// What macOS allows Zorya: not read yet, not asked yet, allowed, turned
 // off by the user, or not to be had (no app bundle, or asking failed).
 enum : int32_t {
     StatusChecking = -1,
@@ -142,7 +142,7 @@ UNNotificationCategory *makeCategory(NSString *identifier, NSDictionary *json)
         NSString *actionId = string(button, @"id");
         if (actionId.length == 0)
             continue;
-        // Never brings NectarLink to the front: Answer and the rest act from the banner.
+        // Never brings Zorya to the front: Answer and the rest act from the banner.
         const UNNotificationActionOptions options
             = flag(button, @"destructive") ? UNNotificationActionOptionDestructive : UNNotificationActionOptionNone;
         [actions addObject:[UNNotificationAction actionWithIdentifier:actionId
@@ -192,7 +192,7 @@ UNNotificationAttachment *attachment(NSString *path)
         return nil;
     NSFileManager *files = NSFileManager.defaultManager;
     NSURL *source = [NSURL fileURLWithPath:path];
-    NSURL *dir = [[NSURL fileURLWithPath:NSTemporaryDirectory()] URLByAppendingPathComponent:@"nectarlink-notifications"
+    NSURL *dir = [[NSURL fileURLWithPath:NSTemporaryDirectory()] URLByAppendingPathComponent:@"zorya-notifications"
                                                                                 isDirectory:YES];
     [files createDirectoryAtURL:dir withIntermediateDirectories:YES attributes:nil error:nil];
     NSString *name = NSUUID.UUID.UUIDString;
@@ -237,7 +237,7 @@ void removeWhere(NSString *device)
 
 @implementation NLNotifyDelegate
 
-// With NectarLink in front, its notifications still show; a quiet one goes
+// With Zorya in front, its notifications still show; a quiet one goes
 // straight to Notification Centre, as it does otherwise.
 - (void)userNotificationCenter:(UNUserNotificationCenter *)center
        willPresentNotification:(UNNotification *)notification

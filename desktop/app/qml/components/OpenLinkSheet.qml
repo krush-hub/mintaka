@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Open a link on another PC (#731): a web link, map link or street address,
 // filled in with the copied one when there is one. The other PC opens it in

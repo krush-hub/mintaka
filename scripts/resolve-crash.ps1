@@ -7,9 +7,9 @@
 .DESCRIPTION
   A native crash in a problem report reads like
 
-    - fb12b5e6490e native at nectarlink-desktop.exe+0xa1b2c: exception c0000005 (read null+0x18) (...)
+    - fb12b5e6490e native at zorya-desktop.exe+0xa1b2c: exception c0000005 (read null+0x18) (...)
       - thread: main
-      - frames: nectarlink-desktop.exe+0xa1b2c, nectarlink-desktop.exe+0x44f0, Qt6Core.dll+0x2b1c0
+      - frames: zorya-desktop.exe+0xa1b2c, zorya-desktop.exe+0x44f0, Qt6Core.dll+0x2b1c0
 
   Paste any of that as -Frames. Every module+0xoffset in it whose module has
   a .pdb in the symbols is looked up: the function, how far into it, and the
@@ -25,17 +25,17 @@
   It uses Windows' own dbghelp.dll, which reads a .pdb without the .exe.
 
 .EXAMPLE
-  ./scripts/resolve-crash.ps1 -Run 47468003369 -Frames "nectarlink-desktop.exe+0xa1b2c, nectarlink-desktop.exe+0x44f0"
+  ./scripts/resolve-crash.ps1 -Run 47468003369 -Frames "zorya-desktop.exe+0xa1b2c, zorya-desktop.exe+0x44f0"
 
 .EXAMPLE
-  ./scripts/resolve-crash.ps1 -Symbols Mintaka-0.1.7-nightly.2-windows-x64-symbols.zip -Frames (Get-Clipboard -Raw)
+  ./scripts/resolve-crash.ps1 -Symbols Zorya-0.1.7-nightly.2-windows-x64-symbols.zip -Frames (Get-Clipboard -Raw)
 #>
 param(
     # Text with module+0xoffset places in it: a report's crash lines, or just the places.
     [Parameter(Mandatory = $true)][string]$Frames,
     # A folder of .pdb files, or a *-symbols.zip.
     [string]$Symbols,
-    # A GitHub Actions run of krush-hub/mintaka whose artifact has the symbols.
+    # A GitHub Actions run of krush-hub/zorya whose artifact has the symbols.
     [string]$Run,
     # The Windows on Arm build's symbols (the windows-arm64 artifact).
     [switch]$Arm64
@@ -44,13 +44,13 @@ $ErrorActionPreference = "Stop"
 
 if (-not $Symbols -and -not $Run) { throw "Give -Symbols (a folder or a symbols zip) or -Run (a run's ID)." }
 
-$cache = Join-Path ([System.IO.Path]::GetTempPath()) "nectarlink-symbols"
+$cache = Join-Path ([System.IO.Path]::GetTempPath()) "zorya-symbols"
 if ($Run) {
     $artifact = if ($Arm64) { "windows-arm64" } else { "windows" }
     $Symbols = Join-Path $cache "$Run-$artifact"
     if (-not (Get-ChildItem $Symbols -Filter *-symbols.zip -Recurse -ErrorAction SilentlyContinue)) {
         Write-Host "Downloading the $artifact artifact of run $Run..."
-        gh run download $Run -R krush-hub/mintaka -n $artifact -D $Symbols
+        gh run download $Run -R krush-hub/zorya -n $artifact -D $Symbols
         if ($LASTEXITCODE -ne 0) { throw "gh couldn't download it (the artifact may have expired after 90 days)." }
     }
     $zip = Get-ChildItem $Symbols -Filter *-symbols.zip -Recurse | Select-Object -First 1
@@ -76,7 +76,7 @@ Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 
-public static class NectarlinkDbgHelp {
+public static class ZoryaDbgHelp {
     [DllImport("dbghelp.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     public static extern bool SymInitializeW(IntPtr process, string searchPath, bool invadeProcess);
     [DllImport("dbghelp.dll", SetLastError = true)]
@@ -132,8 +132,8 @@ public static class NectarlinkDbgHelp {
 # Any value names a session that isn't a real process.
 $session = [IntPtr]0x4E4C
 # Undecorated names, with lines.
-[void][NectarlinkDbgHelp]::SymSetOptions(0x2 -bor 0x10 -bor 0x200)
-if (-not [NectarlinkDbgHelp]::SymInitializeW($session, $Symbols, $false)) { throw "dbghelp didn't start." }
+[void][ZoryaDbgHelp]::SymSetOptions(0x2 -bor 0x10 -bor 0x200)
+if (-not [ZoryaDbgHelp]::SymInitializeW($session, $Symbols, $false)) { throw "dbghelp didn't start." }
 try {
     # Each module's .pdb, loaded at a base of its own; an offset is from there.
     $bases = @{}
@@ -149,18 +149,18 @@ try {
             continue
         }
         if (-not $bases.ContainsKey($key)) {
-            $base = [NectarlinkDbgHelp]::SymLoadModuleExW($session, [IntPtr]::Zero, $pdbs[$key], $key, $next, 0x7FFFFFFF, [IntPtr]::Zero, 0)
+            $base = [ZoryaDbgHelp]::SymLoadModuleExW($session, [IntPtr]::Zero, $pdbs[$key], $key, $next, 0x7FFFFFFF, [IntPtr]::Zero, 0)
             if ($base -eq 0) { throw "dbghelp couldn't load $($pdbs[$key])." }
             $bases[$key] = $base
             $next += 0x80000000
         }
         $address = $bases[$key] + $offset
-        $function = [NectarlinkDbgHelp]::Function($session, $address)
-        $line = [NectarlinkDbgHelp]::Line($session, $address)
+        $function = [ZoryaDbgHelp]::Function($session, $address)
+        $line = [ZoryaDbgHelp]::Line($session, $address)
         if (-not $function) { $function = "(no function there)" }
         if ($line) { $function = "$function  $line" }
         Write-Output ("{0,-40} {1}" -f $place.Value, $function)
     }
 } finally {
-    [void][NectarlinkDbgHelp]::SymCleanup($session)
+    [void][ZoryaDbgHelp]::SymCleanup($session)
 }

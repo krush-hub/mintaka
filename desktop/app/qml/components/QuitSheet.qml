@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Asks before quitting when it would cut something off (#814): one line for
-// each thing that stops. Cancel keeps Mintaka running.
+// each thing that stops. Cancel keeps Zorya running.
 Sheet {
     id: quitSheet
     property var lines: []
@@ -20,7 +20,7 @@ Sheet {
         spacing: 14
         Txt {
             width: parent.width
-            text: qsTr("Quit Mintaka?")
+            text: qsTr("Quit Zorya?")
             role: "headline"
             wrapMode: Text.Wrap
         }

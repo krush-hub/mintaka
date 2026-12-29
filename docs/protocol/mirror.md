@@ -516,7 +516,7 @@ it then answers `mirror.apps` for this alone.
   (`mirroring` is off for the PC), `UNSUPPORTED` (no `mirror.apps.manage`,
   an action the phone doesn't know, or `remove`, `remove_keep_data` or
   `restore` without `mirror.apps.all`), `BAD_MESSAGE` (`pkg` isn't a package
-  name), `APP_PROTECTED` (an app the phone and NectarLink need; see below),
+  name), `APP_PROTECTED` (an app the phone and Zorya need; see below),
   `APP_MANAGE_OFF` (the switch is off for this PC) and `INTERNAL` (Android
   refused or the command failed). A phone answers `APP_PROTECTED` before
   `APP_MANAGE_OFF`, since turning the switch on wouldn't help.
@@ -524,7 +524,7 @@ it then answers `mirror.apps` for this alone.
 Some apps are never stopped, cleared, turned off or removed: Android itself, System
 UI, Settings, the shell (Elevated runs as it), the phone app, the settings
 storage, the permission controller, WebView, the package installer,
-NectarLink, and, as the phone reads them for each request, the home screen,
+Zorya, and, as the phone reads them for each request, the home screen,
 keyboard, SMS and phone apps in use. `info` opens for any app, since it
 changes nothing, and `restore` works for any, since it only puts back what
 Android shipped.

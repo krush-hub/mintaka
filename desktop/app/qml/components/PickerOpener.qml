@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Opens a file or folder picker (QtQuick.Dialogs) and makes sure a click on
 // Send files never just does nothing (#1328). Qt's own `open()` returns

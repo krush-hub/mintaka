@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Themed (monochrome) icon, Android 13+: the Mintaka stars at 0.68 safe-zone scale. -->
+<!-- Themed (monochrome) icon, Android 13+: the Zorya stars and horizon arc
+     at 0.67 safe-zone scale. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="100" android:viewportHeight="100">
-    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.68" android:scaleY="0.68">
-        <path android:pathData="M50,20.2 Q53.28,46.72 79.8,50 Q53.28,53.28 50,79.8 Q46.72,53.28 20.2,50 Q46.72,46.72 50,20.2 Z" android:fillColor="#FFFFFFFF" />
-        <path android:pathData="M75,20.11 Q76.2,29.85 85.94,31.05 Q76.2,32.25 75,41.99 Q73.8,32.25 64.06,31.05 Q73.8,29.85 75,20.11 Z" android:fillColor="#FFFFFFFF" />
-        <path android:pathData="M31.05,59.37 Q32.17,68.41 41.21,69.53 Q32.17,70.65 31.05,79.69 Q29.93,70.65 20.89,69.53 Q29.93,68.41 31.05,59.37 Z" android:fillColor="#FFFFFFFF" />
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.67" android:scaleY="0.67">
+        <path android:pathData="M-10,86 A62,62 0 0 1 110,86" android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeAlpha="0.55" android:fillColor="#00000000" />
+        <path android:pathData="M50,12 Q53.3,38.7 80,42 Q53.3,45.3 50,72 Q46.7,45.3 20,42 Q46.7,38.7 50,12 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M76,15 Q76.99,23.01 85,24 Q76.99,24.99 76,33 Q75.01,24.99 67,24 Q75.01,23.01 76,15 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M26,59 Q26.77,65.23 33,66 Q26.77,66.77 26,73 Q25.23,66.77 19,66 Q25.23,65.23 26,59 Z" android:fillColor="#FFFFFFFF" />
     </group>
 </vector>

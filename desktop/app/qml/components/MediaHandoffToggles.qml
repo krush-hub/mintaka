@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // What this PC's three toggles in Home's Phone controls show and do. Each
 // is a QuickToggleButton beside the phone's own toggles:

@@ -46,13 +46,13 @@ Scope {
     Process {
         id: check
         command: ["sh", "-c",
-            'test -r /etc/pam.d/nectarlink-phone-lock && test -r "/etc/nectarlink/phone-unlock/$(id -u).json"']
+            'test -r /etc/pam.d/zorya-phone-lock && test -r "/etc/zorya/phone-unlock/$(id -u).json"']
         onExited: code => root.available = root.locked && code === 0
     }
 
     PamContext {
         id: phone
-        config: "nectarlink-phone-lock"
+        config: "zorya-phone-lock"
         onPamMessage: {
             if (responseRequired)
                 root.cancel();

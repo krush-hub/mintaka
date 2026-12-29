@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Mintaka for Windows.
+//! Zorya for Windows.
 //!
-//! One process: Rust runs the core (`nectarlink-core`) and OS integration,
+//! One process: Rust runs the core (`zorya-core`) and OS integration,
 //! Qt Quick draws the UI. Windows are created when opened and destroyed when
 //! closed; the app keeps running in the tray (docs/PLAN.md §5).
 
@@ -30,6 +30,7 @@ mod command_palette;
 mod continuity_camera;
 mod core_host;
 mod crash_events;
+mod data_migration;
 mod deck;
 mod deck_images;
 mod disconnect_alerts;
@@ -155,7 +156,7 @@ use std::{
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 use cxx_qt_lib::QGuiApplication;
 use cxx_qt_lib::{QQmlApplicationEngine, QString, QUrl};
-use nectarlink_core::{
+use zorya_core::{
     MediaAction, MediaError, MirrorInput, MirrorStart, Platform, PowerAction, StorageEntry, StorageError,
     StorageReadFile, StorageWriteDone,
 };
@@ -182,15 +183,11 @@ struct DesktopPlatform;
 
 impl Platform for DesktopPlatform {
     /// A phone cleared one of this PC's forwarded notifications (#705).
-    fn dismiss_notification(&self, key: &str) -> Result<(), nectarlink_core::NotificationError> {
-        if pc_notifications::dismiss(key) {
-            Ok(())
-        } else {
-            Err(nectarlink_core::NotificationError::NotFound)
-        }
+    fn dismiss_notification(&self, key: &str) -> Result<(), zorya_core::NotificationError> {
+        if pc_notifications::dismiss(key) { Ok(()) } else { Err(zorya_core::NotificationError::NotFound) }
     }
 
-    fn diag_facts(&self) -> Option<(nectarlink_core::diag::report::DeviceFacts, Vec<(String, String)>)> {
+    fn diag_facts(&self) -> Option<(zorya_core::diag::report::DeviceFacts, Vec<(String, String)>)> {
         Some(bridge::report::own_facts())
     }
     fn start_ringing(&self) {
@@ -220,15 +217,15 @@ impl Platform for DesktopPlatform {
     #[cfg(windows)]
     fn unlock_from_phone(
         &self,
-        phone: nectarlink_core::DeviceId,
-    ) -> Result<(), nectarlink_core::unlock::FromPhoneRefusal> {
+        phone: zorya_core::DeviceId,
+    ) -> Result<(), zorya_core::unlock::FromPhoneRefusal> {
         platform::unlock::request_from_phone(phone)
     }
 
     fn power(&self, action: PowerAction) -> Result<(), String> {
         links::power(action)
     }
-    fn open_link(&self, _from: &nectarlink_core::DeviceId, url: &str) -> Result<(), String> {
+    fn open_link(&self, _from: &zorya_core::DeviceId, url: &str) -> Result<(), String> {
         links::open_here(url)
     }
     fn media_command(
@@ -244,34 +241,30 @@ impl Platform for DesktopPlatform {
         // Screen sharing from PipeWire keeps one session open across switches.
         pc_mirror::wayland_session() || platform::gamescope::session()
     }
-    fn mirror_requested(
-        &self,
-        peer: &nectarlink_core::DeviceId,
-        options: &MirrorStart,
-    ) -> Result<(), String> {
-        if options.session != nectarlink_core::MIRROR_SCREEN {
+    fn mirror_requested(&self, peer: &zorya_core::DeviceId, options: &MirrorStart) -> Result<(), String> {
+        if options.session != zorya_core::MIRROR_SCREEN {
             return Err("unsupported mirror session on PC".into());
         }
         pc_mirror::start(*peer, options.clone())
     }
     #[cfg(windows)]
-    fn mirror_windows(&self, previews: bool) -> Vec<nectarlink_core::MirrorWindow> {
+    fn mirror_windows(&self, previews: bool) -> Vec<zorya_core::MirrorWindow> {
         platform::browser::shareable_windows(previews)
     }
 
     #[cfg(windows)]
     fn mirror_displays(
         &self,
-        _peer: &nectarlink_core::DeviceId,
+        _peer: &zorya_core::DeviceId,
         want_previews: bool,
-    ) -> Vec<nectarlink_core::MirrorDisplay> {
+    ) -> Vec<zorya_core::MirrorDisplay> {
         static SNAPSHOTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
         let capture = want_previews.then(|| SNAPSHOTS.try_lock().ok()).flatten();
         platform::browser::use_physical_pixels();
         platform::displays::list()
             .into_iter()
-            .take(nectarlink_protocol::messages::mirror::MAX_DISPLAYS)
-            .map(|d| nectarlink_core::MirrorDisplay {
+            .take(zorya_protocol::messages::mirror::MAX_DISPLAYS)
+            .map(|d| zorya_core::MirrorDisplay {
                 id: d.id(),
                 width: d.width(),
                 height: d.height(),
@@ -285,79 +278,73 @@ impl Platform for DesktopPlatform {
     #[cfg(target_os = "linux")]
     fn mirror_displays(
         &self,
-        peer: &nectarlink_core::DeviceId,
+        peer: &zorya_core::DeviceId,
         _want_previews: bool,
-    ) -> Vec<nectarlink_core::MirrorDisplay> {
+    ) -> Vec<zorya_core::MirrorDisplay> {
         pc_mirror::displays(peer)
     }
-    fn mirror_stop_requested(&self, peer: &nectarlink_core::DeviceId, session: u32) {
-        if session == nectarlink_core::MIRROR_SCREEN {
+    fn mirror_stop_requested(&self, peer: &zorya_core::DeviceId, session: u32) {
+        if session == zorya_core::MIRROR_SCREEN {
             pc_mirror::stop_for(peer);
         }
     }
-    fn mirror_keyframe_requested(&self, peer: &nectarlink_core::DeviceId, session: u32) {
-        if session == nectarlink_core::MIRROR_SCREEN {
+    fn mirror_keyframe_requested(&self, peer: &zorya_core::DeviceId, session: u32) {
+        if session == zorya_core::MIRROR_SCREEN {
             pc_mirror::request_keyframe(peer);
         }
     }
-    fn mirror_input(&self, peer: &nectarlink_core::DeviceId, session: u32, input: MirrorInput) {
+    fn mirror_input(&self, peer: &zorya_core::DeviceId, session: u32, input: MirrorInput) {
         pc_mirror::handle_input(peer, session, input);
     }
     #[cfg(any(windows, target_os = "linux"))]
-    fn mirror_pen(&self, peer: &nectarlink_core::DeviceId, samples: &[nectarlink_core::PenSample]) {
+    fn mirror_pen(&self, peer: &zorya_core::DeviceId, samples: &[zorya_core::PenSample]) {
         pc_mirror::handle_pen(peer, samples);
     }
     fn mirror_sink(
         &self,
-        peer: &nectarlink_core::DeviceId,
+        peer: &zorya_core::DeviceId,
         session: u32,
-    ) -> Option<std::sync::Arc<dyn nectarlink_core::MirrorSink>> {
+    ) -> Option<std::sync::Arc<dyn zorya_core::MirrorSink>> {
         mirror::sink(peer, session)
     }
-    fn mic_sink(
-        &self,
-        peer: &nectarlink_core::DeviceId,
-    ) -> Option<std::sync::Arc<dyn nectarlink_core::MicSink>> {
+    fn mic_sink(&self, peer: &zorya_core::DeviceId) -> Option<std::sync::Arc<dyn zorya_core::MicSink>> {
         phone_mic::sink(peer)
     }
     fn call_audio_sink(
         &self,
-        peer: &nectarlink_core::DeviceId,
-    ) -> Option<std::sync::Arc<dyn nectarlink_core::MicSink>> {
+        peer: &zorya_core::DeviceId,
+    ) -> Option<std::sync::Arc<dyn zorya_core::MicSink>> {
         call_audio::sink(peer)
     }
     fn call_audio_test_sink(
         &self,
-        peer: &nectarlink_core::DeviceId,
-    ) -> Option<std::sync::Arc<dyn nectarlink_core::MicSink>> {
+        peer: &zorya_core::DeviceId,
+    ) -> Option<std::sync::Arc<dyn zorya_core::MicSink>> {
         call_audio_test::sink(peer)
     }
-    fn call_audio_stop_requested(&self, peer: &nectarlink_core::DeviceId) {
+    fn call_audio_stop_requested(&self, peer: &zorya_core::DeviceId) {
         call_audio::end(*peer);
     }
-    fn call_audio_lost(&self, peer: &nectarlink_core::DeviceId) {
+    fn call_audio_lost(&self, peer: &zorya_core::DeviceId) {
         call_audio::lost(*peer);
     }
-    fn mirror_volume_changed(&self, peer: &nectarlink_core::DeviceId, level: u8) {
+    fn mirror_volume_changed(&self, peer: &zorya_core::DeviceId, level: u8) {
         phone_sound::volume_from_phone(*peer, level);
     }
-    fn phone_sound_asked(&self, peer: &nectarlink_core::DeviceId) {
+    fn phone_sound_asked(&self, peer: &zorya_core::DeviceId) {
         tracing::info!(peer = %peer.short(), "the phone asked to play its sound here");
         phone_sound::set_on(*peer, true);
     }
-    fn webcam_sink(
-        &self,
-        peer: &nectarlink_core::DeviceId,
-    ) -> Option<std::sync::Arc<dyn nectarlink_core::WebcamSink>> {
+    fn webcam_sink(&self, peer: &zorya_core::DeviceId) -> Option<std::sync::Arc<dyn zorya_core::WebcamSink>> {
         webcam::sink(peer)
     }
     fn remote_input(
         &self,
-        peer: &nectarlink_core::DeviceId,
-        input: nectarlink_core::RemoteInput,
+        peer: &zorya_core::DeviceId,
+        input: zorya_core::RemoteInput,
     ) -> Result<(), String> {
         // The magnifier answers whether it could: the phone shows "not available" otherwise.
-        if let nectarlink_core::RemoteInput::Magnify { action } = input {
+        if let zorya_core::RemoteInput::Magnify { action } = input {
             return remote::magnify(peer, action);
         }
         remote::handle_input(peer, input);
@@ -365,8 +352,8 @@ impl Platform for DesktopPlatform {
     }
     fn remote_pad(
         &self,
-        peer: &nectarlink_core::DeviceId,
-        pad: Option<nectarlink_core::PadState>,
+        peer: &zorya_core::DeviceId,
+        pad: Option<zorya_core::PadState>,
         wait: bool,
     ) -> Result<(), String> {
         match pad {
@@ -377,12 +364,12 @@ impl Platform for DesktopPlatform {
             }
         }
     }
-    fn deck_press(&self, peer: &nectarlink_core::DeviceId, tile: &str) -> Result<(), String> {
+    fn deck_press(&self, peer: &zorya_core::DeviceId, tile: &str) -> Result<(), String> {
         deck::handle_press(peer, tile)
     }
     fn set_pc_audio(
         &self,
-        peer: &nectarlink_core::DeviceId,
+        peer: &zorya_core::DeviceId,
         volume: Option<u8>,
         muted: Option<bool>,
     ) -> Result<(), String> {
@@ -390,18 +377,18 @@ impl Platform for DesktopPlatform {
     }
     fn set_pc_audio_by_keys(
         &self,
-        peer: &nectarlink_core::DeviceId,
+        peer: &zorya_core::DeviceId,
         volume: Option<u8>,
         muted: Option<bool>,
     ) -> Result<(), String> {
         deck::handle_set_audio_by_keys(peer, volume, muted)
     }
-    fn set_pc_audio_output(&self, _peer: &nectarlink_core::DeviceId, id: &str) -> Result<(), String> {
+    fn set_pc_audio_output(&self, _peer: &zorya_core::DeviceId, id: &str) -> Result<(), String> {
         deck::handle_set_output(id)
     }
     fn set_pc_radio(
         &self,
-        _peer: &nectarlink_core::DeviceId,
+        _peer: &zorya_core::DeviceId,
         wifi: Option<bool>,
         bluetooth: Option<bool>,
     ) -> Result<(), String> {
@@ -410,19 +397,19 @@ impl Platform for DesktopPlatform {
     // Another PC's mouse on this one (D432).
     fn pointer_enter(
         &self,
-        peer: &nectarlink_core::DeviceId,
-        edge: nectarlink_core::PointerEdge,
+        peer: &zorya_core::DeviceId,
+        edge: zorya_core::PointerEdge,
         y: f32,
-    ) -> Result<nectarlink_core::PointerScreen, String> {
+    ) -> Result<zorya_core::PointerScreen, String> {
         pointer_in::enter(peer, edge, y)
     }
-    fn pointer_move(&self, peer: &nectarlink_core::DeviceId, moved: nectarlink_core::PointerMove) {
+    fn pointer_move(&self, peer: &zorya_core::DeviceId, moved: zorya_core::PointerMove) {
         pointer_in::moved(peer, moved);
     }
-    fn pointer_where(&self, peer: &nectarlink_core::DeviceId) -> Option<nectarlink_core::PointerAt> {
+    fn pointer_where(&self, peer: &zorya_core::DeviceId) -> Option<zorya_core::PointerAt> {
         pointer_in::at(peer)
     }
-    fn pointer_leave(&self, peer: &nectarlink_core::DeviceId) {
+    fn pointer_leave(&self, peer: &zorya_core::DeviceId) {
         pointer_in::leave(peer);
     }
     fn storage_list(&self, path: &str) -> Result<Vec<StorageEntry>, StorageError> {
@@ -453,7 +440,7 @@ impl Platform for DesktopPlatform {
 /// Command-line options (also used by shortcuts and autostart).
 #[derive(Debug, Default)]
 struct Options {
-    /// Where to keep data (default: %LOCALAPPDATA%\Nectarlink (kept from NectarLink for pairing continuity)).
+    /// Where to keep data (default: %LOCALAPPDATA%\Zorya (kept from Zorya for pairing continuity)).
     data_dir: Option<PathBuf>,
     /// Start in the tray without opening the window (autostart).
     minimized: bool,
@@ -474,9 +461,9 @@ struct Options {
     /// Quit the running app and undo what it set up in Windows (the
     /// uninstaller). Data is kept.
     uninstall: bool,
-    /// Elevated helper: register `nectarlink_vcam.dll` in `HKLM` and exit.
+    /// Elevated helper: register `zorya_vcam.dll` in `HKLM` and exit.
     register_vcam: bool,
-    /// Elevated helper: unregister `nectarlink_vcam.dll` from `HKLM` and exit.
+    /// Elevated helper: unregister `zorya_vcam.dll` from `HKLM` and exit.
     unregister_vcam: bool,
     /// Unlock with phone: register or remove the credential provider (elevated).
     #[cfg(windows)]
@@ -524,11 +511,11 @@ struct Options {
 /// to load, be restored and settle.
 const UI_CHECK_SECONDS: u64 = 8;
 
-/// [`UI_CHECK_SECONDS`], or longer with `NECTARLINK_UI_CHECK_SECONDS` (up to
+/// [`UI_CHECK_SECONDS`], or longer with `ZORYA_UI_CHECK_SECONDS` (up to
 /// 10 minutes): time for a paired phone to connect and fill a page before a
 /// screenshot.
 fn ui_check_seconds() -> u64 {
-    std::env::var("NECTARLINK_UI_CHECK_SECONDS")
+    std::env::var("ZORYA_UI_CHECK_SECONDS")
         .ok()
         .and_then(|s| s.trim().parse::<u64>().ok())
         .map_or(UI_CHECK_SECONDS, |s| s.clamp(1, 600))
@@ -563,7 +550,7 @@ fn parse_options_from<I: IntoIterator<Item = std::ffi::OsString>>(iter: I) -> Op
                 options.linux_unlock_request = Some(
                     phone
                         .map(|phone| platform::phone_unlock::Request::Enroll { phone })
-                        .ok_or("usage: nectarlink-desktop --linux-unlock-enroll <device-id>"),
+                        .ok_or("usage: zorya-desktop --linux-unlock-enroll <device-id>"),
                 );
             }
             Some("--data-dir") => {
@@ -728,7 +715,7 @@ fn parse_options_from<I: IntoIterator<Item = std::ffi::OsString>>(iter: I) -> Op
         // Sending doesn't need the window.
         options.minimized = true;
     } else if share_targets.is_empty() && !paths.is_empty() {
-        // Desktop entry `Exec=nectarlink-desktop %U` passes URLs or dropped files
+        // Desktop entry `Exec=zorya-desktop %U` passes URLs or dropped files
         // as positional arguments without `--share`.
         share_targets = paths.into_iter().map(|p| p.to_string_lossy().into_owned()).collect();
     }
@@ -746,7 +733,10 @@ fn parse_options_from<I: IntoIterator<Item = std::ffi::OsString>>(iter: I) -> Op
 }
 
 fn default_data_dir() -> PathBuf {
-    dirs::data_local_dir().unwrap_or_else(std::env::temp_dir).join("Nectarlink")
+    // Transition (0.1.12): the first launch under the new name takes over
+    // the old data folder (see `data_migration`).
+    let base = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir);
+    data_migration::default_data_dir_in(&base)
 }
 
 /// Network changes come in bursts; tell the core once things settle.
@@ -768,10 +758,10 @@ fn watch_network() {
     });
 }
 
-/// Phone notifications as Windows toasts, sent by "Mintaka" with the
+/// Phone notifications as Windows toasts, sent by "Zorya" with the
 /// app's icon (written as a PNG, which Windows needs as a file).
 fn start_toasts() {
-    let icon = core_host::host().data_dir.join("cache").join("nectarlink.png");
+    let icon = core_host::host().data_dir.join("cache").join("zorya.png");
     platform::toast::start(icon, notifications::on_toast);
 }
 
@@ -794,9 +784,9 @@ fn uninstall() {
 /// Rust: its own note of that and Windows' record are looked for in the
 /// background. Then this run notes such a crash too (#1099).
 fn note_previous_run(diag_dir: &Path) {
-    use nectarlink_core::diag::crash;
+    use zorya_core::diag::crash;
     let version = env!("CARGO_PKG_VERSION");
-    use nectarlink_core::diag::health::{self, Code, Feature};
+    use zorya_core::diag::health::{self, Code, Feature};
     health::init(diag_dir);
     // Before this run can write its own; it goes even after a clean run.
     let note = crash_events::take_note(diag_dir);
@@ -850,7 +840,7 @@ fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
             Ok(true) => return ExitCode::SUCCESS,
             Ok(false) => {}
             Err(e) => {
-                eprintln!("nectarlink: {e}");
+                eprintln!("zorya: {e}");
                 return ExitCode::FAILURE;
             }
         }
@@ -865,7 +855,7 @@ fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let mut app = QGuiApplication::new();
     if let Some(mut app) = app.as_mut() {
-        app.as_mut().set_application_name(&QString::from("Mintaka Setup"));
+        app.as_mut().set_application_name(&QString::from("Zorya Setup"));
         app.as_mut().set_application_version(&QString::from(env!("CARGO_PKG_VERSION")));
     }
     // Before any QML loads, so every string is right on the first pass.
@@ -879,7 +869,7 @@ fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
     let mut engine = QQmlApplicationEngine::new();
     let mut roots = 0;
     if let Some(mut engine) = engine.as_mut() {
-        engine.as_mut().load(&QUrl::from("qrc:/qt/qml/app/nectarlink/qml/setup/SetupWindow.qml"));
+        engine.as_mut().load(&QUrl::from("qrc:/qt/qml/app/zorya/qml/setup/SetupWindow.qml"));
         roots = bridge::native::ffi::qml_root_count(engine.as_mut());
     }
     if roots == 0 {
@@ -889,9 +879,9 @@ fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
         } else {
             format!("The setup window didn't open.\n\n{problem}")
         };
-        eprintln!("nectarlink: --setup: {detail}");
+        eprintln!("zorya: --setup: {detail}");
         if !ui_check {
-            bridge::native::ffi::show_native_error("Mintaka Setup", &detail);
+            bridge::native::ffi::show_native_error("Zorya Setup", &detail);
         }
         drop(engine);
         drop(app);
@@ -904,12 +894,12 @@ fn run_setup_window(mode: setup::Mode, ui_check: bool) -> ExitCode {
     if ui_check {
         let problems = bridge::native::ffi::qml_problem_count();
         if problems > 0 {
-            eprintln!("nectarlink: --setup-ui-check: {problems} QML warning(s) or error(s), see above");
+            eprintln!("zorya: --setup-ui-check: {problems} QML warning(s) or error(s), see above");
             drop(engine);
             drop(app);
             return ExitCode::FAILURE;
         }
-        eprintln!("nectarlink: --setup-ui-check: the setup window opened, no QML warnings");
+        eprintln!("zorya: --setup-ui-check: the setup window opened, no QML warnings");
     }
     drop(engine);
     drop(app);
@@ -935,7 +925,7 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
     if options.version {
-        println!("nectarlink-desktop {}", env!("CARGO_PKG_VERSION"));
+        println!("zorya-desktop {}", env!("CARGO_PKG_VERSION"));
         return ExitCode::SUCCESS;
     }
     #[cfg(target_os = "linux")]
@@ -953,7 +943,7 @@ fn main() -> ExitCode {
                 ExitCode::SUCCESS
             }
             Err(error) => {
-                eprintln!("nectarlink: phone unlock: {error}");
+                eprintln!("zorya: phone unlock: {error}");
                 ExitCode::FAILURE
             }
         };
@@ -984,7 +974,7 @@ fn main() -> ExitCode {
         return match platform::update_off::set_up() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("nectarlink: update choices: {e}");
+                eprintln!("zorya: update choices: {e}");
                 ExitCode::FAILURE
             }
         };
@@ -993,7 +983,7 @@ fn main() -> ExitCode {
         return match platform::vcam::register_hklm() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("nectarlink: register-vcam failed: {e}");
+                eprintln!("zorya: register-vcam failed: {e}");
                 ExitCode::FAILURE
             }
         };
@@ -1012,7 +1002,7 @@ fn main() -> ExitCode {
         return match done {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("nectarlink: unlock with phone: {e}");
+                eprintln!("zorya: unlock with phone: {e}");
                 ExitCode::from(e.failure.exit_code())
             }
         };
@@ -1021,32 +1011,32 @@ fn main() -> ExitCode {
         return match platform::vcam::unregister_hklm() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("nectarlink: unregister-vcam failed: {e}");
+                eprintln!("zorya: unregister-vcam failed: {e}");
                 ExitCode::FAILURE
             }
         };
     }
     // The check starts the whole app, so never on the user's own data.
     if options.ui_check && options.data_dir.is_none() {
-        eprintln!("nectarlink: --ui-check needs --data-dir");
+        eprintln!("zorya: --ui-check needs --data-dir");
         return ExitCode::FAILURE;
     }
     let data_dir = options.data_dir.clone().unwrap_or_else(default_data_dir);
     if let Err(e) = std::fs::create_dir_all(&data_dir) {
-        eprintln!("nectarlink: can't create {}: {e}", data_dir.display());
+        eprintln!("zorya: can't create {}: {e}", data_dir.display());
         return ExitCode::FAILURE;
     }
     logging::init(&data_dir);
-    nectarlink_core::diag::crash::install_panic_hook();
+    zorya_core::diag::crash::install_panic_hook();
     // A thread Windows refused notes what the app held then (#1222).
     #[cfg(windows)]
-    nectarlink_core::diag::crash::set_resource_probe(platform::resources::describe);
+    zorya_core::diag::crash::set_resource_probe(platform::resources::describe);
     // Home and the other phone pages only load with a paired phone, and a
     // page that fails to load must fail the check.
     if options.ui_check
-        && let Err(e) = nectarlink_core::add_ui_check_phone(&data_dir)
+        && let Err(e) = zorya_core::add_ui_check_phone(&data_dir)
     {
-        eprintln!("nectarlink: --ui-check: can't add the pretend phone: {e}");
+        eprintln!("zorya: --ui-check: can't add the pretend phone: {e}");
         return ExitCode::FAILURE;
     }
     if options.widget_provider {
@@ -1169,7 +1159,7 @@ fn main() -> ExitCode {
     platform::media_sessions::start(media::local_changed);
     deck::init(&data_dir);
     let settings = settings::Settings::load(&data_dir);
-    // Speakers muted for a phone when Mintaka last stopped come back (#1082).
+    // Speakers muted for a phone when Zorya last stopped come back (#1082).
     pc_mute::recover();
     pc_mute::set_wanted(settings.mute_while_watched);
     // And a volume lowered for a call goes back to where it was (#1090).
@@ -1215,7 +1205,7 @@ fn main() -> ExitCode {
     );
     otp::set_type_shortcut(settings.type_otp_hotkey_on, &settings.type_otp_hotkey);
     let updated_from = updater::note_running_version(&data_dir);
-    nectarlink_core::whats_new::note_start(&data_dir, updated_from.is_some());
+    zorya_core::whats_new::note_start(&data_dir, updated_from.is_some());
     // A new install has seen every new setting; an update shows them (#656).
     let _ = settings::Settings::update(&data_dir, |saved| {
         if let Some(seen) = new_settings::first_start(&saved.seen_new_settings, updated_from.is_some()) {
@@ -1272,15 +1262,6 @@ fn main() -> ExitCode {
         updater::start();
         match (updated_from, options.updated) {
             (Some(previous), _) => {
-                // A new release line (0.1 to 0.2) invites to try Hive again,
-                // once; every nightly and patch would ask every few days.
-                if updater::new_release_line(&previous, env!("CARGO_PKG_VERSION")) {
-                    let saved =
-                        settings::Settings::update(&data_dir, |saved| saved.hive_invite_dismissed = false);
-                    if let Err(e) = saved {
-                        tracing::warn!(error = %e, "can't save settings");
-                    }
-                }
                 updater::announce_update(previous, !options.minimized);
             }
             // Reopened by the relauncher, still on this version.
@@ -1299,7 +1280,7 @@ fn main() -> ExitCode {
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let mut app = QGuiApplication::new();
     if let Some(mut app) = app.as_mut() {
-        app.as_mut().set_application_name(&QString::from("Mintaka"));
+        app.as_mut().set_application_name(&QString::from("Zorya"));
         app.as_mut().set_application_version(&QString::from(env!("CARGO_PKG_VERSION")));
     }
     // Before any QML loads, so every string is right on the first pass.
@@ -1313,7 +1294,7 @@ fn main() -> ExitCode {
     bridge::native::ffi::keep_running_without_windows();
     bridge::native::ffi::watch_app_quit();
     // In the app's language: Quit in the macOS app menu asks like every Quit.
-    bridge::native::ffi::mac_install_app_menu(&i18n::tr!("App", "Quit Mintaka"));
+    bridge::native::ffi::mac_install_app_menu(&i18n::tr!("App", "Quit Zorya"));
     // Text falls back to system fonts if these are missing, so it's not fatal.
     let fonts = bridge::native::ffi::load_bundled_fonts();
     if fonts < BUNDLED_FONTS {
@@ -1328,7 +1309,7 @@ fn main() -> ExitCode {
     let mut engine = QQmlApplicationEngine::new();
     if let Some(mut engine) = engine.as_mut() {
         bridge::native::ffi::register_qml_app_engine(engine.as_mut());
-        engine.load(&QUrl::from("qrc:/qt/qml/app/nectarlink/qml/App.qml"));
+        engine.load(&QUrl::from("qrc:/qt/qml/app/zorya/qml/App.qml"));
     }
     // Requests left while no instance was running, then this launch's own.
     for waiting in launch::drain(&data_dir) {
@@ -1369,7 +1350,7 @@ fn main() -> ExitCode {
     if options.ui_check {
         // A page to load besides Home, so its QML is checked too (Settings
         // only loads when opened).
-        if let Some(page) = std::env::var("NECTARLINK_UI_CHECK_PAGE").ok().filter(|p| !p.is_empty()) {
+        if let Some(page) = std::env::var("ZORYA_UI_CHECK_PAGE").ok().filter(|p| !p.is_empty()) {
             // Once the window is up, which a slow machine can take a while for.
             std::thread::spawn(move || {
                 for _ in 0..ui_check_seconds() * 5 {
@@ -1378,7 +1359,7 @@ fn main() -> ExitCode {
                         return;
                     }
                 }
-                eprintln!("nectarlink: --ui-check: the window never came up to open {page}");
+                eprintln!("zorya: --ui-check: the window never came up to open {page}");
             });
         }
         std::thread::spawn(|| {
@@ -1392,7 +1373,7 @@ fn main() -> ExitCode {
     disconnect_alerts::shutdown();
     let quit = quit_watchdog::Watchdog::start(quit_watchdog::DEADLINE, move |step| {
         tracing::error!(step = step.name(), "shutdown stuck, ending the process");
-        nectarlink_core::diag::crash::end_run();
+        zorya_core::diag::crash::end_run();
         std::process::exit(code);
     });
     use quit_watchdog::Step;
@@ -1436,16 +1417,16 @@ fn main() -> ExitCode {
     quit.at(Step::Qt);
     drop(app);
     quit.at(Step::Diagnostics);
-    nectarlink_core::diag::health::flush();
-    nectarlink_core::diag::crash::end_run();
+    zorya_core::diag::health::flush();
+    zorya_core::diag::crash::end_run();
     quit.done();
     if options.ui_check {
         let problems = bridge::native::ffi::qml_problem_count();
         if problems > 0 {
-            eprintln!("nectarlink: --ui-check: {problems} QML warning(s) or error(s), see above");
+            eprintln!("zorya: --ui-check: {problems} QML warning(s) or error(s), see above");
             return ExitCode::FAILURE;
         }
-        eprintln!("nectarlink: --ui-check: no QML warnings");
+        eprintln!("zorya: --ui-check: no QML warnings");
     }
     ExitCode::from(u8::try_from(code).unwrap_or(1))
 }
@@ -1492,11 +1473,11 @@ mod tests {
     #[test]
     fn parse_options_recognizes_share_flag() {
         let opts = parse_options_from(
-            ["--data-dir", r"C:\Temp\nectarlink-test", "--share", r"C:\photo.jpg", "https://example.com"]
+            ["--data-dir", r"C:\Temp\zorya-test", "--share", r"C:\photo.jpg", "https://example.com"]
                 .into_iter()
                 .map(OsString::from),
         );
-        assert_eq!(opts.data_dir, Some(PathBuf::from(r"C:\Temp\nectarlink-test")));
+        assert_eq!(opts.data_dir, Some(PathBuf::from(r"C:\Temp\zorya-test")));
         assert!(opts.minimized);
         assert_eq!(
             opts.share,
@@ -1511,11 +1492,11 @@ mod tests {
     #[test]
     fn parse_options_recognizes_ui_check_flag() {
         let opts = parse_options_from(
-            ["--ui-check", "--data-dir", r"C:\Temp\nectarlink-test"].into_iter().map(OsString::from),
+            ["--ui-check", "--data-dir", r"C:\Temp\zorya-test"].into_iter().map(OsString::from),
         );
         assert!(opts.ui_check);
         assert!(!opts.minimized);
-        assert_eq!(opts.data_dir, Some(PathBuf::from(r"C:\Temp\nectarlink-test")));
+        assert_eq!(opts.data_dir, Some(PathBuf::from(r"C:\Temp\zorya-test")));
         assert!(!parse_options_from(["--minimized"].into_iter().map(OsString::from)).ui_check);
     }
 
@@ -1541,18 +1522,14 @@ mod tests {
     #[test]
     fn parse_options_recognizes_task_flag() {
         let find_opts = parse_options_from(
-            ["--data-dir", r"C:\Temp\nectarlink-test", "--task", "find-phone"]
-                .into_iter()
-                .map(OsString::from),
+            ["--data-dir", r"C:\Temp\zorya-test", "--task", "find-phone"].into_iter().map(OsString::from),
         );
-        assert_eq!(find_opts.data_dir, Some(PathBuf::from(r"C:\Temp\nectarlink-test")));
+        assert_eq!(find_opts.data_dir, Some(PathBuf::from(r"C:\Temp\zorya-test")));
         assert_eq!(find_opts.task.as_deref(), Some("find-phone"));
         assert!(find_opts.minimized);
 
         let timeline_opts = parse_options_from(
-            ["--data-dir", r"C:\Temp\nectarlink-test", "--task", "open-timeline"]
-                .into_iter()
-                .map(OsString::from),
+            ["--data-dir", r"C:\Temp\zorya-test", "--task", "open-timeline"].into_iter().map(OsString::from),
         );
         assert_eq!(timeline_opts.task.as_deref(), Some("open-timeline"));
         assert!(!timeline_opts.minimized);
@@ -1561,9 +1538,9 @@ mod tests {
     #[test]
     fn parse_options_recognizes_widget_provider_flag() {
         let opts = parse_options_from(
-            ["--data-dir", r"C:\Temp\nectarlink-test", "--widget-provider"].into_iter().map(OsString::from),
+            ["--data-dir", r"C:\Temp\zorya-test", "--widget-provider"].into_iter().map(OsString::from),
         );
-        assert_eq!(opts.data_dir, Some(PathBuf::from(r"C:\Temp\nectarlink-test")));
+        assert_eq!(opts.data_dir, Some(PathBuf::from(r"C:\Temp\zorya-test")));
         assert!(opts.widget_provider);
     }
 

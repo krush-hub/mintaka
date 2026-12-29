@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Client side of the per-session thumbnail pipe (`\\.\pipe\NectarLink.Thumbs.<session>`).
+//! Client side of the per-session thumbnail pipe (`\\.\pipe\Zorya.Thumbs.<session>`).
 //!
 //! Runs inside `explorer.exe` (or a shell host), so every call is bounded by a
 //! short deadline, refuses any pipe server that isn't the installed
-//! `nectarlink-desktop.exe` next to this DLL running as the current user in the
+//! `zorya-desktop.exe` next to this DLL running as the current user in the
 //! current session, and refuses any path outside this user's registered
-//! NectarLink sync roots.
+//! Zorya sync roots.
 
 #![allow(unsafe_code)]
 
@@ -55,7 +55,7 @@ use crate::wire::{self, ThumbResponse};
 /// Why a thumbnail request over the pipe didn't produce a bitmap.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FetchError {
-    /// NectarLink isn't running in this session.
+    /// Zorya isn't running in this session.
     NotRunning,
     /// Pipe stayed busy past the connect deadline.
     Busy,
@@ -76,7 +76,7 @@ pub enum FetchError {
 pub enum Untrusted {
     /// Server runs in another Windows session.
     Session,
-    /// Server is not the `nectarlink-desktop.exe` next to this DLL.
+    /// Server is not the `zorya-desktop.exe` next to this DLL.
     Program,
     /// Server runs under a different account than this process.
     Account,
@@ -134,7 +134,7 @@ impl Drop for RegKey {
     }
 }
 
-/// `nectarlink-desktop.exe` in the exact directory this DLL was loaded from.
+/// `zorya-desktop.exe` in the exact directory this DLL was loaded from.
 fn expected_server() -> Option<String> {
     let mut module = HMODULE::default();
     let anchor = expected_server as *const c_void;
@@ -154,7 +154,7 @@ fn expected_server() -> Option<String> {
         return None;
     }
     let dll = std::path::PathBuf::from(String::from_utf16_lossy(&path[..len]));
-    Some(dll.with_file_name("nectarlink-desktop.exe").to_string_lossy().to_lowercase())
+    Some(dll.with_file_name("zorya-desktop.exe").to_string_lossy().to_lowercase())
 }
 
 fn process_image(pid: u32) -> Option<String> {
@@ -198,7 +198,7 @@ fn process_user(pid: u32) -> Option<String> {
     // SAFETY: query-only open, closed by `Handle`.
     let process = Handle(unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }.ok()?);
     let mut token = HANDLE::default();
-    // If NectarLink is running elevated (high IL), medium-IL `explorer.exe` is
+    // If Zorya is running elevated (high IL), medium-IL `explorer.exe` is
     // refused `OpenProcessToken(TOKEN_QUERY)` with `ERROR_ACCESS_DENIED`. We
     // log nothing in Explorer and return `None` so `judge` fails closed rather
     // than weakening the account check.
@@ -218,7 +218,7 @@ pub fn current_user_sid() -> Option<String> {
 }
 
 /// Returns the local sync root directories currently registered under
-/// `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager\Nectarlink!*`
+/// `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager\Zorya!*`
 /// for the current Windows user.
 pub fn registered_sync_roots() -> Vec<String> {
     let Some(sid) = current_user_sid().filter(|s| wire::sid_ok(s)) else {
@@ -416,7 +416,7 @@ fn connect(wait_ms: u32) -> Result<Handle, FetchError> {
 }
 
 /// Requests a thumbnail for `path` (at most `cx` px) from this session's
-/// verified NectarLink desktop process.
+/// verified Zorya desktop process.
 pub fn fetch_thumbnail(path: &str, cx: u32) -> Result<ThumbResponse, FetchError> {
     let request = wire::encode_request(path, cx).ok_or(FetchError::Broken)?;
     let pipe = connect(wire::CONNECT_TIMEOUT_MS)?;
@@ -436,7 +436,7 @@ pub fn fetch_thumbnail(path: &str, cx: u32) -> Result<ThumbResponse, FetchError>
 mod tests {
     use super::*;
 
-    const IMAGE: &str = r"c:\program files\nectarlink\nectarlink-desktop.exe";
+    const IMAGE: &str = r"c:\program files\zorya\zorya-desktop.exe";
     const USER: &str = "S-1-5-21-1-2-3-1001";
 
     fn ours() -> Server {
@@ -444,11 +444,11 @@ mod tests {
     }
 
     #[test]
-    fn only_this_sessions_installed_nectarlink_run_by_this_user_is_trusted() {
+    fn only_this_sessions_installed_zorya_run_by_this_user_is_trusted() {
         assert_eq!(judge(&ours(), 1, Some(IMAGE), USER), Ok(()));
         assert_eq!(judge(&ours(), 1, Some(IMAGE), &USER.to_lowercase()), Ok(()));
         assert_eq!(judge(&ours(), 2, Some(IMAGE), USER), Err(Untrusted::Session));
-        let elsewhere = Server { image: Some(r"c:\users\me\nectarlink-desktop.exe".into()), ..ours() };
+        let elsewhere = Server { image: Some(r"c:\users\me\zorya-desktop.exe".into()), ..ours() };
         assert_eq!(judge(&elsewhere, 1, Some(IMAGE), USER), Err(Untrusted::Program));
         assert_eq!(judge(&ours(), 1, Some(IMAGE), "S-1-5-21-1-2-3-1002"), Err(Untrusted::Account));
     }

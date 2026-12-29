@@ -11,8 +11,8 @@
 
 use std::{path::PathBuf, sync::Mutex};
 
-use nectarlink_core::DeviceId;
 use serde::{Deserialize, Serialize};
+use zorya_core::DeviceId;
 
 use crate::{
     core_host,

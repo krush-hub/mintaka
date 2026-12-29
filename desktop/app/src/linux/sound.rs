@@ -187,9 +187,9 @@ fn alarm_wav_path() -> Option<PathBuf> {
     use std::os::unix::fs::{DirBuilderExt, MetadataExt};
     let euid = unsafe { libc::geteuid() };
     let dir = if let Some(base) = dirs::runtime_dir().or_else(dirs::cache_dir).filter(|p| p.is_absolute()) {
-        base.join("nectarlink")
+        base.join("zorya")
     } else {
-        std::env::temp_dir().join(format!("nectarlink-{euid}"))
+        std::env::temp_dir().join(format!("zorya-{euid}"))
     };
     let _ = std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&dir);
     let meta = std::fs::symlink_metadata(&dir).ok()?;
@@ -226,7 +226,7 @@ pub fn ring_for(duration: Duration) {
     stop_ringing();
     RINGING.store(true, Ordering::SeqCst);
     let my_gen = GENERATION.fetch_add(1, Ordering::SeqCst).wrapping_add(1);
-    let _ = thread::Builder::new().name("nectarlink-alarm".into()).spawn(move || {
+    let _ = thread::Builder::new().name("zorya-alarm".into()).spawn(move || {
         let Some(wav_path) = alarm_wav_path() else {
             if GENERATION.load(Ordering::SeqCst) == my_gen {
                 RINGING.store(false, Ordering::SeqCst);

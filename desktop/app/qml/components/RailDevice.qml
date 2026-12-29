@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A device in the navigation rail (#873): one pinned there, or `more`, the
 // item that opens the rest. A round icon with the device's status dot, its

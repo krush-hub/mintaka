@@ -78,9 +78,9 @@ class QWindow;
 // Returns the real Windows OS build number (0 outside Windows).
 uint32_t windows_build_number();
 
-// Whether this OS build supports excluding NectarLink windows from screen capture.
+// Whether this OS build supports excluding Zorya windows from screen capture.
 bool hide_from_screen_capture_supported();
-// Excludes (or restores) all top-level NectarLink windows from screen sharing and screenshots.
+// Excludes (or restores) all top-level Zorya windows from screen sharing and screenshots.
 void set_hide_from_screen_capture(bool hide);
 // Applies the current screen-capture exclusion policy to a single top-level window.
 void apply_capture_exclusion(QWindow *window);
@@ -98,13 +98,13 @@ void register_qml_app_engine(QQmlApplicationEngine &engine);
 // so items dragged out of the Shelf can be dropped into Explorer or any app.
 bool start_external_drag(rust::Str file_path, rust::Str text_fallback);
 
-// Installs the NectarLink and Qt translations for `language` (a locale name
+// Installs the Zorya and Qt translations for `language` (a locale name
 // such as "zh_CN", or "" for the system's), replacing those installed before.
 // `dir` is the folder holding the executable, where windeployqt and the
 // packaging script stage the .qm files. Call after QGuiApplication is
 // created and before the QML engine loads, so that every qsTr() resolves on
 // the first pass; called again later, it retranslates the open windows.
-// Returns true when NectarLink's own translation was found and installed.
+// Returns true when Zorya's own translation was found and installed.
 bool install_translator(rust::Str dir, rust::Str language);
 rust::Vec<rust::String> system_ui_languages();
 

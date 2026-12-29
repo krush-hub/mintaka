@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Quitting and closing the main window (#814), in one place, so every way to
 // quit (the keyboard, Settings, the palette, the tray, the Island, the macOS

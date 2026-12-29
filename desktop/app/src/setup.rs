@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The installer's and the uninstaller's windows, and the work behind them.
 //!
-//! `Mintaka-<version>-x64-setup.exe` (NSIS, `desktop/installer`) unpacks
+//! `Zorya-<version>-x64-setup.exe` (NSIS, `desktop/installer`) unpacks
 //! the app to a temporary folder and runs it there, renamed to
-//! `Mintaka Setup.exe`, with `--setup --installer <setup.exe>`. That
+//! `Zorya Setup.exe`, with `--setup --installer <setup.exe>`. That
 //! window asks nothing; Install runs the same setup.exe again with
 //! administrator rights and `/S /PROGRESS=<file>`, which installs into
 //! Program Files and writes each step to the file, so the window can follow.
 //!
 //! Removing (Windows Settings > Apps) runs the installed app with `--remove`.
 //! A program can't delete its own folder, so it first copies itself to a
-//! temporary folder (as `Mintaka Uninstall.exe`) and carries on from
+//! temporary folder (as `Zorya Uninstall.exe`) and carries on from
 //! there, then runs `uninstall.exe /S /PROGRESS=<file>` with administrator
-//! rights, and finally removes this user's Mintaka data. Files received
-//! from phones (`Downloads\Mintaka`), voice recordings and synced folders
+//! rights, and finally removes this user's Zorya data. Files received
+//! from phones (`Downloads\Zorya`), voice recordings and synced folders
 //! belong to the user and are kept.
 //!
 //! The renamed copies matter: the installer closes running copies of
-//! `nectarlink-desktop.exe` by name, which would otherwise include these.
+//! `zorya-desktop.exe` by name, which would otherwise include these.
 
 use crate::i18n::tr;
 #[cfg(windows)]
@@ -33,13 +33,13 @@ pub const INSTALLER_ARG: &str = "--installer";
 pub const INSTALLED_ARG: &str = "--installed";
 
 /// Where the Android app is downloaded (the done screen's QR code and link).
-pub const ANDROID_URL: &str = "https://github.com/krush-hub/mintaka/releases/latest";
+pub const ANDROID_URL: &str = "https://github.com/krush-hub/zorya/releases/latest";
 
-const APP_EXE: &str = if cfg!(windows) { "nectarlink-desktop.exe" } else { "nectarlink-desktop" };
+const APP_EXE: &str = if cfg!(windows) { "zorya-desktop.exe" } else { "zorya-desktop" };
 #[cfg(windows)]
-const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Mintaka";
+const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Zorya";
 #[cfg(windows)]
-const SETUP_COPY_NAME: &str = "Mintaka Uninstall.exe";
+const SETUP_COPY_NAME: &str = "Zorya Uninstall.exe";
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -74,21 +74,21 @@ pub fn installed() -> Option<Installed> {
 
 #[cfg(target_os = "linux")]
 pub fn installed() -> Option<Installed> {
-    if let Some(version) = dpkg_installed_version("nectarlink") {
+    if let Some(version) = dpkg_installed_version("zorya") {
         let dir = PathBuf::from("/usr/bin");
         if dir.join(APP_EXE).is_file() {
             return Some(Installed { dir, version });
         }
     }
     if let Some(local_data) = dirs::data_local_dir() {
-        let user_dir = local_data.join("nectarlink-app");
+        let user_dir = local_data.join("zorya-app");
         let exe = user_dir.join(APP_EXE);
         if exe.is_file() {
             let version = read_installed_version(&user_dir, &exe).unwrap_or_default();
             return Some(Installed { dir: user_dir, version });
         }
     }
-    for candidate in ["/opt/nectarlink", "/usr/local/bin", "/usr/bin"] {
+    for candidate in ["/opt/zorya", "/usr/local/bin", "/usr/bin"] {
         let dir = PathBuf::from(candidate);
         let exe = dir.join(APP_EXE);
         if exe.is_file() {
@@ -192,7 +192,7 @@ impl Step {
     /// What the window says while this step runs. Call on the Qt thread.
     pub fn label(self) -> String {
         match self {
-            Step::Closing => tr!("Setup", "Closing Mintaka"),
+            Step::Closing => tr!("Setup", "Closing Zorya"),
             Step::Files => tr!("Setup", "Copying files"),
             #[cfg(not(target_os = "linux"))]
             Step::Firewall => tr!("Setup", "Allowing through Windows Firewall"),
@@ -255,11 +255,11 @@ pub enum Outcome {
     Failed(String),
 }
 
-/// Whether the desktop has Mintaka's shortcut, which setup only adds when
+/// Whether the desktop has Zorya's shortcut, which setup only adds when
 /// asked to (#102).
 #[cfg(windows)]
 pub fn has_desktop_shortcut() -> bool {
-    crate::platform::shortcut::public_desktop_dir().is_some_and(|dir| dir.join("Mintaka.lnk").is_file())
+    crate::platform::shortcut::public_desktop_dir().is_some_and(|dir| dir.join("Zorya.lnk").is_file())
 }
 
 #[cfg(not(windows))]
@@ -336,7 +336,7 @@ pub fn install(
             &[
                 "-e",
                 "-c",
-                "dir=$(mktemp -d) && trap 'rm -rf \"$dir\"' EXIT && tar -C \"$dir\" -xzf \"$1\" && set -- \"$dir\"/Mintaka-*/install.sh && [ -x \"$1\" ] && \"$1\"",
+                "dir=$(mktemp -d) && trap 'rm -rf \"$dir\"' EXIT && tar -C \"$dir\" -xzf \"$1\" && set -- \"$dir\"/Zorya-*/install.sh && [ -x \"$1\" ] && \"$1\"",
                 "sh",
                 &path_str,
             ],
@@ -376,7 +376,7 @@ pub fn remove(installed: &Path, mut on_event: impl FnMut(Event)) -> Outcome {
     if !uninstaller.is_file() {
         return Outcome::Failed(tr!(
             "Setup",
-            "The uninstaller is missing. Reinstall Mintaka, then uninstall it."
+            "The uninstaller is missing. Reinstall Zorya, then uninstall it."
         ));
     }
     let progress = progress_file("remove");
@@ -401,38 +401,32 @@ pub fn remove(installed: &Path, mut on_event: impl FnMut(Event)) -> Outcome {
 
     on_event(Event::Step(Step::Cleanup));
     if let Some(local_data) = dirs::data_local_dir() {
-        let user_app_dir = local_data.join("nectarlink-app");
+        let user_app_dir = local_data.join("zorya-app");
         if installed == user_app_dir {
             let _ = std::fs::remove_dir_all(&user_app_dir);
             if let Some(home) = dirs::home_dir() {
-                let _ = std::fs::remove_file(home.join(".local/bin/nectarlink-desktop"));
+                let _ = std::fs::remove_file(home.join(".local/bin/zorya-desktop"));
             }
-            let _ = std::fs::remove_file(local_data.join("applications/nectarlink.desktop"));
-            let _ = std::fs::remove_file(local_data.join("metainfo/org.nectarlink.desktop.metainfo.xml"));
+            let _ = std::fs::remove_file(local_data.join("applications/zorya.desktop"));
+            let _ = std::fs::remove_file(local_data.join("metainfo/org.zorya.desktop.metainfo.xml"));
             remove_user_data();
             on_event(Event::Done);
             return Outcome::Done;
         }
     }
-    let res = if dpkg_installed_version("nectarlink").is_some()
-        || Path::new("/var/lib/dpkg/info/nectarlink.list").is_file()
+    let res = if dpkg_installed_version("zorya").is_some()
+        || Path::new("/var/lib/dpkg/info/zorya.list").is_file()
     {
-        crate::platform::elevated::run_elevated(Path::new("dpkg"), &["-r", "nectarlink"])
-    } else if installed == Path::new("/opt/nectarlink") {
+        crate::platform::elevated::run_elevated(Path::new("dpkg"), &["-r", "zorya"])
+    } else if installed == Path::new("/opt/zorya") {
         crate::platform::elevated::run_elevated(
             Path::new("rm"),
-            &["-rf", "--", "/opt/nectarlink", "/usr/local/bin/nectarlink-desktop"],
+            &["-rf", "--", "/opt/zorya", "/usr/local/bin/zorya-desktop"],
         )
     } else {
         crate::platform::elevated::run_elevated(
             Path::new("rm"),
-            &[
-                "-rf",
-                "--",
-                "/opt/nectarlink",
-                "/usr/local/bin/nectarlink-desktop",
-                "/usr/bin/nectarlink-desktop",
-            ],
+            &["-rf", "--", "/opt/zorya", "/usr/local/bin/zorya-desktop", "/usr/bin/zorya-desktop"],
         )
     };
     match res {
@@ -443,7 +437,7 @@ pub fn remove(installed: &Path, mut on_event: impl FnMut(Event)) -> Outcome {
         }
         Ok(126 | 127) => Outcome::Declined,
         Ok(code) => Outcome::Failed(tr!("Setup", "Uninstall stopped with code %1.", code)),
-        Err(e) => Outcome::Failed(tr!("Setup", "Couldn't uninstall Mintaka: %1", e)),
+        Err(e) => Outcome::Failed(tr!("Setup", "Couldn't uninstall Zorya: %1", e)),
     }
 }
 
@@ -459,36 +453,54 @@ pub fn remove(_installed: &Path, mut on_event: impl FnMut(Event)) -> Outcome {
 }
 
 /// Where this PC's received files are, as the user knows it: the folder
-/// chosen in Settings, else `Downloads\Mintaka`. Read before the
+/// chosen in Settings, else `Downloads\Zorya`. Read before the
 /// settings go, for the uninstaller's words.
 pub fn received_folder_label() -> String {
-    let chosen = user_data_dir().and_then(|data| crate::settings::Settings::load(&data).received_folder);
+    // Transition (0.1.12): before the first launch takes the old folder
+    // over, the settings still live there (see `data_migration`).
+    let chosen = user_data_dirs()
+        .iter()
+        .find(|data| data.is_dir())
+        .and_then(|data| crate::settings::Settings::load(data).received_folder);
     match chosen.filter(|dir| !dir.as_os_str().is_empty()) {
         Some(dir) => crate::core_host::folder_label(&dir),
-        None if cfg!(windows) => "Downloads\\Mintaka".into(),
-        None => "Downloads/Mintaka".into(),
+        None if cfg!(windows) => "Downloads\\Zorya".into(),
+        None => "Downloads/Zorya".into(),
     }
 }
 
 pub fn remove_user_data() {
-    let Some(data) = user_data_dir() else { return };
-    if let Err(e) = std::fs::remove_dir_all(&data)
-        && e.kind() != std::io::ErrorKind::NotFound
-    {
-        tracing::warn!(error = %e, "can't remove all of Mintaka's data");
+    // Transition (0.1.12): the old folders go too, or the data the user
+    // asked to remove would come back on the next install's first launch.
+    for data in user_data_dirs() {
+        if let Err(e) = std::fs::remove_dir_all(&data)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            tracing::warn!(error = %e, "can't remove all of Zorya's data");
+        }
     }
 }
 
-/// `%LOCALAPPDATA%\Mintaka`, the app's default data folder.
+/// The app's default data folder, then the old names it had before the
+/// rename (transition, 0.1.12; see `data_migration`).
+fn user_data_dirs() -> Vec<PathBuf> {
+    let Some(base) = user_data_base() else { return Vec::new() };
+    std::iter::once(crate::data_migration::DATA_DIR_NAME)
+        .chain(crate::data_migration::LEGACY_DATA_DIR_NAMES)
+        .map(|name| base.join(name))
+        .collect()
+}
+
+/// `%LOCALAPPDATA%`, where the app's default data folder lives.
 #[cfg(windows)]
-fn user_data_dir() -> Option<PathBuf> {
+fn user_data_base() -> Option<PathBuf> {
     let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from)?;
-    local.is_absolute().then(|| local.join("Nectarlink"))
+    local.is_absolute().then_some(local)
 }
 
 #[cfg(not(windows))]
-fn user_data_dir() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|d| d.join("Nectarlink"))
+fn user_data_base() -> Option<PathBuf> {
+    dirs::data_local_dir()
 }
 
 /// Runs `program` elevated with `params` and follows `progress` until it
@@ -573,14 +585,14 @@ fn progress_file(what: &str) -> PathBuf {
         let dir = dirs::runtime_dir()
             .or_else(dirs::cache_dir)
             .filter(|p| p.is_absolute())
-            .map(|base| base.join("nectarlink"))
-            .unwrap_or_else(|| std::env::temp_dir().join(format!("nectarlink-{uid}")));
+            .map(|base| base.join("zorya"))
+            .unwrap_or_else(|| std::env::temp_dir().join(format!("zorya-{uid}")));
         let _ = std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&dir);
-        dir.join(format!("nectarlink-{what}-{}.progress", std::process::id()))
+        dir.join(format!("zorya-{what}-{}.progress", std::process::id()))
     }
     #[cfg(not(target_os = "linux"))]
     {
-        std::env::temp_dir().join(format!("nectarlink-{what}-{}.progress", std::process::id()))
+        std::env::temp_dir().join(format!("zorya-{what}-{}.progress", std::process::id()))
     }
 }
 
@@ -632,12 +644,11 @@ pub fn open_app(dir: &Path) -> Result<(), String> {
 pub fn hand_over_removal(installed: &Path) -> Result<bool, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let temp = std::env::temp_dir();
-    if exe.starts_with(&temp)
-        || (cfg!(debug_assertions) && std::env::var_os("NECTARLINK_SETUP_PREVIEW").is_some())
+    if exe.starts_with(&temp) || (cfg!(debug_assertions) && std::env::var_os("ZORYA_SETUP_PREVIEW").is_some())
     {
         return Ok(false);
     }
-    let copy = temp.join(format!("Mintaka-uninstall-{}", std::process::id()));
+    let copy = temp.join(format!("Zorya-uninstall-{}", std::process::id()));
     copy_tree(installed, &copy).map_err(|e| format!("can't prepare removal: {e}"))?;
     let app = copy.join(APP_EXE);
     let renamed = copy.join(SETUP_COPY_NAME);
@@ -667,7 +678,7 @@ pub fn delete_own_copy_later() {
     let temp = std::env::temp_dir();
     // Only ever a folder this module made under %TEMP%.
     let ours = dir.starts_with(&temp)
-        && dir.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("Mintaka-uninstall-"));
+        && dir.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("Zorya-uninstall-"));
     if !ours {
         return;
     }
@@ -684,7 +695,7 @@ pub fn delete_own_copy_later() {
     let Some(dir) = exe.parent() else { return };
     let temp = std::env::temp_dir();
     let ours = dir.starts_with(&temp)
-        && dir.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("Mintaka-uninstall-"));
+        && dir.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("Zorya-uninstall-"));
     if !ours {
         return;
     }
@@ -752,10 +763,10 @@ mod tests {
     fn a_chosen_folder_goes_last_for_nsis() {
         let progress = Path::new("p.txt");
         assert_eq!(install_params(true, None, progress), "/S /DESKTOP=1 /PROGRESS=p.txt");
-        let placement = Placement { dir: PathBuf::from(r"D:\My Apps\Mintaka"), admin_only: false };
+        let placement = Placement { dir: PathBuf::from(r"D:\My Apps\Zorya"), admin_only: false };
         assert_eq!(
             install_params(false, Some(&placement), progress),
-            r"/S /DESKTOP=0 /PROGRESS=p.txt /ADMINONLY=0 /D=D:\My Apps\Mintaka"
+            r"/S /DESKTOP=0 /PROGRESS=p.txt /ADMINONLY=0 /D=D:\My Apps\Zorya"
         );
     }
 
@@ -792,7 +803,7 @@ mod tests {
 
     #[test]
     fn new_events_reads_only_what_was_added() {
-        let dir = std::env::temp_dir().join(format!("nectarlink-setup-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zorya-setup-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("p.progress");
         std::fs::write(&file, "step closing\nstep files\n").unwrap();
@@ -806,7 +817,7 @@ mod tests {
 
     #[test]
     fn copy_tree_copies_nested_files() {
-        let base = std::env::temp_dir().join(format!("nectarlink-copytree-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("zorya-copytree-{}", std::process::id()));
         let from = base.join("from");
         std::fs::create_dir_all(from.join("qml/QtQuick")).unwrap();
         std::fs::write(from.join("a.dll"), b"a").unwrap();

@@ -1,5 +1,5 @@
 [package]
-name = "nectarlink-shellmenu"
+name = "zorya-shellmenu"
 description = "Send files to a phone from the first level of File Explorer's right-click menu"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [lib]
-name = "nectarlink_shellmenu"
+name = "zorya_shellmenu"
 crate-type = ["cdylib", "rlib"]
 
 [target.'cfg(windows)'.dependencies]

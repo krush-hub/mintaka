@@ -46,7 +46,7 @@ PLAY_REQUIRED_PERMISSIONS = [
     # Uninstalling from the PC through Android's own dialog.
     "android.permission.REQUEST_DELETE_PACKAGES",
 ]
-# Components by their name under the app's package (app.nectarlink.android): the
+# Components by their name under the app's package (app.zorya.android): the
 # merged manifest may spell them in full or from the dot, and either contains this.
 PLAY_REMOVED_COMPONENTS = [
     ".update.AppUpdater$InstallResult",
@@ -64,8 +64,8 @@ LEAN_REMOVED_COMPONENTS = [
     ".banking.OpenWithPauseActivity",
     ".banking.BankingPause$ResumeReceiver",
 ]
-# The Nectarlink Services add-on: the Play build doesn't look for it.
-PLAY_REMOVED_MANIFEST_TEXT = ["sn.nectarlink.services"]
+# The Zorya Services add-on: the Play build doesn't look for it.
+PLAY_REMOVED_MANIFEST_TEXT = ["sn.zorya.services"]
 
 FDROID_REMOVED_PERMISSIONS = ["android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"]
 # The GitHub build's features F-Droid keeps.
@@ -80,22 +80,22 @@ FDROID_REMOVED_COMPONENTS = [".update.AppUpdater$InstallResult"]
 # page, and for Play the repository's releases and issues.
 SELF_UPDATE_TEXT = [
     b"releases/download/",
-    b"api.github.com/repos/thtbee/nectarlink/releases",
-    b"raw.githubusercontent.com/thtbee/nectarlink/channels/",
+    b"api.github.com/repos/thtbee/zorya/releases",
+    b"raw.githubusercontent.com/thtbee/zorya/channels/",
     b"nightly.json",
-    b"Lapp/nectarlink/android/update/AppUpdater$InstallResult;",
+    b"Lapp/zorya/android/update/AppUpdater$InstallResult;",
 ]
 PLAY_FORBIDDEN_TEXT = SELF_UPDATE_TEXT + [
     b"buymeacoffee.com",
-    b"github.com/thtbee/nectarlink/releases",
-    b"github.com/thtbee/nectarlink/issues/",
+    b"github.com/thtbee/zorya/releases",
+    b"github.com/thtbee/zorya/issues/",
     # Elevated's self-grant of Android 15's sensitive-notification access (only
     # written out in branches the Play build doesn't have).
     b"RECEIVE_SENSITIVE_NOTIFICATIONS",
     # The screen that started the camera or microphone without a tap: out of the
     # manifest, and so out of the code too.
-    b"Lapp/nectarlink/android/service/PcStartActivity;",
-    # Not yet: the Nectarlink Services add-on's client is inert on Play (it never
+    b"Lapp/zorya/android/service/PcStartActivity;",
+    # Not yet: the Zorya Services add-on's client is inert on Play (it never
     # binds, and `<queries>` for the add-on is gone), but Elevated still names its
     # types, so R8 keeps the class. Moving it to the github/fdroid source sets
     # with a Play stub is the follow-up that lets this check forbid it.
@@ -274,7 +274,7 @@ def main() -> int:
     parser.add_argument("--readelf", required=True, help="the NDK's llvm-readelf")
     parser.add_argument("--aapt2", help="aapt2 from the build tools, for APKs")
     parser.add_argument("--without-banking-pause", action="store_true",
-                        help="the Play build made with -Pnectarlink.play.bankingPause=false")
+                        help="the Play build made with -Pzorya.play.bankingPause=false")
     args = parser.parse_args()
     failed = False
     for path in args.files:

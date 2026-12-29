@@ -11,8 +11,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use nectarlink_core::DeviceId;
 use serde::{Deserialize, Serialize};
+use zorya_core::DeviceId;
 
 use super::profile::{Invalid, MAX_FILE_BYTES, Profile};
 

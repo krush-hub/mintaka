@@ -108,9 +108,9 @@ fn has_desktop_session() -> bool {
         || has_wayland_display()
 }
 
-fn is_nectarlink_title(title: &str) -> bool {
+fn is_zorya_title(title: &str) -> bool {
     let trimmed = title.trim();
-    trimmed.is_empty() || trimmed.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case("nectarlink"))
+    trimmed.is_empty() || trimmed.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case("zorya"))
 }
 
 fn parse_window_handle(raw: &str) -> Option<isize> {
@@ -439,7 +439,7 @@ fn x11_query_active_window() -> Option<(isize, String)> {
             return None;
         }
         let (win, title) = res?;
-        if is_nectarlink_title(&title) {
+        if is_zorya_title(&title) {
             return None;
         }
         let hwnd = win as isize;
@@ -532,7 +532,7 @@ fn x11_focus_window(hwnd: isize) -> bool {
 }
 
 /// Queries the currently active external window via X11 `_NET_ACTIVE_WINDOW`
-/// (in-process), `kdotool` (KDE Wayland), or `xdotool`, ignoring Mintaka's own windows.
+/// (in-process), `kdotool` (KDE Wayland), or `xdotool`, ignoring Zorya's own windows.
 pub fn query_active_window() -> Option<(isize, String)> {
     if has_x11_display()
         && let Some((hwnd, title)) = x11_query_active_window()
@@ -543,7 +543,7 @@ pub fn query_active_window() -> Option<(isize, String)> {
         && let Some(raw_id) = run_command_stdout("kdotool", &["getactivewindow"])
         && let Some(hwnd) = parse_window_handle(&raw_id)
         && let Some(title) = run_command_stdout("kdotool", &["getwindowname", &raw_id])
-        && !is_nectarlink_title(&title)
+        && !is_zorya_title(&title)
     {
         return Some((hwnd, title));
     }
@@ -551,7 +551,7 @@ pub fn query_active_window() -> Option<(isize, String)> {
         && let Some(raw_id) = run_command_stdout("xdotool", &["getactivewindow"])
         && let Some(hwnd) = parse_window_handle(&raw_id)
         && let Some(title) = run_command_stdout("xdotool", &["getwindowname", &raw_id])
-        && !is_nectarlink_title(&title)
+        && !is_zorya_title(&title)
     {
         return Some((hwnd, title));
     }
@@ -559,7 +559,7 @@ pub fn query_active_window() -> Option<(isize, String)> {
 }
 
 /// Records the current foreground window if it belongs to an external
-/// user-facing application (not Mintaka itself).
+/// user-facing application (not Zorya itself).
 pub fn record_foreground_window() {
     if let Some((hwnd, title)) = query_active_window() {
         let mut guard = LAST_EXTERNAL_WINDOW.lock().unwrap_or_else(|e| e.into_inner());
@@ -1049,7 +1049,7 @@ pub(crate) fn parse_portal_shortcut_id(id: &str) -> Option<TrayEvent> {
     }
 }
 
-/// Converts a Mintaka hotkey spec (e.g. `"Ctrl+Alt+C"`) into an XDG GlobalShortcuts
+/// Converts a Zorya hotkey spec (e.g. `"Ctrl+Alt+C"`) into an XDG GlobalShortcuts
 /// `preferred_trigger` string (e.g. `"CTRL+ALT+c"`).
 pub(crate) fn hotkey_to_portal_trigger(spec: &str) -> Option<String> {
     let (mods, vk) = parse_hotkey(spec)?;
@@ -1096,7 +1096,7 @@ fn hotkey_specs() -> (String, String, String, String) {
     HOTKEY_SPECS.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
-/// The portal shortcut IDs Mintaka binds for `specs` (those with a key).
+/// The portal shortcut IDs Zorya binds for `specs` (those with a key).
 fn portal_shortcut_ids(specs: &(String, String, String, String)) -> Vec<&'static str> {
     let (photo, scan, palette, shelf) = specs;
     [("take-photo", photo), ("scan-document", scan), ("command-palette", palette), ("shelf", shelf)]
@@ -1171,7 +1171,7 @@ fn bind_portal_global_shortcuts(
     }
 
     *bind_seq += 1;
-    let token = format!("nectarlink_gs_bind_{}", *bind_seq);
+    let token = format!("zorya_gs_bind_{}", *bind_seq);
     let mut options: HashMap<&str, Value<'_>> = HashMap::new();
     options.insert("handle_token", Value::from(token.as_str()));
 
@@ -1219,8 +1219,8 @@ fn try_run_wayland_portal_shortcuts(stop: &AtomicBool, handler: &SharedHandler) 
     }
 
     let pid = std::process::id();
-    let req_token = format!("nectarlink_gs_req_{pid}");
-    let session_token = format!("nectarlink_gs_sess_{pid}");
+    let req_token = format!("zorya_gs_req_{pid}");
+    let session_token = format!("zorya_gs_sess_{pid}");
     let mut create_opts: HashMap<&str, Value<'_>> = HashMap::new();
     create_opts.insert("handle_token", Value::from(req_token.as_str()));
     create_opts.insert("session_handle_token", Value::from(session_token.as_str()));
@@ -1252,7 +1252,7 @@ fn try_run_wayland_portal_shortcuts(stop: &AtomicBool, handler: &SharedHandler) 
     let mut bind_seq: u64 = 0;
     // The hotkeys the portal holds for this session; None until its list is in.
     let mut applied: Option<(String, String, String, String)> = None;
-    let list_token = format!("nectarlink_gs_list_{pid}");
+    let list_token = format!("zorya_gs_list_{pid}");
     let mut listed = false;
     // Asks what the portal already has (KDE keeps an app's shortcuts between
     // runs); without an answer, binds as before.
@@ -1401,8 +1401,8 @@ impl SharedHandler {
 /// match to their own (#555). Settings › General › Tray icon.
 static ONE_COLOUR: AtomicBool = AtomicBool::new(false);
 /// Its name in the icon theme, as the panel looks it up.
-const ONE_COLOUR_ICON: &str = "nectarlink-symbolic";
-const ONE_COLOUR_SVG: &str = include_str!("../../../packaging/linux/nectarlink-symbolic.svg");
+const ONE_COLOUR_ICON: &str = "zorya-symbolic";
+const ONE_COLOUR_SVG: &str = include_str!("../../../packaging/linux/zorya-symbolic.svg");
 
 /// Switches the tray between the color icon and the one-color one.
 pub fn set_one_colour(on: bool) {
@@ -1421,7 +1421,7 @@ pub fn set_one_colour(on: bool) {
 }
 
 /// Puts the icon in the user's hicolor theme, where the panel finds it by
-/// name, whatever way Mintaka was installed.
+/// name, whatever way Zorya was installed.
 fn install_one_colour_icon() -> Result<()> {
     let Some(data) = dirs::data_dir().filter(|p| p.is_absolute()) else {
         return Err(std::io::Error::other("no data folder"));
@@ -1451,10 +1451,10 @@ fn old_one_colour_icon_path(data_dir: &std::path::Path) -> PathBuf {
 
 fn tray_icon_cache_path() -> PathBuf {
     if let Some(dir) = dirs::runtime_dir().or_else(dirs::cache_dir).filter(|p| p.is_absolute()) {
-        dir.join("nectarlink").join("tray-icon.png")
+        dir.join("zorya").join("tray-icon.png")
     } else {
         let uid = unsafe { libc::geteuid() };
-        env::temp_dir().join(format!("nectarlink-{uid}")).join("tray-icon.png")
+        env::temp_dir().join(format!("zorya-{uid}")).join("tray-icon.png")
     }
 }
 
@@ -1777,11 +1777,11 @@ mod one_colour_tests {
         assert!(!ONE_COLOUR_SVG.contains("#FFFFFF"));
         assert_eq!(
             one_colour_icon_path(std::path::Path::new("/home/a/.local/share")),
-            PathBuf::from("/home/a/.local/share/icons/hicolor/symbolic/apps/nectarlink-symbolic.svg")
+            PathBuf::from("/home/a/.local/share/icons/hicolor/symbolic/apps/zorya-symbolic.svg")
         );
         assert_eq!(
             old_one_colour_icon_path(std::path::Path::new("/home/a/.local/share")),
-            PathBuf::from("/home/a/.local/share/icons/hicolor/scalable/apps/nectarlink-symbolic.svg")
+            PathBuf::from("/home/a/.local/share/icons/hicolor/scalable/apps/zorya-symbolic.svg")
         );
     }
 }
@@ -1912,8 +1912,8 @@ mod tests {
             resume_notifications: "Resume".into(),
             quit: "Quit".into(),
         };
-        let tray = Tray::create("Mintaka", labels, |_| {}).expect("create tray");
-        tray.set_tooltip("Mintaka · Pixel 9");
+        let tray = Tray::create("Zorya", labels, |_| {}).expect("create tray");
+        tray.set_tooltip("Zorya · Pixel 9");
         tray.set_find_phone_enabled(true);
         assert!(tray.icon_path.exists());
         drop(tray);

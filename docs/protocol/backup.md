@@ -104,7 +104,7 @@ tell anyone else what a row says.
 The desktop app keeps one file per phone, `texts-backup/<device id>.db` in its
 data folder. Each row and each attachment is sealed on its own with
 AES-256-GCM under a random key, which is kept sealed by Windows DPAPI or the
-macOS Keychain; on Linux, which has no such store in NectarLink yet, only file
+macOS Keychain; on Linux, which has no such store in Zorya yet, only file
 permissions protect it (the file is 0600). It backs a phone up once a day while
 it's connected, and when the user asks. Each set runs on its own: one the phone
 fails on is tried again next time while the others still run. A backup that
@@ -118,7 +118,7 @@ A PC can write a backup out as one JSON file the user keeps. It is not
 encrypted.
 
 ```json
-{ "format": "nectarlink.backup", "version": 1, "phone": "Pixel 8", "exported": 1734000000000,
+{ "format": "zorya.backup", "version": 1, "phone": "Pixel 8", "exported": 1734000000000,
   "sms":   [ { "cols": { "address": "+15550100", "body": "Hi", "date": "1733990000000", "type": "1" } } ],
   "mms":   [ { "cols": { "date": "1733990000", "msg_box": "1" },
                "addrs": [ { "address": "+15550100", "type": "137" } ],

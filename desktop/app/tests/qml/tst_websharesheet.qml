@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Share by QR code (#1229): the sheet asks what to share, shows the link
 // while it works, can't be clicked away mid-share, and stops the share when
@@ -18,7 +18,7 @@ Item {
             state: "live", problem: "", url: "http://192.168.1.20:5000/abc/",
             urls: ["http://192.168.1.20:5000/abc/", "http://10.0.0.4:5000/abc/"], address: 0,
             qrPath: "M0 0h1v1h-1z", qrSize: 21, expiresAt: Date.now() + 9.5 * 60000, ended: "",
-            accepts: true, receiveDir: "C:/Users/me/Downloads/Nectarlink",
+            accepts: true, receiveDir: "C:/Users/me/Downloads/Zorya",
             files: [{ id: 1, name: "notes.pdf", size: 2048 }],
             activity: [
                 { id: "7", way: "in", name: "photo.jpg", peer: "192.168.1.9", done: 10, total: 10, state: "done", saved: true },

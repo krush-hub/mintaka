@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Home's Phone controls at each size (#1093): this PC's three toggles
 // (Phone as speaker, Play on phone, Phone sound on this PC) show at every

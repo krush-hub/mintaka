@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Photos copy progress card (#1342): stays visible when copying finishes,
 // shows "Copied N photos" and a "Show files" button, and closes only when
@@ -62,7 +62,7 @@ Item {
             Photos.downloadProgress = JSON.stringify({
                 device: "phone",
                 id: "tx-1",
-                folder: "Downloads\\Nectarlink",
+                folder: "Downloads\\Zorya",
                 batch: 1,
                 batches: 1,
                 completed: 0,
@@ -88,7 +88,7 @@ Item {
             Photos.downloadProgress = JSON.stringify({
                 device: "phone",
                 id: "",
-                folder: "Downloads\\Nectarlink",
+                folder: "Downloads\\Zorya",
                 batch: 1,
                 batches: 1,
                 completed: 3,

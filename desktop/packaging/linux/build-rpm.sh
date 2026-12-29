@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a Fedora/openSUSE .rpm package for Mintaka Desktop from the .deb
+# Builds a Fedora/openSUSE .rpm package for Zorya Desktop from the .deb
 # that build-deb.sh made, so both install exactly the same files:
-#   dist/nectarlink-<version>-1.<arch>.rpm
+#   dist/zorya-<version>-1.<arch>.rpm
 # Needs rpmbuild (the `rpm` package on Debian and Ubuntu) and dpkg-deb.
 
 set -euo pipefail
@@ -28,13 +28,13 @@ case "${ARCH}" in
 esac
 
 OUT_DIR="${OUT_DIR:-${REPO_ROOT}/dist}"
-DEB="${DEB:-${OUT_DIR}/nectarlink_${VERSION}_${DEB_ARCH}.deb}"
+DEB="${DEB:-${OUT_DIR}/zorya_${VERSION}_${DEB_ARCH}.deb}"
 if [[ ! -f "${DEB}" ]]; then
     echo "error: ${DEB} not found; run build-deb.sh first" >&2
     exit 1
 fi
 
-STAGE_DIR="$(mktemp -d -t nectarlink-rpm-XXXXXX)"
+STAGE_DIR="$(mktemp -d -t zorya-rpm-XXXXXX)"
 trap 'rm -rf "${STAGE_DIR}"' EXIT
 TREE="${STAGE_DIR}/tree"
 mkdir -p "${TREE}" "${STAGE_DIR}/rpmbuild"/{BUILD,RPMS,SOURCES,SPECS,SRPMS,BUILDROOT}
@@ -56,13 +56,13 @@ for f in "${ELF_FILES[@]}"; do
     # adapters (one per libavcodec version), Qt's GTK theme and its embedded
     # (eglfs) display plugin.
     case "${f}" in
-        */libnectarlink-video-ffmpeg*|*/platformthemes/*|*/libqeglfs*) continue ;;
+        */libzorya-video-ffmpeg*|*/platformthemes/*|*/libqeglfs*) continue ;;
     esac
     while read -r lib; do
         [[ -n "${lib}" && -z "${BUNDLED[${lib}]:-}" ]] && NEEDED["${lib}"]=1
     done < <(readelf -d "${f}" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
 done
-GLIBC="$(objdump -T "${TREE}/usr/lib/nectarlink/nectarlink-desktop" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 1)"
+GLIBC="$(objdump -T "${TREE}/usr/lib/zorya/zorya-desktop" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 1)"
 REQUIRES=""
 for lib in $(printf '%s\n' "${!NEEDED[@]}" | sort); do
     # The loader is required through libc itself.
@@ -79,19 +79,19 @@ fi
 # The command-line client and the headless node's systemd units (#731), when
 # the .deb carries them (build-deb.sh adds them once the CLI is built).
 CLI_FILES=""
-if [[ -f "${TREE}/usr/bin/nectarlink" ]]; then
-    CLI_FILES="/usr/bin/nectarlink
-/usr/lib/systemd/user/nectarlink-node.service
-/usr/lib/systemd/system/nectarlink-node.service"
+if [[ -f "${TREE}/usr/bin/zorya" ]]; then
+    CLI_FILES="/usr/bin/zorya
+/usr/lib/systemd/user/zorya-node.service
+/usr/lib/systemd/system/zorya-node.service"
 fi
 
-cat > "${STAGE_DIR}/rpmbuild/SPECS/nectarlink.spec" <<EOF
-Name:           nectarlink
+cat > "${STAGE_DIR}/rpmbuild/SPECS/zorya.spec" <<EOF
+Name:           zorya
 Version:        ${PKG_VERSION}
 Release:        1
 Summary:        Connect your Android phone and Linux PC over LAN
 License:        GPL-3.0-or-later
-URL:            https://github.com/krush-hub/mintaka
+URL:            https://github.com/krush-hub/zorya
 BuildArch:      ${RPM_ARCH}
 AutoReqProv:    no
 ${REQUIRES}
@@ -120,7 +120,7 @@ Suggests:       NetworkManager
 %global _build_id_links none
 
 %description
-Mintaka links your Android phone and Linux desktop over your local
+Zorya links your Android phone and Linux desktop over your local
 network with end-to-end encryption: clipboard sync, notification
 mirroring, file transfer, screen, camera and audio streaming, and texts
 and calls.
@@ -129,14 +129,14 @@ and calls.
 cp -a "${TREE}/usr" "%{buildroot}/"
 
 %files
-/usr/bin/nectarlink-desktop
-/usr/lib/nectarlink
-/usr/share/nectarlink
-/usr/share/doc/nectarlink
-/usr/share/applications/nectarlink.desktop
-/usr/share/metainfo/org.nectarlink.desktop.metainfo.xml
-/usr/share/icons/hicolor/*/apps/nectarlink.*
-/usr/share/icons/hicolor/symbolic/apps/nectarlink-symbolic.svg
+/usr/bin/zorya-desktop
+/usr/lib/zorya
+/usr/share/zorya
+/usr/share/doc/zorya
+/usr/share/applications/zorya.desktop
+/usr/share/metainfo/org.zorya.desktop.metainfo.xml
+/usr/share/icons/hicolor/*/apps/zorya.*
+/usr/share/icons/hicolor/symbolic/apps/zorya-symbolic.svg
 ${CLI_FILES}
 
 %post
@@ -156,9 +156,9 @@ rpmbuild -bb --quiet \
     --define "_dbpath ${STAGE_DIR}/rpmdb" \
     --define "_binary_payload w9.xzdio" \
     --define "_rpmfilename %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm" \
-    "${STAGE_DIR}/rpmbuild/SPECS/nectarlink.spec"
+    "${STAGE_DIR}/rpmbuild/SPECS/zorya.spec"
 
 mkdir -p "${OUT_DIR}"
-OUT_RPM="${OUT_DIR}/nectarlink-${VERSION}-1.${RPM_ARCH}.rpm"
-cp "${STAGE_DIR}/rpmbuild/RPMS/nectarlink-${PKG_VERSION}-1.${RPM_ARCH}.rpm" "${OUT_RPM}"
+OUT_RPM="${OUT_DIR}/zorya-${VERSION}-1.${RPM_ARCH}.rpm"
+cp "${STAGE_DIR}/rpmbuild/RPMS/zorya-${PKG_VERSION}-1.${RPM_ARCH}.rpm" "${OUT_RPM}"
 echo "Built ${OUT_RPM}"

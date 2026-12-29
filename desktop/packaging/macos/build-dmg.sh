@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a macOS .app bundle and compressed .dmg installer for Mintaka Desktop:
-#   dist/Mintaka-<version>-macos-<arch>.dmg
+# Builds a macOS .app bundle and compressed .dmg installer for Zorya Desktop:
+#   dist/Zorya-<version>-macos-<arch>.dmg
 #
 # ARCH: universal (default), arm64 or x86_64. Universal needs a universal Qt
 # (the Qt installer's; Homebrew's is for your Mac's chip only).
@@ -18,11 +18,11 @@
 # from desktop/vcam/macos and embedded in the app, which installs it itself.
 # That needs a provisioning profile from the Apple Developer portal (see
 # desktop/vcam/macos/README.md), given as a file:
-#   HOST_PROVISIONING_PROFILE  .provisionprofile for app.nectarlink.desktop
+#   HOST_PROVISIONING_PROFILE  .provisionprofile for app.zorya.desktop
 #                              (Developer ID, System Extension capability). Needs
 #                              SIGN_IDENTITY to be the certificate it was made for.
 #   VCAM_PROVISIONING_PROFILE  optional, .provisionprofile for
-#                              app.nectarlink.desktop.camera-extension; the
+#                              app.zorya.desktop.camera-extension; the
 #                              extension works without one
 #   APPLE_TEAM_ID              the team ID (read from the profile or identity if unset)
 #   REQUIRE_VCAM=1             error out unless the host profile is given and used
@@ -35,7 +35,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 DESKTOP_DIR="${REPO_ROOT}/desktop/app"
-ENTITLEMENTS="${SCRIPT_DIR}/Mintaka.entitlements"
+ENTITLEMENTS="${SCRIPT_DIR}/Zorya.entitlements"
 
 VERSION="${VERSION:-$(awk -F'"' '/^version[[:space:]]*=[[:space:]]*"/ { print $2; exit }' "${REPO_ROOT}/Cargo.toml")}"
 if [[ -z "${VERSION}" ]]; then
@@ -74,7 +74,7 @@ if [[ -n "${BIN_PATH:-}" && "${#RUST_TARGETS[@]}" -gt 1 ]]; then
 fi
 # A prebuilt binary's agent and translations are the ones built next to it.
 if [[ -n "${BIN_PATH:-}" ]]; then
-    AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/nectarlink-agent}"
+    AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/zorya-agent}"
 fi
 
 # Matches LSMinimumSystemVersion in Info.plist, and Qt 6.12's own floor.
@@ -163,17 +163,17 @@ release_bin() {
 }
 
 for target in "${RUST_TARGETS[@]}"; do
-    desktop_bin="${BIN_PATH:-$(release_bin "${target}" nectarlink-desktop)}"
+    desktop_bin="${BIN_PATH:-$(release_bin "${target}" zorya-desktop)}"
     if [[ ! -f "${desktop_bin}" ]]; then
-        echo "Building nectarlink-desktop (release, ${target})..."
-        (cd "${REPO_ROOT}" && cargo build --locked --release --target "${target}" -p nectarlink-desktop -p nectarlink-mcp)
+        echo "Building zorya-desktop (release, ${target})..."
+        (cd "${REPO_ROOT}" && cargo build --locked --release --target "${target}" -p zorya-desktop -p zorya-mcp)
     fi
 done
 
-STAGE_DIR="$(mktemp -d -t nectarlink-macos-XXXXXX)"
+STAGE_DIR="$(mktemp -d -t zorya-macos-XXXXXX)"
 trap 'rm -rf "${STAGE_DIR}"' EXIT
 
-APP_DIR="${STAGE_DIR}/Mintaka.app"
+APP_DIR="${STAGE_DIR}/Zorya.app"
 CONTENTS_DIR="${APP_DIR}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
 RESOURCES_DIR="${CONTENTS_DIR}/Resources"
@@ -185,9 +185,9 @@ mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
 install_binary() {
     local name="$1" dest="$2" required="$3" sources=() target source
     for target in "${RUST_TARGETS[@]}"; do
-        if [[ "${name}" == "nectarlink-desktop" && -n "${BIN_PATH:-}" ]]; then
+        if [[ "${name}" == "zorya-desktop" && -n "${BIN_PATH:-}" ]]; then
             source="${BIN_PATH}"
-        elif [[ "${name}" == "nectarlink-agent" && -n "${AGENT_PATH:-}" ]]; then
+        elif [[ "${name}" == "zorya-agent" && -n "${AGENT_PATH:-}" ]]; then
             source="${AGENT_PATH}"
         else
             source="$(release_bin "${target}" "${name}")"
@@ -209,12 +209,12 @@ install_binary() {
     fi
 }
 
-install_binary nectarlink-desktop "${MACOS_DIR}/nectarlink-desktop" required
-install_binary nectarlink-agent "${MACOS_DIR}/nectarlink-agent" optional
+install_binary zorya-desktop "${MACOS_DIR}/zorya-desktop" required
+install_binary zorya-agent "${MACOS_DIR}/zorya-agent" optional
 
 # --- Virtual camera extension ------------------------------------------------
 
-HOST_BUNDLE_ID="app.nectarlink.desktop"
+HOST_BUNDLE_ID="app.zorya.desktop"
 VCAM_DIR="${REPO_ROOT}/desktop/vcam/macos"
 VCAM_BUILD="${STAGE_DIR}/vcam"
 EXT_NAME="${HOST_BUNDLE_ID}.camera-extension.systemextension"
@@ -278,7 +278,7 @@ if [[ "${SKIP_VCAM:-0}" != "1" ]]; then
     if [[ "${VCAM_PROFILES}" == "1" ]]; then
         cp "${HOST_PROFILE}" "${CONTENTS_DIR}/embedded.provisionprofile"
         # The app's own entitlements plus the ones the profile backs.
-        HOST_ENTITLEMENTS="${STAGE_DIR}/Mintaka.host.entitlements"
+        HOST_ENTITLEMENTS="${STAGE_DIR}/Zorya.host.entitlements"
         cp "${ENTITLEMENTS}" "${HOST_ENTITLEMENTS}"
         /usr/libexec/PlistBuddy -c "Merge ${VCAM_BUILD}/HostApp.entitlements" "${HOST_ENTITLEMENTS}"
     else
@@ -303,9 +303,9 @@ if [[ -n "${LRELEASE}" ]]; then
     # The languages Settings offers, as on Windows and Linux: a catalogue
     # still being translated stays out.
     LRELEASE="${LRELEASE}" bash "${REPO_ROOT}/desktop/packaging/linux/build-translations.sh" "${RESOURCES_DIR}" >/dev/null
-    qm_count="$(find "${RESOURCES_DIR}" -maxdepth 1 -name 'nectarlink_*.qm' | wc -l | tr -d ' ')"
+    qm_count="$(find "${RESOURCES_DIR}" -maxdepth 1 -name 'zorya_*.qm' | wc -l | tr -d ' ')"
 else
-    for qm in "$(dirname "${BIN_PATH:-$(release_bin "${RUST_TARGETS[0]}" nectarlink-desktop)}")"/nectarlink_*.qm; do
+    for qm in "$(dirname "${BIN_PATH:-$(release_bin "${RUST_TARGETS[0]}" zorya-desktop)}")"/zorya_*.qm; do
         if [[ -f "${qm}" ]]; then
             install -m 0644 "${qm}" "${RESOURCES_DIR}/$(basename "${qm}")"
             qm_count=$((qm_count + 1))
@@ -322,7 +322,7 @@ sed -e "s/@VERSION@/${VERSION}/g" -e "s/@BUNDLE_VERSION@/${BUNDLE_VERSION}/g" \
     "${SCRIPT_DIR}/Info.plist.in" > "${CONTENTS_DIR}/Info.plist"
 
 if [[ -f "${REPO_ROOT}/assets/brand/icon-512.png" ]]; then
-    ICONSET_DIR="${STAGE_DIR}/Mintaka.iconset"
+    ICONSET_DIR="${STAGE_DIR}/Zorya.iconset"
     mkdir -p "${ICONSET_DIR}"
     SRC_PNG="${REPO_ROOT}/assets/brand/icon-512.png"
     for size in 16 32 128 256; do
@@ -331,7 +331,7 @@ if [[ -f "${REPO_ROOT}/assets/brand/icon-512.png" ]]; then
         sips -z "${dbl}" "${dbl}" "${SRC_PNG}" --out "${ICONSET_DIR}/icon_${size}x${size}@2x.png" >/dev/null
     done
     cp "${SRC_PNG}" "${ICONSET_DIR}/icon_512x512.png"
-    iconutil -c icns "${ICONSET_DIR}" -o "${RESOURCES_DIR}/Mintaka.icns"
+    iconutil -c icns "${ICONSET_DIR}" -o "${RESOURCES_DIR}/Zorya.icns"
     rm -rf "${ICONSET_DIR}"
 fi
 
@@ -448,17 +448,17 @@ if [[ -d "${CONTENTS_DIR}/Frameworks" ]]; then
         sign_path "${framework}"
     done < <(find "${CONTENTS_DIR}/Frameworks" -maxdepth 1 -name '*.framework' -print0)
 fi
-[[ ! -f "${MACOS_DIR}/nectarlink-agent" ]] || sign_path "${MACOS_DIR}/nectarlink-agent"
+[[ ! -f "${MACOS_DIR}/zorya-agent" ]] || sign_path "${MACOS_DIR}/zorya-agent"
 if [[ -d "${EXT_DEST:-}" ]]; then
-    sign_path "${EXT_DEST}" "${VCAM_BUILD}/NectarLinkCamera.entitlements"
+    sign_path "${EXT_DEST}" "${VCAM_BUILD}/ZoryaCamera.entitlements"
 fi
-sign_path "${MACOS_DIR}/nectarlink-desktop" "${HOST_ENTITLEMENTS}"
+sign_path "${MACOS_DIR}/zorya-desktop" "${HOST_ENTITLEMENTS}"
 sign_path "${APP_DIR}" "${HOST_ENTITLEMENTS}"
 
 codesign --verify --deep --strict --verbose=2 "${APP_DIR}"
-ACTUAL_ARCHS="$(lipo -archs "${MACOS_DIR}/nectarlink-desktop" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//')"
+ACTUAL_ARCHS="$(lipo -archs "${MACOS_DIR}/zorya-desktop" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//')"
 if [[ "${ACTUAL_ARCHS}" != "${EXPECTED_ARCHS}" ]]; then
-    echo "error: nectarlink-desktop has architectures '${ACTUAL_ARCHS}', expected '${EXPECTED_ARCHS}'" >&2
+    echo "error: zorya-desktop has architectures '${ACTUAL_ARCHS}', expected '${EXPECTED_ARCHS}'" >&2
     exit 1
 fi
 
@@ -474,29 +474,29 @@ fi
 
 if [[ -n "${SIGN_IDENTITY}" && "${#NOTARY_ARGS[@]}" -gt 0 ]]; then
     # Notarize and staple the app too, so it opens offline once dragged out.
-    ditto -c -k --keepParent "${APP_DIR}" "${STAGE_DIR}/Mintaka.zip"
-    notarize "${STAGE_DIR}/Mintaka.zip"
-    rm -f "${STAGE_DIR}/Mintaka.zip"
+    ditto -c -k --keepParent "${APP_DIR}" "${STAGE_DIR}/Zorya.zip"
+    notarize "${STAGE_DIR}/Zorya.zip"
+    rm -f "${STAGE_DIR}/Zorya.zip"
     xcrun stapler staple "${APP_DIR}"
     spctl --assess --type execute --verbose=2 "${APP_DIR}"
 fi
 
 # --- DMG ---------------------------------------------------------------------
 
-DMG_SRC="$(mktemp -d -t nectarlink-dmg-XXXXXX)"
+DMG_SRC="$(mktemp -d -t zorya-dmg-XXXXXX)"
 trap 'rm -rf "${STAGE_DIR}" "${DMG_SRC}"' EXIT
-mv "${APP_DIR}" "${DMG_SRC}/Mintaka.app"
+mv "${APP_DIR}" "${DMG_SRC}/Zorya.app"
 ln -s /Applications "${DMG_SRC}/Applications"
 
 OUT_DIR="${OUT_DIR:-${REPO_ROOT}/dist}"
 mkdir -p "${OUT_DIR}"
-DMG_PATH="${OUT_DIR}/Mintaka-${VERSION}-macos-${DMG_ARCH}.dmg"
+DMG_PATH="${OUT_DIR}/Zorya-${VERSION}-macos-${DMG_ARCH}.dmg"
 rm -f "${DMG_PATH}"
 
 echo "Creating ${DMG_PATH}..."
 # ULMO (LZMA) is about a third smaller than UDZO (zlib). Macs read it from
 # macOS 10.15 on; the app needs 14.4.
-hdiutil create -volname "Mintaka ${VERSION}" \
+hdiutil create -volname "Zorya ${VERSION}" \
     -srcfolder "${DMG_SRC}" \
     -ov -format ULMO \
     "${DMG_PATH}" >/dev/null

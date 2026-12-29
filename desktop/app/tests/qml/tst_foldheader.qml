@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A one-page Settings header (#813) works from the keyboard and tells a
 // screen reader whether its section is open; its problem chip has words,

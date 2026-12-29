@@ -28,6 +28,15 @@ pub mod qobject {
         #[qproperty(i32, revision)]
         /// Whole-machine CPU load 0–100, or -1 before the second sweep.
         #[qproperty(f64, cpu_percent, cxx_name = "cpuPercent")]
+        /// CPU model, "" when unreadable.
+        #[qproperty(QString, cpu_name, cxx_name = "cpuName")]
+        /// Internet ping this PC measured, ms, or -1 before a probe lands
+        /// (or when the latest was lost). Probed only while a screen asks.
+        #[qproperty(f64, ping_ms, cxx_name = "pingMs")]
+        /// Mean of recent successful probes, ms, or -1 when none landed.
+        #[qproperty(f64, ping_avg_ms, cxx_name = "pingAvgMs")]
+        /// Recent probes lost, 0–100, or -1 before any probe lands.
+        #[qproperty(f64, ping_loss_percent, cxx_name = "pingLossPercent")]
         /// Physical memory in use, 0–100.
         #[qproperty(f64, mem_percent, cxx_name = "memPercent")]
         #[qproperty(f64, mem_used_bytes, cxx_name = "memUsedBytes")]
@@ -62,6 +71,10 @@ pub mod qobject {
 pub struct PcStatsRust {
     revision: i32,
     cpu_percent: f64,
+    cpu_name: QString,
+    ping_ms: f64,
+    ping_avg_ms: f64,
+    ping_loss_percent: f64,
     mem_percent: f64,
     mem_used_bytes: f64,
     mem_total_bytes: f64,
@@ -79,6 +92,10 @@ impl Default for PcStatsRust {
         Self {
             revision: 0,
             cpu_percent: -1.0,
+            cpu_name: QString::default(),
+            ping_ms: -1.0,
+            ping_avg_ms: -1.0,
+            ping_loss_percent: -1.0,
             mem_percent: 0.0,
             mem_used_bytes: 0.0,
             mem_total_bytes: 0.0,
@@ -102,6 +119,10 @@ impl cxx_qt::Initialize for qobject::PcStats {
 fn snapshot_json(snap: &Snapshot) -> String {
     json!({
         "cpuPercent": snap.cpu_percent,
+        "cpuName": snap.cpu_name,
+        "pingMs": snap.ping.and_then(|ping| ping.ms),
+        "pingAvgMs": snap.ping.and_then(|ping| ping.avg_ms),
+        "pingLossPercent": snap.ping.map(|ping| ping.loss_percent),
         "memPercent": snap.mem_percent(),
         "memUsedBytes": snap.mem_used,
         "memTotalBytes": snap.mem_total,
@@ -133,6 +154,10 @@ impl qobject::PcStats {
             .map(|mut sampler| sampler.sample())
             .unwrap_or_else(|poisoned| poisoned.into_inner().sample());
         self.as_mut().set_cpu_percent(snap.cpu_percent.map_or(-1.0, f64::from));
+        self.as_mut().set_cpu_name(QString::from(snap.cpu_name.as_deref().unwrap_or("")));
+        self.as_mut().set_ping_ms(snap.ping.and_then(|ping| ping.ms).map_or(-1.0, f64::from));
+        self.as_mut().set_ping_avg_ms(snap.ping.and_then(|ping| ping.avg_ms).map_or(-1.0, f64::from));
+        self.as_mut().set_ping_loss_percent(snap.ping.map_or(-1.0, |ping| f64::from(ping.loss_percent)));
         self.as_mut().set_mem_percent(f64::from(snap.mem_percent()));
         self.as_mut().set_mem_used_bytes(snap.mem_used as f64);
         self.as_mut().set_mem_total_bytes(snap.mem_total as f64);

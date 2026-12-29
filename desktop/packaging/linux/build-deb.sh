@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a Debian/Ubuntu .deb package for Mintaka Desktop:
-#   dist/nectarlink_<version>_<arch>.deb
+# Builds a Debian/Ubuntu .deb package for Zorya Desktop:
+#   dist/zorya_<version>_<arch>.deb
 
 set -euo pipefail
 
@@ -41,48 +41,48 @@ if [[ -z "${QMAKE:-}" ]]; then
     fi
 fi
 
-BIN_PATH="${BIN_PATH:-${REPO_ROOT}/target/release/nectarlink-desktop}"
+BIN_PATH="${BIN_PATH:-${REPO_ROOT}/target/release/zorya-desktop}"
 if [[ ! -f "${BIN_PATH}" ]]; then
-    echo "Building nectarlink-desktop (release)..."
-    (cd "${REPO_ROOT}" && cargo build --release -p nectarlink-desktop -p nectarlink-mcp -p nectarlink-cli)
+    echo "Building zorya-desktop (release)..."
+    (cd "${REPO_ROOT}" && cargo build --release -p zorya-desktop -p zorya-mcp -p zorya-cli)
 fi
 
-STAGE_DIR="$(mktemp -d -t nectarlink-deb-XXXXXX)"
+STAGE_DIR="$(mktemp -d -t zorya-deb-XXXXXX)"
 trap 'rm -rf "${STAGE_DIR}"' EXIT
 
 bash "${SCRIPT_DIR}/build-translations.sh" "${STAGE_DIR}/translations"
 
-PKG_ROOT="${STAGE_DIR}/nectarlink_${VERSION}_${DEB_ARCH}"
+PKG_ROOT="${STAGE_DIR}/zorya_${VERSION}_${DEB_ARCH}"
 mkdir -p \
     "${PKG_ROOT}/DEBIAN" \
     "${PKG_ROOT}/usr/bin" \
-    "${PKG_ROOT}/usr/lib/nectarlink" \
-    "${PKG_ROOT}/usr/share/nectarlink" \
+    "${PKG_ROOT}/usr/lib/zorya" \
+    "${PKG_ROOT}/usr/share/zorya" \
     "${PKG_ROOT}/usr/share/applications" \
     "${PKG_ROOT}/usr/share/metainfo"
 
-install -m 0755 "${BIN_PATH}" "${PKG_ROOT}/usr/lib/nectarlink/nectarlink-desktop"
+install -m 0755 "${BIN_PATH}" "${PKG_ROOT}/usr/lib/zorya/zorya-desktop"
 # What AI agents run (Settings > AI agents), next to the app so its setup lines find it.
-AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/nectarlink-agent}"
-[[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${PKG_ROOT}/usr/lib/nectarlink/nectarlink-agent"
-# The command-line client, which also runs Mintaka on a computer without a
-# screen (`nectarlink daemon`, #731), and its systemd units (not enabled).
-CLI_PATH="${CLI_PATH:-$(dirname "${BIN_PATH}")/nectarlink}"
+AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/zorya-agent}"
+[[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${PKG_ROOT}/usr/lib/zorya/zorya-agent"
+# The command-line client, which also runs Zorya on a computer without a
+# screen (`zorya daemon`, #731), and its systemd units (not enabled).
+CLI_PATH="${CLI_PATH:-$(dirname "${BIN_PATH}")/zorya}"
 if [[ -f "${CLI_PATH}" ]]; then
-    install -m 0755 "${CLI_PATH}" "${PKG_ROOT}/usr/bin/nectarlink"
-    install -Dm 0644 "${SCRIPT_DIR}/nectarlink-node.service" "${PKG_ROOT}/usr/lib/systemd/user/nectarlink-node.service"
-    install -Dm 0644 "${SCRIPT_DIR}/nectarlink-node.system.service" "${PKG_ROOT}/usr/lib/systemd/system/nectarlink-node.service"
-    install -Dm 0644 "${SCRIPT_DIR}/node.toml.example" "${PKG_ROOT}/usr/share/doc/nectarlink/node.toml.example"
+    install -m 0755 "${CLI_PATH}" "${PKG_ROOT}/usr/bin/zorya"
+    install -Dm 0644 "${SCRIPT_DIR}/zorya-node.service" "${PKG_ROOT}/usr/lib/systemd/user/zorya-node.service"
+    install -Dm 0644 "${SCRIPT_DIR}/zorya-node.system.service" "${PKG_ROOT}/usr/lib/systemd/system/zorya-node.service"
+    install -Dm 0644 "${SCRIPT_DIR}/node.toml.example" "${PKG_ROOT}/usr/share/doc/zorya/node.toml.example"
 fi
-for adapter in "$(dirname "${BIN_PATH}")"/libnectarlink-video-ffmpeg*.so; do
-    [[ ! -f "${adapter}" ]] || install -m 0755 "${adapter}" "${PKG_ROOT}/usr/lib/nectarlink/"
+for adapter in "$(dirname "${BIN_PATH}")"/libzorya-video-ffmpeg*.so; do
+    [[ ! -f "${adapter}" ]] || install -m 0755 "${adapter}" "${PKG_ROOT}/usr/lib/zorya/"
 done
-cat > "${PKG_ROOT}/usr/bin/nectarlink-desktop" <<'EOF'
+cat > "${PKG_ROOT}/usr/bin/zorya-desktop" <<'EOF'
 #!/usr/bin/env sh
-if [ -d /usr/lib/nectarlink/lib ]; then
-    export LD_LIBRARY_PATH="/usr/lib/nectarlink/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
-    export QT_PLUGIN_PATH="/usr/lib/nectarlink/plugins${QT_PLUGIN_PATH:+:${QT_PLUGIN_PATH}}"
-    export QML2_IMPORT_PATH="/usr/lib/nectarlink/qml${QML2_IMPORT_PATH:+:${QML2_IMPORT_PATH}}"
+if [ -d /usr/lib/zorya/lib ]; then
+    export LD_LIBRARY_PATH="/usr/lib/zorya/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+    export QT_PLUGIN_PATH="/usr/lib/zorya/plugins${QT_PLUGIN_PATH:+:${QT_PLUGIN_PATH}}"
+    export QML2_IMPORT_PATH="/usr/lib/zorya/qml${QML2_IMPORT_PATH:+:${QML2_IMPORT_PATH}}"
     # This Qt can't load the distribution's Fcitx plugin, built for its own
     # Qt: when Fcitx is asked for, IBus's plugin, which Fcitx 5 also answers.
     im="${QT_IM_MODULES:-${QT_IM_MODULE:-}}"
@@ -91,18 +91,18 @@ if [ -d /usr/lib/nectarlink/lib ]; then
         *";fcitx"*) export QT_IM_MODULES="${im};ibus" ;;
     esac
 fi
-exec /usr/lib/nectarlink/nectarlink-desktop "$@"
+exec /usr/lib/zorya/zorya-desktop "$@"
 EOF
-chmod 0755 "${PKG_ROOT}/usr/bin/nectarlink-desktop"
+chmod 0755 "${PKG_ROOT}/usr/bin/zorya-desktop"
 
-for qm in "${STAGE_DIR}"/translations/nectarlink_*.qm; do
+for qm in "${STAGE_DIR}"/translations/zorya_*.qm; do
     if [[ -f "${qm}" ]]; then
-        install -m 0644 "${qm}" "${PKG_ROOT}/usr/share/nectarlink/$(basename "${qm}")"
+        install -m 0644 "${qm}" "${PKG_ROOT}/usr/share/zorya/$(basename "${qm}")"
     fi
 done
 
-install -m 0644 "${SCRIPT_DIR}/nectarlink.desktop" "${PKG_ROOT}/usr/share/applications/nectarlink.desktop"
-install -m 0644 "${SCRIPT_DIR}/org.nectarlink.desktop.metainfo.xml" "${PKG_ROOT}/usr/share/metainfo/org.nectarlink.desktop.metainfo.xml"
+install -m 0644 "${SCRIPT_DIR}/zorya.desktop" "${PKG_ROOT}/usr/share/applications/zorya.desktop"
+install -m 0644 "${SCRIPT_DIR}/org.zorya.desktop.metainfo.xml" "${PKG_ROOT}/usr/share/metainfo/org.zorya.desktop.metainfo.xml"
 
 bash "${SCRIPT_DIR}/install-icons.sh" "${PKG_ROOT}/usr/share/icons/hicolor"
 
@@ -122,8 +122,8 @@ bundle_private_qt_if_needed() {
         return 0
     fi
 
-    echo "Bundling private Qt runtime from ${qt_libs} into /usr/lib/nectarlink..."
-    local dest="${PKG_ROOT}/usr/lib/nectarlink"
+    echo "Bundling private Qt runtime from ${qt_libs} into /usr/lib/zorya..."
+    local dest="${PKG_ROOT}/usr/lib/zorya"
     mkdir -p "${dest}/lib" "${dest}/plugins" "${dest}/qml"
 
     # Only what the app loads (qt-bundle.sh lists it).
@@ -140,7 +140,7 @@ QTEOF
 }
 
 bundle_private_qt_if_needed
-bash "${SCRIPT_DIR}/write-notices.sh" "${PKG_ROOT}/usr/share/doc/nectarlink" "${DEB_ARCH}" "${QT_NOTICES[@]}"
+bash "${SCRIPT_DIR}/write-notices.sh" "${PKG_ROOT}/usr/share/doc/zorya" "${DEB_ARCH}" "${QT_NOTICES[@]}"
 
 # What the app and a bundled Qt load from the system: Qt itself needs EGL,
 # GLib and Kerberos (Qt Network), its X11 plugin the xcb libraries (and on
@@ -156,7 +156,7 @@ fi
 INSTALLED_SIZE="$(du -sk "${PKG_ROOT}/usr" | awk '{print $1}')"
 
 cat > "${PKG_ROOT}/DEBIAN/control" <<EOF
-Package: nectarlink
+Package: zorya
 Version: ${PKG_VERSION}
 Section: net
 Priority: optional
@@ -165,10 +165,10 @@ Installed-Size: ${INSTALLED_SIZE}
 Depends: ${BASE_DEPENDS}${QT_DEPENDS}
 Recommends: fuse3, curl | wget, libavcodec62 | libavcodec61 | libavcodec60, libopenh264-8 | libopenh264-7 | libopenh264-6, gstreamer1.0-tools, gstreamer1.0-pipewire, gstreamer1.0-plugins-base, pulseaudio-utils, pipewire-bin, libxtst6, wl-clipboard, xclip, xdg-utils, bluez, pkexec | policykit-1
 Suggests: v4l2loopback-dkms, ffmpeg, network-manager
-Maintainer: thtbee <https://github.com/krush-hub/mintaka>
-Homepage: https://github.com/krush-hub/mintaka
+Maintainer: thtbee <https://github.com/krush-hub/zorya>
+Homepage: https://github.com/krush-hub/zorya
 Description: Connect your Android phone and Linux PC over LAN
- Mintaka links your Android phone and Linux desktop over your local
+ Zorya links your Android phone and Linux desktop over your local
  network with end-to-end encryption, clipboard sync, notification
  mirroring, file transfer, screen/camera/audio streaming, and SMS/calls.
 EOF
@@ -201,7 +201,7 @@ chmod 0755 "${PKG_ROOT}/DEBIAN/postrm"
 
 OUT_DIR="${OUT_DIR:-${REPO_ROOT}/dist}"
 mkdir -p "${OUT_DIR}"
-OUT_DEB="${OUT_DIR}/nectarlink_${VERSION}_${DEB_ARCH}.deb"
+OUT_DEB="${OUT_DIR}/zorya_${VERSION}_${DEB_ARCH}.deb"
 
 # xz -9 is smaller than Ubuntu's zstd default, and every dpkg reads it
 # (since 1.15.6), as do tools that unpack the .deb without dpkg.

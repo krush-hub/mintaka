@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Dialogs
-import app.nectarlink
+import app.zorya
 
 // Settings › Appearance › Phone picture: what Home draws on the phone's
 // screen. The theme's own look (the default), each phone's home-screen
@@ -41,7 +41,7 @@ Column {
     // Why a phone shows no wallpaper, from `PhonePicture.status`.
     function reason(status) {
         switch (status) {
-        case "old": return qsTr("Needs Mintaka 0.1.7 on the phone.")
+        case "old": return qsTr("Needs Zorya 0.1.7 on the phone.")
         case "pc_off": return qsTr("Turn on Photos for this phone here to show its wallpaper.")
         case "off": return qsTr("Photos is off for this PC on the phone.")
         case "access": return qsTr("Needs All files access on the phone (photos access before Android 13).")

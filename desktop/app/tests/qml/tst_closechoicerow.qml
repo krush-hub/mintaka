@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › General › When closing the window (#814): it replaces the old
 // Stay in system tray switch, on the same setting, and answers the

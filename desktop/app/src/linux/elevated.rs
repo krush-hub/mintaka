@@ -186,8 +186,8 @@ mod tests {
 
     #[test]
     fn splits_quoted_and_unquoted_params() {
-        let args = split_params("--install-to \"/opt/Mintaka App\" --quiet");
-        assert_eq!(args, vec!["--install-to", "/opt/Mintaka App", "--quiet"]);
+        let args = split_params("--install-to \"/opt/Zorya App\" --quiet");
+        assert_eq!(args, vec!["--install-to", "/opt/Zorya App", "--quiet"]);
     }
 
     #[test]

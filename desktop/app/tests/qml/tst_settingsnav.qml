@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The Settings sidebar in a short window (#1158): it scrolls, with a
 // scrollbar, and the section shown, or the one Tab moves to, stays in view.

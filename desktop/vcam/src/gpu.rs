@@ -96,7 +96,7 @@ impl Descriptor {
             .then_some(d)
     }
     fn name(self) -> HSTRING {
-        HSTRING::from(format!("Global\\NectarlinkVcamGpu_{}_{}_{}", self.pid, self.epoch, self.slot))
+        HSTRING::from(format!("Global\\ZoryaVcamGpu_{}_{}_{}", self.pid, self.epoch, self.slot))
     }
 }
 
@@ -899,11 +899,8 @@ mod tests {
     }
 
     fn pair() -> (GpuPublisher, GpuReader) {
-        let name = format!(
-            "Local\\NectarlinkGpuTest_{}_{}",
-            std::process::id(),
-            TEST_ID.fetch_add(1, Ordering::Relaxed)
-        );
+        let name =
+            format!("Local\\ZoryaGpuTest_{}_{}", std::process::id(), TEST_ID.fetch_add(1, Ordering::Relaxed));
         let reader = reader_with_mapping(&name);
         let publisher = GpuPublisher::new_with_mapping(&name).unwrap();
         (publisher, reader)
@@ -957,7 +954,7 @@ mod tests {
 
     // These integration tests exercise driver-dependent D3D11 sharing and video
     // processing. Run them explicitly on a GPU-equipped Windows machine with:
-    // cargo test -p nectarlink-vcam --lib -- --include-ignored
+    // cargo test -p zorya-vcam --lib -- --include-ignored
 
     #[test]
     #[ignore = "requires D3D11 cross-process texture sharing"]
@@ -1095,7 +1092,7 @@ mod tests {
 
     #[test]
     fn cross_process_gpu_producer() {
-        let Ok(name) = std::env::var("NECTARLINK_GPU_TEST_CONTROL") else { return };
+        let Ok(name) = std::env::var("ZORYA_GPU_TEST_CONTROL") else { return };
         let mut publisher = GpuPublisher::new();
         publisher.mapping = Some(SharedFrameMapping::open_existing_control(&name).unwrap());
         publisher.mapping_global = true;
@@ -1114,12 +1111,12 @@ mod tests {
     #[test]
     #[ignore = "requires D3D11 cross-process texture sharing"]
     fn separate_process_opens_and_verifies_shared_gpu_frames() {
-        let name = format!("Local\\NectarlinkGpuCrossProcess_{}", std::process::id());
+        let name = format!("Local\\ZoryaGpuCrossProcess_{}", std::process::id());
         let mut reader = reader_with_mapping(&name);
         let mut child = std::process::Command::new(std::env::current_exe().unwrap())
             .creation_flags(0x08000000)
             .args(["--exact", "gpu::tests::cross_process_gpu_producer", "--nocapture"])
-            .env("NECTARLINK_GPU_TEST_CONTROL", name)
+            .env("ZORYA_GPU_TEST_CONTROL", name)
             .spawn()
             .unwrap();
         let out = cpu_buffer(160, 120);

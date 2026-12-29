@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Linux equivalent of Jump List tasks via freedesktop.org `.desktop` Desktop Actions
-// (`~/.local/share/applications/nectarlink.desktop` + hicolor app icon).
+// (`~/.local/share/applications/zorya.desktop` + hicolor app icon).
 //
 // Desktop environments (GNOME Dash, KDE Plasma Task Manager, Cinnamon, XFCE) expose
 // `[Desktop Action <id>]` entries in the launcher right-click menu, providing full
@@ -10,13 +10,13 @@ use std::path::{Path, PathBuf};
 
 use crate::i18n::tr;
 
-/// The command-line flag Jump List tasks pass back to Mintaka.
+/// The command-line flag Jump List tasks pass back to Zorya.
 pub const ARG: &str = "--task";
 
 /// Jump-list tasks exposed on the launcher / dock right-click menu, in the
 /// app's language when the launcher file is written (at start).
 /// Kept in parity with the Windows Jump List (`win/jumplist.rs`) and
-/// `bridge::app::NectarLinkApp::dispatch_jump_task`.
+/// `bridge::app::ZoryaApp::dispatch_jump_task`.
 pub fn tasks() -> [(&'static str, String, String); 5] {
     [
         (
@@ -38,7 +38,7 @@ pub fn tasks() -> [(&'static str, String, String); 5] {
         (
             "open-timeline",
             tr!("JumpList", "Open Timeline"),
-            tr!("JumpList", "Open the chronological activity feed in Mintaka"),
+            tr!("JumpList", "Open the chronological activity feed in Zorya"),
         ),
     ]
 }
@@ -50,11 +50,11 @@ fn applications_dir() -> Option<PathBuf> {
 
 fn hicolor_icon_path() -> Option<PathBuf> {
     let base = dirs::data_local_dir().filter(|p| p.is_absolute())?;
-    Some(base.join("icons/hicolor/256x256/apps/nectarlink.png"))
+    Some(base.join("icons/hicolor/256x256/apps/zorya.png"))
 }
 
 fn ensure_desktop_icon() -> PathBuf {
-    let icon_path = hicolor_icon_path().unwrap_or_else(|| PathBuf::from("nectarlink"));
+    let icon_path = hicolor_icon_path().unwrap_or_else(|| PathBuf::from("zorya"));
     if icon_path.is_absolute() && !icon_path.exists() {
         let _ = super::icon::write_png(&icon_path, 256);
     }
@@ -95,15 +95,15 @@ pub fn build_desktop_file(exe: &Path, icon_path: &Path, custom_data_dir: Option<
         "[Desktop Entry]\n\
          Type=Application\n\
          Version=1.1\n\
-         Name=Mintaka\n\
+         Name=Zorya\n\
          GenericName=Phone Companion\n\
          Comment=Connect your Android phone and Linux PC\n\
          Exec=\"{exe_str}\" %U\n\
          Icon={icon_str}\n\
          Terminal=false\n\
          Categories=Network;FileTransfer;Telephony;\n\
-         MimeType=x-scheme-handler/nectarlink;x-scheme-handler/tel;x-scheme-handler/geo;\n\
-         StartupWMClass=nectarlink\n\
+         MimeType=x-scheme-handler/zorya;x-scheme-handler/tel;x-scheme-handler/geo;\n\
+         StartupWMClass=zorya\n\
          Actions={};\n",
         actions_list.join(";")
     );
@@ -121,7 +121,7 @@ pub fn build_desktop_file(exe: &Path, icon_path: &Path, custom_data_dir: Option<
     content
 }
 
-/// Write `nectarlink.desktop` into `dir` pointing at `exe` and `icon_path`.
+/// Write `zorya.desktop` into `dir` pointing at `exe` and `icon_path`.
 /// Extracted so unit tests can verify `.desktop` generation inside a temp directory.
 pub fn write_desktop_file_to(
     dir: &Path,
@@ -130,7 +130,7 @@ pub fn write_desktop_file_to(
     custom_data_dir: Option<&Path>,
 ) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
-    let desktop_path = dir.join("nectarlink.desktop");
+    let desktop_path = dir.join("zorya.desktop");
     let content = build_desktop_file(exe, icon_path, custom_data_dir);
 
     #[cfg(unix)]
@@ -156,7 +156,7 @@ pub fn write_desktop_file_to(
 /// Remove the user-level `.desktop` file and icon installed by [`register`].
 pub fn unregister() {
     if let Some(dir) = applications_dir() {
-        let _ = std::fs::remove_file(dir.join("nectarlink.desktop"));
+        let _ = std::fs::remove_file(dir.join("zorya.desktop"));
     }
     if let Some(icon) = hicolor_icon_path() {
         let _ = std::fs::remove_file(icon);
@@ -187,9 +187,9 @@ mod tests {
 
     #[test]
     fn custom_profile_quotes_data_dir() {
-        let p = Path::new("/home/Alice Smith/.local/share/Mintaka Dev");
+        let p = Path::new("/home/Alice Smith/.local/share/Zorya Dev");
         let args = build_task_arguments("find-phone", Some(p));
-        assert_eq!(args, "--data-dir \"/home/Alice Smith/.local/share/Mintaka Dev\" --task find-phone");
+        assert_eq!(args, "--data-dir \"/home/Alice Smith/.local/share/Zorya Dev\" --task find-phone");
     }
 
     #[test]
@@ -207,18 +207,16 @@ mod tests {
     #[test]
     fn write_desktop_file_generates_valid_actions_and_sections() {
         let tmp = tempfile::tempdir().expect("tempdir");
-        let exe = Path::new("/usr/bin/nectarlink-desktop");
-        let icon = Path::new("/home/user/.local/share/icons/hicolor/256x256/apps/nectarlink.png");
+        let exe = Path::new("/usr/bin/zorya-desktop");
+        let icon = Path::new("/home/user/.local/share/icons/hicolor/256x256/apps/zorya.png");
 
         let desktop_path = write_desktop_file_to(tmp.path(), exe, icon, None).expect("write desktop file");
         assert!(desktop_path.exists());
 
         let text = std::fs::read_to_string(&desktop_path).expect("read desktop file");
         assert!(text.contains("[Desktop Entry]"));
-        assert!(
-            text.contains("MimeType=x-scheme-handler/nectarlink;x-scheme-handler/tel;x-scheme-handler/geo;")
-        );
-        assert!(text.contains("StartupWMClass=nectarlink"));
+        assert!(text.contains("MimeType=x-scheme-handler/zorya;x-scheme-handler/tel;x-scheme-handler/geo;"));
+        assert!(text.contains("StartupWMClass=zorya"));
         assert!(text.contains("Actions=send-files;send-clipboard;find-phone;take-photo;open-timeline;"));
         assert!(text.contains(&format!("Icon={}", icon.display())));
 
@@ -226,7 +224,7 @@ mod tests {
             assert!(text.contains(&format!("[Desktop Action {action}]")), "missing section for {action}");
             assert!(text.contains(&format!("Name={title}")), "missing title for {action}");
             assert!(
-                text.contains(&format!("Exec=\"/usr/bin/nectarlink-desktop\" --task {action}")),
+                text.contains(&format!("Exec=\"/usr/bin/zorya-desktop\" --task {action}")),
                 "missing Exec for {action}"
             );
         }

@@ -6,7 +6,7 @@
 ## Context
 
 People want AI agents (Claude Code, Codex, Cursor, Gemini CLI, Antigravity,
-VS Code and the like) to use NectarLink: read notifications and texts, send a
+VS Code and the like) to use Zorya: read notifications and texts, send a
 file to the phone, reply to a message. Agents reach tools in different ways.
 IDE and chat agents speak MCP, shell agents run commands, and scripts use HTTP.
 
@@ -16,7 +16,7 @@ other people and can carry instructions aimed at the agent.
 
 ## Decision
 
-One action layer, `core/nectarlink-actions`, defines every action once: its
+One action layer, `core/zorya-actions`, defines every action once: its
 name, input schema, permission scope, risk, confirmation rule and rate class.
 One gateway checks every request, in this order: agent access on, the token,
 the action, the client's scopes, read-only, the device and that device's own
@@ -25,9 +25,9 @@ action and writes an activity row, whatever happened.
 
 Three channels sit on top, and none of them reaches the node another way:
 
-1. **MCP**, through `nectarlink mcp`, a stdio server that forwards to the
+1. **MCP**, through `zorya mcp`, a stdio server that forwards to the
    running app. The main way for agents.
-2. **The CLI**, `nectarlink do <action>`, with JSON output. Costs a shell
+2. **The CLI**, `zorya do <action>`, with JSON output. Costs a shell
    agent nothing until it runs.
 3. **The local HTTP API**, v2, for scripts and other apps.
 
@@ -36,7 +36,7 @@ Rules that hold on every channel:
 - Off by default. Each agent gets its own token and scopes, named after the
   per-device permissions. A scope never beats a device's own permission.
 - Sending messages, calling, deleting and similar actions are confirmed by the
-  user in NectarLink's own window, bound to the exact arguments. The agent and
+  user in Zorya's own window, bound to the exact arguments. The agent and
   its client can't answer that window.
 - Text from outside is cleaned, capped, one-time codes are hidden, and results
   say which fields carry it.

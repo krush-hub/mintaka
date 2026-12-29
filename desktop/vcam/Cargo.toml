@@ -1,6 +1,6 @@
 [package]
-name = "nectarlink-vcam"
-description = "NectarLink virtual camera for DirectShow and Media Foundation"
+name = "zorya-vcam"
+description = "Zorya virtual camera for DirectShow and Media Foundation"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,7 +10,7 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [lib]
-name = "nectarlink_vcam"
+name = "zorya_vcam"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]

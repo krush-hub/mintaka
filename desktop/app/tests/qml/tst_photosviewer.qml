@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Deleting from the opened photo viewer (#734): Delete asks first, as the
 // grid's does, then moves the photo to the phone's trash and shows the next.

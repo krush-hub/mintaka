@@ -26,11 +26,9 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-use nectarlink_core::{
-    ConnectionPath, DeviceId, Error, LinkState, NodeEvent, PhotoItem, Transfer, TransferState,
-};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Notify;
+use zorya_core::{ConnectionPath, DeviceId, Error, LinkState, NodeEvent, PhotoItem, Transfer, TransferState};
 
 use crate::{
     core_host,
@@ -74,7 +72,7 @@ const TELL_AFTER: u32 = 3;
 #[serde(default, rename_all = "camelCase")]
 pub struct DeviceBackup {
     pub enabled: bool,
-    /// Where files go; `None` means the default (Pictures\Mintaka\<phone>).
+    /// Where files go; `None` means the default (Pictures\Zorya\<phone>).
     pub folder: Option<PathBuf>,
     pub videos: bool,
     /// Items backed up, by the phone's ID, with their size.
@@ -288,7 +286,7 @@ pub fn default_folder(phone_name: &str) -> PathBuf {
     let pictures = dirs::picture_dir()
         .or_else(|| dirs::home_dir().map(|h| h.join("Pictures")))
         .unwrap_or_else(|| PathBuf::from("."));
-    pictures.join("Mintaka").join(folder_name(phone_name))
+    pictures.join("Zorya").join(folder_name(phone_name))
 }
 
 /// A phone's name as a folder name: nothing Windows refuses in one.
@@ -383,11 +381,11 @@ pub fn claims(t: &Transfer) -> bool {
     let s = state();
     s.filing.contains(&t.id)
         || s.devices.get(&t.device).is_some_and(|b| b.pending.contains_key(&t.id))
-        || (s.asking.contains(&t.device) && t.direction == nectarlink_core::Direction::Incoming)
+        || (s.asking.contains(&t.device) && t.direction == zorya_core::Direction::Incoming)
 }
 
 fn on_transfer(t: &Transfer) {
-    if t.direction != nectarlink_core::Direction::Incoming {
+    if t.direction != zorya_core::Direction::Incoming {
         return;
     }
     let finished =
@@ -494,7 +492,7 @@ fn tell_some_not_saved(device: DeviceId) {
         key: device.to_string(),
         title: tr!("PhotoBackup", "Photo backup couldn't save some items"),
         body: tr!("PhotoBackup", "They're still on %1. The backup tries them again later.", name),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),
@@ -691,7 +689,7 @@ pub fn start() {
 }
 
 /// One pass for one phone: find what's new, then copy it, one item at a time.
-async fn run(node: &nectarlink_core::Node, device: DeviceId) {
+async fn run(node: &zorya_core::Node, device: DeviceId) {
     let online = core_host::host()
         .hub
         .read(|s| s.devices.iter().any(|d| d.id == device && matches!(d.link, LinkState::Online { .. })));
@@ -799,11 +797,7 @@ fn forget_retry(device: DeviceId, id: &str) {
 }
 
 /// Asks for one item and waits until it's filed, or stops making progress.
-async fn copy_one(
-    node: &nectarlink_core::Node,
-    device: DeviceId,
-    item: &PhotoItem,
-) -> Result<Outcome, Error> {
+async fn copy_one(node: &zorya_core::Node, device: DeviceId, item: &PhotoItem) -> Result<Outcome, Error> {
     let name = core_host::host().hub.read(|s| s.name_of(&device)).unwrap_or_default();
     let folder =
         state().devices.get(&device).map(|b| folder_of(b, &name)).unwrap_or_else(|| default_folder(&name));
@@ -906,7 +900,7 @@ fn stopped(device: DeviceId, e: &Error) {
             Activity::Problem(tr!("PhotoBackup", "Photos are turned off for this PC on %1.", name))
         }
         Error::Unsupported => {
-            Activity::Problem(tr!("PhotoBackup", "Update Mintaka on %1 to back up its photos.", name))
+            Activity::Problem(tr!("PhotoBackup", "Update Zorya on %1 to back up its photos.", name))
         }
         Error::Io(io) if io.kind() == std::io::ErrorKind::StorageFull => {
             Activity::Problem(tr!("PhotoBackup", "The backup folder's drive is full."))

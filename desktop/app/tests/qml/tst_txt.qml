@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Text in Chinese, Japanese, Korean or Arabic has no tracking (#857), and follows a
 // language switch without a restart. Text size, the font and how text is

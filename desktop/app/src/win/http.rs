@@ -134,7 +134,7 @@ fn open(url: &str, from: u64, etag: Option<&str>) -> Result<Response, String> {
 fn start(method: &str, url: &str, headers: &str, body: &[u8]) -> Result<Response, String> {
     let rest = url.strip_prefix("https://").ok_or("only https")?;
     let (host, path) = rest.split_once('/').map_or((rest, "/".to_owned()), |(h, p)| (h, format!("/{p}")));
-    let agent = HSTRING::from(format!("Mintaka/{} (Windows)", env!("CARGO_PKG_VERSION")));
+    let agent = HSTRING::from(format!("Zorya/{} (Windows)", env!("CARGO_PKG_VERSION")));
     // SAFETY: WinHTTP calls with valid strings; every handle is closed by
     // `Handle`.
     unsafe {
@@ -402,7 +402,7 @@ mod tests {
     fn fetches_over_https() {
         let body = get("https://api.github.com/repos/rust-lang/rust", 1024 * 1024).unwrap();
         assert!(String::from_utf8_lossy(&body).contains("\"full_name\""));
-        assert_eq!(get("https://api.github.com/does-not-exist-nectarlink", 1024).unwrap_err(), "HTTP 404");
+        assert_eq!(get("https://api.github.com/does-not-exist-zorya", 1024).unwrap_err(), "HTTP 404");
         assert_eq!(get("http://example.com", 1024).unwrap_err(), "only https");
     }
 
@@ -410,7 +410,7 @@ mod tests {
     #[test]
     #[ignore = "needs the internet"]
     fn resumes_a_download() {
-        let url = "https://github.com/krush-hub/mintaka/releases/download/v0.1.0/SHA256SUMS.txt";
+        let url = "https://github.com/krush-hub/zorya/releases/download/v0.1.0/SHA256SUMS.txt";
         let dir = tempfile::tempdir().unwrap();
         let whole = dir.path().join("whole");
         download(url, &whole, 1 << 20, |_, _| {}).unwrap();
@@ -428,7 +428,7 @@ mod release_download {
     #[test]
     #[ignore = "needs the internet"]
     fn downloads_a_release_installer() {
-        let url = "https://github.com/krush-hub/mintaka/releases/download/v0.1.2/Mintaka-0.1.2-x64-setup.exe";
+        let url = "https://github.com/krush-hub/zorya/releases/download/v0.1.2/Zorya-0.1.2-x64-setup.exe";
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("setup.exe.part");
         let started = std::time::Instant::now();

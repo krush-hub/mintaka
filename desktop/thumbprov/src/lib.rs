@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `nectarlink_thumbprov`: Windows File Explorer Cloud Files thumbnail provider
+//! `zorya_thumbprov`: Windows File Explorer Cloud Files thumbnail provider
 //! (#1333).
 //!
 //! Explorer loads this DLL in-process for dehydrated placeholders inside a
-//! registered `Nectarlink!<device_id>` sync root (via the `ThumbnailProvider`
+//! registered `Zorya!<device_id>` sync root (via the `ThumbnailProvider`
 //! registry value on the sync root and `HKLM\SOFTWARE\Classes\CLSID\{...}`
 //! registered at install time). It implements `IInitializeWithItem` and
 //! `IThumbnailProvider`, verifies the item is a photo or video inside a
-//! NectarLink sync root, asks the running `nectarlink-desktop.exe` over a
+//! Zorya sync root, asks the running `zorya-desktop.exe` over a
 //! per-session named pipe for decoded 32-bit BGRA pixels, and wraps them in a
 //! top-down 32-bit DIB section `HBITMAP`.
 //!
 //! No JPEG/video decoding happens inside `explorer.exe`, every COM entry point
 //! catches panics so nothing unwinds across FFI, and failures return promptly so
-//! Explorer never stalls when NectarLink isn't running or the phone is offline.
+//! Explorer never stalls when Zorya isn't running or the phone is offline.
 
 #![allow(linker_messages)]
 
@@ -66,8 +66,8 @@ mod com {
         wire::{self, Status},
     };
 
-    /// CLSID of the NectarLink Cloud Files thumbnail provider.
-    pub const CLSID_NECTARLINK_THUMB_PROVIDER: GUID = GUID::from_u128(0x256b36f7_f365_48e4_bf7d_070585f2e415);
+    /// CLSID of the Zorya Cloud Files thumbnail provider.
+    pub const CLSID_ZORYA_THUMB_PROVIDER: GUID = GUID::from_u128(0x256b36f7_f365_48e4_bf7d_070585f2e415);
 
     /// Live COM objects and server locks from this DLL, for [`DllCanUnloadNow`].
     static ACTIVE_OBJECTS: AtomicU32 = AtomicU32::new(0);
@@ -207,7 +207,7 @@ mod com {
                 if !wire::validate_local_path(&path) || !wire::is_thumbnailable_path(&path) {
                     return Err(WTS_E_FAILEDEXTRACTION.into());
                 }
-                // Refuse any file outside this user's registered NectarLink sync roots.
+                // Refuse any file outside this user's registered Zorya sync roots.
                 let roots = self.roots();
                 if !wire::is_under_any_root(&path, &roots) {
                     return Err(E_ACCESSDENIED.into());
@@ -305,7 +305,7 @@ mod com {
     }
 
     /// Standard COM entry point: returns the class factory for
-    /// [`CLSID_NECTARLINK_THUMB_PROVIDER`].
+    /// [`CLSID_ZORYA_THUMB_PROVIDER`].
     ///
     /// # Safety
     /// `rclsid`, `riid`, and `ppv` must follow COM's `DllGetClassObject` contract.
@@ -325,7 +325,7 @@ mod com {
                 return E_INVALIDARG;
             }
             // SAFETY: checked non-null.
-            if unsafe { *rclsid } != CLSID_NECTARLINK_THUMB_PROVIDER {
+            if unsafe { *rclsid } != CLSID_ZORYA_THUMB_PROVIDER {
                 return CLASS_E_CLASSNOTAVAILABLE;
             }
             let factory: IClassFactory = Factory { _guard: ObjectGuard::new() }.into();
@@ -373,7 +373,7 @@ mod com {
 
         #[test]
         fn clsid_guid_matches_text_constant() {
-            assert_eq!(format!("{{{CLSID_NECTARLINK_THUMB_PROVIDER:?}}}"), wire::CLSID_TEXT);
+            assert_eq!(format!("{{{CLSID_ZORYA_THUMB_PROVIDER:?}}}"), wire::CLSID_TEXT);
         }
 
         #[test]
@@ -381,8 +381,7 @@ mod com {
             let _lock = OBJECT_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let mut raw = std::ptr::null_mut();
             // SAFETY: valid local pointers.
-            let hr =
-                unsafe { DllGetClassObject(&CLSID_NECTARLINK_THUMB_PROVIDER, &IClassFactory::IID, &mut raw) };
+            let hr = unsafe { DllGetClassObject(&CLSID_ZORYA_THUMB_PROVIDER, &IClassFactory::IID, &mut raw) };
             assert_eq!(hr, S_OK);
             assert_eq!(DllCanUnloadNow(), S_FALSE);
             // SAFETY: `raw` is the IClassFactory just returned.
@@ -425,8 +424,7 @@ mod com {
             let _lock = OBJECT_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let mut raw = std::ptr::null_mut();
             // SAFETY: valid local pointers.
-            let hr =
-                unsafe { DllGetClassObject(&CLSID_NECTARLINK_THUMB_PROVIDER, &IClassFactory::IID, &mut raw) };
+            let hr = unsafe { DllGetClassObject(&CLSID_ZORYA_THUMB_PROVIDER, &IClassFactory::IID, &mut raw) };
             assert_eq!(hr, S_OK);
             // SAFETY: `raw` is the IClassFactory just returned.
             let factory = unsafe { IClassFactory::from_raw(raw) };
@@ -451,7 +449,7 @@ mod com {
         fn initialize_refuses_outside_root_non_media_folders_and_reinit() {
             let _lock = OBJECT_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             with_com(|| {
-                let unique = format!("nectarlink-thumbprov-test-{}", std::process::id());
+                let unique = format!("zorya-thumbprov-test-{}", std::process::id());
                 let base = std::env::temp_dir().join(unique);
                 std::fs::create_dir_all(&base).unwrap();
                 // The shell names items by their long path; TEMP can be a short 8.3
@@ -459,7 +457,7 @@ mod com {
                 let long = std::fs::canonicalize(&base).unwrap();
                 let long = long.to_string_lossy();
                 let base = std::path::PathBuf::from(long.strip_prefix(r"\\?\").unwrap_or(&long));
-                let root = base.join("Nectarlink").join("Pixel 9");
+                let root = base.join("Zorya").join("Pixel 9");
                 let outside = base.join("Other");
                 let folder_jpg = root.join("folder.jpg");
                 std::fs::create_dir_all(&folder_jpg).unwrap();

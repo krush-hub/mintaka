@@ -23,8 +23,8 @@ use std::{
     sync::Mutex,
 };
 
-use nectarlink_core::{DeviceId, Error, LinkState, Node, NodeEvent, PhotoItem, StorageEntry};
 use serde_json::{Value, json};
+use zorya_core::{DeviceId, Error, LinkState, Node, NodeEvent, PhotoItem, StorageEntry};
 
 use crate::{
     core_host,
@@ -272,7 +272,7 @@ fn why(error: &Error) -> String {
     match error {
         Error::Denied => tr!(
             "PhonePicker",
-            "The phone doesn't share that with this PC. Allow it in the Mintaka app on the phone."
+            "The phone doesn't share that with this PC. Allow it in the Zorya app on the phone."
         ),
         Error::Offline | Error::NotPaired | Error::Timeout => {
             tr!("PhonePicker", "The phone isn't connected.")

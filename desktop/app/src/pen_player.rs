@@ -17,8 +17,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::PenSample;
-use nectarlink_protocol::pen::{LOST_AFTER, PenPlayout};
+use zorya_core::PenSample;
+use zorya_protocol::pen::{LOST_AFTER, PenPlayout};
 
 use crate::platform::pen::{PlatformAlarm, PlatformTablet};
 
@@ -368,7 +368,7 @@ pub fn prepare() {
 pub fn follow(samples: &[PenSample]) {
     let mut pen = pen();
     let start = pen.hear(samples, Instant::now());
-    if start && std::thread::Builder::new().name("nectarlink-pen".into()).spawn(play).is_err() {
+    if start && std::thread::Builder::new().name("zorya-pen".into()).spawn(play).is_err() {
         pen.playing = false;
         tracing::warn!("couldn't start the pen tablet's thread");
     }
@@ -421,7 +421,7 @@ fn play() {
 
 #[cfg(test)]
 mod tests {
-    use nectarlink_core::{PenContact, PenTool};
+    use zorya_core::{PenContact, PenTool};
 
     use super::*;
 

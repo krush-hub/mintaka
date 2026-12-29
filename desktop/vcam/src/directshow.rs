@@ -18,15 +18,15 @@ pub const CLSID_STR: &str = "{483A6120-0ACE-461F-934A-7B0B625AD889}";
 pub const VIDEO_INPUT_CATEGORY: &str = "{860BB310-5D01-11D0-BD3B-00A0C911CE86}";
 
 unsafe extern "C" {
-    fn nectarlink_directshow_create(
+    fn zorya_directshow_create(
         clsid: *const GUID,
         reader: *mut c_void,
         destroy: unsafe extern "C" fn(*mut c_void),
         read: unsafe extern "C" fn(*mut c_void, *mut u8, i32, i32),
         filter: *mut *mut c_void,
     ) -> HRESULT;
-    fn nectarlink_directshow_busy() -> bool;
-    fn nectarlink_directshow_register(clsid: *const GUID, install: bool) -> HRESULT;
+    fn zorya_directshow_busy() -> bool;
+    fn zorya_directshow_register(clsid: *const GUID, install: bool) -> HRESULT;
 }
 
 pub(crate) fn create_filter() -> windows::core::Result<IUnknown> {
@@ -39,21 +39,21 @@ fn create_filter_with_reader(reader: CaptureReader) -> windows::core::Result<IUn
     // The native helper owns the reader from this point. It returns one owned
     // IBaseFilter reference, with IUnknown at its base.
     unsafe {
-        nectarlink_directshow_create(&CLSID, reader, destroy_reader, read_rgb24, &mut filter).ok()?;
+        zorya_directshow_create(&CLSID, reader, destroy_reader, read_rgb24, &mut filter).ok()?;
         Ok(IUnknown::from_raw(filter))
     }
 }
 
 pub(crate) fn filter_in_use() -> bool {
     // This reads the DirectShow Base Classes' interlocked object count.
-    unsafe { nectarlink_directshow_busy() }
+    unsafe { zorya_directshow_busy() }
 }
 
 /// Updates the system video-input category. The caller manages the class's
 /// InprocServer32 registry key separately and must have administrator rights.
 pub fn register_filter(install: bool) -> windows::core::Result<()> {
     // The native helper owns its COM initialization and temporary interfaces.
-    unsafe { nectarlink_directshow_register(&CLSID, install).ok() }
+    unsafe { zorya_directshow_register(&CLSID, install).ok() }
 }
 
 #[derive(Default)]
@@ -228,7 +228,7 @@ mod tests {
         }
 
         let process = std::process::id();
-        let name = format!(r"Local\NectarLinkDirectShowTest_{process}");
+        let name = format!(r"Local\ZoryaDirectShowTest_{process}");
         let publisher = SharedFrameMapping::open_or_create(&name).unwrap();
         let reader = CaptureReader {
             mapping: Some(SharedFrameMapping::open_existing(&name).unwrap()),
@@ -241,7 +241,7 @@ mod tests {
         frame.extend(bottom.repeat((width * height / 2) as usize));
         publisher.write_frame("Test phone", width, height, 1, &frame, false);
 
-        let output = Output(std::env::temp_dir().join(format!("nectarlink-directshow-{process}.avi")));
+        let output = Output(std::env::temp_dir().join(format!("zorya-directshow-{process}.avi")));
         unsafe {
             CoInitializeEx(None, COINIT_MULTITHREADED).ok().unwrap();
             let _apartment = Apartment;
@@ -251,7 +251,7 @@ mod tests {
             let capture: ICaptureGraphBuilder2 =
                 CoCreateInstance(&CLSID_CaptureGraphBuilder2, None, CLSCTX_INPROC_SERVER).unwrap();
             capture.SetFiltergraph(&graph).unwrap();
-            graph.AddFilter(&source, w!("NectarLink Webcam Test")).unwrap();
+            graph.AddFilter(&source, w!("Zorya Webcam Test")).unwrap();
             let path = HSTRING::from(output.0.as_os_str());
             let mut mux = None;
             capture.SetOutputFileName(&MEDIASUBTYPE_Avi, &path, &mut mux, None).unwrap();

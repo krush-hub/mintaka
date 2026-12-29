@@ -361,7 +361,7 @@ mod tests {
         let sbom = Sbom::from_documents(&documents());
         // Qt Quick, in the other document, depends on Core: zlib and PCRE2,
         // not Gui's libpng, nor the system's atomics.
-        let (components, matched) = sbom.components(&names(&["Qt6Quick.dll", "nectarlink-desktop.exe"]));
+        let (components, matched) = sbom.components(&names(&["Qt6Quick.dll", "zorya-desktop.exe"]));
         assert_eq!(matched, 1);
         let listed: Vec<&str> = components.iter().map(|c| c.name.as_str()).collect();
         assert_eq!(listed, ["PCRE2", "zlib"]);

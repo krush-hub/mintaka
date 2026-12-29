@@ -2,16 +2,16 @@
 //! Phone as Speaker / Headphones for PC Audio (§3.8 P2): captures Windows
 //! system audio via WASAPI loopback (`AUDCLNT_STREAMFLAGS_LOOPBACK`), converts
 //! 32-bit float stereo samples to 16-bit signed little-endian PCM, and streams
-//! them to connected phones over Mintaka's low-latency audio stream.
+//! them to connected phones over Zorya's low-latency audio stream.
 
 /// Where the PC's sound goes: only to the phone that asked for it, waiting
 /// while it's away (never to another phone, which may be someone else's), or
 /// to the first online phone when the PC itself turned the speaker on.
 #[cfg_attr(not(any(windows, target_os = "linux", target_os = "macos")), allow(dead_code))]
 fn pick_target(
-    wanted: Option<nectarlink_core::DeviceId>,
-    online: &[nectarlink_core::DeviceId],
-) -> Option<nectarlink_core::DeviceId> {
+    wanted: Option<zorya_core::DeviceId>,
+    online: &[zorya_core::DeviceId],
+) -> Option<zorya_core::DeviceId> {
     match wanted {
         Some(phone) => online.contains(&phone).then_some(phone),
         None => online.first().copied(),
@@ -64,7 +64,7 @@ struct RecorderPick {
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 impl RecorderPick {
     /// Runs in a row without sound each recorder gets: a few seconds'
-    /// worth, so PipeWire starting up a moment after Mintaka isn't
+    /// worth, so PipeWire starting up a moment after Zorya isn't
     /// taken for a PC that can't record.
     const TRIES_EACH: usize = 3;
 
@@ -124,11 +124,11 @@ mod mixer {
     /// Chooses process trees on non-default endpoints (`other_pids`) to subtract
     /// from Windows' system-wide process loopback so virtual audio routers
     /// (FxSound, Sonar, Voicemeeter, etc.) neither double desktop audio nor feed
-    /// Mintaka's phone audio back to the phone (#281).
+    /// Zorya's phone audio back to the phone (#281).
     ///
-    /// Skips Mintaka itself, its descendants (already excluded), and its
+    /// Skips Zorya itself, its descendants (already excluded), and its
     /// ancestors (subtracting a parent like `explorer.exe` or a shell/terminal
-    /// process tree would subtract Mintaka itself via process-tree loopback),
+    /// process tree would subtract Zorya itself via process-tree loopback),
     /// and deduplicates nested candidates so a subtree is never subtracted twice.
     /// Does not filter out PIDs that also appear in the default endpoint's
     /// session list: Windows Core Audio reports WASAPI loopback capture sessions
@@ -264,7 +264,7 @@ mod mixer {
 #[cfg(test)]
 mod tests {
     use super::pick_target;
-    use nectarlink_core::DeviceId;
+    use zorya_core::DeviceId;
 
     #[test]
     fn sound_never_moves_to_a_phone_that_did_not_ask() {
@@ -324,11 +324,11 @@ mod tests {
         use super::mixer::select_subtraction_pids;
         use std::collections::HashMap;
 
-        // explorer (100) launches both Mintaka (200 -> child 201) and FxSound (400 -> helper 401).
+        // explorer (100) launches both Zorya (200 -> child 201) and FxSound (400 -> helper 401).
         let parents = HashMap::from([(200, 100), (201, 200), (400, 100), (401, 400)]);
 
-        // Mintaka ancestor/parent (100), self (200), and child (201) are skipped
-        // so process-tree loopback never subtracts Mintaka itself;
+        // Zorya ancestor/parent (100), self (200), and child (201) are skipped
+        // so process-tree loopback never subtracts Zorya itself;
         // duplicate PIDs (400) and PID 0 are skipped;
         // nested FxSound helper (401) deduplicates under FxSound (400).
         let selected = select_subtraction_pids(200, &[100, 200, 201, 400, 401, 400, 0], &parents);
@@ -402,15 +402,15 @@ mod imp {
     static WORKER_RUNNING: AtomicBool = AtomicBool::new(false);
     /// The phone that last turned "Phone speaker" on. Audio goes only there; when
     /// the PC turned it on, to the first phone that is online.
-    static TARGET: std::sync::Mutex<Option<nectarlink_core::DeviceId>> = std::sync::Mutex::new(None);
+    static TARGET: std::sync::Mutex<Option<zorya_core::DeviceId>> = std::sync::Mutex::new(None);
 
     /// The phone the sound goes to first, if one asked.
-    pub fn target() -> Option<nectarlink_core::DeviceId> {
+    pub fn target() -> Option<zorya_core::DeviceId> {
         *TARGET.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     /// Records which phone asked to be the speaker.
-    pub fn set_target(phone: Option<nectarlink_core::DeviceId>) {
+    pub fn set_target(phone: Option<zorya_core::DeviceId>) {
         *TARGET.lock().unwrap_or_else(|e| e.into_inner()) = phone;
     }
 
@@ -585,7 +585,7 @@ mod imp {
             return;
         }
         std::thread::Builder::new()
-            .name("nectarlink-pc-audio-loopback".into())
+            .name("zorya-pc-audio-loopback".into())
             .spawn(|| {
                 run_loopback_worker();
                 WORKER_RUNNING.store(false, Ordering::SeqCst);
@@ -705,7 +705,7 @@ mod imp {
             .paired_devices()
             .unwrap_or_default()
             .into_iter()
-            .filter(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+            .filter(|d| matches!(d.link, zorya_core::LinkState::Online { .. }))
             .map(|d| d.id)
             .collect();
         let wanted = *TARGET.lock().unwrap_or_else(|e| e.into_inner());
@@ -1001,7 +1001,7 @@ mod imp {
             .paired_devices()
             .unwrap_or_default()
             .into_iter()
-            .filter(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+            .filter(|d| matches!(d.link, zorya_core::LinkState::Online { .. }))
             .map(|d| d.id)
             .collect();
         let wanted = *TARGET.lock().unwrap_or_else(|e| e.into_inner());
@@ -1265,7 +1265,7 @@ mod imp {
 
     /// The capture client, its rate, channels and bits per sample. Normally what
     /// the default output plays. With `without_own`, every program's sound but
-    /// Mintaka's (Windows version 2004 and later), for while it plays a phone's
+    /// Zorya's (Windows version 2004 and later), for while it plays a phone's
     /// sound here: that would go back to the phone and loop (#281). Any virtual
     /// mixer rendering on another endpoint is subtracted separately in float mode.
     #[cfg(windows)]
@@ -1282,7 +1282,7 @@ mod imp {
                         is_process_loopback: true,
                     });
                 }
-                Err(e) => tracing::info!(error = %e, "can't capture without Mintaka's own sound"),
+                Err(e) => tracing::info!(error = %e, "can't capture without Zorya's own sound"),
             }
         }
         // SAFETY: WASAPI loopback initialization on the default render endpoint.
@@ -1319,11 +1319,11 @@ mod imp {
     /// Whether `peer` is still online, as far as the app knows; one it doesn't
     /// know (yet) counts as online.
     #[cfg(windows)]
-    fn online(peer: &nectarlink_core::DeviceId) -> bool {
+    fn online(peer: &zorya_core::DeviceId) -> bool {
         core_host::host().hub.read(|s| {
             !s.devices
                 .iter()
-                .any(|d| d.id == *peer && !matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+                .any(|d| d.id == *peer && !matches!(d.link, zorya_core::LinkState::Online { .. }))
         })
     }
 
@@ -1612,7 +1612,7 @@ mod imp {
             .paired_devices()
             .unwrap_or_default()
             .into_iter()
-            .filter(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+            .filter(|d| matches!(d.link, zorya_core::LinkState::Online { .. }))
             .map(|d| d.id)
             .collect();
         let wanted = *TARGET.lock().unwrap_or_else(|e| e.into_inner());
@@ -1625,7 +1625,7 @@ mod imp {
 
         let without_own = crate::platform::audio_out::playing();
         // This PC goes quiet while the phone plays its sound (#1082), unless
-        // Mintaka plays a phone's sound or a call here just then. Muting the
+        // Zorya plays a phone's sound or a call here just then. Muting the
         // speakers can silence a capture of what they play: Windows taps it
         // before their volume and mute by default, but some drivers only after.
         // So it captures every program's sound instead (Windows 10 version 2004
@@ -1672,7 +1672,7 @@ mod imp {
             if target() != wanted && target().is_some_and(|t| peers.contains(&t)) {
                 break 'capture;
             }
-            // Mintaka started or stopped playing a phone's sound here: capture
+            // Zorya started or stopped playing a phone's sound here: capture
             // the other way from now on.
             if crate::platform::audio_out::playing() != without_own {
                 break 'capture;
@@ -1788,7 +1788,7 @@ mod imp {
         #[cfg(windows)]
         #[test]
         #[ignore = "plays sound and needs a sound device"]
-        fn phone_as_speaker_leaves_out_nectarlinks_own_sound() {
+        fn phone_as_speaker_leaves_out_zoryas_own_sound() {
             use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
             // SAFETY: COM for this test thread.
             let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
@@ -1823,7 +1823,7 @@ mod imp {
             };
 
             let stream = open_capture(true).expect("a capture");
-            assert!(stream.is_process_loopback, "the capture without Mintaka's own sound opened");
+            assert!(stream.is_process_loopback, "the capture without Zorya's own sound opened");
             // SAFETY: the whole output, as before this change.
             let (all, all_capture, all_bits) = unsafe {
                 let enumerator: IMMDeviceEnumerator =
@@ -1861,7 +1861,7 @@ mod imp {
                 let _ = stream.client.Stop();
                 let _ = all.Stop();
             }
-            eprintln!("whole output {everything}, without Mintaka {without_us}");
+            eprintln!("whole output {everything}, without Zorya {without_us}");
             assert!(everything > 0.001, "the whole output didn't pick the tone up: {everything}");
             assert!(without_us < everything / 10.0, "own sound got through: {without_us} vs {everything}");
         }
@@ -1933,11 +1933,11 @@ mod imp {
 mod imp {
     #![allow(dead_code)]
 
-    pub fn target() -> Option<nectarlink_core::DeviceId> {
+    pub fn target() -> Option<zorya_core::DeviceId> {
         None
     }
 
-    pub fn set_target(_phone: Option<nectarlink_core::DeviceId>) {}
+    pub fn set_target(_phone: Option<zorya_core::DeviceId>) {}
 
     pub fn is_enabled() -> bool {
         false

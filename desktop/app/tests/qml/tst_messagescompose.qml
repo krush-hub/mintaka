@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Composing a new SMS lets you add and remove multiple recipients (#720) and
 // sends all of them through Messages.sendTo.

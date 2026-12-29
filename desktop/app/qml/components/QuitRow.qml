@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
-// Quit Mintaka, as Settings shows it (#814): at the foot of General, away
+// Quit Zorya, as Settings shows it (#814): at the foot of General, away
 // from the sidebar category list. A quiet button, never red, with the keyboard
 // shortcut beside it.
 Rectangle {
@@ -28,7 +28,7 @@ Rectangle {
     border.color: Theme.primary
 
     Accessible.role: Accessible.Button
-    Accessible.name: qsTr("Quit Mintaka")
+    Accessible.name: qsTr("Quit Zorya")
     Accessible.description: qsTr("Stop running on this PC until you open it again")
     Accessible.onPressAction: AppController.quitApp()
     Keys.onPressed: (event) => {
@@ -56,7 +56,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             role: "label"
             size: 13
-            text: qsTr("Quit Mintaka")
+            text: qsTr("Quit Zorya")
             color: quitRow.fg
             elide: Text.ElideRight
         }

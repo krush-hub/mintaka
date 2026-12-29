@@ -2,7 +2,7 @@
 //! Reaching a paired phone over Bluetooth when nothing else does (#313).
 //!
 //! While the setting is on and a paired phone is offline, this asks BlueZ to
-//! connect Mintaka's RFCOMM service on phones the PC is paired with
+//! connect Zorya's RFCOMM service on phones the PC is paired with
 //! (`org.bluez.Device1.ConnectProfile`). BlueZ looks the service up on the
 //! phone and hands the connected socket to the profile registered here
 //! (`org.bluez.Profile1.NewConnection`), which exposes it to the core on a
@@ -22,12 +22,12 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{DeviceId, Node};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
+use zorya_core::{DeviceId, Node};
 
 use crate::bluetooth_link::{self as pace, Facts, LinkStatus, Pacer};
 
-const PROFILE_PATH: &str = "/app/nectarlink/BluetoothLink";
+const PROFILE_PATH: &str = "/app/zorya/BluetoothLink";
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static STARTED: AtomicBool = AtomicBool::new(false);
@@ -191,7 +191,7 @@ fn no_bus_loop() {
 fn register(conn: &zbus::blocking::Connection) -> bool {
     let path = zbus::zvariant::ObjectPath::try_from(PROFILE_PATH).expect("a valid object path");
     let options: HashMap<&str, zbus::zvariant::Value<'_>> = HashMap::from([
-        ("Name", zbus::zvariant::Value::from("Mintaka")),
+        ("Name", zbus::zvariant::Value::from("Zorya")),
         ("Role", zbus::zvariant::Value::from("client")),
     ]);
     let result = conn.call_method(
@@ -199,7 +199,7 @@ fn register(conn: &zbus::blocking::Connection) -> bool {
         "/org/bluez",
         Some("org.bluez.ProfileManager1"),
         "RegisterProfile",
-        &(path, nectarlink_core::bluetooth::SERVICE_UUID, options),
+        &(path, zorya_core::bluetooth::SERVICE_UUID, options),
     );
     if let Err(e) = &result {
         tracing::info!(error = %e, "BlueZ didn't take the Bluetooth link profile");
@@ -213,7 +213,7 @@ fn connect_profile(conn: &zbus::blocking::Connection, device: &OwnedObjectPath) 
         device.as_str(),
         Some("org.bluez.Device1"),
         "ConnectProfile",
-        &(nectarlink_core::bluetooth::SERVICE_UUID,),
+        &(zorya_core::bluetooth::SERVICE_UUID,),
     )
     .map(drop)
 }

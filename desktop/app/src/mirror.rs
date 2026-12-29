@@ -19,7 +19,7 @@ use std::{
 };
 
 use cxx_qt_lib::{QList, QString, QStringList, QUrl};
-use nectarlink_core::{
+use zorya_core::{
     DeviceId, Error, LinkState, MIRROR_SCREEN, MirrorAudioConfig, MirrorConfig, MirrorSink, MirrorStart,
     NodeEvent,
 };
@@ -112,7 +112,7 @@ fn on_relay(device: &DeviceId) -> bool {
             d.id == *device
                 && matches!(
                     d.link,
-                    nectarlink_core::LinkState::Online { path: nectarlink_core::ConnectionPath::Relay, .. }
+                    zorya_core::LinkState::Online { path: zorya_core::ConnectionPath::Relay, .. }
                 )
         })
     })
@@ -286,7 +286,7 @@ pub struct ListedApp {
 impl App {
     /// Canonical key identifying this app (and profile when cloned).
     pub fn key(&self) -> String {
-        nectarlink_core::app_key(&self.pkg, self.user_id)
+        zorya_core::app_key(&self.pkg, self.user_id)
     }
 }
 
@@ -747,7 +747,7 @@ pub fn screenshot_clipboard(window: Window) {
     }
 }
 
-/// Saves the current mirror frame for `window` to `Downloads\Mintaka` as a PNG file.
+/// Saves the current mirror frame for `window` to `Downloads\Zorya` as a PNG file.
 pub fn screenshot_file(window: Window) {
     let Some(bitmap) = latest_bitmap(&window) else {
         set_notice(window, tr!("Mirror", "Wait for the screen to appear first"));
@@ -767,7 +767,7 @@ pub fn screenshot_file(window: Window) {
     // Not a received file: it stays where its messages say.
     let dir = core_host::default_downloads_dir();
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        let subdir = if cfg!(windows) { "Downloads\\Mintaka" } else { "Downloads/Mintaka" };
+        let subdir = if cfg!(windows) { "Downloads\\Zorya" } else { "Downloads/Zorya" };
         tracing::warn!(error = %e, path = %subdir, "can't create the folder");
         set_notice(window, tr!("Mirror", "Couldn't save screenshot"));
         show_message(tr!("Mirror", "The screenshot couldn't be saved."));
@@ -783,7 +783,7 @@ pub fn screenshot_file(window: Window) {
     let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or(&base_name).to_owned();
     if let Some(node) = core_host::node() {
         node.record_timeline(
-            nectarlink_core::TimelineKind::Photo,
+            zorya_core::TimelineKind::Photo,
             window.device,
             true,
             file_name.clone(),
@@ -797,16 +797,16 @@ pub fn screenshot_file(window: Window) {
     let device_name =
         core_host::host().hub.read(|s| s.name_of(&window.device)).unwrap_or_else(|| tr!("App", "your phone"));
     let toast_body = if cfg!(windows) {
-        tr!("Mirror", "Screenshot from %1, saved in Downloads\\Mintaka", device_name)
+        tr!("Mirror", "Screenshot from %1, saved in Downloads\\Zorya", device_name)
     } else {
-        tr!("Mirror", "Screenshot from %1, saved in Downloads/Mintaka", device_name)
+        tr!("Mirror", "Screenshot from %1, saved in Downloads/Zorya", device_name)
     };
     toast::show(Toast {
         device: TOAST_GROUP.into(),
         key: path.to_string_lossy().into_owned(),
         title: file_name.clone(),
         body: toast_body,
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: Some(path),
         actions: vec![
@@ -821,9 +821,9 @@ pub fn screenshot_file(window: Window) {
     });
     set_notice(window, tr!("Mirror", "Saved %1", file_name));
     let saved_msg = if cfg!(windows) {
-        tr!("Mirror", "Saved %1 to Downloads\\Mintaka.", file_name)
+        tr!("Mirror", "Saved %1 to Downloads\\Zorya.", file_name)
     } else {
-        tr!("Mirror", "Saved %1 to Downloads/Mintaka.", file_name)
+        tr!("Mirror", "Saved %1 to Downloads/Zorya.", file_name)
     };
     show_message(saved_msg);
 }
@@ -866,7 +866,7 @@ pub fn toggle_recording(window: Window) {
     // Not a received file: it stays where its messages say.
     let dir = core_host::default_downloads_dir();
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        let subdir = if cfg!(windows) { "Downloads\\Mintaka" } else { "Downloads/Mintaka" };
+        let subdir = if cfg!(windows) { "Downloads\\Zorya" } else { "Downloads/Zorya" };
         tracing::warn!(error = %e, path = %subdir, "can't create the folder");
         set_notice(window, tr!("Mirror", "Couldn't start recording"));
         show_message(tr!("Mirror", "Couldn't start recording."));
@@ -948,7 +948,7 @@ pub fn stop_recording(window: Window) {
                 let size_bytes = std::fs::metadata(&path).map_or(0, |m| m.len());
                 if let Some(node) = core_host::node() {
                     node.record_timeline(
-                        nectarlink_core::TimelineKind::Recording,
+                        zorya_core::TimelineKind::Recording,
                         window.device,
                         true,
                         file_name.clone(),
@@ -964,16 +964,16 @@ pub fn stop_recording(window: Window) {
                     .read(|s| s.name_of(&window.device))
                     .unwrap_or_else(|| tr!("App", "your phone"));
                 let toast_body = if cfg!(windows) {
-                    tr!("Mirror", "Recording from %1, saved in Downloads\\Mintaka", device_name)
+                    tr!("Mirror", "Recording from %1, saved in Downloads\\Zorya", device_name)
                 } else {
-                    tr!("Mirror", "Recording from %1, saved in Downloads/Mintaka", device_name)
+                    tr!("Mirror", "Recording from %1, saved in Downloads/Zorya", device_name)
                 };
                 toast::show(Toast {
                     device: TOAST_GROUP.into(),
                     key: path.to_string_lossy().into_owned(),
                     title: file_name.clone(),
                     body: toast_body,
-                    attribution: "Mintaka".into(),
+                    attribution: "Zorya".into(),
                     icon: None,
                     image: None,
                     actions: vec![
@@ -988,9 +988,9 @@ pub fn stop_recording(window: Window) {
                 });
                 set_notice(window, tr!("Mirror", "Saved %1", file_name));
                 let saved_msg = if cfg!(windows) {
-                    tr!("Mirror", "Saved %1 to Downloads\\Mintaka.", file_name)
+                    tr!("Mirror", "Saved %1 to Downloads\\Zorya.", file_name)
                 } else {
-                    tr!("Mirror", "Saved %1 to Downloads/Mintaka.", file_name)
+                    tr!("Mirror", "Saved %1 to Downloads/Zorya.", file_name)
                 };
                 show_message(saved_msg);
             }
@@ -1190,7 +1190,7 @@ const ZOOM_STEP: u32 = 10;
 
 /// `zoom` moved by `steps` of the mouse wheel, within what the phone takes.
 fn zoomed(zoom: u32, steps: i32) -> u32 {
-    let range = nectarlink_core::MirrorResize::ZOOM;
+    let range = zorya_core::MirrorResize::ZOOM;
     zoom.saturating_add_signed(steps.saturating_mul(ZOOM_STEP as i32)).clamp(*range.start(), *range.end())
 }
 
@@ -1401,10 +1401,10 @@ pub fn set_remote_keyboard(device: Option<DeviceId>) {
         return;
     }
     if let Some(old) = prev {
-        input(Window::screen(old), nectarlink_core::MirrorInput::Key { key: "keyboard_off".into() });
+        input(Window::screen(old), zorya_core::MirrorInput::Key { key: "keyboard_off".into() });
     }
     if let Some(new) = device {
-        input(Window::screen(new), nectarlink_core::MirrorInput::Key { key: "keyboard_on".into() });
+        input(Window::screen(new), zorya_core::MirrorInput::Key { key: "keyboard_on".into() });
     }
     core_host::host().hub.changed(Changes::MIRROR);
 }
@@ -1422,7 +1422,7 @@ pub fn toggle_remote_keyboard(device: DeviceId) {
 /// to `device` while remote keyboard mode is active.
 pub fn keyboard_press(device: DeviceId, key_name: String) {
     if keyboard_device() == Some(device) {
-        input(Window::screen(device), nectarlink_core::MirrorInput::Key { key: key_name });
+        input(Window::screen(device), zorya_core::MirrorInput::Key { key: key_name });
     }
 }
 
@@ -1434,13 +1434,13 @@ pub fn keyboard_text(device: DeviceId, text: String) {
     let window = Window::screen(device);
     let mut piece = String::new();
     for c in text.chars() {
-        if piece.len() + c.len_utf8() > nectarlink_core::MIRROR_MAX_TEXT_BYTES {
-            input(window, nectarlink_core::MirrorInput::Text { text: std::mem::take(&mut piece) });
+        if piece.len() + c.len_utf8() > zorya_core::MIRROR_MAX_TEXT_BYTES {
+            input(window, zorya_core::MirrorInput::Text { text: std::mem::take(&mut piece) });
         }
         piece.push(c);
     }
     if !piece.is_empty() {
-        input(window, nectarlink_core::MirrorInput::Text { text: piece });
+        input(window, zorya_core::MirrorInput::Text { text: piece });
     }
 }
 
@@ -1481,9 +1481,9 @@ fn start_app_with_notification(
     label: String,
     notification_key: Option<String>,
 ) {
-    let Some((raw_pkg, app_user)) = nectarlink_core::parse_app_key(&app_key) else { return };
+    let Some((raw_pkg, app_user)) = zorya_core::parse_app_key(&app_key) else { return };
     let pkg = raw_pkg.to_owned();
-    let key = nectarlink_core::app_key(&pkg, app_user);
+    let key = zorya_core::app_key(&pkg, app_user);
     let from_notification = notification_key.is_some();
     let opened = state(|s| {
         if let Some(open) = open_app_window(&mut s.windows, &device, &key, notification_key.clone()) {
@@ -1590,7 +1590,7 @@ pub fn reopen(window: Window) {
         Some(app_key)
     });
     let Some(app_key) = app_key else { return };
-    let Some((raw_pkg, app_user)) = nectarlink_core::parse_app_key(&app_key) else { return };
+    let Some((raw_pkg, app_user)) = zorya_core::parse_app_key(&app_key) else { return };
     let relayed = on_relay(&window.device);
     let quality = crate::settings::mirror_quality().for_device(&window.device);
     let options = with_frame_rate(app_options(quality, relayed), relayed);
@@ -1699,13 +1699,10 @@ fn request(window: Window, mut options: MirrorStart) {
                     crate::bridge::app::needs_network()
                 }
                 Error::Unsupported if app => {
-                    tr!("Mirror", "Set up Wireless debugging in Mintaka on the phone to open its apps here.")
+                    tr!("Mirror", "Set up Wireless debugging in Zorya on the phone to open its apps here.")
                 }
                 Error::Unsupported => {
-                    tr!(
-                        "Mirror",
-                        "This phone's app doesn't share its screen yet. Update Mintaka on the phone."
-                    )
+                    tr!("Mirror", "This phone's app doesn't share its screen yet. Update Zorya on the phone.")
                 }
                 Error::Offline | Error::NotPaired => tr!("Mirror", "The phone isn't connected."),
                 e => describe(&e),
@@ -1726,7 +1723,7 @@ fn request(window: Window, mut options: MirrorStart) {
                     window,
                     Phase::Ended(Some(tr!(
                         "Mirror",
-                        "The app didn't open on the phone. Try again, or open Mintaka on the phone to check Wireless debugging."
+                        "The app didn't open on the phone. Try again, or open Zorya on the phone to check Wireless debugging."
                     ))),
                 );
             }
@@ -1906,11 +1903,11 @@ pub fn on_event(event: &NodeEvent) {
     match event {
         NodeEvent::MirrorNotice { device, session, code } => {
             // The phone moved away (#862); its stop, with no reason, follows.
-            if code == nectarlink_core::proximity::NOTICE_PHONE_AWAY {
+            if code == zorya_core::proximity::NOTICE_PHONE_AWAY {
                 let window = Window { device: *device, session: *session };
                 let reason = tr!("Mirror", "Mirroring stopped because %1 moved away.", phone_name(*device));
                 state(|s| s.end_reasons.insert(window, reason));
-            } else if code == nectarlink_core::MIRROR_NOTICE_INPUT_BLOCKED {
+            } else if code == zorya_core::MIRROR_NOTICE_INPUT_BLOCKED {
                 let window = Window { device: *device, session: *session };
                 set_notice_for(
                     window,
@@ -2013,7 +2010,7 @@ pub fn on_event(event: &NodeEvent) {
             }
         }
         // A phone that went away takes its app list with it.
-        NodeEvent::LinkChanged { device, link: nectarlink_core::LinkState::Offline { .. } } => {
+        NodeEvent::LinkChanged { device, link: zorya_core::LinkState::Offline { .. } } => {
             let cleared_kb = state(|s| {
                 s.apps.remove(device);
                 s.all_apps.remove(device);
@@ -2080,7 +2077,7 @@ pub fn load_apps(device: DeviceId) {
     // Turned-off apps too where the PC may turn them on again (#762).
     let with_off = core_host::host().hub.read(|s| {
         s.matrices.get(&device).and_then(|m| m.state("mirroring.app_manage"))
-            == Some(nectarlink_core::FeatureState::Available)
+            == Some(zorya_core::FeatureState::Available)
     });
     core_host::spawn(async move {
         let started = Instant::now();
@@ -2094,7 +2091,7 @@ pub fn load_apps(device: DeviceId) {
                         .map(|a| {
                             let user_id = a.user_id.filter(|&u| u > 0);
                             let profile_kind = user_id.and(a.profile_kind);
-                            let key = nectarlink_core::app_key(&a.pkg, user_id);
+                            let key = zorya_core::app_key(&a.pkg, user_id);
                             App {
                                 icon: a.icon.and_then(|png| crate::icons::save(&data_dir, &key, &png).ok()),
                                 pkg: a.pkg,
@@ -2127,7 +2124,7 @@ pub fn load_apps(device: DeviceId) {
             }
             Err(Error::Unsupported) => Apps::Failed(tr!(
                 "Mirror",
-                "Set up Wireless debugging in Mintaka on the phone to open its apps here."
+                "Set up Wireless debugging in Zorya on the phone to open its apps here."
             )),
             Err(e) => Apps::Failed(describe(&e)),
         };
@@ -2179,7 +2176,7 @@ pub fn load_all_apps(device: DeviceId) {
             }
             Err(Error::Unsupported) => AllApps::Failed(tr!(
                 "Apps",
-                "The phone lists all its apps here while Elevated runs on it, with Mintaka up to date."
+                "The phone lists all its apps here while Elevated runs on it, with Zorya up to date."
             )),
             Err(e) => AllApps::Failed(describe(&e)),
         };
@@ -2200,13 +2197,13 @@ pub fn reload_apps_after_change(device: DeviceId) {
 
 /// A phone's full list as the Apps page shows it: main-user apps, by name,
 /// each with the icon the usual list saved for it.
-fn listed_apps(data_dir: &Path, apps: Vec<nectarlink_core::PhoneApp>) -> Vec<ListedApp> {
+fn listed_apps(data_dir: &Path, apps: Vec<zorya_core::PhoneApp>) -> Vec<ListedApp> {
     let mut listed: Vec<ListedApp> = apps
         .into_iter()
-        .filter(|a| a.user_id.is_none_or(|u| u == 0) && nectarlink_core::is_package_name(&a.pkg))
+        .filter(|a| a.user_id.is_none_or(|u| u == 0) && zorya_core::is_package_name(&a.pkg))
         .map(|a| ListedApp {
             app: App {
-                icon: crate::icons::existing(data_dir, &nectarlink_core::app_key(&a.pkg, None)),
+                icon: crate::icons::existing(data_dir, &zorya_core::app_key(&a.pkg, None)),
                 label: if a.label.trim().is_empty() { a.pkg.clone() } else { a.label },
                 pkg: a.pkg,
                 user_id: None,
@@ -2267,11 +2264,11 @@ fn saved_apps(data_dir: &Path, device: &DeviceId) -> Option<Vec<App>> {
     let saved: Vec<SavedApp> = serde_json::from_slice(&bytes).ok()?;
     let apps: Vec<App> = saved
         .into_iter()
-        .filter(|a| nectarlink_core::is_package_name(&a.pkg))
+        .filter(|a| zorya_core::is_package_name(&a.pkg))
         .filter_map(|a| {
             let user_id = match a.user_id {
                 None | Some(0) => None,
-                Some(u) if u <= nectarlink_core::MIRROR_MAX_APP_USER => Some(u),
+                Some(u) if u <= zorya_core::MIRROR_MAX_APP_USER => Some(u),
                 Some(_) => return None,
             };
             let profile_kind = match (user_id, a.profile_kind.as_deref()) {
@@ -2279,7 +2276,7 @@ fn saved_apps(data_dir: &Path, device: &DeviceId) -> Option<Vec<App>> {
                 (Some(_), Some("clone")) => Some("clone".to_owned()),
                 _ => None,
             };
-            let key = nectarlink_core::app_key(&a.pkg, user_id);
+            let key = zorya_core::app_key(&a.pkg, user_id);
             Some(App {
                 icon: crate::icons::existing(data_dir, &key),
                 pkg: a.pkg,
@@ -2327,9 +2324,9 @@ pub fn palette_apps(device: DeviceId) -> Vec<(String, String, Option<String>)> {
         let online = s
             .devices
             .iter()
-            .any(|d| d.id == device && matches!(d.link, nectarlink_core::LinkState::Online { .. }));
+            .any(|d| d.id == device && matches!(d.link, zorya_core::LinkState::Online { .. }));
         let avail = s.matrices.get(&device).and_then(|m| m.state("mirroring.app_windows"))
-            == Some(nectarlink_core::FeatureState::Available);
+            == Some(zorya_core::FeatureState::Available);
         (s.app_names.clone(), online && avail)
     });
 
@@ -2354,15 +2351,15 @@ pub fn palette_apps(device: DeviceId) -> Vec<(String, String, Option<String>)> {
         if key_trim.is_empty() || off_keys.contains(key_trim) {
             continue;
         }
-        let raw_pkg = nectarlink_core::parse_app_key(key_trim).map_or(key_trim, |(pkg, _)| pkg);
+        let raw_pkg = zorya_core::parse_app_key(key_trim).map_or(key_trim, |(pkg, _)| pkg);
         let matched = ready_list.iter().find(|a| a.key() == key_trim);
         let label = matched
             .map(|a| a.label.clone())
             .or_else(|| app_names.get(raw_pkg).cloned())
             .unwrap_or_else(|| raw_pkg.rsplit('.').next().unwrap_or(raw_pkg).to_owned());
-        let profile_kind = matched.and_then(|a| a.profile_kind.clone()).or_else(|| {
-            nectarlink_core::parse_app_key(key_trim).and_then(|(_, u)| u.map(|_| "clone".to_owned()))
-        });
+        let profile_kind = matched
+            .and_then(|a| a.profile_kind.clone())
+            .or_else(|| zorya_core::parse_app_key(key_trim).and_then(|(_, u)| u.map(|_| "clone".to_owned())));
         if !label.trim().is_empty() && seen.insert(key_trim.to_owned()) {
             out.push((key_trim.to_owned(), label, profile_kind));
         }
@@ -2394,17 +2391,15 @@ pub(crate) fn stream_size(window: &Window) -> Option<(u32, u32)> {
 
 /// The PC's mouse, keyboard, and gamepad on a mirrored screen or app window,
 /// sent in order. A HarmonyOS phone set up for HDC gets it that way (#541).
-pub fn input(window: Window, input: nectarlink_core::MirrorInput) {
+pub fn input(window: Window, input: zorya_core::MirrorInput) {
     if crate::hdc::controls(&window) {
         crate::hdc::input(window, input);
         return;
     }
-    static QUEUE: std::sync::OnceLock<
-        tokio::sync::mpsc::UnboundedSender<(Window, nectarlink_core::MirrorInput)>,
-    > = std::sync::OnceLock::new();
+    static QUEUE: std::sync::OnceLock<tokio::sync::mpsc::UnboundedSender<(Window, zorya_core::MirrorInput)>> =
+        std::sync::OnceLock::new();
     let queue = QUEUE.get_or_init(|| {
-        let (queue, mut inputs) =
-            tokio::sync::mpsc::unbounded_channel::<(Window, nectarlink_core::MirrorInput)>();
+        let (queue, mut inputs) = tokio::sync::mpsc::unbounded_channel::<(Window, zorya_core::MirrorInput)>();
         core_host::spawn(async move {
             while let Some((window, input)) = inputs.recv().await {
                 if let Some(node) = core_host::node()
@@ -2476,11 +2471,11 @@ pub fn drop_files(window: Window, urls: &QStringList) -> bool {
 /// (`input.assist_blocked`, HarmonyOS 5 and later, #541), from the state of
 /// its `mirroring.control`. Its whole-screen window then shows it view-only,
 /// says why, and never asks the phone to turn control on.
-pub fn input_blocked(control: Option<nectarlink_core::FeatureState>) -> bool {
+pub fn input_blocked(control: Option<zorya_core::FeatureState>) -> bool {
     matches!(
         control,
-        Some(nectarlink_core::FeatureState::Unsupported {
-            reason: nectarlink_core::features::UnsupportedReason::HarmonyOs
+        Some(zorya_core::FeatureState::Unsupported {
+            reason: zorya_core::features::UnsupportedReason::HarmonyOs
         })
     )
 }
@@ -2502,7 +2497,7 @@ pub fn request_control(key: &str) {
     }
     set_notice_for(
         window,
-        tr!("Mirror", "On your phone, tap Allow / turn on Control from your PC in Mintaka"),
+        tr!("Mirror", "On your phone, tap Allow / turn on Control from your PC in Zorya"),
         CONTROL_NOTICE_DURATION,
     );
     // Ask through `perm.ask` so Android posts a high-priority notification
@@ -2518,12 +2513,7 @@ pub fn request_control(key: &str) {
     }
     input(
         window,
-        nectarlink_core::MirrorInput::Touch {
-            action: nectarlink_core::TouchAction::Up,
-            x: 0.5,
-            y: 0.5,
-            pointer: 0,
-        },
+        zorya_core::MirrorInput::Touch { action: zorya_core::TouchAction::Up, x: 0.5, y: 0.5, pointer: 0 },
     );
 }
 
@@ -2556,7 +2546,7 @@ pub fn sync_clipboard_for_device(device: DeviceId) {
     let Some(node) = core_host::node() else { return };
     let can_send = core_host::host().hub.read(|s| {
         s.matrices.get(&device).and_then(|m| m.state("clipboard.pc_to_phone"))
-            == Some(nectarlink_core::FeatureState::Available)
+            == Some(zorya_core::FeatureState::Available)
     });
     if !can_send {
         return;
@@ -2606,7 +2596,7 @@ pub const RIGHT_THUMB_DEADZONE: i16 = 8689;
 #[allow(dead_code)]
 pub const TRIGGER_THRESHOLD: u8 = 30;
 
-/// Normalized controller snapshot forwarded via [`nectarlink_core::MirrorInput::Gamepad`].
+/// Normalized controller snapshot forwarded via [`zorya_core::MirrorInput::Gamepad`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct GamepadState {
     pub buttons: u16,
@@ -2619,9 +2609,9 @@ pub struct GamepadState {
 }
 
 impl GamepadState {
-    /// Converts this controller snapshot into a [`nectarlink_core::MirrorInput::Gamepad`] message.
-    pub fn to_mirror_input(self) -> nectarlink_core::MirrorInput {
-        nectarlink_core::MirrorInput::Gamepad {
+    /// Converts this controller snapshot into a [`zorya_core::MirrorInput::Gamepad`] message.
+    pub fn to_mirror_input(self) -> zorya_core::MirrorInput {
+        zorya_core::MirrorInput::Gamepad {
             buttons: self.buttons,
             lx: self.lx,
             ly: self.ly,
@@ -2639,7 +2629,7 @@ fn deadzone_axis(val: i16, deadzone: i16) -> i16 {
 }
 
 /// Applies stick deadzones and trigger thresholds so idle controller noise does
-/// not generate redundant [`nectarlink_core::MirrorInput::Gamepad`] frames.
+/// not generate redundant [`zorya_core::MirrorInput::Gamepad`] frames.
 #[allow(dead_code)]
 pub fn normalize_gamepad_state(raw: GamepadState) -> GamepadState {
     GamepadState {
@@ -3662,7 +3652,7 @@ mod adaptive {
     use std::sync::Mutex;
     use std::time::{Duration, Instant};
 
-    use nectarlink_core::DeviceId;
+    use zorya_core::DeviceId;
 
     use super::{MIRROR_SCREEN, Quality};
     use crate::i18n::tr;
@@ -3802,11 +3792,8 @@ mod adaptive {
 #[cfg(test)]
 mod tests {
     /// The control state of a phone that announces `caps`, as this PC works it out.
-    fn control_state(
-        caps: &[&str],
-        power: nectarlink_core::PowerLevel,
-    ) -> Option<nectarlink_core::FeatureState> {
-        use nectarlink_core::{
+    fn control_state(caps: &[&str], power: zorya_core::PowerLevel) -> Option<zorya_core::FeatureState> {
+        use zorya_core::{
             ConnectionPath, DeviceId, DeviceKind, PowerLevel,
             features::{DeviceFacts, MatrixInputs, compute},
         };
@@ -3841,7 +3828,7 @@ mod tests {
     #[test]
     fn a_phone_that_cant_run_assist_is_view_only() {
         use super::input_blocked;
-        use nectarlink_core::{INPUT_ASSIST_BLOCKED, MIRROR_CAPTURE, MIRROR_INPUT, OS_HARMONY, PowerLevel};
+        use zorya_core::{INPUT_ASSIST_BLOCKED, MIRROR_CAPTURE, MIRROR_INPUT, OS_HARMONY, PowerLevel};
         // HarmonyOS 5 and later: no Notify phone, no wake touch.
         assert!(input_blocked(control_state(
             &[MIRROR_CAPTURE, OS_HARMONY, INPUT_ASSIST_BLOCKED],
@@ -3862,7 +3849,7 @@ mod tests {
     #[test]
     fn a_notification_for_an_open_app_window_opens_in_it() {
         use super::{Phase, Shown, Window, open_app_window};
-        use nectarlink_core::DeviceId;
+        use zorya_core::DeviceId;
         let device = DeviceId([5; 32]);
         let chat = Window { device, session: 4 };
         let mut windows = std::collections::HashMap::from([(
@@ -4032,7 +4019,7 @@ Error type 3
         });
         assert_eq!(
             active.to_mirror_input(),
-            nectarlink_core::MirrorInput::Gamepad {
+            zorya_core::MirrorInput::Gamepad {
                 buttons: 0x1001,
                 lx: 16_000,
                 ly: -24_000,
@@ -4138,7 +4125,7 @@ Error type 3
         let dir = tempfile::tempdir().unwrap();
         let png = b"\x89PNG\r\n\x1a\nicon";
         let icon = crate::icons::save(dir.path(), "org.example.maps", png).unwrap();
-        let app = |pkg: &str, label: &str| nectarlink_core::PhoneApp {
+        let app = |pkg: &str, label: &str| zorya_core::PhoneApp {
             pkg: pkg.into(),
             label: label.into(),
             icon: None,
@@ -4153,19 +4140,15 @@ Error type 3
             dir.path(),
             vec![
                 app("org.example.maps", "Maps"),
-                nectarlink_core::PhoneApp {
+                zorya_core::PhoneApp {
                     system: true,
                     removed: true,
                     off: true,
                     ..app("org.example.bloat", "Bloat")
                 },
-                nectarlink_core::PhoneApp {
-                    system: true,
-                    no_launcher: true,
-                    ..app("org.example.carrier", " ")
-                },
+                zorya_core::PhoneApp { system: true, no_launcher: true, ..app("org.example.carrier", " ") },
                 // Another profile's, or not a package: not on this list.
-                nectarlink_core::PhoneApp { user_id: Some(10), ..app("org.example.mail", "Mail") },
+                zorya_core::PhoneApp { user_id: Some(10), ..app("org.example.mail", "Mail") },
                 app("not a package", "Odd"),
             ],
         );
@@ -4189,7 +4172,7 @@ Error type 3
     #[test]
     fn a_phones_apps_are_kept_for_the_next_run_with_their_icons() {
         let dir = tempfile::tempdir().unwrap();
-        let phone = nectarlink_core::DeviceId([0x22; 32]);
+        let phone = zorya_core::DeviceId([0x22; 32]);
         assert!(saved_apps(dir.path(), &phone).is_none(), "nothing saved yet");
 
         let png = b"\x89PNG\r\n\x1a\nicon";
@@ -4236,7 +4219,7 @@ Error type 3
         assert_eq!(saved_label(dir.path(), &phone, "org.example.maps.999").as_deref(), Some("Maps"));
 
         // Another phone has its own list; a damaged file is no list.
-        assert!(saved_apps(dir.path(), &nectarlink_core::DeviceId([0x33; 32])).is_none());
+        assert!(saved_apps(dir.path(), &zorya_core::DeviceId([0x33; 32])).is_none());
         std::fs::write(saved_apps_path(dir.path(), &phone), b"{not json").unwrap();
         assert!(saved_apps(dir.path(), &phone).is_none());
     }
@@ -4337,7 +4320,7 @@ Error type 3
     #[test]
     fn packets_the_decoder_refuses_are_counted_until_the_next_log() {
         // A picture frozen on undecodable packets logged nothing before (#1113).
-        let window = super::Window { device: nectarlink_core::DeviceId([4; 32]), session: 3 };
+        let window = super::Window { device: zorya_core::DeviceId([4; 32]), session: 3 };
         let mut stats = super::Stats::new();
         stats.failed(window);
         stats.failed(window);
@@ -4363,7 +4346,7 @@ Error type 3
 
     #[test]
     fn notify_phone_ask_target_is_a_valid_perm_ask() {
-        let ask = nectarlink_protocol::messages::PermAsk { what: super::CONTROL_ASK_WHAT.into() };
+        let ask = zorya_protocol::messages::PermAsk { what: super::CONTROL_ASK_WHAT.into() };
         assert!(ask.is_valid());
         assert_eq!(super::CONTROL_ASK_WHAT, "power");
     }

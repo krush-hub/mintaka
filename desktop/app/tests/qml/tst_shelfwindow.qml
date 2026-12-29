@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The Shelf as clipboard history (#1169): pinned then recent clips, type filters and
 // search, pin reordering (#1168), a send bound to the device picked when it was queued,
@@ -679,8 +679,8 @@ Item {
                 { theme: "bloom", mode: "dark", seed: "honey" },
                 { theme: "bloom", mode: "light", seed: "black" },
                 { theme: "bloom", mode: "dark", seed: "black" },
-                { theme: "hive", mode: "light", seed: "" },
-                { theme: "hive", mode: "dark", seed: "" },
+                { theme: "zorya", mode: "light", seed: "" },
+                { theme: "zorya", mode: "dark", seed: "" },
                 { theme: "fluent", mode: "light", seed: "" },
                 { theme: "fluent", mode: "dark", seed: "" },
                 { theme: "graphite", mode: "light", seed: "" },

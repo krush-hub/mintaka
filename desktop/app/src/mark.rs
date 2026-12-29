@@ -1,35 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The Mintaka mark (`assets/brand/icon.svg`): Mintaka, the star in Orion's
-//! Belt — a large four-pointed star with two smaller companions inside an
-//! incomplete orbit ring, on a deep navy tile with a teal-to-indigo
-//! gradient. Drawn in code at any pixel size: the tray, window and toast
-//! icons at runtime, and the executable's icon at build time (`build.rs`
-//! includes this file), so every size is sharp without bitmap assets.
+//! The Zorya mark (`assets/brand/icon.svg`): a large four-pointed star
+//! with two smaller companions over a horizon arc, on a deep navy tile
+//! with a teal-to-indigo gradient. Drawn in code at any pixel size: the
+//! tray, window and toast icons at runtime, and the executable's icon at
+//! build time (`build.rs` includes this file), so every size is sharp
+//! without bitmap assets.
 //!
-//! Mintaka is a fork of NectarLink; this mark replaces the upstream mark.
+//! Zorya is a fork of Zorya; this mark replaces the upstream mark.
 
-/// Tile gradient stops (bottom-left, middle, top-right) and the star
-/// gradient (bottom-left to top-right), from `assets/brand/icon.svg`.
+/// Tile gradient stops (top-left, middle, bottom-right), the star
+/// gradient (bottom-left to top-right) and the horizon arc, from
+/// `assets/brand/icon.svg`.
 const TILE_A: [f32; 3] = rgb(0x06, 0x33, 0x3A);
 const TILE_B: [f32; 3] = rgb(0x0D, 0x17, 0x38);
 const TILE_C: [f32; 3] = rgb(0x1D, 0x11, 0x45);
 const STAR_A: [f32; 3] = rgb(0x1F, 0xD6, 0xC1);
 const STAR_B: [f32; 3] = rgb(0x3F, 0xD2, 0xE8);
-const ORBIT: [f32; 3] = rgb(0x37, 0xD8, 0xCF);
+const ARC: [f32; 3] = rgb(0x37, 0xD8, 0xCF);
+/// The bright point at the main star's centre.
+const CORE: [f32; 3] = rgb(0xF0, 0xFF, 0xFC);
 
 /// The three stars in a 100×100 design grid: (centre x, centre y, radius).
-const STARS: [(f32, f32, f32); 3] = [(50.0, 50.0, 29.8), (75.0, 31.05, 10.94), (31.05, 69.53, 10.16)];
-/// The orbit ring's radius and stroke, design units. The ring is open:
-/// the gap spans [`ORBIT_GAP`] degrees centred on [`ORBIT_GAP_CENTRE`]
-/// (degrees, 0 = east, clockwise on screen).
-const ORBIT_RADIUS: f32 = 32.71;
-const ORBIT_STROKE: f32 = 0.5;
-const ORBIT_GAP: f32 = 93.0;
-const ORBIT_GAP_CENTRE: f32 = 351.5;
+const STARS: [(f32, f32, f32); 3] = [(50.0, 42.0, 30.0), (76.0, 24.0, 9.0), (26.0, 66.0, 7.0)];
+/// The horizon arc: part of a circle of radius [`ARC_RADIUS`] centred at
+/// (50, [`ARC_CENTRE_Y`]), drawn [`ARC_STROKE`] wide at [`ARC_ALPHA`]. It
+/// meets the tile's sides at y = 86, past both edges.
+const ARC_RADIUS: f32 = 62.0;
+const ARC_CENTRE_Y: f32 = 101.62;
+const ARC_STROKE: f32 = 3.0;
+const ARC_ALPHA: f32 = 0.55;
+/// The bright point at the main star's centre, and its radius.
+const CORE_RADIUS: f32 = 3.2;
 
-/// The one-colour glyph's stars are scaled up from the tile's, so without
-/// the tile they fill the square like other tray icons.
+/// The one-colour glyph's stars are scaled up from the tile's and
+/// recentred on their own bounds (the tile composition sits high), so
+/// without the tile they fill the square like other tray icons.
 const GLYPH_SCALE: f32 = 1.18;
+const GLYPH_CENTRE: (f32, f32) = (52.0, 42.5);
 /// Kept for the callers that pick a glyph form by size; the star glyph is
 /// the same at every size.
 #[allow(dead_code)]
@@ -58,28 +65,23 @@ fn in_any_star(x: f32, y: f32) -> bool {
     STARS.iter().any(|&s| in_star(x, y, s))
 }
 
-/// Whether (x, y) is on the orbit ring (outside its gap).
-fn on_orbit(x: f32, y: f32) -> bool {
-    let (dx, dy) = (x - 50.0, y - 50.0);
+/// Whether (x, y) is on the horizon arc.
+fn on_arc(x: f32, y: f32) -> bool {
+    let (dx, dy) = (x - 50.0, y - ARC_CENTRE_Y);
     let d = (dx * dx + dy * dy).sqrt();
-    if (d - ORBIT_RADIUS).abs() > ORBIT_STROKE / 2.0 {
-        return false;
-    }
-    let mut angle = dy.atan2(dx).to_degrees();
-    if angle < 0.0 {
-        angle += 360.0;
-    }
-    let mut from_centre = (angle - ORBIT_GAP_CENTRE).abs();
-    if from_centre > 180.0 {
-        from_centre = 360.0 - from_centre;
-    }
-    from_centre > ORBIT_GAP / 2.0
+    y <= 86.0 && (d - ARC_RADIUS).abs() <= ARC_STROKE / 2.0
+}
+
+/// Whether (x, y) is in the bright point at the main star's centre.
+fn in_core(x: f32, y: f32) -> bool {
+    let (dx, dy) = (x - STARS[0].0, y - STARS[0].1);
+    dx * dx + dy * dy <= CORE_RADIUS * CORE_RADIUS
 }
 
 /// The tile's diagonal gradient at (x, y).
 fn tile_color(x: f32, y: f32) -> [f32; 3] {
-    let t = ((x + (100.0 - y)) / 200.0).clamp(0.0, 1.0);
-    if t < 0.55 { mix(TILE_A, TILE_B, t / 0.55) } else { mix(TILE_B, TILE_C, (t - 0.55) / 0.45) }
+    let t = ((x + y) / 200.0).clamp(0.0, 1.0);
+    if t < 0.5 { mix(TILE_A, TILE_B, t / 0.5) } else { mix(TILE_B, TILE_C, (t - 0.5) / 0.5) }
 }
 
 fn star_color(x: f32, y: f32) -> [f32; 3] {
@@ -105,10 +107,12 @@ pub fn render(size: usize) -> Vec<u8> {
                         continue;
                     }
                     covered += 1;
-                    let paint = if in_any_star(x, y) {
+                    let paint = if in_core(x, y) {
+                        CORE
+                    } else if in_any_star(x, y) {
                         star_color(x, y)
-                    } else if on_orbit(x, y) {
-                        mix(tile_color(x, y), ORBIT, 0.65)
+                    } else if on_arc(x, y) {
+                        mix(tile_color(x, y), ARC, ARC_ALPHA)
                     } else {
                         tile_color(x, y)
                     };
@@ -131,8 +135,8 @@ pub fn render(size: usize) -> Vec<u8> {
 }
 
 /// The mark in one colour, for the tray: the three stars only, no tile or
-/// orbit ring, a little larger so it fills the square like other tray
-/// icons. Straight-alpha RGBA, `size`×`size`.
+/// horizon arc, a little larger and recentred so it fills the square like
+/// other tray icons. Straight-alpha RGBA, `size`×`size`.
 // Only the Windows tray and the macOS menu bar draw it; the build script and
 // the other systems compile this file too.
 #[allow(dead_code)]
@@ -147,7 +151,10 @@ pub fn render_glyph(size: usize, color: [u8; 3]) -> Vec<u8> {
                     let x = (px as f32 + (sx as f32 + 0.5) / SS as f32) * unit;
                     let y = (py as f32 + (sy as f32 + 0.5) / SS as f32) * unit;
                     // Back into the design grid.
-                    let (gx, gy) = (50.0 + (x - 50.0) / GLYPH_SCALE, 50.0 + (y - 50.0) / GLYPH_SCALE);
+                    let (gx, gy) = (
+                        GLYPH_CENTRE.0 + (x - 50.0) / GLYPH_SCALE,
+                        GLYPH_CENTRE.1 + (y - 50.0) / GLYPH_SCALE,
+                    );
                     if in_any_star(gx, gy) {
                         inside += 1;
                     }
@@ -181,7 +188,7 @@ pub fn glyph_outlines(_large: bool) -> Vec<Vec<(f32, f32)>> {
                     let (sin, cos) = t.sin_cos();
                     let x = cx + r * cos * cos * cos;
                     let y = cy + r * sin * sin * sin;
-                    (50.0 + (x - 50.0) * GLYPH_SCALE, 50.0 + (y - 50.0) * GLYPH_SCALE)
+                    (50.0 + (x - GLYPH_CENTRE.0) * GLYPH_SCALE, 50.0 + (y - GLYPH_CENTRE.1) * GLYPH_SCALE)
                 })
                 .collect();
             if signed_area(&outline) < 0.0 {
@@ -217,7 +224,7 @@ fn number(v: f32) -> String {
     if text == "-0" { "0".to_owned() } else { text.to_owned() }
 }
 
-/// The Linux symbolic icon (`desktop/packaging/linux/nectarlink-symbolic.svg`):
+/// The Linux symbolic icon (`desktop/packaging/linux/zorya-symbolic.svg`):
 /// the three stars, since panels draw it at 16 to 24 px, as a fill that
 /// panels recolor (GNOME by its #bebebe, KDE Plasma by `ColorScheme-Text`).
 #[allow(dead_code)]
@@ -339,9 +346,15 @@ mod tests {
         let size = 128;
         let img = render(size);
         let teal = |p: [u8; 4]| p[1] > 0xA0 && p[3] == 255;
-        // Companion stars: top-right and bottom-left of the centre.
-        assert!(teal(pixel(&img, size, 96, 40)), "top-right companion");
-        assert!(teal(pixel(&img, size, 40, 89)), "bottom-left companion");
+        // Companion stars: top-right and bottom-left of the main star.
+        assert!(teal(pixel(&img, size, 97, 31)), "top-right companion");
+        assert!(teal(pixel(&img, size, 33, 84)), "bottom-left companion");
+        // The bright point at the main star's centre (50, 42).
+        let core = pixel(&img, size, 64, 54);
+        assert!(core[0] > 0xE0 && core[1] > 0xE0, "bright core: {core:?}");
+        // The horizon arc low on the left side, away from the stars.
+        let arc = pixel(&img, size, 6, 75);
+        assert!(arc[1] > 0x60 && arc[3] == 255, "horizon arc: {arc:?}");
     }
 
     #[test]
@@ -370,6 +383,19 @@ mod tests {
         inside
     }
 
+    /// How far `p` is from `outline`'s nearest edge.
+    fn edge_distance(outline: &[(f32, f32)], p: (f32, f32)) -> f32 {
+        (0..outline.len())
+            .map(|i| {
+                let (a, b) = (outline[i], outline[(i + 1) % outline.len()]);
+                let (abx, aby) = (b.0 - a.0, b.1 - a.1);
+                let t = (((p.0 - a.0) * abx + (p.1 - a.1) * aby) / (abx * abx + aby * aby)).clamp(0.0, 1.0);
+                let (dx, dy) = (p.0 - (a.0 + abx * t), p.1 - (a.1 + aby * t));
+                (dx * dx + dy * dy).sqrt()
+            })
+            .fold(f32::INFINITY, f32::min)
+    }
+
     #[test]
     fn the_outlines_cover_what_the_raster_glyph_fills() {
         for (large, size) in [(false, 24), (true, 64)] {
@@ -386,7 +412,22 @@ mod tests {
                     if alpha == 255 {
                         assert!(filled, "({x}, {y}) at {size}: raster ink, no outline");
                     } else if alpha == 0 {
-                        assert!(!filled, "({x}, {y}) at {size}: outline, no raster ink");
+                        // A star's tip can cross a pixel's centre between the
+                        // raster's samples; what must not happen is an outline
+                        // covering a sample the raster left empty.
+                        // The polygon's chords sit a hair outside the
+                        // astroid's concave sides, so a sample just inside
+                        // an edge is not a mismatch either.
+                        let sampled = (0..SS).any(|sy| {
+                            (0..SS).any(|sx| {
+                                let q = (
+                                    (x as f32 + (sx as f32 + 0.5) / SS as f32) * unit,
+                                    (y as f32 + (sy as f32 + 0.5) / SS as f32) * unit,
+                                );
+                                outlines.iter().any(|o| contains(o, q) && edge_distance(o, q) > 0.35)
+                            })
+                        });
+                        assert!(!sampled, "({x}, {y}) at {size}: outline, no raster ink");
                     }
                 }
             }
@@ -401,7 +442,7 @@ mod tests {
         assert_eq!(svg.matches('Z').count(), 3);
         // The checked-in copy (packages and the Linux tray use it) is current;
         // `cargo xtask icons` rewrites it.
-        let checked_in = include_str!("../../packaging/linux/nectarlink-symbolic.svg");
+        let checked_in = include_str!("../../packaging/linux/zorya-symbolic.svg");
         assert_eq!(checked_in.replace("\r\n", "\n"), svg, "run `cargo xtask icons`");
     }
 

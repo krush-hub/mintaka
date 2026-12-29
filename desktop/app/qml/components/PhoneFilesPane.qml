@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // The phone's files: the Files view of the Photos page (#761, #734). Places
 // (the phone's storage and its known folders) on the left; the folder shown on

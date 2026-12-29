@@ -1,6 +1,6 @@
-# Contributing to NectarLink
+# Contributing to Zorya
 
-Thank you for helping with NectarLink. The project is young, so the codebase
+Thank you for helping with Zorya. The project is young, so the codebase
 and these guidelines still change often.
 
 ## Before you start
@@ -13,7 +13,7 @@ and these guidelines still change often.
 
 ## Sign your commits (DCO)
 
-NectarLink uses the [Developer Certificate of Origin](DCO.txt) instead of a
+Zorya uses the [Developer Certificate of Origin](DCO.txt) instead of a
 CLA. By signing off, you certify that you wrote the change or otherwise have
 the right to submit it under the project's licenses.
 
@@ -103,7 +103,7 @@ These come from the plan and will grow into a full style guide:
   Rust, string resources on Android. After changing text on Windows, run
   `cargo xtask strings`, then `lupdate` over every catalogue and the
   template, as [docs/translating.md](docs/translating.md) shows. That page
-  also covers translating NectarLink into a new language.
+  also covers translating Zorya into a new language.
 - **Accessibility is not optional.** Labels for screen readers and full
   keyboard navigation from day one.
 - Format with `cargo fmt` and keep `cargo clippy` clean. Android code follows
@@ -112,13 +112,13 @@ These come from the plan and will grow into a full style guide:
 ## Questions and ideas
 
 Questions, ideas that need talking through, and "how do I…" belong in
-[Discussions](https://github.com/thtbee/nectarlink/discussions), not issues.
-For a quick chat with other contributors, join the [Hive on Discord](https://discord.gg/nectarlink).
+[Discussions](https://github.com/thtbee/zorya/discussions), not issues.
+For a quick chat with other contributors, join the [Hive on Discord](https://discord.gg/zorya).
 
 ## Reporting bugs
 
 Open an issue with your Windows build, phone model, Android version, and the
-NectarLink versions on both sides. To catch the PC's and the phone's logs
+Zorya versions on both sides. To catch the PC's and the phone's logs
 while you make the bug happen, run `./scripts/capture-repro.ps1` (it needs
 adb for the phone's), and read what it saved before you attach it. Security problems go through
 [SECURITY.md](SECURITY.md) instead, never a public issue.

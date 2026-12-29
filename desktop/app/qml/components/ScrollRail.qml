@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A thin scrollbar along the right edge of `flick`, a sibling Flickable,
 // ListView or GridView in the same parent. A view in a Column or a Layout,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // A stroke icon from StrokeIcons (an SVG path on a 24×24 grid), or with
 // `filled`, a solid one (the brand marks). Settings keeps drawing most of

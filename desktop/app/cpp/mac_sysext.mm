@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Activates or removes the NectarLink camera extension (a CoreMediaIO system
-// extension inside NectarLink.app) through OSSystemExtensionManager.
+// Activates or removes the Zorya camera extension (a CoreMediaIO system
+// extension inside Zorya.app) through OSSystemExtensionManager.
 //
 // This runs in the app's own executable: macOS only honors the restricted
 // com.apple.developer.system-extension.install entitlement, backed by the
@@ -104,7 +104,7 @@ extern "C" int nl_sysext_can_install(void) {
 
 // macOS creates an App Group's container when an entitled process first asks for
 // it. The extension only starts when an app opens the camera, so create it up
-// front: NectarLink writes the camera frames into it right after activation.
+// front: Zorya writes the camera frames into it right after activation.
 static void ensure_group_container(void) {
     NSString *group = own_app_group();
     if (group != nil) {
@@ -125,7 +125,7 @@ extern "C" int nl_sysext_request(const char *bundle_id, int deactivate, int time
         delegate.onApproval = on_approval;
         delegate.ctx = ctx;
         NSString *identifier = [NSString stringWithUTF8String:bundle_id];
-        dispatch_queue_t queue = dispatch_queue_create("app.nectarlink.sysext", DISPATCH_QUEUE_SERIAL);
+        dispatch_queue_t queue = dispatch_queue_create("app.zorya.sysext", DISPATCH_QUEUE_SERIAL);
         OSSystemExtensionRequest *request =
             deactivate ? [OSSystemExtensionRequest deactivationRequestForExtension:identifier queue:queue]
                        : [OSSystemExtensionRequest activationRequestForExtension:identifier queue:queue];

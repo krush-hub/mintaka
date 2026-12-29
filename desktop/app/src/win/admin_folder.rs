@@ -128,8 +128,8 @@ mod tests {
     #[test]
     fn nothing_is_made_in_a_folder_the_user_can_change() {
         let mine = tempfile::tempdir().unwrap();
-        let made = create(mine.path(), "nectarlink-update-test");
+        let made = create(mine.path(), "zorya-update-test");
         assert!(made.is_err());
-        assert!(!mine.path().join("nectarlink-update-test").exists());
+        assert!(!mine.path().join("zorya-update-test").exists());
     }
 }

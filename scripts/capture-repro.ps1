@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 <#
 .SYNOPSIS
-    Captures desktop and Android logs for one Mintaka repro window.
+    Captures desktop and Android logs for one Zorya repro window.
 .DESCRIPTION
     Start this before reproducing the bug. The desktop log is sliced by byte
     offset, including across a rotation. Logcat starts at the phone's own
     clock and displays UTC. Skim android.log before posting it publicly:
-    logcat can contain lines outside Mintaka's private logger. The
+    logcat can contain lines outside Zorya's private logger. The
     phone's serial number isn't written anywhere.
 .PARAMETER Serial
     ADB device serial, as shown by adb devices.
@@ -15,9 +15,9 @@
 .PARAMETER DurationSeconds
     Captures for this many seconds. Omit to stop by pressing Enter.
 .PARAMETER DataDir
-    Mintaka desktop data folder (the parent of logs/). Defaults to
-    LocalAppData/Mintaka on Windows, $XDG_DATA_HOME/Mintaka or
-    ~/.local/share/Mintaka on Linux, and ~/Library/Application Support/Mintaka on macOS.
+    Zorya desktop data folder (the parent of logs/). Defaults to
+    LocalAppData/Zorya on Windows, $XDG_DATA_HOME/Zorya or
+    ~/.local/share/Zorya on Linux, and ~/Library/Application Support/Zorya on macOS.
 .PARAMETER OutDir
     New or empty output folder. Defaults to target/repro/repro-<timestamp>.
 .PARAMETER DryRun
@@ -46,19 +46,19 @@ if (-not $DataDir) {
         [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
     }
     if (-not $base) { $base = [IO.Path]::GetTempPath() }
-    $DataDir = Join-Path $base "Mintaka"
+    $DataDir = Join-Path $base "Zorya"
 }
 if (-not $OutDir) { $OutDir = Join-Path $root ("target/repro/repro-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
 $DataDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($DataDir)
 $OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
-$currentLog = Join-Path $DataDir "logs/nectarlink.log"
-$previousLog = Join-Path $DataDir "logs/nectarlink.1.log"
+$currentLog = Join-Path $DataDir "logs/zorya.log"
+$previousLog = Join-Path $DataDir "logs/zorya.1.log"
 $androidLog = Join-Path $OutDir "android.log"
 $adbTarget = @()
 if ($Serial) { $adbTarget = @("-s", $Serial) }
 $serialPattern = '^[\w.:%\[\]-]+$'
 $logcatOptions = @("-v", "threadtime", "-v", "UTC", "-v", "year")
-$logcatTags = @("Mintaka:V", "NectarLinkUnlock:V", "*:S")
+$logcatTags = @("Zorya:V", "ZoryaUnlock:V", "*:S")
 $waitMessage = if ($DurationSeconds) { "Capture for $DurationSeconds second(s)." } else { "Press Enter to stop capturing" }
 
 if ($DryRun) {

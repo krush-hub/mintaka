@@ -10,7 +10,7 @@ working. A second `--data-dir` runs beside the installed app:
 
 ```powershell
 $test = "$env:TEMP\nl-perf"
-.\target\release\nectarlink-desktop.exe --data-dir $test
+.\target\release\zorya-desktop.exe --data-dir $test
 ```
 
 Logs go to `<data-dir>\logs`. Under `--ui-check` (which also needs `--data-dir`) they go to stderr
@@ -20,15 +20,15 @@ instead.
 
 | Variable | What it does |
 |---|---|
-| `NECTARLINK_FRAME_LOG=1` | Writes each window's frame times to `logs\frames.log` every 5 seconds and at exit. See [The frame log](#the-frame-log). |
-| `NECTARLINK_FRAME_LOG_IDLE_MS` | A gap between frames longer than this (default `250`, from `50` to `2000`) counts as a pause, not a frame. |
+| `ZORYA_FRAME_LOG=1` | Writes each window's frame times to `logs\frames.log` every 5 seconds and at exit. See [The frame log](#the-frame-log). |
+| `ZORYA_FRAME_LOG_IDLE_MS` | A gap between frames longer than this (default `250`, from `50` to `2000`) counts as a pause, not a frame. |
 | `QSG_RENDER_TIMING=1` | Qt logs how long each frame's polish, sync, render and swap took, to `logs\qml.log`. |
-| `NECTARLINK_QT_DEBUG=1` | Keeps Qt's debug messages from `qt.scenegraph.*` and `qt.qpa.*` in `logs\qml.log`. Pick the categories with `QT_LOGGING_RULES`, for example `qt.qpa.window.debug=true`. |
+| `ZORYA_QT_DEBUG=1` | Keeps Qt's debug messages from `qt.scenegraph.*` and `qt.qpa.*` in `logs\qml.log`. Pick the categories with `QT_LOGGING_RULES`, for example `qt.qpa.window.debug=true`. |
 | `QSG_INFO=1` | Qt logs the render loop and graphics API in use (`d3d11`, `basic`), to `logs\qml.log`. |
 | `QSG_RENDER_LOOP` | The render loop. The app uses `basic` unless this is set, so `threaded` can be tried without a build. |
 | `QT_D3D_MAX_FRAME_LATENCY` | The swap chain's frame latency on Windows. The app uses `0` unless this is set; Qt's own default is `2`. |
 
-Without `QSG_RENDER_TIMING`, `QSG_INFO` or `NECTARLINK_QT_DEBUG`, the app drops every debug
+Without `QSG_RENDER_TIMING`, `QSG_INFO` or `ZORYA_QT_DEBUG`, the app drops every debug
 message, as it always has. With any of them, `qml.log` stays open while the app runs, so writing a
 line every frame doesn't skew the timings it records.
 
@@ -38,9 +38,9 @@ window closes to the tray still runs on the GUI thread, which the threaded loop 
 ## The frame log
 
 ```powershell
-$env:NECTARLINK_FRAME_LOG = "1"
-.\target\release\nectarlink-desktop.exe --data-dir $test
-Remove-Item Env:NECTARLINK_FRAME_LOG
+$env:ZORYA_FRAME_LOG = "1"
+.\target\release\zorya-desktop.exe --data-dir $test
+Remove-Item Env:ZORYA_FRAME_LOG
 ```
 
 Every Qt Quick window gets a log when it first shows. Each line covers the last 5 seconds of one
@@ -62,7 +62,7 @@ window, and windows that drew nothing are left out:
   went by without a new frame (over 10.4 ms at 144 Hz, 25 ms at 60 Hz).
 - **pauses** are gaps over the idle limit, while the window had nothing to draw. They aren't
   frames and aren't in the numbers. Time a window spends hidden isn't counted at all. A freeze longer than the limit shows up here, so
-  raise `NECTARLINK_FRAME_LOG_IDLE_MS` when that's what you're looking for.
+  raise `ZORYA_FRAME_LOG_IDLE_MS` when that's what you're looking for.
 - **dropped** appears if more than 2048 frames came in 5 seconds; the numbers then cover the newest.
 - The **session** line at exit covers the whole run, with percentiles to 0.1 ms.
 
@@ -77,7 +77,7 @@ point of view, including what the compositor did with it. Run its console build 
 `PresentMon-<version>-x64.exe` file from its releases) from an elevated terminal:
 
 ```powershell
-.\PresentMon.exe --process_name nectarlink-desktop.exe --output_file s4.csv --timed 30 --terminate_after_timed
+.\PresentMon.exe --process_name zorya-desktop.exe --output_file s4.csv --timed 30 --terminate_after_timed
 ```
 
 Columns worth reading:
@@ -88,7 +88,7 @@ Columns worth reading:
 - `PresentMode`: expect `Composed: Flip`.
 - `SwapChainAddress`: one per window presenting at the same time.
 
-The installed app is also called `nectarlink-desktop.exe`; close it or use `--process_id` with the
+The installed app is also called `zorya-desktop.exe`; close it or use `--process_id` with the
 test instance's PID.
 
 ## Qt's render timings
@@ -96,7 +96,7 @@ test instance's PID.
 ```powershell
 $env:QSG_RENDER_TIMING = "1"
 $env:QSG_INFO = "1"
-.\target\release\nectarlink-desktop.exe --data-dir $test
+.\target\release\zorya-desktop.exe --data-dir $test
 ```
 
 `logs\qml.log` then has one line per frame from `qt.scenegraph.time.renderloop`, and the render loop
@@ -108,11 +108,11 @@ A release build can't be profiled: QML debugging is off in it. Build a profiling
 then attach Qt's `qmlprofiler`:
 
 ```powershell
-$env:CXXFLAGS = "-DNECTARLINK_QML_DEBUG"
-cargo build --release -p nectarlink-desktop
+$env:CXXFLAGS = "-DZORYA_QML_DEBUG"
+cargo build --release -p zorya-desktop
 Remove-Item Env:CXXFLAGS
 
-.\target\release\nectarlink-desktop.exe --data-dir $test -qmljsdebugger=port:3768,block
+.\target\release\zorya-desktop.exe --data-dir $test -qmljsdebugger=port:3768,block
 # In a second terminal:
 C:\Qt\6.12.0\msvc2022_64\bin\qmlprofiler.exe --attach localhost --port 3768 -o settings.qtd
 ```

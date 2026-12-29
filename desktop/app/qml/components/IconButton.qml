@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A round icon button (or compact icon+text pill) with a hover tooltip and accessible name.
 // 36×36 with a 20 px icon; `compact` is 32×32 with 18, for tight spots such

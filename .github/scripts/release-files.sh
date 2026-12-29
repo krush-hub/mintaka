@@ -14,6 +14,19 @@
 # The sums cover exactly the files that exist, so the attestation and the
 # signed feed only ever point at real downloads. The Windows x64 installer
 # is required; anything else missing is said in the notes, not hidden.
+#
+# Bridge copies (0.1.12, the Mintaka -> Zorya rename): a 0.1.11 install only
+# takes update files named Mintaka-* (Windows installer, Android APK,
+# AppImage, Linux tarball) or nectarlink_*/nectarlink-* (.deb/.rpm) -- see
+# is_installer_name in the old updater.rs and AppUpdater.kt -- so a release
+# with only Zorya-* files would never reach it. `sum` therefore first copies
+# each self-update file to its old name beside the new one; both go into
+# SHA256SUMS.txt, the attestation and the signed feed. The new client only
+# takes Zorya-*/zorya_* names, so it never picks a bridge copy, and the old
+# client never picks a Zorya-* file. Drop this once no 0.1.11 install is
+# left to cross over. The .dmg and the CLI tarballs have no self-update
+# path, and the .AppImage.zsync describes the Zorya-named file, so none of
+# those get a copy.
 set -euo pipefail
 shopt -s nullglob
 
@@ -27,10 +40,42 @@ release_files() {
     [ "${#files[@]}" -eq 0 ] || printf '%s\n' "${files[@]}"
 }
 
+bridge_copies() {
+    local dir=$1
+    case $dir in /*) ;; *) dir="$PWD/$dir" ;; esac
+    cd "$dir"
+    local f dest tmp
+    for f in Zorya-*-setup.exe Zorya-*-android.apk Zorya-*.AppImage; do
+        dest="Mintaka-${f#Zorya-}"
+        [ -e "$dest" ] || cp -- "$f" "$dest"
+    done
+    for f in zorya_*.deb; do
+        dest="nectarlink_${f#zorya_}"
+        [ -e "$dest" ] || cp -- "$f" "$dest"
+    done
+    for f in zorya-*.rpm; do
+        dest="nectarlink-${f#zorya-}"
+        [ -e "$dest" ] || cp -- "$f" "$dest"
+    done
+    # The Linux tarball's top folder is part of the old client's install
+    # command (Mintaka-*/install.sh), so its copy is repacked with the
+    # folder renamed, not just the file.
+    for f in Zorya-*-linux-*.tar.gz; do
+        dest="Mintaka-${f#Zorya-}"
+        [ -e "$dest" ] && continue
+        tmp=$(mktemp -d)
+        tar -xzf "$f" -C "$tmp"
+        mv -- "$tmp/${f%.tar.gz}" "$tmp/${dest%.tar.gz}"
+        tar -czf "$dest" -C "$tmp" "${dest%.tar.gz}"
+        rm -rf "$tmp"
+    done
+}
+
 sum_files() {
     local dir=$1
     case $dir in /*) ;; *) dir="$PWD/$dir" ;; esac
     local missing_file="$(dirname "$dir")/missing.txt"
+    bridge_copies "$dir"
     cd "$dir"
     local installers=(*-x64-setup.exe)
     if [ "${#installers[@]}" -eq 0 ]; then
@@ -76,6 +121,7 @@ write_notes() {
 }
 
 case ${1:-} in
+    bridge) bridge_copies "${2:?usage: $0 bridge <dir>}" ;;
     sum) sum_files "${2:?usage: $0 sum <dir>}" ;;
     notes) write_notes "${2:?usage: $0 notes <dir> <version> <source-dir>}" "${3:?}" "${4:?}" ;;
     files) cd "${2:?usage: $0 files <dir>}" && release_files ;;

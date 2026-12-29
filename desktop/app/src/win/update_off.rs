@@ -5,7 +5,7 @@
 //! turning automatic installs off keeps the task from installing for all of
 //! them, until that account turns them on again or an administrator lifts
 //! it. Each account says so with a subkey of its own under
-//! `HKLM\Software\Mintaka\UpdateOff`: a marker named `off-<random>`,
+//! `HKLM\Software\Zorya\UpdateOff`: a marker named `off-<random>`,
 //! owned by that account, which only it, SYSTEM and administrators may
 //! delete. The task installs nothing while any marker is there.
 //!
@@ -13,7 +13,7 @@
 //! administrators, and everyone else may only read it and add subkeys.
 //! Deleting or renaming a subkey takes rights on that subkey itself, which
 //! only its maker (and SYSTEM and administrators) get. Only administrators
-//! can create keys under `HKLM\Software\Mintaka`, so nobody can make this
+//! can create keys under `HKLM\Software\Zorya`, so nobody can make this
 //! one first. A key that isn't set up this way isn't trusted: markers
 //! aren't written to it, and the task installs nothing (updates then ask for
 //! an administrator, as they do without the task).
@@ -44,7 +44,14 @@ use windows::{
 use super::install_dir::{Ace, sid_string};
 
 /// The key, under `HKEY_LOCAL_MACHINE`.
-pub const KEY: &str = r"Software\Mintaka\UpdateOff";
+pub const KEY: &str = r"Software\Zorya\UpdateOff";
+/// Transition (0.1.12): the key before the app was renamed. Its markers
+/// still count — copying them under [`KEY`] from the installer would make
+/// the installer their owner, and the account that turned updates off
+/// couldn't turn them back on — and an account's own marker there is
+/// cleared when it records a choice here. The installer leaves this key
+/// in place. Remove with the legacy ALPNs (see `zorya-protocol`).
+const KEY_LEGACY: &str = r"Software\Mintaka\UpdateOff";
 /// What the installer runs, with administrator rights, to set up [`KEY`].
 pub const SET_UP_ARG: &str = "--set-up-update-choices";
 
@@ -161,13 +168,31 @@ pub struct State {
 
 /// [`State`] on this PC.
 pub fn state() -> State {
-    state_at(HKEY_LOCAL_MACHINE, KEY)
+    // Transition (0.1.12): markers under the old name count too.
+    let legacy = Key::open(HKEY_LOCAL_MACHINE, KEY_LEGACY, KEY_READ.0)
+        .map(|_| state_at(HKEY_LOCAL_MACHINE, KEY_LEGACY));
+    combined(state_at(HKEY_LOCAL_MACHINE, KEY), legacy)
+}
+
+/// The state of the new key and, in the transition, the old one: trusted
+/// only when both are, and anyone's marker in either is an "off".
+fn combined(new: State, legacy: Option<State>) -> State {
+    match legacy {
+        Some(legacy) => {
+            State { trusted: new.trusted && legacy.trusted, anyone_off: new.anyone_off || legacy.anyone_off }
+        }
+        None => new,
+    }
 }
 
 /// Records this account's choice on this PC: `off` adds its marker (once),
 /// on deletes its own. Fails when [`KEY`] isn't there or isn't trusted.
 pub fn set_mine(off: bool) -> std::io::Result<()> {
     let sid = super::unlock::current_user_sid().ok_or_else(|| std::io::Error::other("no account"))?;
+    // Transition (0.1.12): this account's marker under the old name goes,
+    // whichever way it just chose; the choice is recorded under the new
+    // name. Best effort: no old key, or one that isn't set up, is fine.
+    let _ = set_at(HKEY_LOCAL_MACHINE, KEY_LEGACY, &sid, false);
     set_at(HKEY_LOCAL_MACHINE, KEY, &sid, off)
 }
 
@@ -181,7 +206,13 @@ pub fn is_set_up() -> bool {
 /// [`KEY`] with its permissions, or gives an existing one them again, keeping
 /// the markers in it.
 pub fn set_up() -> Result<(), String> {
-    set_up_at(HKEY_LOCAL_MACHINE, KEY, "BA")
+    set_up_at(HKEY_LOCAL_MACHINE, KEY, "BA")?;
+    // Transition (0.1.12): the old key's permissions again too, so its
+    // markers can be trusted and their owners can clear them.
+    if Key::open(HKEY_LOCAL_MACHINE, KEY_LEGACY, KEY_READ.0).is_some() {
+        let _ = set_up_at(HKEY_LOCAL_MACHINE, KEY_LEGACY, "BA");
+    }
+    Ok(())
 }
 
 /// An open registry key, closed when dropped.
@@ -441,6 +472,20 @@ mod tests {
     use super::*;
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RegDeleteTreeW};
 
+    #[test]
+    fn a_marker_under_the_old_name_still_counts() {
+        // Transition (0.1.12): the old key's markers are an "off", and it
+        // has to be trusted for the pair to be.
+        let on = State { trusted: true, anyone_off: false };
+        let off = State { trusted: true, anyone_off: true };
+        assert_eq!(combined(on, None), on);
+        assert_eq!(combined(on, Some(on)), on);
+        assert_eq!(combined(on, Some(off)), off);
+        assert_eq!(combined(off, Some(on)), off);
+        let untrusted = State { trusted: false, anyone_off: true };
+        assert_eq!(combined(on, Some(untrusted)), untrusted);
+    }
+
     const ME: &str = "S-1-5-21-1-2-3-1001";
     const OTHER: &str = "S-1-5-21-1-2-3-1002";
     const SYSTEM: &str = "S-1-5-18";
@@ -479,7 +524,7 @@ mod tests {
 
     impl TestKey {
         fn new(test: &str) -> TestKey {
-            let key = TestKey(format!(r"Software\NectarlinkTest_UpdateOff_{test}_{}", std::process::id()));
+            let key = TestKey(format!(r"Software\ZoryaTest_UpdateOff_{test}_{}", std::process::id()));
             key.delete();
             key
         }

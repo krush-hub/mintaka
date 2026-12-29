@@ -1,0 +1,35 @@
+[Desktop Entry]
+Type=Application
+Version=1.4
+Name=Zorya
+GenericName=Phone Link
+Comment=Connect your Android phone and Linux PC over LAN
+Exec=zorya-desktop %U
+Icon=zorya
+Terminal=false
+Categories=Network;FileTransfer;Telephony;
+Keywords=android;phone;sync;clipboard;notifications;files;mirror;sms;calls;
+StartupNotify=true
+StartupWMClass=zorya
+MimeType=x-scheme-handler/zorya;x-scheme-handler/tel;x-scheme-handler/sms;x-scheme-handler/smsto;x-scheme-handler/geo;
+Actions=send-files;send-clipboard;find-phone;take-photo;open-timeline;
+
+[Desktop Action send-files]
+Name=Send files to phone
+Exec=zorya-desktop --task send-files
+
+[Desktop Action send-clipboard]
+Name=Send clipboard to phone
+Exec=zorya-desktop --task send-clipboard
+
+[Desktop Action find-phone]
+Name=Find my phone
+Exec=zorya-desktop --task find-phone
+
+[Desktop Action take-photo]
+Name=Take photo with phone
+Exec=zorya-desktop --task take-photo
+
+[Desktop Action open-timeline]
+Name=Open Timeline
+Exec=zorya-desktop --task open-timeline

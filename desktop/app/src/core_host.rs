@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Runs `nectarlink-core` beside Qt: a small Tokio runtime owns the [`Node`],
+//! Runs `zorya-core` beside Qt: a small Tokio runtime owns the [`Node`],
 //! core events are folded into the [`Hub`], and Qt objects issue commands
 //! through [`spawn`]. The UI starts before the node, which comes up in the
 //! background (startup is never blocked on the network).
@@ -15,11 +15,11 @@ use std::{
     time::Duration,
 };
 
-use nectarlink_core::{DeviceInfo, DeviceKind, LinkState, Node, NodeConfig, Platform};
 use tokio::{
     runtime::Runtime,
     sync::{Notify, broadcast::error::RecvError},
 };
+use zorya_core::{DeviceInfo, DeviceKind, LinkState, Node, NodeConfig, Platform};
 
 use crate::{
     link_change::{LinkChange, LinkTracker},
@@ -46,19 +46,19 @@ static RECEIVED_FOLDER_WAKE: Notify = Notify::const_new();
 /// Devices whose latest link change kept the connection the app already
 /// knew: another path or round-trip time on the same session (see
 /// [`link_is_news`]).
-static SAME_CONNECTION: Mutex<Vec<nectarlink_core::DeviceId>> = Mutex::new(Vec::new());
+static SAME_CONNECTION: Mutex<Vec<zorya_core::DeviceId>> = Mutex::new(Vec::new());
 
 /// While a device's `LinkChanged` is handed out: whether it's news, so pages
 /// should ask the phone again for what they show. Not when it only moved to
 /// another path (Wi-Fi, the relay, a cable) on the same session, which on a
 /// flapping link can be every few seconds: the phone still sends what
 /// changes. See [`LinkChange::asks_again`].
-pub fn link_is_news(device: &nectarlink_core::DeviceId) -> bool {
+pub fn link_is_news(device: &zorya_core::DeviceId) -> bool {
     !SAME_CONNECTION.lock().unwrap_or_else(|e| e.into_inner()).contains(device)
 }
 
 /// Records whether `device`'s link change being handed out is news.
-fn set_link_news(device: nectarlink_core::DeviceId, news: bool) {
+fn set_link_news(device: zorya_core::DeviceId, news: bool) {
     let mut same = SAME_CONNECTION.lock().unwrap_or_else(|e| e.into_inner());
     same.retain(|d| *d != device);
     if !news {
@@ -121,15 +121,14 @@ pub fn try_data_dir() -> Option<&'static std::path::Path> {
 }
 
 /// Whether phones on a USB cable are looked for through adb: not when the
-/// user turned Use USB debugging off (#439). NECTARLINK_NO_ADB=1 keeps a
+/// user turned Use USB debugging off (#439). ZORYA_NO_ADB=1 keeps a
 /// development copy from reaching phones plugged in over USB, unless
-/// NECTARLINK_ADB_ONLY_SERIAL explicitly restricts ADB to an Android emulator.
+/// ZORYA_ADB_ONLY_SERIAL explicitly restricts ADB to an Android emulator.
 pub fn adb_enabled() -> bool {
     let only_emulator =
-        std::env::var("NECTARLINK_ADB_ONLY_SERIAL").is_ok_and(|s| s.trim().starts_with("emulator-"));
+        std::env::var("ZORYA_ADB_ONLY_SERIAL").is_ok_and(|s| s.trim().starts_with("emulator-"));
     only_emulator
-        || (crate::settings::usb_debugging()
-            && std::env::var_os("NECTARLINK_NO_ADB").is_none_or(|v| v != "1"))
+        || (crate::settings::usb_debugging() && std::env::var_os("ZORYA_NO_ADB").is_none_or(|v| v != "1"))
 }
 
 /// The node, once it has started.
@@ -155,7 +154,7 @@ pub async fn wait_for_node() -> Option<Node> {
 
 /// What this PC's Bluetooth can do for its beacon: phones are told
 /// (`pc.beacon_state`), and Settings says when it can't send one (#862).
-pub fn report_beacon(node: &Node, state: nectarlink_core::PcBeacon) {
+pub fn report_beacon(node: &Node, state: zorya_core::PcBeacon) {
     host().hub.update(|s| {
         if s.own_beacon == Some(state) {
             return Changes::NONE;
@@ -176,7 +175,7 @@ pub fn spawn(fut: impl Future<Output = ()> + Send + 'static) {
 pub fn start(data_dir: PathBuf, platform: Arc<dyn Platform>) -> std::io::Result<&'static CoreHost> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
-        .thread_name("nectarlink-core")
+        .thread_name("zorya-core")
         .enable_all()
         .build()?;
     let host = CoreHost {
@@ -200,8 +199,7 @@ pub fn start(data_dir: PathBuf, platform: Arc<dyn Platform>) -> std::io::Result<
 
 // The capabilities below offer the phone's sound as Opus (#1043): the core
 // must be built with its decoder (the `opus` feature in Cargo.toml).
-const _: () =
-    assert!(nectarlink_core::PLAYS_OPUS, "the desktop app offers mirror.audio.opus without the decoder");
+const _: () = assert!(zorya_core::PLAYS_OPUS, "the desktop app offers mirror.audio.opus without the decoder");
 
 /// Computes the PC's advertised capabilities, advertising capture (`mirror.capture`)
 /// and input injection (`mirror.input`, `input.inject`) only when enabled for at
@@ -213,93 +211,93 @@ pub fn compute_capabilities(
         "pc.power".into(),
         // Another PC's clipboard lands here (#432); phones already send theirs.
         "clip.write".into(),
-        nectarlink_core::PHOTOS_SHOW.into(),
-        nectarlink_core::CAMERA_CONTINUITY.into(),
-        nectarlink_core::CALLS_SHOW.into(),
-        nectarlink_core::CONTACTS_SHOW.into(),
-        nectarlink_core::SMS_SHOW.into(),
+        zorya_core::PHOTOS_SHOW.into(),
+        zorya_core::CAMERA_CONTINUITY.into(),
+        zorya_core::CALLS_SHOW.into(),
+        zorya_core::CONTACTS_SHOW.into(),
+        zorya_core::SMS_SHOW.into(),
         // Keeps a backup of a phone's texts and calls, once both allow it (#755).
-        nectarlink_core::backup::SHOW.into(),
-        nectarlink_core::TOGGLES_SHOW.into(),
-        nectarlink_core::MIRROR_VIEW.into(),
-        nectarlink_core::MIRROR_APP_PROFILES.into(),
-        nectarlink_core::MIRROR_LISTEN.into(),
+        zorya_core::backup::SHOW.into(),
+        zorya_core::TOGGLES_SHOW.into(),
+        zorya_core::MIRROR_VIEW.into(),
+        zorya_core::MIRROR_APP_PROFILES.into(),
+        zorya_core::MIRROR_LISTEN.into(),
         // The phone's sound may come as Opus, about a tenth of PCM's data (#1043);
         // the core's decoder is built in (PLAYS_OPUS, checked above).
-        nectarlink_core::MIRROR_AUDIO_OPUS.into(),
-        nectarlink_core::MIRROR_LISTEN_ASK.into(),
-        nectarlink_core::MIRROR_VOLUME.into(),
-        nectarlink_core::MIC_LISTEN.into(),
-        nectarlink_core::RECORDER.into(),
+        zorya_core::MIRROR_AUDIO_OPUS.into(),
+        zorya_core::MIRROR_LISTEN_ASK.into(),
+        zorya_core::MIRROR_VOLUME.into(),
+        zorya_core::MIC_LISTEN.into(),
+        zorya_core::RECORDER.into(),
     ];
     // Screens off, the rest left running: only where that doesn't also sleep the PC.
     if crate::platform::shell::can_screen_off() {
-        caps.push(nectarlink_core::PC_SCREEN_OFF.into());
+        caps.push(zorya_core::PC_SCREEN_OFF.into());
     }
     #[cfg(target_os = "macos")]
     {
-        caps.push(nectarlink_core::PC_AUDIO.into());
-        caps.push(nectarlink_core::STORAGE_MOUNT.into());
-        caps.push(nectarlink_core::STORAGE_READ.into());
-        caps.push(nectarlink_core::STORAGE_WRITE.into());
+        caps.push(zorya_core::PC_AUDIO.into());
+        caps.push(zorya_core::STORAGE_MOUNT.into());
+        caps.push(zorya_core::STORAGE_READ.into());
+        caps.push(zorya_core::STORAGE_WRITE.into());
         // Its beacon is a rotating service UUID (#862).
-        caps.push(nectarlink_core::proximity::BEACON_UUID_CAP.into());
+        caps.push(zorya_core::proximity::BEACON_UUID_CAP.into());
     }
     #[cfg(any(windows, target_os = "linux"))]
     {
-        caps.push(nectarlink_core::PC_WAKE.into());
+        caps.push(zorya_core::PC_WAKE.into());
         caps.push("media.control".into());
-        caps.push(nectarlink_core::STORAGE_MOUNT.into());
-        caps.push(nectarlink_core::STORAGE_READ.into());
-        caps.push(nectarlink_core::STORAGE_WRITE.into());
-        caps.push(nectarlink_core::DECK_ACTIONS.into());
+        caps.push(zorya_core::STORAGE_MOUNT.into());
+        caps.push(zorya_core::STORAGE_READ.into());
+        caps.push(zorya_core::STORAGE_WRITE.into());
+        caps.push(zorya_core::DECK_ACTIONS.into());
         // One load reading on request, for the phone's PC panel page.
-        caps.push(nectarlink_core::PC_STATS.into());
-        caps.push(nectarlink_core::PC_AUDIO.into());
+        caps.push(zorya_core::PC_STATS.into());
+        caps.push(zorya_core::PC_AUDIO.into());
         // Wi-Fi and Bluetooth for phones, where there are any (#636).
         if crate::platform::radios::available() {
-            caps.push(nectarlink_core::PC_RADIOS.into());
+            caps.push(zorya_core::PC_RADIOS.into());
         }
         // Another PC's mouse, over the edge of its screen (D432).
-        caps.push(nectarlink_core::MIRROR_POINTER.into());
-        caps.push(nectarlink_core::PC_SHUTDOWN.into());
+        caps.push(zorya_core::MIRROR_POINTER.into());
+        caps.push(zorya_core::PC_SHUTDOWN.into());
         // Restarts the way it shuts down: `shutdown /r`, or `systemctl reboot`.
-        caps.push(nectarlink_core::PC_RESTART.into());
+        caps.push(zorya_core::PC_RESTART.into());
         // Only while hibernation is on: Windows can turn it off (#355).
         if crate::platform::shell::can_hibernate() {
-            caps.push(nectarlink_core::PC_HIBERNATE.into());
+            caps.push(zorya_core::PC_HIBERNATE.into());
         }
         #[cfg(windows)]
         {
-            caps.push(nectarlink_core::WEBCAM_VIRTUAL.into());
-            caps.push(nectarlink_core::WEBCAM_SCREEN.into());
+            caps.push(zorya_core::WEBCAM_VIRTUAL.into());
+            caps.push(zorya_core::WEBCAM_SCREEN.into());
             if crate::webcam::supports_hevc() {
-                caps.push(nectarlink_core::WEBCAM_HEVC.into());
-                caps.push(nectarlink_core::MIRROR_HEVC.into());
+                caps.push(zorya_core::WEBCAM_HEVC.into());
+                caps.push(zorya_core::MIRROR_HEVC.into());
             }
-            caps.push(nectarlink_core::MEDIA_STREAM.into());
+            caps.push(zorya_core::MEDIA_STREAM.into());
         }
         #[cfg(target_os = "linux")]
         {
             // As far as known without opening the GPU here (#1179):
             // `video_probe` adds it once a probe process has answered.
             if crate::platform::video_probe::hevc_decode() {
-                caps.push(nectarlink_core::MIRROR_HEVC.into());
+                caps.push(zorya_core::MIRROR_HEVC.into());
             }
             if crate::platform::vcam::dll_path().is_some() || crate::platform::vcam::is_registered() {
-                caps.push(nectarlink_core::WEBCAM_VIRTUAL.into());
-                caps.push(nectarlink_core::WEBCAM_SCREEN.into());
+                caps.push(zorya_core::WEBCAM_VIRTUAL.into());
+                caps.push(zorya_core::WEBCAM_SCREEN.into());
             }
             if crate::platform::window_capture::is_available() && crate::pc_mirror::is_capture_available() {
-                caps.push(nectarlink_core::MEDIA_STREAM.into());
+                caps.push(zorya_core::MEDIA_STREAM.into());
             }
         }
     }
     #[cfg(target_os = "macos")]
     {
         if crate::platform::vcam::is_available() {
-            caps.push(nectarlink_core::WEBCAM_VIRTUAL.into());
-            caps.push(nectarlink_core::WEBCAM_SCREEN.into());
+            caps.push(zorya_core::WEBCAM_VIRTUAL.into());
+            caps.push(zorya_core::WEBCAM_SCREEN.into());
         }
     }
     #[cfg(any(windows, target_os = "linux"))]
@@ -313,7 +311,7 @@ pub fn compute_capabilities(
         for d in devices {
             if let Ok(toggles) = node.device_toggles(d.id) {
                 for (name, on) in toggles {
-                    if on && name == nectarlink_core::PC_MIRROR_TOGGLE {
+                    if on && name == zorya_core::PC_MIRROR_TOGGLE {
                         pc_mirror_enabled = true;
                     }
                     if on && name == "remote_input" {
@@ -325,19 +323,19 @@ pub fn compute_capabilities(
     }
     #[cfg(any(windows, target_os = "linux"))]
     if pc_mirror_enabled && crate::pc_mirror::is_capture_available() {
-        caps.push(nectarlink_core::MIRROR_CAPTURE.into());
+        caps.push(zorya_core::MIRROR_CAPTURE.into());
         // A phone viewing this PC may have its sound too (Sound on phone).
-        caps.push(nectarlink_core::MIRROR_CAPTURE_SOUND.into());
+        caps.push(zorya_core::MIRROR_CAPTURE_SOUND.into());
         // A phone viewing this PC picks which screen (#442).
         #[cfg(windows)]
         {
-            caps.push(nectarlink_core::MIRROR_DISPLAYS.into());
-            caps.push(nectarlink_core::MIRROR_WINDOWS.into());
+            caps.push(zorya_core::MIRROR_DISPLAYS.into());
+            caps.push(zorya_core::MIRROR_WINDOWS.into());
         }
         // On Wayland, the monitors picked in the portal for this sharing (#885).
         #[cfg(target_os = "linux")]
         if crate::pc_mirror::wayland_session() {
-            caps.push(nectarlink_core::MIRROR_DISPLAYS.into());
+            caps.push(zorya_core::MIRROR_DISPLAYS.into());
         }
     }
     #[cfg(windows)]
@@ -346,33 +344,33 @@ pub fn compute_capabilities(
     let input_available = crate::platform::input::is_available();
     #[cfg(any(windows, target_os = "linux"))]
     if remote_input_enabled && input_available {
-        caps.push(nectarlink_core::MIRROR_INPUT.into());
-        caps.push(nectarlink_core::INPUT_INJECT.into());
+        caps.push(zorya_core::MIRROR_INPUT.into());
+        caps.push(zorya_core::INPUT_INJECT.into());
         if crate::gamepad::is_supported() {
-            caps.push(nectarlink_core::INPUT_GAMEPAD.into());
+            caps.push(zorya_core::INPUT_GAMEPAD.into());
         }
-        caps.push(nectarlink_core::INPUT_GESTURES.into());
+        caps.push(zorya_core::INPUT_GESTURES.into());
         if crate::magnifier::is_available() {
-            caps.push(nectarlink_core::INPUT_MAGNIFIER.into());
+            caps.push(zorya_core::INPUT_MAGNIFIER.into());
         }
         // The phone's stylus as a pen tablet, while it views this PC's screen.
         if crate::pen_player::is_available() {
-            caps.push(nectarlink_core::MIRROR_PEN.into());
+            caps.push(zorya_core::MIRROR_PEN.into());
         }
     }
     if crate::platform::vcam::is_registered() {
-        caps.push(nectarlink_core::WEBCAM_ADDON_VCAM.into());
+        caps.push(zorya_core::WEBCAM_ADDON_VCAM.into());
     }
     // Unlock with phone: only once the credential provider is in place.
     #[cfg(windows)]
     if crate::platform::unlock::is_registered() {
-        caps.push(nectarlink_core::unlock::PC.into());
-        caps.push(nectarlink_core::unlock::FROM_PHONE.into());
+        caps.push(zorya_core::unlock::PC.into());
+        caps.push(zorya_core::unlock::FROM_PHONE.into());
         crate::platform::unlock::serve();
     }
     #[cfg(target_os = "linux")]
     if crate::platform::phone_unlock::available() {
-        caps.push(nectarlink_protocol::messages::linux_unlock::CAP_PC.into());
+        caps.push(zorya_protocol::messages::linux_unlock::CAP_PC.into());
     }
     caps
 }
@@ -383,7 +381,7 @@ pub fn refresh_capabilities() {
     let Some(node) = node() else { return };
     spawn(async move {
         let caps = compute_capabilities(Some(&node));
-        node.update_power(nectarlink_core::PowerLevel::Basic, caps).await;
+        node.update_power(zorya_core::PowerLevel::Basic, caps).await;
     });
 }
 
@@ -407,7 +405,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
         refresh_downloads_dir();
         let mut config = NodeConfig::new(&data_dir, this_device(), env!("CARGO_PKG_VERSION"));
         config.downloads_dir = Some(downloads_dir());
-        config.adb_server = adb_enabled().then(nectarlink_core::configured_adb_server);
+        config.adb_server = adb_enabled().then(zorya_core::configured_adb_server);
         config.away_mode = settings.away_mode;
         #[cfg(target_os = "linux")]
         {
@@ -424,7 +422,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
     let mut started = Node::start(first, platform.clone()).await;
     for wait in START_RETRIES {
         match &started {
-            Err(e @ nectarlink_core::Error::Network(_)) => {
+            Err(e @ zorya_core::Error::Network(_)) => {
                 tracing::warn!(error = %e, retry_in_s = wait.as_secs(), "core couldn't start; trying again");
                 tokio::time::sleep(wait).await;
                 started = Node::start(config(), platform.clone()).await;
@@ -446,9 +444,9 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
     };
     let post_start_caps = compute_capabilities(Some(&node));
     #[cfg(windows)]
-    let post_start_has_hevc = post_start_caps.iter().any(|c| c == nectarlink_core::WEBCAM_HEVC);
+    let post_start_has_hevc = post_start_caps.iter().any(|c| c == zorya_core::WEBCAM_HEVC);
     if post_start_caps != initial_caps {
-        node.update_power(nectarlink_core::PowerLevel::Basic, post_start_caps).await;
+        node.update_power(zorya_core::PowerLevel::Basic, post_start_caps).await;
     }
     node.set_wake_info(wake.info.clone()).await;
     crate::pc_battery::spawn(node.clone());
@@ -482,9 +480,9 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
     if let Err(e) = node.set_chat_retention_days(chat_retention_days) {
         tracing::warn!(error = %e, "can't apply chat retention");
     }
-    let _ = node.set_timeline_retention(nectarlink_core::TimelineRetention {
+    let _ = node.set_timeline_retention(zorya_core::TimelineRetention {
         max_days: timeline_retention_days,
-        max_entries: nectarlink_core::DEFAULT_TIMELINE_MAX_ENTRIES,
+        max_entries: zorya_core::DEFAULT_TIMELINE_MAX_ENTRIES,
     });
     let _ = host.node.set(node);
     spawn(async {
@@ -537,7 +535,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
     }
 
     host.runtime.spawn(async {
-        let mut sent_by_peer: std::collections::HashMap<nectarlink_core::DeviceId, PcActiveSent> =
+        let mut sent_by_peer: std::collections::HashMap<zorya_core::DeviceId, PcActiveSent> =
             std::collections::HashMap::new();
         loop {
             let online_peers: Vec<_> = host.hub.read(|s| {
@@ -572,8 +570,8 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
             let peer_modes: Vec<_> = online_peers
                 .into_iter()
                 .map(|peer| {
-                    let opt_in = node.peer_offers(peer, nectarlink_core::TOGGLES_PC_ACTIVE_OPT_IN);
-                    let want = opt_in && node.peer_offers(peer, nectarlink_core::TOGGLES_PC_ACTIVE_WANT);
+                    let opt_in = node.peer_offers(peer, zorya_core::TOGGLES_PC_ACTIVE_OPT_IN);
+                    let want = opt_in && node.peer_offers(peer, zorya_core::TOGGLES_PC_ACTIVE_WANT);
                     (peer, opt_in, want)
                 })
                 .collect();
@@ -599,11 +597,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
                 let node = node.clone();
                 tokio::spawn(async move {
                     let _ = node
-                        .set_phone_toggle(
-                            peer,
-                            "pc_active".into(),
-                            nectarlink_core::PhoneToggleValue::Bool(next),
-                        )
+                        .set_phone_toggle(peer, "pc_active".into(), zorya_core::PhoneToggleValue::Bool(next))
                         .await;
                 });
             }
@@ -611,7 +605,7 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
     });
 
     // What the UI was given, so after a lag it gets only what it missed.
-    let mut given = nectarlink_core::Resync::new();
+    let mut given = zorya_core::Resync::new();
     // What the app last saw of each device's link (see `dispatch`).
     let mut links = LinkTracker::default();
     loop {
@@ -668,9 +662,9 @@ async fn run(data_dir: PathBuf, platform: Arc<dyn Platform>) {
 /// Home) check [`link_is_news`] first, so a move to another path on the same
 /// session asks nothing. `replayed` events are given again after the app
 /// fell behind.
-fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &nectarlink_core::NodeEvent, replayed: bool) {
+fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &zorya_core::NodeEvent, replayed: bool) {
     let change = match event {
-        nectarlink_core::NodeEvent::LinkChanged { device, link } => {
+        zorya_core::NodeEvent::LinkChanged { device, link } => {
             let session = host.node.get().and_then(|n| n.session_epoch(device));
             let session_before = links.session(device);
             let change = links.observe(*device, link, session, replayed);
@@ -680,7 +674,7 @@ fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &nectarlink_core::N
             set_link_news(*device, !same_connection);
             Some(change)
         }
-        nectarlink_core::NodeEvent::DeviceRemoved(device) => {
+        zorya_core::NodeEvent::DeviceRemoved(device) => {
             links.forget(device);
             set_link_news(*device, true);
             // An unpaired device leaves the sidebar (#873). Preferences shows
@@ -694,13 +688,13 @@ fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &nectarlink_core::N
     };
     if matches!(
         event,
-        nectarlink_core::NodeEvent::QueueChanged | nectarlink_core::NodeEvent::QueueDroppedOnUnpair { .. }
+        zorya_core::NodeEvent::QueueChanged | zorya_core::NodeEvent::QueueDroppedOnUnpair { .. }
     ) && let Some(node) = self::node()
     {
         let items = node.send_queue(None).unwrap_or_default();
         host.hub.update(|s| s.set_send_queue(items));
     }
-    if let nectarlink_core::NodeEvent::QueueDroppedOnUnpair { peer_name, dropped_count, .. } = event
+    if let zorya_core::NodeEvent::QueueDroppedOnUnpair { peer_name, dropped_count, .. } = event
         && *dropped_count > 0
     {
         crate::bridge::app::show_message(tr!(
@@ -715,17 +709,17 @@ fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &nectarlink_core::N
     if change == Some(LinkChange::RoundTrip) {
         return;
     }
-    if matches!(event, nectarlink_core::NodeEvent::LinkChanged { link: LinkState::Online { .. }, .. }) {
+    if matches!(event, zorya_core::NodeEvent::LinkChanged { link: LinkState::Online { .. }, .. }) {
         notify_online_waiters();
     }
     if matches!(
         event,
-        nectarlink_core::NodeEvent::LinkChanged { .. }
-            | nectarlink_core::NodeEvent::DeviceAdded(_)
-            | nectarlink_core::NodeEvent::DeviceRemoved(_)
-            | nectarlink_core::NodeEvent::Capabilities(_)
-            | nectarlink_core::NodeEvent::PeerPowerChanged { .. }
-            | nectarlink_core::NodeEvent::Proximity { .. }
+        zorya_core::NodeEvent::LinkChanged { .. }
+            | zorya_core::NodeEvent::DeviceAdded(_)
+            | zorya_core::NodeEvent::DeviceRemoved(_)
+            | zorya_core::NodeEvent::Capabilities(_)
+            | zorya_core::NodeEvent::PeerPowerChanged { .. }
+            | zorya_core::NodeEvent::Proximity { .. }
     ) {
         crate::platform::ble_beacon::wake();
     }
@@ -760,7 +754,7 @@ fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &nectarlink_core::N
     crate::automations::on_event(event);
     if let Some(change) = change {
         crate::automations::on_link_change(change);
-        if let nectarlink_core::NodeEvent::LinkChanged { device, .. } = event {
+        if let zorya_core::NodeEvent::LinkChanged { device, .. } = event {
             crate::disconnect_alerts::on_link_change(*device, change);
         }
     }
@@ -773,14 +767,14 @@ fn dispatch(host: &CoreHost, links: &mut LinkTracker, event: &nectarlink_core::N
     crate::bridge::app::on_home_event(event);
 }
 
-/// Where received files go unless the user chose a folder: `Downloads\Mintaka`.
+/// Where received files go unless the user chose a folder: `Downloads\Zorya`.
 pub fn default_downloads_dir() -> PathBuf {
     dirs::download_dir()
         .or_else(|| try_host().map(|host| host.data_dir.join("received")))
         // No host yet (unit tests) and no Downloads folder (a bare Linux).
         .or_else(|| dirs::home_dir().map(|home| home.join("Downloads")))
         .unwrap_or_else(|| std::env::temp_dir().join("received"))
-        .join("Nectarlink")
+        .join("Zorya")
 }
 
 /// Where received files go now, and whether the folder the user chose was
@@ -790,7 +784,7 @@ static DOWNLOADS: Mutex<Option<(PathBuf, bool)>> = Mutex::new(None);
 static TOLD_PASSED_OVER: AtomicBool = AtomicBool::new(false);
 
 /// Where files received from devices go: the folder chosen in Settings, or
-/// `Downloads\Mintaka`. Every receive path asks here.
+/// `Downloads\Zorya`. Every receive path asks here.
 pub fn downloads_dir() -> PathBuf {
     let known = DOWNLOADS.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(dir, _)| dir.clone());
     known.unwrap_or_else(|| {
@@ -804,7 +798,7 @@ pub fn downloads_dir() -> PathBuf {
 }
 
 /// Checks the chosen folder again and sends files there from now on (or to
-/// `Downloads\Mintaka` when it can't take them). Transfers already under
+/// `Downloads\Zorya` when it can't take them). Transfers already under
 /// way keep their folder. Returns whether the chosen folder was passed over.
 pub fn refresh_downloads_dir() -> bool {
     let chosen = crate::settings::received_folder();
@@ -900,7 +894,7 @@ pub fn take_passed_over_notice() -> bool {
 }
 
 /// A folder as the user knows it: from their home folder when it's in it
-/// (`Downloads\Mintaka`), else the whole path.
+/// (`Downloads\Zorya`), else the whole path.
 pub fn folder_label(dir: &Path) -> String {
     if let Some(home) = dirs::home_dir()
         && let Ok(rel) = dir.strip_prefix(&home)
@@ -948,7 +942,7 @@ fn this_device() -> DeviceInfo {
         model: None,
         accent: None,
         screen: None,
-        install_id: crate::platform::machine_guid().as_deref().and_then(nectarlink_core::install_id_from),
+        install_id: crate::platform::machine_guid().as_deref().and_then(zorya_core::install_id_from),
     }
 }
 
@@ -1029,7 +1023,7 @@ mod link_news_tests {
     #[test]
     fn a_move_on_the_same_connection_is_not_news_until_something_new_comes() {
         // Its own device, so other tests sharing the list don't interfere.
-        let phone = nectarlink_core::DeviceId([0xB4; 32]);
+        let phone = zorya_core::DeviceId([0xB4; 32]);
         assert!(link_is_news(&phone), "a phone never seen is news");
         set_link_news(phone, false);
         assert!(!link_is_news(&phone));
@@ -1166,54 +1160,45 @@ mod tests {
     fn macos_advertises_only_supported_capabilities() {
         let caps = compute_capabilities(None);
         // Ensure unsupported features on macOS are never advertised
-        assert!(caps.contains(&nectarlink_core::MIRROR_VIEW.into()), "macOS must advertise mirror.view");
-        assert!(caps.contains(&nectarlink_core::MIRROR_LISTEN.into()), "macOS must advertise mirror.listen");
+        assert!(caps.contains(&zorya_core::MIRROR_VIEW.into()), "macOS must advertise mirror.view");
+        assert!(caps.contains(&zorya_core::MIRROR_LISTEN.into()), "macOS must advertise mirror.listen");
         assert!(
-            caps.contains(&nectarlink_core::MIRROR_AUDIO_OPUS.into()),
+            caps.contains(&zorya_core::MIRROR_AUDIO_OPUS.into()),
             "macOS plays the phone's sound as Opus too"
         );
         assert!(!caps.contains(&"media.control".into()), "macOS must not advertise media.control");
         assert_eq!(
-            caps.contains(&nectarlink_core::WEBCAM_VIRTUAL.into()),
+            caps.contains(&zorya_core::WEBCAM_VIRTUAL.into()),
             crate::platform::vcam::is_available(),
             "macOS must advertise camera.virtual only when the virtual camera extension is available"
         );
         assert_eq!(
-            caps.contains(&nectarlink_core::WEBCAM_SCREEN.into()),
+            caps.contains(&zorya_core::WEBCAM_SCREEN.into()),
             crate::platform::vcam::is_available(),
             "macOS must advertise camera.screen whenever camera.virtual is available"
         );
-        assert!(caps.contains(&nectarlink_core::RECORDER.into()), "macOS must advertise recorder");
+        assert!(caps.contains(&zorya_core::RECORDER.into()), "macOS must advertise recorder");
+        assert!(!caps.contains(&zorya_core::DECK_ACTIONS.into()), "macOS must not advertise deck.actions");
+        assert!(!caps.contains(&zorya_core::MEDIA_STREAM.into()), "macOS must not advertise media.stream");
+        assert!(caps.contains(&zorya_core::MIC_LISTEN.into()), "macOS must advertise mic.listen");
         assert!(
-            !caps.contains(&nectarlink_core::DECK_ACTIONS.into()),
-            "macOS must not advertise deck.actions"
-        );
-        assert!(
-            !caps.contains(&nectarlink_core::MEDIA_STREAM.into()),
-            "macOS must not advertise media.stream"
-        );
-        assert!(caps.contains(&nectarlink_core::MIC_LISTEN.into()), "macOS must advertise mic.listen");
-        assert!(
-            caps.contains(&nectarlink_core::PC_SCREEN_OFF.into()),
+            caps.contains(&zorya_core::PC_SCREEN_OFF.into()),
             "macOS must advertise pc.power.screen-off (pmset displaysleepnow)"
         );
-        assert!(
-            !caps.contains(&nectarlink_core::PC_RESTART.into()),
-            "macOS must not advertise pc.power.restart"
-        );
-        assert!(!caps.contains(&nectarlink_core::PC_WAKE.into()), "macOS must not advertise pc.wake");
+        assert!(!caps.contains(&zorya_core::PC_RESTART.into()), "macOS must not advertise pc.power.restart");
+        assert!(!caps.contains(&zorya_core::PC_WAKE.into()), "macOS must not advertise pc.wake");
 
         // Ensure supported features on macOS are advertised
         assert!(caps.contains(&"pc.power".into()));
-        assert!(caps.contains(&nectarlink_core::PHOTOS_SHOW.into()));
-        assert!(caps.contains(&nectarlink_core::CAMERA_CONTINUITY.into()));
-        assert!(caps.contains(&nectarlink_core::CALLS_SHOW.into()));
-        assert!(caps.contains(&nectarlink_core::CONTACTS_SHOW.into()));
-        assert!(caps.contains(&nectarlink_core::SMS_SHOW.into()));
-        assert!(caps.contains(&nectarlink_core::TOGGLES_SHOW.into()));
-        assert!(caps.contains(&nectarlink_core::PC_AUDIO.into()));
-        assert!(caps.contains(&nectarlink_core::STORAGE_MOUNT.into()));
-        assert!(caps.contains(&nectarlink_core::STORAGE_READ.into()));
-        assert!(caps.contains(&nectarlink_core::STORAGE_WRITE.into()));
+        assert!(caps.contains(&zorya_core::PHOTOS_SHOW.into()));
+        assert!(caps.contains(&zorya_core::CAMERA_CONTINUITY.into()));
+        assert!(caps.contains(&zorya_core::CALLS_SHOW.into()));
+        assert!(caps.contains(&zorya_core::CONTACTS_SHOW.into()));
+        assert!(caps.contains(&zorya_core::SMS_SHOW.into()));
+        assert!(caps.contains(&zorya_core::TOGGLES_SHOW.into()));
+        assert!(caps.contains(&zorya_core::PC_AUDIO.into()));
+        assert!(caps.contains(&zorya_core::STORAGE_MOUNT.into()));
+        assert!(caps.contains(&zorya_core::STORAGE_READ.into()));
+        assert!(caps.contains(&zorya_core::STORAGE_WRITE.into()));
     }
 }

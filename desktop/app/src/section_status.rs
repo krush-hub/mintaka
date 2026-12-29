@@ -10,8 +10,8 @@
 
 use std::collections::BTreeMap;
 
-use nectarlink_core::{FeatureState, features::UpgradeAction};
 use serde::Deserialize;
+use zorya_core::{FeatureState, features::UpgradeAction};
 
 /// A paired device, as Settings lists them.
 #[derive(Debug, Deserialize)]
@@ -156,11 +156,11 @@ pub fn missing_permissions(devices: &[Device], allowed: impl Fn(&str) -> Vec<boo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nectarlink_core::{
+    use std::collections::HashMap;
+    use zorya_core::{
         PowerLevel,
         features::{Effort, Permission, Role, UnsupportedReason, Upgrade},
     };
-    use std::collections::HashMap;
 
     fn locked(action: UpgradeAction) -> FeatureState {
         FeatureState::Locked { upgrade: Upgrade { action, effort: Effort::Instant } }

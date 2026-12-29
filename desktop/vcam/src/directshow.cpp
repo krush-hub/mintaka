@@ -7,7 +7,7 @@
 #include <new>
 
 // Required by the DirectShow Base Classes' optional filter registration
-// helpers. NectarLink supplies its own COM entry points and registration.
+// helpers. Zorya supplies its own COM entry points and registration.
 HINSTANCE g_hInst = nullptr;
 int g_cTemplates = 0;
 CFactoryTemplate g_Templates[1]{};
@@ -16,7 +16,7 @@ namespace {
 using Reader = std::unique_ptr<void, void (*)(void*)>;
 using ReadFrame = void (*)(void*, unsigned char*, int, int);
 
-constexpr wchar_t CameraName[] = L"NectarLink Webcam";
+constexpr wchar_t CameraName[] = L"Zorya Webcam";
 constexpr REFERENCE_TIME FrameDuration = 333333;
 
 // The performance counter's ticks per second; fixed at boot.
@@ -106,7 +106,7 @@ int mode_index(const AM_MEDIA_TYPE& media)
 class CapturePin final : public CSourceStream, public IAMStreamConfig, public IKsPropertySet {
 public:
     CapturePin(HRESULT* result, CSource* source, Reader reader, ReadFrame read)
-        : CSourceStream(L"NectarLink Capture", result, source, L"Capture"),
+        : CSourceStream(L"Zorya Capture", result, source, L"Capture"),
           reader_(std::move(reader)), read_(read) {}
 
     DECLARE_IUNKNOWN;
@@ -319,7 +319,7 @@ HRESULT create_filter(const GUID* clsid, void* context, void (*destroy)(void*), 
 
 // The base classes allocate with a throwing new (adding the pin, for one), and
 // a C++ exception must not unwind into the Rust or COM code that called in.
-extern "C" HRESULT nectarlink_directshow_create(
+extern "C" HRESULT zorya_directshow_create(
     const GUID* clsid, void* context, void (*destroy)(void*), ReadFrame read, void** filter)
 {
     try {
@@ -331,12 +331,12 @@ extern "C" HRESULT nectarlink_directshow_create(
     }
 }
 
-extern "C" bool nectarlink_directshow_busy()
+extern "C" bool zorya_directshow_busy()
 {
     return CBaseObject::ObjectsActive() != 0;
 }
 
-extern "C" HRESULT nectarlink_directshow_register(const GUID* clsid, bool install)
+extern "C" HRESULT zorya_directshow_register(const GUID* clsid, bool install)
 {
     const HRESULT init = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     if (FAILED(init) && init != RPC_E_CHANGED_MODE)

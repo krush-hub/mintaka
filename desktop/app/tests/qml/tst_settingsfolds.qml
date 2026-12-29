@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // One-page Settings (#813): sections open independently, Fold all folds
 // every one, and folding reports which, so their New settings count as seen.

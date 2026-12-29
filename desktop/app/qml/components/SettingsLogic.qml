@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // What Settings shows about each feature on each device (#293), read from
 // the capability matrix the core computes (docs/architecture/capabilities.md)
@@ -133,7 +133,7 @@ Item {
         case "updateApp":
             return f.target === "desktop"
                 ? { kind: "unsupported", text: qsTr("Not on this PC yet."), ask: "", blocked: true }
-                : { kind: "update", text: qsTr("Needs a newer Mintaka on %1").arg(deviceName), ask: "", blocked: true }
+                : { kind: "update", text: qsTr("Needs a newer Zorya on %1").arg(deviceName), ask: "", blocked: true }
         case "enablePath":
             return { kind: "path", text: qsTr("Needs Connect over mobile data, in Connection"), ask: "", blocked: true }
         }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! macOS CoreMediaIO Camera Extension (`CMIOExtension`) discovery, registration,
-//! and shared-memory frame sink for `"Mintaka Webcam"`.
+//! and shared-memory frame sink for `"Zorya Webcam"`.
 
 use std::{
     ffi::{CString, c_char, c_int, c_void},
@@ -13,16 +13,16 @@ use std::{
     thread,
 };
 
-use nectarlink_vcam::{DEFAULT_MAPPING_NAME, SharedFrameMapping};
+use zorya_vcam::{DEFAULT_MAPPING_NAME, SharedFrameMapping};
 
 use crate::i18n::tr;
 
 /// The extension's bundle ID. macOS only installs a system extension whose ID
-/// starts with its host app's (`app.nectarlink.desktop`).
-pub const BUNDLE_ID: &str = "app.nectarlink.desktop.camera-extension";
-pub const EXTENSION_BUNDLE_NAME: &str = "app.nectarlink.desktop.camera-extension.systemextension";
-pub const APP_GROUP_ID: &str = "group.com.nectarlink.desktop";
-pub const APP_GROUP_FILE: &str = "nectarlink_vcam_frame_v2";
+/// starts with its host app's (`app.zorya.desktop`).
+pub const BUNDLE_ID: &str = "app.zorya.desktop.camera-extension";
+pub const EXTENSION_BUNDLE_NAME: &str = "app.zorya.desktop.camera-extension.systemextension";
+pub const APP_GROUP_ID: &str = "group.com.zorya.desktop";
+pub const APP_GROUP_FILE: &str = "zorya_vcam_frame_v2";
 pub const REGISTER_ARG: &str = "--register-vcam";
 pub const UNREGISTER_ARG: &str = "--unregister-vcam";
 
@@ -39,7 +39,7 @@ pub fn parse_systemextensionsctl_list(output: &str) -> bool {
     })
 }
 
-/// Returns `true` if the Mintaka CoreMediaIO Camera Extension is currently
+/// Returns `true` if the Zorya CoreMediaIO Camera Extension is currently
 /// activated and enabled in macOS (`systemextensionsctl list`).
 pub fn is_registered() -> bool {
     for bin in ["/usr/bin/systemextensionsctl", "systemextensionsctl"] {
@@ -63,9 +63,9 @@ pub fn extension_bundle_path() -> Option<PathBuf> {
 fn find_extension_bundle_near(exe_dir: &Path) -> Option<PathBuf> {
     let candidates = [
         exe_dir.join("../Library/SystemExtensions").join(EXTENSION_BUNDLE_NAME),
-        exe_dir.join("../Library/SystemExtensions/NectarLinkCamera.systemextension"),
+        exe_dir.join("../Library/SystemExtensions/ZoryaCamera.systemextension"),
         exe_dir.join(EXTENSION_BUNDLE_NAME),
-        exe_dir.join("NectarLinkCamera.systemextension"),
+        exe_dir.join("ZoryaCamera.systemextension"),
     ];
     candidates.into_iter().find(|p| p.is_dir())
 }
@@ -144,7 +144,7 @@ fn set_status(text: impl Into<String>) {
 fn approval_message() -> String {
     tr!(
         "Webcam",
-        "Waiting for your approval: turn on Mintaka Webcam in System Settings › General › Login Items & Extensions › Camera Extensions."
+        "Waiting for your approval: turn on Zorya Webcam in System Settings › General › Login Items & Extensions › Camera Extensions."
     )
 }
 
@@ -169,7 +169,7 @@ unsafe extern "C" {
     fn nl_sysext_can_install() -> c_int;
 }
 
-/// Whether this copy of Mintaka may install the camera extension. macOS
+/// Whether this copy of Zorya may install the camera extension. macOS
 /// only lets an app signed with an Apple Developer ID, and a provisioning
 /// profile that allows system extensions, install one; an ad-hoc signed build
 /// can't. The signature doesn't change while the app runs, so it's read once.
@@ -191,15 +191,15 @@ fn describe_sysext_error(code: i32, text: &str) -> String {
     match code {
         2 => tr!(
             "Webcam",
-            "macOS didn't let this copy of Mintaka install the camera extension: its signature or provisioning profile doesn't allow system extensions."
+            "macOS didn't let this copy of Zorya install the camera extension: its signature or provisioning profile doesn't allow system extensions."
         ),
-        3 => tr!("Webcam", "Move Mintaka.app to the Applications folder, then try again."),
-        4 => tr!("Webcam", "The camera extension isn't inside this copy of Mintaka.app."),
+        3 => tr!("Webcam", "Move Zorya.app to the Applications folder, then try again."),
+        4 => tr!("Webcam", "The camera extension isn't inside this copy of Zorya.app."),
         8..=10 => tr!("Webcam", "macOS rejected the camera extension: %1", text),
         11 | 12 => tr!("Webcam", "The camera extension request was canceled."),
         13 => tr!(
             "Webcam",
-            "Allow Mintaka Webcam in System Settings › General › Login Items & Extensions › Camera Extensions, then try again."
+            "Allow Zorya Webcam in System Settings › General › Login Items & Extensions › Camera Extensions, then try again."
         ),
         _ if text.is_empty() => tr!("Webcam", "The camera extension request failed (%1).", code),
         _ => tr!("Webcam", "The camera extension request failed: %1", text),
@@ -233,7 +233,7 @@ fn request_extension(deactivate: bool) -> Result<(), String> {
         }
         SYSEXT_TIMEOUT => Err(tr!(
             "Webcam",
-            "The camera extension wasn't approved in time. Click Set up again, then turn on Mintaka Webcam in System Settings › General › Login Items & Extensions › Camera Extensions."
+            "The camera extension wasn't approved in time. Click Set up again, then turn on Zorya Webcam in System Settings › General › Login Items & Extensions › Camera Extensions."
         )),
         _ => {
             // SAFETY: the function wrote a NUL-terminated string into `text` on failure.
@@ -252,7 +252,7 @@ pub fn register_hklm() -> Result<(), String> {
     if extension_bundle_path().is_none() {
         return Err(tr!(
             "Webcam",
-            "This copy of Mintaka doesn't include the camera extension. Install Mintaka from its DMG into the Applications folder."
+            "This copy of Zorya doesn't include the camera extension. Install Zorya from its DMG into the Applications folder."
         ));
     }
     request_extension(false)
@@ -291,7 +291,7 @@ pub fn run_elevated(arg: &'static str, on_done: impl FnOnce(bool) + Send + 'stat
 }
 
 /// Active macOS virtual camera frame sink bridging `webcam.rs` decoded BGRX
-/// frames into the shared-memory mapping read by `NectarLinkCamera.systemextension`.
+/// frames into the shared-memory mapping read by `ZoryaCamera.systemextension`.
 #[derive(Debug, Default)]
 pub struct VirtualCameraHandle {
     app_group_mapping: Option<Arc<SharedFrameMapping>>,
@@ -353,7 +353,7 @@ mod tests {
 5 extension(s)
 --- com.apple.system_extension.cmio (Go to 'System Settings > General > Login Items & Extensions > Camera Extensions')
 enabled\tactive\tteamID\tbundleID (version)\tname\t[state]
-*\t*\tABC1234567\tapp.nectarlink.desktop.camera-extension (0.1.0/1)\tMintaka Webcam\t[activated enabled]
+*\t*\tABC1234567\tapp.zorya.desktop.camera-extension (0.1.0/1)\tZorya Webcam\t[activated enabled]
 ";
         assert!(parse_systemextensionsctl_list(sample));
     }
@@ -362,7 +362,7 @@ enabled\tactive\tteamID\tbundleID (version)\tname\t[state]
     fn parse_systemextensionsctl_list_ignores_waiting_for_user_and_other_bundles() {
         let waiting = "\
 --- com.apple.system_extension.cmio
-\t*\tABC1234567\tapp.nectarlink.desktop.camera-extension (0.1.0/1)\tMintaka Webcam\t[activated waiting for user]
+\t*\tABC1234567\tapp.zorya.desktop.camera-extension (0.1.0/1)\tZorya Webcam\t[activated waiting for user]
 ";
         assert!(!parse_systemextensionsctl_list(waiting));
 
@@ -387,8 +387,8 @@ enabled\tactive\tteamID\tbundleID (version)\tname\t[state]
     fn find_extension_bundle_in_app_layout() {
         let root = std::env::temp_dir().join(format!("nl_vcam_bundle_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let macos_dir = root.join("Mintaka.app/Contents/MacOS");
-        let sysx_dir = root.join("Mintaka.app/Contents/Library/SystemExtensions").join(EXTENSION_BUNDLE_NAME);
+        let macos_dir = root.join("Zorya.app/Contents/MacOS");
+        let sysx_dir = root.join("Zorya.app/Contents/Library/SystemExtensions").join(EXTENSION_BUNDLE_NAME);
         std::fs::create_dir_all(&macos_dir).unwrap();
         std::fs::create_dir_all(&sysx_dir).unwrap();
 

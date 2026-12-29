@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › General › Media tray icon (#911): off by default, a switch that
 // turns it on, and a second switch, shown only while it's on, that keeps it

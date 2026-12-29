@@ -28,7 +28,6 @@ QtObject {
     property string systemFont: "Stub System Font"
     property var stubFontFamilies: []
     function fontFamilies() { return JSON.stringify(stubFontFamilies) }
-    property bool combMotion: false
     property bool backdrop: true
     property string fluentBackdrop: "mica"
     property string seed: ""
@@ -388,7 +387,6 @@ QtObject {
     property string folderSyncRulesJson: "[]"
     function folderUrl(path) { return "" }
     property bool forwardPcNotificationsToPhone: false
-    property bool hiveInviteDismissed: true
     property bool holdWhenLocked: false
     function hostName() { return "" }
     property bool installUpdates: false

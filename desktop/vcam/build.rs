@@ -25,13 +25,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "The NectarLink contributors"
-      VALUE "FileDescription", "NectarLink virtual camera"
+      VALUE "CompanyName", "The Zorya contributors"
+      VALUE "FileDescription", "Zorya virtual camera"
       VALUE "FileVersion", "{version}"
-      VALUE "InternalName", "nectarlink_vcam"
+      VALUE "InternalName", "zorya_vcam"
       VALUE "LegalCopyright", "GPL-3.0-or-later"
-      VALUE "OriginalFilename", "nectarlink_vcam.dll"
-      VALUE "ProductName", "NectarLink"
+      VALUE "OriginalFilename", "zorya_vcam.dll"
+      VALUE "ProductName", "Zorya"
       VALUE "ProductVersion", "{version}"
     END
   END
@@ -42,7 +42,7 @@ BEGIN
 END
 "#
     );
-    let rc_path = out.join("nectarlink_vcam.rc");
+    let rc_path = out.join("zorya_vcam.rc");
     if std::fs::read_to_string(&rc_path).ok().as_deref() != Some(rc.as_str()) {
         std::fs::write(&rc_path, rc).expect("write resource script");
     }
@@ -83,7 +83,7 @@ fn build_directshow() {
     ] {
         build.file(base.join(format!("{source}.cpp")));
     }
-    build.compile("nectarlink_directshow");
+    build.compile("zorya_directshow");
     for library in ["strmiids", "uuid", "winmm", "oleaut32", "ole32", "user32"] {
         println!("cargo:rustc-link-lib={library}");
     }

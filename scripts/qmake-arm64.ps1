@@ -14,11 +14,11 @@
 
 .EXAMPLE
     $env:QMAKE = ./scripts/qmake-arm64.ps1
-    cargo build --release --target aarch64-pc-windows-msvc -p nectarlink-desktop
+    cargo build --release --target aarch64-pc-windows-msvc -p zorya-desktop
 #>
 param(
     [string]$QtRoot = "C:\Qt\6.12.0",
-    [string]$OutDir = (Join-Path $env:LOCALAPPDATA "Mintaka\dev\qmake-arm64")
+    [string]$OutDir = (Join-Path $env:LOCALAPPDATA "Zorya\dev\qmake-arm64")
 )
 $ErrorActionPreference = "Stop"
 

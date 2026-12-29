@@ -6,14 +6,14 @@
 //!   right after `StorageProviderSyncRootManager::Register` creates the subkey
 //!   (Windows grants `CREATOR OWNER` full control on the subkey, so this needs
 //!   no elevation);
-//! - serves a per-session named pipe (`\\.\pipe\Mintaka.Thumbs.<session>`)
+//! - serves a per-session named pipe (`\\.\pipe\Zorya.Thumbs.<session>`)
 //!   restricted to the current Windows user and local session only, backed by
 //!   a small fixed pool of overlapped workers so Explorer's parallel thumbnail
 //!   threads never serialize;
 //! - resolves each requested path strictly inside an active sync root, reuses
 //!   `storage_thumbs` (`storage.thumb` RPC + disk LRU cache), decodes and
 //!   scales the JPEG in this process via `win::image`, and sends validated
-//!   32-bit BGRA pixels back to `nectarlink_thumbprov.dll`.
+//!   32-bit BGRA pixels back to `zorya_thumbprov.dll`.
 
 #![allow(unsafe_code)]
 
@@ -103,7 +103,7 @@ const PIPE_RETRY_INITIAL: Duration = Duration::from_secs(1);
 const PIPE_RETRY_MAX: Duration = Duration::from_secs(60);
 
 /// Writes the `ThumbnailProvider` CLSID string under `SyncRootManager\<sync_root_id>`
-/// so Explorer activates `nectarlink_thumbprov.dll` for dehydrated placeholders.
+/// so Explorer activates `zorya_thumbprov.dll` for dehydrated placeholders.
 ///
 /// Called unelevated immediately after `StorageProviderSyncRootManager::Register`:
 /// Windows' `SyncRootManager` ACL grants `CREATOR OWNER` full control on the
@@ -138,7 +138,7 @@ pub fn register_sync_root_thumbnail_provider(sync_root_id: &str) -> Result<(), S
 /// Builds the SDDL granting pipe access only to `user_sid`.
 ///
 /// With `medium_il` set, adds a Medium Mandatory Label so a Medium-IL
-/// `explorer.exe` can still connect if Mintaka was started elevated.
+/// `explorer.exe` can still connect if Zorya was started elevated.
 fn pipe_sddl(user_sid: &str, medium_il: bool) -> Option<String> {
     if !wire::sid_ok(user_sid) {
         return None;
@@ -328,7 +328,7 @@ fn this_session() -> Option<u32> {
 
 fn create_pipe_instance(name: &str, user_sid: &str, first: bool) -> Result<OwnedHandle, i32> {
     // Prefer an explicit Medium-IL label so Medium-IL Explorer can connect even
-    // if Mintaka was started elevated; fall back to the DACL-only SDDL if
+    // if Zorya was started elevated; fall back to the DACL-only SDDL if
     // Windows rejects the label.
     match create_pipe_with_sddl(name, user_sid, first, true) {
         Ok(h) => Ok(h),
@@ -764,8 +764,8 @@ mod tests {
     #[test]
     fn rejects_invalid_sync_root_ids_for_registration() {
         assert!(register_sync_root_thumbnail_provider("Other!abc").is_err());
-        assert!(register_sync_root_thumbnail_provider("Mintaka!").is_err());
-        assert!(register_sync_root_thumbnail_provider(r"Mintaka!a\b").is_err());
+        assert!(register_sync_root_thumbnail_provider("Zorya!").is_err());
+        assert!(register_sync_root_thumbnail_provider(r"Zorya!a\b").is_err());
     }
 
     #[test]
@@ -829,7 +829,7 @@ mod tests {
             return;
         };
         let pipe_name =
-            format!(r"\\.\pipe\Mintaka.Thumbs.Test.{}.{:016x}", std::process::id(), rand::random::<u64>());
+            format!(r"\\.\pipe\Zorya.Thumbs.Test.{}.{:016x}", std::process::id(), rand::random::<u64>());
         let server_pipe = create_pipe_instance(&pipe_name, &user_sid, true).unwrap();
         // SAFETY: unnamed manual-reset event owned by `OwnedHandle`.
         let stop_event = Arc::new(OwnedHandle(unsafe { CreateEventW(None, true, false, None) }.unwrap()));
@@ -896,13 +896,13 @@ mod tests {
 
     #[test]
     fn installer_registers_and_cleans_up_matching_clsid() {
-        let nsi = include_str!("../../../installer/nectarlink.nsi");
+        let nsi = include_str!("../../../installer/zorya.nsi");
         assert!(nsi.contains(&format!(r#"!define THUMBPROV_CLSID "{}""#, wire::CLSID_TEXT)));
-        assert!(nsi.contains(r#"!insertmacro MoveAsideInUse "nectarlink_thumbprov.dll""#));
+        assert!(nsi.contains(r#"!insertmacro MoveAsideInUse "zorya_thumbprov.dll""#));
         assert!(nsi.contains(
             r#"WriteRegDWORD HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}" "DisableProcessIsolation" 1"#
         ));
-        assert!(nsi.contains(r#"WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}\InprocServer32" "" "$INSTDIR\nectarlink_thumbprov.dll""#));
+        assert!(nsi.contains(r#"WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}\InprocServer32" "" "$INSTDIR\zorya_thumbprov.dll""#));
         assert!(nsi.contains(r#"WriteRegStr HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}\InprocServer32" "ThreadingModel" "Both""#));
         assert!(nsi.contains(r#"DeleteRegKey HKLM "SOFTWARE\Classes\CLSID\${THUMBPROV_CLSID}""#));
         assert!(nsi.contains(r#"DeleteRegValue HKLM "${SYNC_ROOT_MANAGER_KEY}\$1" "ThumbnailProvider""#));

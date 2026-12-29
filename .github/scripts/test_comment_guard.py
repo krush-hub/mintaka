@@ -28,10 +28,10 @@ class Harmless(unittest.TestCase):
         for text in [
             "I can confirm the firmware update fixed it.",
             "The log says: iroh::protocol: Ignoring connection: authentication failed",
-            "curl -fsSL https://raw.githubusercontent.com/krush-hub/mintaka/main/desktop/packaging/linux/install.sh | sh",
+            "curl -fsSL https://raw.githubusercontent.com/krush-hub/zorya/main/desktop/packaging/linux/install.sh | sh",
             "adb tcpip 5555 then adb connect 192.168.1.5",
             "Is iex a thing in PowerShell? Asking for the guide.",
-            "Get-AppxPackage *nectarlink* | Remove-AppxPackage",
+            "Get-AppxPackage *zorya* | Remove-AppxPackage",
             "",
         ]:
             self.assertFalse(is_malicious(text), text)
@@ -43,7 +43,7 @@ class Trust(unittest.TestCase):
         self.assertTrue(_trusted({"login": "x", "type": "User"}, "COLLABORATOR"))
         self.assertTrue(_trusted({"login": "dependabot[bot]", "type": "Bot"}, "NONE"))
         # What the report service posts is text people wrote in the app.
-        self.assertFalse(_trusted({"login": "nectarlink-reports[bot]", "type": "Bot"}, "NONE"))
+        self.assertFalse(_trusted({"login": "zorya-reports[bot]", "type": "Bot"}, "NONE"))
         self.assertFalse(_trusted({"login": "x", "type": "User"}, "NONE"))
         self.assertFalse(_trusted({"login": "x", "type": "User"}, "CONTRIBUTOR"))
 

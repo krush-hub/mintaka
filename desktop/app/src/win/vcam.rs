@@ -7,8 +7,8 @@ use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use nectarlink_vcam::channel::{CameraChannel, OWNER_SID_ATTRIBUTE, SECRET_ATTRIBUTE};
-use nectarlink_vcam::directshow;
+use zorya_vcam::channel::{CameraChannel, OWNER_SID_ATTRIBUTE, SECRET_ATTRIBUTE};
+use zorya_vcam::directshow;
 
 use windows::{
     Win32::{
@@ -39,7 +39,7 @@ use windows::{
 };
 
 pub const CLSID_STR: &str = "{8E6C3B74-5D4A-4B9E-9A12-7C8F1E2D3A40}";
-pub const FRIENDLY_NAME: &str = "Mintaka Webcam";
+pub const FRIENDLY_NAME: &str = "Zorya Webcam";
 pub const REGISTER_ARG: &str = "--register-vcam";
 pub const UNREGISTER_ARG: &str = "--unregister-vcam";
 
@@ -47,18 +47,18 @@ const HKLM_CLSID_PREFIX: &str = r"SOFTWARE\Classes\CLSID";
 const HKLM_FRAMESERVER_PREFIX: &str =
     r"SOFTWARE\Microsoft\Windows Media Foundation\Platform\FrameServer\Sources";
 
-/// Resolves `nectarlink_vcam.dll` alongside `nectarlink-desktop.exe`.
+/// Resolves `zorya_vcam.dll` alongside `zorya-desktop.exe`.
 pub fn dll_path() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
-    Some(dir.join("nectarlink_vcam.dll"))
+    Some(dir.join("zorya_vcam.dll"))
 }
 
 /// Whether this copy of the app can register the add-on: its DLL sits next
 /// to it in Program Files, where only administrators can change it. Windows'
 /// camera service loads the DLL registered in `HKLM`, so one from a folder a
 /// user can write to would run that user's code as the service. Not when
-/// Mintaka was installed to a folder of its own choosing (#783).
+/// Zorya was installed to a folder of its own choosing (#783).
 pub fn installed_in_program_files() -> bool {
     dll_path().is_some_and(|dll| crate::platform::unlock::protected(&dll))
 }
@@ -95,7 +95,7 @@ fn is_class_registered_under(root: HKEY, classes_prefix: &str, clsid: &str) -> b
     path.is_file()
 }
 
-/// Returns `true` if `nectarlink_vcam.dll` is registered in `HKLM` and exists on disk.
+/// Returns `true` if `zorya_vcam.dll` is registered in `HKLM` and exists on disk.
 pub fn is_registered() -> bool {
     if uses_directshow() {
         is_class_registered_under(HKEY_LOCAL_MACHINE, HKLM_CLSID_PREFIX, directshow::CLSID_STR)
@@ -188,7 +188,7 @@ pub fn register_under(
     let inproc_key = format!(r"{clsid_key}\InprocServer32");
     let fs_key = format!(r"{frameserver_prefix}\{CLSID_STR}");
 
-    create_and_set(root, &clsid_key, &[(None, "Mintaka Virtual Camera Media Source")])?;
+    create_and_set(root, &clsid_key, &[(None, "Zorya Virtual Camera Media Source")])?;
     create_and_set(root, &inproc_key, &[(None, dll_str.as_ref()), (Some("ThreadingModel"), "Both")])?;
     create_and_set(root, &fs_key, &[(Some("FriendlyName"), FRIENDLY_NAME)])?;
     Ok(())
@@ -210,10 +210,10 @@ fn delete_registration(root: HKEY, subkey: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Registers `nectarlink_vcam.dll` in `HKLM` (requires administrator
+/// Registers `zorya_vcam.dll` in `HKLM` (requires administrator
 /// privileges), only from Program Files ([`installed_in_program_files`]).
 pub fn register_hklm() -> Result<(), String> {
-    let dll = dll_path().ok_or_else(|| "cannot resolve nectarlink_vcam.dll path".to_owned())?;
+    let dll = dll_path().ok_or_else(|| "cannot resolve zorya_vcam.dll path".to_owned())?;
     if !crate::platform::unlock::protected(&dll) {
         return Err(format!("{} isn't in Program Files; not registering it", dll.display()));
     }
@@ -239,7 +239,7 @@ pub fn register_hklm() -> Result<(), String> {
     Ok(())
 }
 
-/// Unregisters `nectarlink_vcam.dll` from `HKLM` (requires administrator privileges).
+/// Unregisters `zorya_vcam.dll` from `HKLM` (requires administrator privileges).
 pub fn unregister_hklm() -> Result<(), String> {
     let legacy = unregister_directshow();
     let media_foundation = unregister_under(HKEY_LOCAL_MACHINE, HKLM_CLSID_PREFIX, HKLM_FRAMESERVER_PREFIX);
@@ -254,7 +254,7 @@ fn unregister_directshow() -> Result<(), String> {
     delete_registration(HKEY_LOCAL_MACHINE, &format!(r"{HKLM_CLSID_PREFIX}\{}", directshow::CLSID_STR))
 }
 
-/// Launches `nectarlink-desktop.exe <arg>` elevated via `ShellExecuteExW` (`"runas"`)
+/// Launches `zorya-desktop.exe <arg>` elevated via `ShellExecuteExW` (`"runas"`)
 /// and invokes `on_done` once the helper process exits.
 pub fn run_elevated(arg: &'static str, on_done: impl FnOnce(bool) + Send + 'static) {
     run_elevated_for_code(arg, move |code| on_done(code == Some(0)));
@@ -269,7 +269,7 @@ pub fn run_elevated_for_code(arg: &'static str, on_done: impl FnOnce(Option<u32>
     // Shared with the thread, so a thread that never starts still answers.
     let on_done = std::sync::Arc::new(std::sync::Mutex::new(Some(on_done)));
     let worker = on_done.clone();
-    let started = nectarlink_core::threads::spawn("run-elevated", move || {
+    let started = zorya_core::threads::spawn("run-elevated", move || {
         let code = elevated_exit_code(arg);
         if let Some(done) = take(&*worker) {
             done(code);
@@ -282,7 +282,7 @@ pub fn run_elevated_for_code(arg: &'static str, on_done: impl FnOnce(Option<u32>
     }
 }
 
-/// Runs `nectarlink-desktop.exe <arg>` elevated and waits up to a minute for
+/// Runs `zorya-desktop.exe <arg>` elevated and waits up to a minute for
 /// its exit code: `None` when it didn't start or didn't end in time.
 fn elevated_exit_code(arg: &str) -> Option<u32> {
     let exe = std::env::current_exe().ok()?;
@@ -360,8 +360,8 @@ impl std::fmt::Debug for VirtualCameraHandle {
 }
 
 impl VirtualCameraHandle {
-    /// Creates and starts the `"Mintaka Webcam"` session-lifetime virtual camera.
-    /// Succeeds when `nectarlink_vcam.dll` is registered in `HKLM`.
+    /// Creates and starts the `"Zorya Webcam"` session-lifetime virtual camera.
+    /// Succeeds when `zorya_vcam.dll` is registered in `HKLM`.
     pub fn start() -> Result<Self, String> {
         if !super::h264::media_foundation_available() {
             return Err(super::h264::MF_MISSING.to_owned());
@@ -451,7 +451,7 @@ mod tests {
     #[test]
     fn registers_checks_and_unregisters_under_test_key() {
         let pid = std::process::id();
-        let base = format!(r"Software\NectarlinkTest_Vcam_{pid}");
+        let base = format!(r"Software\ZoryaTest_Vcam_{pid}");
         let classes = format!(r"{base}\Classes\CLSID");
         let fs = format!(r"{base}\FrameServer\Sources");
 

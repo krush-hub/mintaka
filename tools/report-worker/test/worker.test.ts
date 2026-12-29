@@ -50,7 +50,7 @@ function report(over: Record<string, unknown> = {}): Record<string, unknown> {
     summary: "The phone drops off every few minutes",
     versions: ["0.1.6"],
     platforms: ["windows", "android"],
-    body: `NectarLink problem report (format 1, id ${rids})\nArea: Connection\n`,
+    body: `Zorya problem report (format 1, id ${rids})\nArea: Connection\n`,
     ...over,
   };
 }
@@ -98,7 +98,7 @@ describe("proof of work", () => {
   });
 
   it("matches the app's test vector", async () => {
-    // core/nectarlink-core/src/diag/send.rs, proof_matches_the_worker
+    // core/zorya-core/src/diag/send.rs, proof_matches_the_worker
     expect(hex(await sha256("abc|1795000000|0"))).toBe(
       "096f166aa433a9b7c070d18c9b70d8727ffbcf0d9f0b81f4ae94221aeefe2a89",
     );
@@ -124,11 +124,11 @@ describe("reports", () => {
     const github = new FakeGitHub();
     const res = await post(github, report());
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ issue: 100, url: "https://github.com/thtbee/nectarlink/issues/100" });
+    expect(await res.json()).toEqual({ issue: 100, url: "https://github.com/thtbee/zorya/issues/100" });
     const [issue] = github.issues;
     expect(issue.title).toBe("[Connection] The phone drops off every few minutes");
     expect(issue.labels).toEqual(["from-app", "needs-triage", "area:connection"]);
-    expect(issue.body).toContain("```text\nNectarLink problem report");
+    expect(issue.body).toContain("```text\nZorya problem report");
   });
 
   it("rejects what doesn't match the schema", async () => {
@@ -257,27 +257,27 @@ describe("crashes", () => {
     const github = new FakeGitHub();
     const sig = "44cab6bcc121";
     const oldBody = [
-      "NectarLink problem report (format 1, id old1)",
+      "Zorya problem report (format 1, id old1)",
       "## Crashes on the pc",
       "",
       `- ${sig} native at ntdll.dll+0: exception c0000005 (version 0.1.6, 2026-12-05 18:50 UTC)`,
     ].join("\n");
     const stackABody = (id: string, ver: string) =>
       [
-        `NectarLink problem report (format 1, id ${id})`,
+        `Zorya problem report (format 1, id ${id})`,
         "## Crashes on the pc",
         "",
         `- ${sig} native at ntdll.dll+0x4a2b0: exception c0000005 (read null+0x18) (version ${ver}, 2026-12-08 18:50 UTC)`,
         "  - thread: main",
-        "  - frames: ntdll.dll+0x4a2b0, nectarlink-desktop.exe+0x12345",
+        "  - frames: ntdll.dll+0x4a2b0, zorya-desktop.exe+0x12345",
       ].join("\n");
     const stackBBody = [
-      "NectarLink problem report (format 1, id n7b)",
+      "Zorya problem report (format 1, id n7b)",
       "## Crashes on the pc",
       "",
       `- ${sig} native at ntdll.dll+0x99990: exception c0000005 (write elsewhere) (version 0.1.7-nightly.7, 2026-12-09 10:00 UTC)`,
-      "  - thread: nectarlink-core",
-      "  - frames: ntdll.dll+0x99990, nectarlink-desktop.exe+0x54321",
+      "  - thread: zorya-core",
+      "  - frames: ntdll.dll+0x99990, zorya-desktop.exe+0x54321",
     ].join("\n");
 
     // 1. Old build opens the issue without frames.
@@ -295,7 +295,7 @@ describe("crashes", () => {
     const comments1 = [...github.comments.values()];
     expect(comments1[0].body).toContain("**2** times");
     expect(comments1[1].body).toContain("Another report of this crash arrived with new details:");
-    expect(comments1[1].body).toContain("frames: ntdll.dll+0x4a2b0, nectarlink-desktop.exe+0x12345");
+    expect(comments1[1].body).toContain("frames: ntdll.dll+0x4a2b0, zorya-desktop.exe+0x12345");
 
     // 3. Another repeat with the same stack only bumps the tally (no duplicate detail comment).
     await post(
@@ -311,7 +311,7 @@ describe("crashes", () => {
       report({ kind: "crash", sig, summary: "", versions: ["0.1.7-nightly.7"], body: stackBBody }),
     );
     expect(github.comments.size).toBe(3);
-    expect([...github.comments.values()][2].body).toContain("frames: ntdll.dll+0x99990, nectarlink-desktop.exe+0x54321");
+    expect([...github.comments.values()][2].body).toContain("frames: ntdll.dll+0x99990, zorya-desktop.exe+0x54321");
 
     // 5. Never stores report text in D1 (only 12-hex hashes).
     const row = await env.DB.prepare("SELECT detail_hashes FROM sigs WHERE sig = ?1")
@@ -326,10 +326,10 @@ describe("crashes", () => {
     const sig2 = "90ae54591124";
     const body2 = (id: string) =>
       [
-        `NectarLink problem report (format 1, id ${id})`,
+        `Zorya problem report (format 1, id ${id})`,
         `- ${sig2} native at Qt6Core.dll+0x1ce68: exception c0000409 (version 0.1.7-nightly.7, 2026-12-12 01:00 UTC)`,
         "  - thread: main",
-        "  - frames: Qt6Core.dll+0x1ce68, nectarlink-desktop.exe+0x5555",
+        "  - frames: Qt6Core.dll+0x1ce68, zorya-desktop.exe+0x5555",
       ].join("\n");
     await post(github, report({ kind: "crash", sig: sig2, summary: "", versions: ["0.1.7-nightly.7"], body: body2("a1") }), {
       ip: "203.0.113.10",
@@ -345,13 +345,13 @@ describe("crashes", () => {
   it("extracts crash details only for the matching signature", () => {
     const body = [
       "- 90ae54591124 native at Qt6Core.dll+0x1ce68: exception c0000409 (version 0.1.7-nightly.6, 2026-12-11 09:32 UTC)",
-      "- fb12b5e6490e native at nectarlink-desktop.exe+0x1: exception c0000005 (version 0.1.7-nightly.4, 2026-12-06 15:45 UTC)",
-      "  - thread: nectarlink-core",
-      "  - frames: nectarlink-desktop.exe+0x1",
+      "- fb12b5e6490e native at zorya-desktop.exe+0x1: exception c0000005 (version 0.1.7-nightly.4, 2026-12-06 15:45 UTC)",
+      "  - thread: zorya-core",
+      "  - frames: zorya-desktop.exe+0x1",
     ].join("\n");
     expect(crashDetails(body, "90ae54591124")).toBeNull();
     expect(crashDetails(body, "fb12b5e6490e")).toBe(
-      "- fb12b5e6490e native at nectarlink-desktop.exe+0x1: exception c0000005\n- thread: nectarlink-core\n- frames: nectarlink-desktop.exe+0x1",
+      "- fb12b5e6490e native at zorya-desktop.exe+0x1: exception c0000005\n- thread: zorya-core\n- frames: zorya-desktop.exe+0x1",
     );
     const r = parse(report({ kind: "crash", sig: "fb12b5e6490e", body: "a ``` b" }));
     if (typeof r === "string") throw new Error(r);
@@ -471,7 +471,7 @@ describe("replies from the app", () => {
     const [comment] = Array.from(github.comments.values());
     expect(comment.issue).toBe(100);
     expect(comment.body).toContain("> Yes, every time I lock the phone.");
-    expect(comment.body).toContain(`<!-- nectarlink-reply rid=${value.rid} -->`);
+    expect(comment.body).toContain(`<!-- zorya-reply rid=${value.rid} -->`);
   });
 
   it("refuses a wrong key, an unknown report, or one sent without a key, all alike", async () => {
@@ -521,7 +521,7 @@ describe("replies from the app", () => {
     expect((await sendReply(github, again.rid as string, { key: KEY, text: "It happens at start." })).status).toBe(
       200,
     );
-    const replyComment = Array.from(github.comments.values()).find((c) => c.body.includes("nectarlink-reply"));
+    const replyComment = Array.from(github.comments.values()).find((c) => c.body.includes("zorya-reply"));
     expect(replyComment?.issue).toBe(100);
   });
 

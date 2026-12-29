@@ -1,6 +1,6 @@
 # Releasing
 
-How a version of NectarLink gets from `main` to people's devices, and how the
+How a version of Zorya gets from `main` to people's devices, and how the
 apps update themselves afterwards.
 
 ## What a release is
@@ -11,18 +11,18 @@ they land; see step 5):
 
 | File | Built by |
 |---|---|
-| `Nectarlink-<version>-x64-setup.exe` | The `windows` job: `scripts/package.ps1`, then checks that it updates the last release and installs and uninstalls |
-| `Nectarlink-<version>-arm64-setup.exe` | The `windows-arm64` job: cross-compiled and packaged via `scripts/package.ps1 -Arch arm64` |
-| `Nectarlink-<version>-macos-universal.dmg` | The `macos` job: `desktop/packaging/macos/build-dmg.sh`, for Apple silicon and Intel in one app, signed and notarized when the Apple secrets are set (see Signing), then checks that it launches |
-| `nectarlink_<version>_amd64.deb`, `nectarlink-<version>-1.x86_64.rpm`, `Nectarlink-<version>-x86_64.AppImage`, its `.AppImage.zsync`, `Nectarlink-<version>-linux-x86_64.tar.gz` | The `linux` job's x86_64 build (Ubuntu 24.04), which checks that each package starts and that `install.sh` installs and removes it |
-| `nectarlink_<version>_arm64.deb`, `nectarlink-<version>-1.aarch64.rpm`, `Nectarlink-<version>-aarch64.AppImage`, its `.AppImage.zsync`, `Nectarlink-<version>-linux-aarch64.tar.gz` | The `linux` job's aarch64 build, the same steps and checks on a native Ubuntu 24.04 ARM runner with Qt's `linux_gcc_arm64` (#356) |
-| `Nectarlink-<version>-linux-aarch64-cli.tar.xz` | The `linux-arm64-cli` job runs `desktop/packaging/linux/build-cli-tarball.sh` on Ubuntu 24.04 ARM, checks the extracted binary and the example `node.toml`, and includes its GPL-3.0-or-later license and the headless node's systemd units |
-| `Nectarlink-<version>-linux-x86_64-cli.tar.xz` | The same archive for x86_64, made by the `linux` job's x86_64 build after the packages (the .deb and .rpm also carry `/usr/bin/nectarlink` and the units) |
+| `Zorya-<version>-x64-setup.exe` | The `windows` job: `scripts/package.ps1`, then checks that it updates the last release and installs and uninstalls |
+| `Zorya-<version>-arm64-setup.exe` | The `windows-arm64` job: cross-compiled and packaged via `scripts/package.ps1 -Arch arm64` |
+| `Zorya-<version>-macos-universal.dmg` | The `macos` job: `desktop/packaging/macos/build-dmg.sh`, for Apple silicon and Intel in one app, signed and notarized when the Apple secrets are set (see Signing), then checks that it launches |
+| `zorya_<version>_amd64.deb`, `zorya-<version>-1.x86_64.rpm`, `Zorya-<version>-x86_64.AppImage`, its `.AppImage.zsync`, `Zorya-<version>-linux-x86_64.tar.gz` | The `linux` job's x86_64 build (Ubuntu 24.04), which checks that each package starts and that `install.sh` installs and removes it |
+| `zorya_<version>_arm64.deb`, `zorya-<version>-1.aarch64.rpm`, `Zorya-<version>-aarch64.AppImage`, its `.AppImage.zsync`, `Zorya-<version>-linux-aarch64.tar.gz` | The `linux` job's aarch64 build, the same steps and checks on a native Ubuntu 24.04 ARM runner with Qt's `linux_gcc_arm64` (#356) |
+| `Zorya-<version>-linux-aarch64-cli.tar.xz` | The `linux-arm64-cli` job runs `desktop/packaging/linux/build-cli-tarball.sh` on Ubuntu 24.04 ARM, checks the extracted binary and the example `node.toml`, and includes its GPL-3.0-or-later license and the headless node's systemd units |
+| `Zorya-<version>-linux-x86_64-cli.tar.xz` | The same archive for x86_64, made by the `linux` job's x86_64 build after the packages (the .deb and .rpm also carry `/usr/bin/zorya` and the units) |
 | `install.sh` | The one-line Linux install, from `desktop/packaging/linux/install.sh` |
-| `Nectarlink-<version>-android.apk` | The `android` job: a release build for 64-bit and 32-bit ARM, signed with the release key and checked with `apksigner verify` |
+| `Zorya-<version>-android.apk` | The `android` job: a release build for 64-bit and 32-bit ARM, signed with the release key and checked with `apksigner verify` |
 | `SHA256SUMS.txt` | The draft and finalize jobs, over the files attached so far |
 
-The Windows and Android jobs also make `Nectarlink-<version>-windows-x64-symbols.zip`,
+The Windows and Android jobs also make `Zorya-<version>-windows-x64-symbols.zip`,
 `-windows-arm64-symbols.zip` and `-android-symbols.zip`: debug symbols and the R8 mapping, so crash
 dumps and stack traces from that build can be read. They aren't on the release: they stay in
 the run's `windows`, `windows-arm64` and `android` artifacts for 90 days, so keep a copy of a
@@ -31,7 +31,7 @@ stable release's before then.
 A Windows crash outside Rust shows in a problem report as `native at <module>+0x<offset>`, with
 `frames:` (each `<module>+0x<offset>`, innermost first) when the app could note them as it
 crashed. `scripts/resolve-crash.ps1 -Run <run id> -Frames "<those lines>"` downloads that
-run's symbols and names the function and line of each place in NectarLink's own modules
+run's symbols and names the function and line of each place in Zorya's own modules
 (`-Symbols <zip or folder>` for symbols already at hand, `-Arm64` for the Arm build). The
 report's version says which run: the Nightly or release run that published it.
 
@@ -49,7 +49,7 @@ Linux install takes its own kind of package.
    `[workspace.metadata.release] name` gives the release a name. Also
    change the `version` of the path dependencies in
    `[workspace.dependencies]`, and add a `<release>` line for it to
-   `desktop/packaging/linux/org.nectarlink.desktop.metainfo.xml`.
+   `desktop/packaging/linux/org.zorya.desktop.metainfo.xml`.
    `.github/scripts/set-version.sh <version>` does the Cargo.toml part and also
    writes `android/app/version.properties`, the copy F-Droid's update checker
    reads; the Android build stops if a release's two don't match.
@@ -147,7 +147,7 @@ never pile up. Start one by hand with `gh workflow run Canary` (`-f force=true`
 builds even when nothing changed).
 
 A canary is the pre-release under the tag `canary`, replaced each time, with
-fixed file names (`Nectarlink-canary-x64-setup.exe`, the APK, the DMG and the
+fixed file names (`Zorya-canary-x64-setup.exe`, the APK, the DMG and the
 Linux packages), so a download link keeps working. Its release notes start
 with a warning that it's untested. No feed points at it and the apps never
 offer it: its version is the last nightly's with build metadata,
@@ -159,21 +159,21 @@ next nightly or release updates it as usual.
 
 **Android.** Release builds are signed with the key in the
 `ANDROID_KEYSTORE` (base64 of the `.jks`) and `ANDROID_KEYSTORE_PASSWORD`
-repository secrets; the key's alias is `nectarlink`. Android only installs an
+repository secrets; the key's alias is `zorya`. Android only installs an
 update signed with the same key as the installed app, so:
 
 - Keep an offline backup of the keystore and its password. If the key is
   lost, no existing install can ever be updated again; everyone would have to
   uninstall and reinstall.
 - Builds signed with the debug key (local `assembleGithubRelease` without
-  `NECTARLINK_KEYSTORE`) can't update to or from official releases.
-- To sign locally: set `NECTARLINK_KEYSTORE` to the `.jks` path and
-  `NECTARLINK_KEYSTORE_PASSWORD`, then `./gradlew assembleGithubRelease`.
+  `ZORYA_KEYSTORE`) can't update to or from official releases.
+- To sign locally: set `ZORYA_KEYSTORE` to the `.jks` path and
+  `ZORYA_KEYSTORE_PASSWORD`, then `./gradlew assembleGithubRelease`.
 
 **macOS.** `desktop/packaging/macos/build-dmg.sh` builds a universal app
 (`aarch64-apple-darwin` and `x86_64-apple-darwin`, joined with `lipo`), signs
 every library, framework and executable inside out with a Developer ID
-certificate, the hardened runtime and `NectarLink.entitlements` (Qt Quick's
+certificate, the hardened runtime and `Zorya.entitlements` (Qt Quick's
 JIT needs two of them), notarizes the app and the DMG with `notarytool` and
 staples the tickets. `build.yml` does it when these repository secrets are
 set, and falls back to an ad-hoc signature (the user must click "Open Anyway")
@@ -186,8 +186,8 @@ when they aren't, as on forks:
 | `APPLE_API_KEY` | Base64 of an App Store Connect API key (`.p8`) with the Developer role, which `notarytool` signs in with |
 | `APPLE_API_KEY_ID` | That key's ID |
 | `APPLE_API_ISSUER` | The issuer ID shown on App Store Connect's Keys page |
-| `APPLE_HOST_PROFILE` | Optional. Base64 of the **Developer ID** provisioning profile for `app.nectarlink.desktop` with the **System Extension** capability, made for the certificate above. Without it the camera extension is in the app but macOS won't install it |
-| `APPLE_VCAM_PROFILE` | Optional. Base64 of a provisioning profile for `app.nectarlink.desktop.camera-extension`; the extension works without one |
+| `APPLE_HOST_PROFILE` | Optional. Base64 of the **Developer ID** provisioning profile for `app.zorya.desktop` with the **System Extension** capability, made for the certificate above. Without it the camera extension is in the app but macOS won't install it |
+| `APPLE_VCAM_PROFILE` | Optional. Base64 of a provisioning profile for `app.zorya.desktop.camera-extension`; the extension works without one |
 
 `desktop/vcam/macos/README.md` says how to make the profiles. With
 `APPLE_HOST_PROFILE` set, the build fails rather than ship a camera
@@ -218,12 +218,12 @@ Signing. Either plugs in after `package.ps1` builds the installer, before
   seconds after start, then every 12 hours on Stable and every 2 hours on
   Nightly (twice as long on battery), and sooner when a phone tells it of a
   build (`update_relay.rs`, `event.update`); it tells its phones when it sees
-  one. The **Nectarlink Update** task reads the channel from
-  `%ProgramData%\Nectarlink\update-channel`, which the app writes; any user
+  one. The **Zorya Update** task reads the channel from
+  `%ProgramData%\Zorya\update-channel`, which the app writes; any user
   may change it, and it only picks between this repository's own builds. With **Install updates automatically** on,
   it waits until nobody has used the PC for 10 minutes and nothing is in
-  progress, then starts the **Nectarlink Update** task that the installer
-  registers (`desktop/installer/nectarlink.nsi`). The task runs as SYSTEM,
+  progress, then starts the **Zorya Update** task that the installer
+  registers (`desktop/installer/zorya.nsi`). The task runs as SYSTEM,
   downloads and checks the installer itself, and runs it silently; a hidden
   relauncher reopens the app afterwards. The task logs to `update.log` in the
   install folder. Details and the security reasoning:
@@ -231,7 +231,7 @@ Signing. Either plugs in after `package.ps1` builds the installer, before
 - **Android** (`update/AppUpdater.kt`): hears of new builds from its PC
   (`onHint`), and checks on its own daily on Stable or every six hours on
   Nightly, and when the app opens; installs through `PackageInstaller`.
-  Android 12 and later skip the confirmation once NectarLink installed the
+  Android 12 and later skip the confirmation once Zorya installed the
   running version itself; the first update after a manual install asks once.
 
 ## Testing an update before publishing

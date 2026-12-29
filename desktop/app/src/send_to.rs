@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Explorer's "Send to" menu: a shortcut per paired phone, which starts
-//! Mintaka with `--send-to <device> <files…>`. On Windows the phones are
+//! Zorya with `--send-to <device> <files…>`. On Windows the phones are
 //! also in the menu's first level ([`crate::win::send_menu`]), which starts it
 //! the same way. The running app sends the
 //! files and follows the transfer in a Windows notification with a progress
@@ -18,7 +18,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{DeviceId, Error, NodeEvent, Transfer, TransferFailure, TransferState};
+use zorya_core::{DeviceId, Error, NodeEvent, Transfer, TransferFailure, TransferState};
 
 use crate::{
     bridge::app::{describe, request_activation},
@@ -110,7 +110,7 @@ fn sync() {
             }
             #[cfg(windows)]
             if let Err(e) = crate::platform::send_menu::write(&desired) {
-                tracing::warn!(error = %e, "can't update Explorer's Send with Mintaka entry");
+                tracing::warn!(error = %e, "can't update Explorer's Send with Zorya entry");
             }
             match reconcile(&dir, &desired, &exe) {
                 Ok(()) => *lock(&APPLIED) = Some(desired),
@@ -131,7 +131,7 @@ fn sync() {
 pub fn remove_all() -> io::Result<()> {
     #[cfg(windows)]
     if let Err(e) = crate::platform::send_menu::clear() {
-        tracing::warn!(error = %e, "can't remove Explorer's Send with Mintaka entry");
+        tracing::warn!(error = %e, "can't remove Explorer's Send with Zorya entry");
     }
     let res = match (shortcut::send_to_dir(), std::env::current_exe()) {
         (Some(dir), Ok(exe)) => reconcile(&dir, &[], &exe),
@@ -166,8 +166,8 @@ fn reconcile(dir: &Path, desired: &[(DeviceId, String)], exe: &Path) -> io::Resu
                     .any(|(p, _)| p.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase() == lower))
         };
         let candidate = std::iter::once(base.clone())
-            .chain(std::iter::once(format!("{base} (Mintaka)")))
-            .chain((2..).map(|n| format!("{base} (Mintaka {n})")))
+            .chain(std::iter::once(format!("{base} (Zorya)")))
+            .chain((2..).map(|n| format!("{base} (Zorya {n})")))
             .find(|c| !taken(c))
             .unwrap_or(base);
         planned.push((
@@ -175,7 +175,7 @@ fn reconcile(dir: &Path, desired: &[(DeviceId, String)], exe: &Path) -> io::Resu
             Shortcut {
                 target: exe.to_owned(),
                 arguments: format!("{ARG} {id}"),
-                description: tr!("SendTo", "Send to %1 with Mintaka", name),
+                description: tr!("SendTo", "Send to %1 with Zorya", name),
             },
         ));
     }
@@ -262,7 +262,7 @@ fn share(files: Vec<PathBuf>, url: Option<String>, text: Option<String>) {
             let online: Vec<(DeviceId, String)> = s
                 .devices
                 .iter()
-                .filter(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+                .filter(|d| matches!(d.link, zorya_core::LinkState::Online { .. }))
                 .map(|d| (d.id, d.info.name.clone()))
                 .collect();
             let all: Vec<(DeviceId, String)> =
@@ -283,7 +283,7 @@ fn share(files: Vec<PathBuf>, url: Option<String>, text: Option<String>) {
         let Some((device_id, device_name)) = target else {
             failed(
                 &tr!("SendTo", "No phone paired"),
-                &tr!("SendTo", "Pair your phone in Mintaka to share with it."),
+                &tr!("SendTo", "Pair your phone in Zorya to share with it."),
             );
             return;
         };
@@ -297,7 +297,7 @@ fn share(files: Vec<PathBuf>, url: Option<String>, text: Option<String>) {
             let (is_online, to_pc) = core_host::host().hub.read(|s| {
                 let device = s.device(&device_id);
                 (
-                    device.is_some_and(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. })),
+                    device.is_some_and(|d| matches!(d.link, zorya_core::LinkState::Online { .. })),
                     device.is_some_and(|d| d.is_pc()),
                 )
             });
@@ -313,7 +313,7 @@ fn share(files: Vec<PathBuf>, url: Option<String>, text: Option<String>) {
                             } else {
                                 tr!("SendTo", "Copied to your phone's clipboard.")
                             },
-                            attribution: "Mintaka".into(),
+                            attribution: "Zorya".into(),
                             icon: None,
                             image: None,
                             actions: Vec::new(),
@@ -333,7 +333,7 @@ fn share(files: Vec<PathBuf>, url: Option<String>, text: Option<String>) {
     });
 }
 
-fn task_notify(device: Option<String>, task: nectarlink_core::TaskNotify) {
+fn task_notify(device: Option<String>, task: zorya_core::TaskNotify) {
     core_host::spawn(async move {
         let Ok(Some(node)) = tokio::time::timeout(START_TIMEOUT, core_host::wait_for_node()).await else {
             tracing::warn!("task notification wasn't sent: the core didn't start");
@@ -345,7 +345,7 @@ fn task_notify(device: Option<String>, task: nectarlink_core::TaskNotify) {
                 let target = core_host::host().hub.read(|s| {
                     s.devices
                         .iter()
-                        .find(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+                        .find(|d| matches!(d.link, zorya_core::LinkState::Online { .. }))
                         .or_else(|| s.devices.first())
                         .map(|d| d.id)
                 });
@@ -409,28 +409,27 @@ fn send(device: String, paths: Vec<PathBuf>) {
                 &tr!("SendTo", "That device isn't paired with this PC anymore."),
             );
         };
-        let outgoing =
-            match tokio::task::spawn_blocking(move || nectarlink_core::outgoing_paths(&paths)).await {
-                Ok(Ok(files)) if !files.is_empty() => files,
-                Ok(Ok(_)) => {
-                    return failed(
-                        &tr!("SendTo", "Couldn't send to %1", name),
-                        &tr!("SendTo", "There's nothing to send in there."),
-                    );
-                }
-                Ok(Err(Error::TooLarge)) => {
-                    return failed(
-                        &tr!("SendTo", "Couldn't send to %1", name),
-                        &tr!("SendTo", "That's too many files to send at once."),
-                    );
-                }
-                Ok(Err(_)) | Err(_) => {
-                    return failed(
-                        &tr!("SendTo", "Couldn't send to %1", name),
-                        &tr!("SendTo", "Those files can't be read."),
-                    );
-                }
-            };
+        let outgoing = match tokio::task::spawn_blocking(move || zorya_core::outgoing_paths(&paths)).await {
+            Ok(Ok(files)) if !files.is_empty() => files,
+            Ok(Ok(_)) => {
+                return failed(
+                    &tr!("SendTo", "Couldn't send to %1", name),
+                    &tr!("SendTo", "There's nothing to send in there."),
+                );
+            }
+            Ok(Err(Error::TooLarge)) => {
+                return failed(
+                    &tr!("SendTo", "Couldn't send to %1", name),
+                    &tr!("SendTo", "That's too many files to send at once."),
+                );
+            }
+            Ok(Err(_)) | Err(_) => {
+                return failed(
+                    &tr!("SendTo", "Couldn't send to %1", name),
+                    &tr!("SendTo", "Those files can't be read."),
+                );
+            }
+        };
         match node.send_files(id, outgoing).await {
             Ok(transfer_id) => {
                 let _ = crate::bridge::app::show_offline_queued_toast(id, Some(transfer_id.clone()));
@@ -438,7 +437,7 @@ fn send(device: String, paths: Vec<PathBuf>) {
             }
             Err(Error::Denied) => failed(
                 &tr!("SendTo", "Couldn't send to %1", name),
-                &tr!("SendTo", "Files are turned off for this device. Turn them on in Mintaka."),
+                &tr!("SendTo", "Files are turned off for this device. Turn them on in Zorya."),
             ),
             Err(e) => failed(&tr!("SendTo", "Couldn't send to %1", name), &describe(&e)),
         }
@@ -451,7 +450,7 @@ fn failed(title: &str, body: &str) {
         key: format!("failed-{title}"),
         title: title.into(),
         body: body.into(),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),
@@ -481,7 +480,7 @@ fn track(id: String, device_name: String) {
             key: id,
             title,
             body: tr!("SendTo", "%1 is offline. Will send when it's back.", device_name),
-            attribution: "Mintaka".into(),
+            attribution: "Zorya".into(),
             icon: None,
             image: None,
             actions: vec![(ACTION_CANCEL.into(), tr!("SendTo", "Cancel"))],
@@ -512,7 +511,7 @@ fn update(map: &mut HashMap<String, Tracked>, transfer: &Transfer) {
         key: transfer.id.clone(),
         title,
         body,
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),
@@ -640,12 +639,9 @@ mod tests {
         let (a, b, c) = (DeviceId([1; 32]), DeviceId([2; 32]), DeviceId([3; 32]));
 
         reconcile(dir.path(), &[(a, "Pixel".into()), (b, "Tab".into()), (c, "Pixel".into())], &exe).unwrap();
-        assert_eq!(names(dir.path()), ["Pixel (Mintaka).lnk", "Pixel.lnk", "Tab (Mintaka).lnk", "Tab.lnk"]);
+        assert_eq!(names(dir.path()), ["Pixel (Zorya).lnk", "Pixel.lnk", "Tab (Zorya).lnk", "Tab.lnk"]);
         assert_eq!(shortcut::arguments(&dir.path().join("Pixel.lnk")).unwrap(), format!("{ARG} {a}"));
-        assert_eq!(
-            shortcut::arguments(&dir.path().join("Pixel (Mintaka).lnk")).unwrap(),
-            format!("{ARG} {c}")
-        );
+        assert_eq!(shortcut::arguments(&dir.path().join("Pixel (Zorya).lnk")).unwrap(), format!("{ARG} {c}"));
 
         // Unpairing and renaming.
         reconcile(dir.path(), &[(c, "Pixel 9".into())], &exe).unwrap();

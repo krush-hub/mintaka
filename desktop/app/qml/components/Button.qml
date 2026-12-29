@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A pill button. Variants: "fill" (primary action), "tonal", "outline",
 // "text". Sizes: "md" (40 px) and "sm" (32 px). Works with mouse, touch and
@@ -83,18 +83,6 @@ FocusScope {
         }
     }
 
-    // Hive: a soft honey halo around a filled button under the pointer.
-    Rectangle {
-        visible: Theme.hive && button.variant === "fill"
-        x: -4; y: -4
-        width: parent.width + 8; height: parent.height + 8
-        radius: body.radius + 4
-        color: Theme.glow
-        opacity: button.interactive && (mouse.containsMouse || Theme.focusVisible(button)) ? 1 : 0
-        scale: body.scale
-        Behavior on opacity { enabled: !Theme.reduceMotion; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-    }
-
     // Graphite's flat offset shadow under filled buttons.
     Rectangle {
         visible: Theme.graphite && button.variant === "fill"
@@ -115,7 +103,7 @@ FocusScope {
             : (button.variant === "outline" && !Theme.glass ? 1 : 0)
         border.color: Theme.fluent
             ? (button.variant === "fill" ? Qt.rgba(1, 1, 1, 0.08) : Theme.controlStroke)
-            : (Theme.hive ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.42 : 0.38) : Theme.outline)
+            : Theme.outline
         scale: mouse.pressed && button.interactive ? Theme.pressScale : 1
         Behavior on scale { enabled: !Theme.reduceMotion; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
@@ -127,17 +115,6 @@ FocusScope {
             elevated: true
             strength: !button.interactive ? 0.6 : (mouse.pressed ? 1.45 : (mouse.containsMouse ? 1.30 : 0.95))
             Behavior on strength { enabled: !Theme.reduceMotion; NumberAnimation { duration: Theme.fadeFast; easing.type: Easing.OutCubic } }
-        }
-
-        // Hive: honey catches the light along the top of a filled button.
-        Rectangle {
-            visible: Theme.hive && button.variant === "fill"
-            anchors.fill: parent
-            radius: parent.radius
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.22 : 0.16) }
-                GradientStop { position: 0.55; color: Qt.rgba(1, 1, 1, 0) }
-            }
         }
 
         // Fluent: the darker hairline along the bottom that makes a control look raised.

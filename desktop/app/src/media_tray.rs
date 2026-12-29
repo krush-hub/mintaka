@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The media tray icon (#911): an optional second tray icon, beside
-//! Mintaka's own, for what's playing on a phone or this PC. Its tooltip
+//! Zorya's own, for what's playing on a phone or this PC. Its tooltip
 //! says what plays and where, a left-click plays or pauses, a middle-click
 //! skips to the next track and a middle double-click goes back one (#1100),
 //! and its right-click menu has Previous, Play or Pause, Next and Open Now
@@ -19,7 +19,7 @@
 //! (`tray_clicks::Actions::media`), so a double-click never plays and pauses
 //! again at once.
 
-use nectarlink_core::{DeviceId, MediaAction};
+use zorya_core::{DeviceId, MediaAction};
 
 use crate::{i18n::tr, settings::TrayClickAction, state::PlayerView};
 
@@ -426,7 +426,7 @@ mod tests {
     fn player(device: DeviceId, playing: bool, actions: &[&str]) -> PlayerView {
         PlayerView {
             device,
-            player: nectarlink_core::MediaPlayer {
+            player: zorya_core::MediaPlayer {
                 id: "com.spotify.music".into(),
                 app: "Spotify".into(),
                 title: Some("Clair de lune".into()),

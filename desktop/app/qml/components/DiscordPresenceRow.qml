@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › Sound and media: what's playing as the Discord status (#925),
 // off by default. The row exists only once the app has a Discord

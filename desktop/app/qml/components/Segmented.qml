@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A segmented choice: `options` is a list of { value, label }. A value can be a
 // number, as in the app size: `value` holds it as text, so they're compared as text.
@@ -81,7 +81,7 @@ Rectangle {
             : Theme.fluent ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.084) : "#FFFFFF")
             : (Theme.glass
                 ? Qt.tint(Qt.rgba(1, 1, 1, Theme.dark ? 0.18 : 0.88), Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.22 : 0.10))
-                : (Theme.hive ? Theme.primaryContainer : Theme.surface))
+                : (Theme.zorya ? Theme.primaryContainer : Theme.surface))
         border.width: Theme.fluent ? 1 : 0
         border.color: Theme.fluent ? Theme.controlStroke : "transparent"
         GlassRim {
@@ -178,7 +178,7 @@ Rectangle {
                     size: Theme.fluent ? 14 : Theme.typography.label.size
                     weight: Theme.fluent ? (option.selected ? 600 : 400) : Theme.typography.label.weight
                     color: option.selected
-                        ? (Theme.graphite ? Theme.surface : (Theme.hive ? Theme.primaryContainerContent : Theme.surfaceContent))
+                        ? (Theme.graphite ? Theme.surface : (Theme.zorya ? Theme.primaryContainerContent : Theme.surfaceContent))
                         : (segMouse.containsMouse ? Theme.surfaceContent : Theme.surfaceContentVariant)
                     Behavior on color { enabled: !Theme.reduceMotion; ColorAnimation { duration: Theme.fadeFast } }
                 }

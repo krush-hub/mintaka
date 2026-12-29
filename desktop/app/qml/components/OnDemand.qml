@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // A sheet or file dialog built the first time it's used rather than with its
 // page: most visits to Settings open none of its sheets. It's kept once

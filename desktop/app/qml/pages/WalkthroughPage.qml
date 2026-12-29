@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Layouts
-import app.nectarlink
+import app.zorya
 
 // First-run setup walkthrough (7 steps): Welcome, Privacy, Install phone app,
 // Pair, Choose what to share, Optional setup, and You are set.
@@ -18,7 +18,7 @@ FocusScope {
 
     readonly property int totalSteps: 7
     // Matches the APK name on the GitHub release (see .github/workflows/release.yml).
-    readonly property string adbCommand: "adb install -r Mintaka-" + AppController.version + "-android.apk"
+    readonly property string adbCommand: "adb install -r Zorya-" + AppController.version + "-android.apk"
     property int step: Math.max(0, Math.min(totalSteps - 1, Preferences.walkthroughStep))
     property alias currentStep: walkthrough.step
 
@@ -94,9 +94,9 @@ FocusScope {
     ]
 
     readonly property var stepTitles: [
-        qsTr("Welcome to Mintaka"),
+        qsTr("Welcome to Zorya"),
         qsTr("Your data stays on your devices"),
-        qsTr("Install Mintaka on your phone"),
+        qsTr("Install Zorya on your phone"),
         qsTr("Pair your phone and PC"),
         qsTr("Choose what to share"),
         qsTr("Optional setup"),
@@ -107,7 +107,7 @@ FocusScope {
         qsTr("Your Android phone and your PC, working together on your local network."),
         qsTr("No accounts and no cloud servers. Only an anonymous daily count, which you can turn off."),
         qsTr("Get the Android app from GitHub Releases or install the APK over USB."),
-        qsTr("Scan the QR code from the Mintaka Android app, or pick your phone from nearby devices."),
+        qsTr("Scan the QR code from the Zorya Android app, or pick your phone from nearby devices."),
         qsTr("Safe features are on by default. Higher-trust access stays off until you turn it on."),
         qsTr("Three quick checks so notifications and discovery work reliably on your PC."),
         qsTr("Reopen it from Settings or the Command Palette.")
@@ -931,7 +931,7 @@ FocusScope {
                             }
                         }
 
-                        // STEP 2: Install Mintaka on your phone
+                        // STEP 2: Install Zorya on your phone
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 12
@@ -1000,7 +1000,7 @@ FocusScope {
                                             size: "sm"
                                             Accessible.name: qsTr("Copy Android release URL")
                                             onClicked: {
-                                                AppController.copyText("https://github.com/krush-hub/mintaka/releases/latest")
+                                                AppController.copyText("https://github.com/krush-hub/zorya/releases/latest")
                                                 copied = true
                                                 resetCopyUrlTimer.restart()
                                             }
@@ -1475,14 +1475,14 @@ FocusScope {
                                         Txt {
                                             Layout.fillWidth: true
                                             text: Qt.platform.os === "osx"
-                                                ? qsTr("macOS asks the first time Mintaka shows one. Change it any time in System Settings › Notifications.")
+                                                ? qsTr("macOS asks the first time Zorya shows one. Change it any time in System Settings › Notifications.")
                                                 : AppController.toastsEnabled
                                                 ? (Qt.platform.os === "linux"
                                                     ? qsTr("Enabled in desktop notification settings.")
                                                     : qsTr("Enabled in Windows Settings."))
                                                 : (Qt.platform.os === "linux"
                                                     ? qsTr("Notifications are muted or Do Not Disturb is active.")
-                                                    : qsTr("Notifications are off for Mintaka in Windows Settings."))
+                                                    : qsTr("Notifications are off for Zorya in Windows Settings."))
                                             role: "caption"
                                             color: Theme.surfaceContentVariant
                                             wrapMode: Text.WordWrap
@@ -1558,8 +1558,8 @@ FocusScope {
                                         Txt {
                                             Layout.fillWidth: true
                                             text: Qt.platform.os === "osx"
-                                                ? qsTr("Keep Mintaka ready in the menu bar when you log in.")
-                                                : qsTr("Keep Mintaka ready in the system tray when you sign in.")
+                                                ? qsTr("Keep Zorya ready in the menu bar when you log in.")
+                                                : qsTr("Keep Zorya ready in the system tray when you sign in.")
                                             role: "caption"
                                             color: Theme.surfaceContentVariant
                                             wrapMode: Text.WordWrap
@@ -1669,7 +1669,7 @@ FocusScope {
                                             : qsTr("Pair a phone anytime from Home"),
                                         body: walkthrough.hasPairedDevice
                                             ? qsTr("Your phone is linked and ready on your local network.")
-                                            : qsTr("Open the Mintaka Android app whenever you are ready to scan the QR code.")
+                                            : qsTr("Open the Zorya Android app whenever you are ready to scan the QR code.")
                                     },
                                     {
                                         icon: Icons.search,
@@ -1679,7 +1679,7 @@ FocusScope {
                                     {
                                         icon: Icons.book,
                                         title: qsTr("Features guide"),
-                                        body: qsTr("Browse every feature in Mintaka, see what permissions it needs, and jump straight to it.")
+                                        body: qsTr("Browse every feature in Zorya, see what permissions it needs, and jump straight to it.")
                                     }
                                 ]
 

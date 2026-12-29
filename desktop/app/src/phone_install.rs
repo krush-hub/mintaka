@@ -9,7 +9,7 @@
 //!
 //! 1. **USB tools.** Android's `adb`: the PC's own when it has one (Android
 //!    Studio, a package manager, `PATH`), else Google's platform-tools,
-//!    downloaded on request from Google into Mintaka's data folder and
+//!    downloaded on request from Google into Zorya's data folder and
 //!    checked against the SHA-1 Google publishes for them. The core's USB
 //!    connections use that copy too from then on.
 //! 2. **The phone.** Plugged in, with USB debugging on and this PC allowed.
@@ -35,7 +35,7 @@ use sha2::{Digest, Sha256};
 use crate::{core_host, platform::http, state::Changes, version};
 
 /// The phone app's package.
-pub const PACKAGE: &str = "app.nectarlink";
+pub const PACKAGE: &str = "app.zorya";
 /// The oldest Android the phone app runs on (8.0).
 const MIN_SDK: u32 = 26;
 
@@ -55,7 +55,7 @@ const RECHECK_INSTALLED: Duration = Duration::from_secs(8);
 /// What the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Status {
-    /// USB is turned off for this copy (`NECTARLINK_NO_ADB`, a development copy).
+    /// USB is turned off for this copy (`ZORYA_NO_ADB`, a development copy).
     pub usb_off: bool,
     pub tools: Tools,
     /// An adb server answers.
@@ -73,7 +73,7 @@ pub enum Tools {
     /// Not looked for yet.
     #[default]
     Unknown,
-    /// This PC has adb (`own`: the copy Mintaka downloaded).
+    /// This PC has adb (`own`: the copy Zorya downloaded).
     Ready {
         own: bool,
     },
@@ -198,7 +198,7 @@ fn adb_name() -> &'static str {
 pub fn init(data: &Path) {
     let adb = tools_dir(data).join(adb_name());
     if adb.is_file() {
-        nectarlink_adb::set_fallback_adb(Some(adb));
+        zorya_adb::set_fallback_adb(Some(adb));
     }
 }
 
@@ -222,7 +222,7 @@ fn update(f: impl FnOnce(&mut Status)) {
 }
 
 fn server() -> std::net::SocketAddr {
-    nectarlink_adb::configured_server()
+    zorya_adb::configured_server()
 }
 
 /// The page opened (`true`) or closed: phones are watched only while it's open.
@@ -259,7 +259,7 @@ fn look(started_server_at: &mut Option<Instant>) {
         });
         return;
     }
-    let adb = nectarlink_adb::locate_adb();
+    let adb = zorya_adb::locate_adb();
     let own = adb.as_deref().is_some_and(|a| data_dir().is_some_and(|d| a.starts_with(tools_dir(&d))));
     update(|s| {
         s.usb_off = false;
@@ -275,22 +275,22 @@ fn look(started_server_at: &mut Option<Instant>) {
         update(|s| s.server = false);
         return;
     }
-    let mut answering = nectarlink_adb::server_answers(server());
+    let mut answering = zorya_adb::server_answers(server());
     // Started at most every 15 s: a server that won't start shouldn't be retried in a loop.
     if !answering && started_server_at.is_none_or(|at| at.elapsed() > Duration::from_secs(15)) {
         *started_server_at = Some(Instant::now());
-        nectarlink_adb::start_server(server());
-        answering = nectarlink_adb::server_answers(server());
+        zorya_adb::start_server(server());
+        answering = zorya_adb::server_answers(server());
     }
     update(|s| s.server = answering);
     if !answering {
         return;
     }
-    let devices = block_on(nectarlink_adb::list_devices(server())).unwrap_or_default();
+    let devices = block_on(zorya_adb::list_devices(server())).unwrap_or_default();
     let mut phones: Vec<Phone> = Vec::new();
     for device in devices {
         // Phones on a cable, and the emulator; not phones adb reaches over Wi-Fi.
-        if nectarlink_adb::is_network_serial(&device.serial) {
+        if zorya_adb::is_network_serial(&device.serial) {
             continue;
         }
         let state = match device.state.as_str() {
@@ -348,7 +348,7 @@ fn due(serial: &str) -> bool {
 
 /// Reads a ready phone's maker, model and Android version.
 fn describe(phone: &mut Phone) {
-    let said = block_on(nectarlink_adb::shell_output(
+    let said = block_on(zorya_adb::shell_output(
         server(),
         &phone.serial,
         "getprop ro.product.manufacturer; getprop ro.product.model; \
@@ -387,7 +387,7 @@ fn phone_name(maker: &str, model: &str) -> Option<String> {
 
 /// The phone app's version on `serial`, `None` when it isn't installed.
 fn installed_version(serial: &str) -> Option<String> {
-    let said = block_on(nectarlink_adb::shell_output(
+    let said = block_on(zorya_adb::shell_output(
         server(),
         serial,
         &format!("dumpsys package {PACKAGE} | grep -m1 versionName"),
@@ -515,8 +515,8 @@ pub fn get_tools() {
         match result {
             Ok(adb) => {
                 tracing::info!(adb = %adb.display(), "downloaded Android's USB tools");
-                nectarlink_adb::set_fallback_adb(Some(adb));
-                nectarlink_adb::start_server(server());
+                zorya_adb::set_fallback_adb(Some(adb));
+                zorya_adb::start_server(server());
                 update(|s| s.tools = Tools::Ready { own: true });
             }
             Err(e) => {
@@ -744,7 +744,7 @@ fn problem_for(reason: &str) -> Problem {
 
 /// Installs the newest phone app on `serial` and opens it.
 pub fn install(serial: String) {
-    if !nectarlink_adb::is_serial_allowed(&serial) || BUSY.swap(true, Ordering::AcqRel) {
+    if !zorya_adb::is_serial_allowed(&serial) || BUSY.swap(true, Ordering::AcqRel) {
         return;
     }
     let _ = std::thread::Builder::new().name("phone-install".into()).spawn(move || {
@@ -776,7 +776,7 @@ fn install_now(serial: &str) -> Result<String, Problem> {
     update(|s| s.job = Job::Downloading { serial: serial.to_owned(), done: 0, total: 0 });
     let (version, apk) = phone_app(serial)?;
     let mut last = Instant::now();
-    let answer = block_on(nectarlink_adb::install_apk(server(), serial, &apk, |done, total| {
+    let answer = block_on(zorya_adb::install_apk(server(), serial, &apk, |done, total| {
         if last.elapsed() > Duration::from_millis(100) || done == total {
             last = Instant::now();
             update(|s| {
@@ -789,7 +789,7 @@ fn install_now(serial: &str) -> Result<String, Problem> {
         }
     }))
     .map_err(|e| Problem::Lost(e.to_string()))?;
-    if let Some(reason) = nectarlink_adb::install_failure(&answer) {
+    if let Some(reason) = zorya_adb::install_failure(&answer) {
         tracing::info!(reason, "the phone didn't take the app");
         return Err(problem_for(&reason));
     }
@@ -800,31 +800,31 @@ fn install_now(serial: &str) -> Result<String, Problem> {
 
 /// Opens the phone app on `serial`.
 pub fn open_on_phone(serial: &str) {
-    if !nectarlink_adb::is_serial_allowed(serial) {
+    if !zorya_adb::is_serial_allowed(serial) {
         return;
     }
     // Woken first: started on a sleeping phone, it opens out of sight.
     let command =
         format!("input keyevent KEYCODE_WAKEUP; monkey -p {PACKAGE} -c android.intent.category.LAUNCHER 1");
-    let _ = block_on(nectarlink_adb::shell_output(server(), serial, &command, 4096));
+    let _ = block_on(zorya_adb::shell_output(server(), serial, &command, 4096));
 }
 
 /// Removes the phone app (another build of it, signed differently) from
 /// `serial`, then installs this one.
 pub fn replace(serial: String) {
-    if !nectarlink_adb::is_serial_allowed(&serial) || BUSY.swap(true, Ordering::AcqRel) {
+    if !zorya_adb::is_serial_allowed(&serial) || BUSY.swap(true, Ordering::AcqRel) {
         return;
     }
     let _ = std::thread::Builder::new().name("phone-install".into()).spawn(move || {
         update(|s| s.job = Job::Uninstalling { serial: serial.clone() });
-        let answer = block_on(nectarlink_adb::uninstall(server(), &serial, PACKAGE));
+        let answer = block_on(zorya_adb::uninstall(server(), &serial, PACKAGE));
         BUSY.store(false, Ordering::Release);
         match answer {
-            Ok(answer) if nectarlink_adb::install_failure(&answer).is_none() => install(serial),
+            Ok(answer) if zorya_adb::install_failure(&answer).is_none() => install(serial),
             Ok(answer) => update(|s| {
                 s.job = Job::Failed {
                     serial: serial.clone(),
-                    problem: Problem::Other(nectarlink_adb::install_failure(&answer).unwrap_or_default()),
+                    problem: Problem::Other(zorya_adb::install_failure(&answer).unwrap_or_default()),
                 }
             }),
             Err(e) => update(|s| {
@@ -989,7 +989,7 @@ mod tests {
     #[test]
     fn the_installed_version_comes_from_dumpsys() {
         assert_eq!(version_name("    versionName=0.1.6-nightly.10\n").as_deref(), Some("0.1.6-nightly.10"));
-        assert_eq!(version_name("Unable to find package: app.nectarlink\n"), None);
+        assert_eq!(version_name("Unable to find package: app.zorya\n"), None);
         assert_eq!(version_name(""), None);
     }
 
@@ -1019,7 +1019,7 @@ mod tests {
         let host = tools_archive_host().expect("a host Google builds for");
         let repository = http::get_retrying(REPOSITORY, MAX_REPOSITORY).unwrap();
         let archive = tools_archive(&String::from_utf8_lossy(&repository), host).unwrap();
-        let dir = std::env::temp_dir().join(format!("nectarlink-pt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zorya-pt-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let zip = dir.join(&archive.file);
         http::download(&format!("{DOWNLOADS}{}", archive.file), &zip, MAX_TOOLS, |_, _| {}).unwrap();

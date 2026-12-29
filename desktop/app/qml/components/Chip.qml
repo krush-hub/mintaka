@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A small pill with optional icon. `selected` uses the indicator colors and
 // the filled glyph.
@@ -19,7 +19,7 @@ Rectangle {
     // room than this elides its label instead of growing past it.
     implicitWidth: (glyph.visible ? glyph.width + row.spacing : 0) + label.implicitWidth + 24
     radius: Theme.pill(height)
-    color: Theme.mintaka
+    color: Theme.zorya
         ? (selected ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.18)
                     : Qt.rgba(1, 1, 1, 0.055))
         : Theme.graphite
@@ -32,8 +32,8 @@ Rectangle {
                     : Qt.rgba(1, 1, 1, Theme.dark ? 0.10 : 0.54))
                 : (selected ? Theme.primaryContainer : Theme.surfaceContainerHigh)))
     Behavior on color { enabled: !Theme.reduceMotion; ColorAnimation { duration: Theme.fadeFast } }
-    border.width: Theme.mintaka || Theme.graphite || Theme.fluent ? 1 : (!Theme.glass && selected ? 1 : 0)
-    border.color: Theme.mintaka
+    border.width: Theme.zorya || Theme.graphite || Theme.fluent ? 1 : (!Theme.glass && selected ? 1 : 0)
+    border.color: Theme.zorya
         ? (selected ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
                     : Qt.rgba(1, 1, 1, 0.10))
         : Theme.graphite

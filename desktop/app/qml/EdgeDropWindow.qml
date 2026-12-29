@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // The pill that slides out from the chosen screen edge when the user drags
 // local file(s) (`CF_HDROP`) to that edge. Never takes keyboard focus and stays
@@ -13,7 +13,7 @@ Window {
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
-    title: qsTr("Mintaka Drop")
+    title: qsTr("Zorya Drop")
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
     color: "transparent"

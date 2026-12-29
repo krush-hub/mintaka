@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The PC's Bluetooth beacon on macOS (#862). macOS doesn't let an app put
 // manufacturer data in an advert, so the beacon is a service UUID that
-// changes every 15 minutes (`nectarlink_core::beacon::uuid`). Everything runs
+// changes every 15 minutes (`zorya_core::beacon::uuid`). Everything runs
 // on one serial queue; the functions below only hand work to it.
 
 #import <CoreBluetooth/CoreBluetooth.h>
@@ -36,7 +36,7 @@ enum : int32_t {
 - (instancetype)init
 {
     if ((self = [super init])) {
-        _queue = dispatch_queue_create("app.nectarlink.beacon", DISPATCH_QUEUE_SERIAL);
+        _queue = dispatch_queue_create("app.zorya.beacon", DISPATCH_QUEUE_SERIAL);
         _state = BeaconUnknown;
     }
     return self;
@@ -103,7 +103,7 @@ enum : int32_t {
 {
     (void)peripheral;
     if (error) {
-        NSLog(@"NectarLink: can't broadcast the Bluetooth beacon: %@", error.localizedDescription);
+        NSLog(@"Zorya: can't broadcast the Bluetooth beacon: %@", error.localizedDescription);
         self.failed = YES;
         self.advertising = nil;
         self.state = BeaconCantAdvertise;

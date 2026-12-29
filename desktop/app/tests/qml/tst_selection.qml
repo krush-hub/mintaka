@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Selecting conversations or messages: Ctrl+click toggles, Shift+click
 // selects a range, and a plain click selects once something is selected.

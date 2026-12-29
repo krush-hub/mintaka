@@ -46,14 +46,14 @@ void write_err(char *buf, size_t len, const char *msg)
 } // namespace
 
 API_AVAILABLE(macos(13.0))
-@interface NectarLinkAudioStreamDelegate : NSObject <SCStreamDelegate, SCStreamOutput>
+@interface ZoryaAudioStreamDelegate : NSObject <SCStreamDelegate, SCStreamOutput>
 @property (nonatomic, assign) MacAudioCallback onAudio;
 @property (nonatomic, assign) MacAudioStopCallback onStop;
 @property (nonatomic, assign) void *audioCtx;
 @property (nonatomic, assign) void *stopCtx;
 @end
 
-@implementation NectarLinkAudioStreamDelegate {
+@implementation ZoryaAudioStreamDelegate {
     std::atomic<bool> _stopped;
     std::vector<float> _scratch;
 }
@@ -187,7 +187,7 @@ namespace {
 
 struct MacAudioLoopbackHandle {
     SCStream *stream API_AVAILABLE(macos(13.0)) = nil;
-    NectarLinkAudioStreamDelegate *delegate API_AVAILABLE(macos(13.0)) = nil;
+    ZoryaAudioStreamDelegate *delegate API_AVAILABLE(macos(13.0)) = nil;
     dispatch_queue_t audioQueue = nullptr;
 };
 
@@ -261,7 +261,7 @@ void *mac_audio_loopback_start(
             config.height = 2;
             config.minimumFrameInterval = CMTimeMake(3600, 1);
 
-            auto *delegate = [[NectarLinkAudioStreamDelegate alloc] init];
+            auto *delegate = [[ZoryaAudioStreamDelegate alloc] init];
             delegate.onAudio = on_audio;
             delegate.onStop = on_stop;
             delegate.audioCtx = audio_ctx;
@@ -269,7 +269,7 @@ void *mac_audio_loopback_start(
 
             SCStream *stream = [[SCStream alloc] initWithFilter:filter configuration:config delegate:delegate];
             dispatch_queue_t audioQueue =
-                dispatch_queue_create("com.nectarlink.pc_audio_loopback", DISPATCH_QUEUE_SERIAL);
+                dispatch_queue_create("com.zorya.pc_audio_loopback", DISPATCH_QUEUE_SERIAL);
 
             NSError *addErr = nil;
             if (![stream addStreamOutput:delegate

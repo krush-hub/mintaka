@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Settings for `nectarlink daemon` (docs/guide/headless.md). Every key is
+# Settings for `zorya daemon` (docs/guide/headless.md). Every key is
 # optional; a key the daemon doesn't know stops it with the key's name.
-# Check a file with: nectarlink daemon --check
+# Check a file with: zorya daemon --check
 
 # The name other devices show (default: the computer's name).
 # name = "Attic NAS"
 
 # Where the node keeps its identity and paired devices.
-# data_dir = "~/.local/share/Mintaka/node"
+# data_dir = "~/.local/share/Zorya/node"
 
 # A fixed UDP port, for a firewall rule (0: any).
 # port = 41641
@@ -20,7 +20,7 @@
 
 [files]
 # Where received files go.
-# folder = "~/Mintaka"
+# folder = "~/Zorya"
 
 [clipboard]
 # Text other devices put on this one's clipboard:
@@ -30,4 +30,4 @@
 # Passwords are never kept.
 # receive = "off"
 # The program and its arguments; no shell reads them.
-# command = ["/usr/local/bin/keep-text", "--from", "nectarlink"]
+# command = ["/usr/local/bin/keep-text", "--from", "zorya"]

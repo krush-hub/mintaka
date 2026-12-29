@@ -37,10 +37,10 @@ pub use shm::{
 #[cfg(windows)]
 pub use source::{SAMPLE_DURATION_100NS, VcamClassFactory, VcamMediaSource, VcamMediaStream};
 
-/// CLSID of the NectarLink Virtual Camera Media Foundation media source:
+/// CLSID of the Zorya Virtual Camera Media Foundation media source:
 /// `{8E6C3B74-5D4A-4B9E-9A12-7C8F1E2D3A40}`.
 #[cfg(windows)]
-pub const CLSID_NECTARLINK_VCAM: GUID = GUID::from_u128(0x8e6c3b74_5d4a_4b9e_9a12_7c8f1e2d3a40);
+pub const CLSID_ZORYA_VCAM: GUID = GUID::from_u128(0x8e6c3b74_5d4a_4b9e_9a12_7c8f1e2d3a40);
 
 /// Standard COM DLL entry point for both virtual camera classes.
 ///
@@ -64,7 +64,7 @@ pub unsafe extern "system" fn DllGetClassObject(
         }
         let clsid = unsafe { *rclsid };
         let factory: IClassFactory = match clsid {
-            CLSID_NECTARLINK_VCAM => {
+            CLSID_ZORYA_VCAM => {
                 let _ = unsafe { MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET) };
                 VcamClassFactory::new().into()
             }
@@ -130,7 +130,7 @@ mod tests {
         let _mf = source::MF_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
             let mut raw = std::ptr::null_mut();
-            let hr = DllGetClassObject(&CLSID_NECTARLINK_VCAM, &IClassFactory::IID, &mut raw);
+            let hr = DllGetClassObject(&CLSID_ZORYA_VCAM, &IClassFactory::IID, &mut raw);
             assert_eq!(hr, S_OK);
             assert!(!raw.is_null());
             let factory: IClassFactory = IClassFactory::from_raw(raw);
@@ -205,7 +205,7 @@ mod tests {
         let _mf = source::MF_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
             let _ = MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
-            let map_name = format!("Local\\NectarlinkVcamSrcTest_{}", std::process::id());
+            let map_name = format!("Local\\ZoryaVcamSrcTest_{}", std::process::id());
             let writer = SharedFrameMapping::open_or_create(&map_name).unwrap();
             writer.set_idle("Pixel 8");
 
@@ -367,7 +367,7 @@ mod tests {
 
     #[test]
     fn shared_memory_mirror_and_aspect_fit_round_trip() {
-        let map_name = format!("Local\\NectarlinkVcamShmTest_{}", std::process::id());
+        let map_name = format!("Local\\ZoryaVcamShmTest_{}", std::process::id());
         let writer = SharedFrameMapping::open_or_create(&map_name).unwrap();
         let reader = SharedFrameMapping::open_or_create(&map_name).unwrap();
 

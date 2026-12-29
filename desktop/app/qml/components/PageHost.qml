@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // The main window's pages, kept alive while the window is open — up to a
 // point, so touring every page doesn't leave them all sitting in memory.
@@ -15,7 +15,7 @@ import app.nectarlink
 // destroyed when it closes to the tray, and its pages with it, so the tray's
 // memory is unchanged.
 //
-// Memory (Mintaka): at most `maxKept` pages stay built — the current one,
+// Memory (Zorya): at most `maxKept` pages stay built — the current one,
 // the `pinnedKeys` (Home, the page everything returns to) and the most
 // recently left ones. A page left behind for `evictDelay` is dropped even
 // under the cap, so visiting Settings or Photos once doesn't cost their

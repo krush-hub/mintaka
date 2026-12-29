@@ -136,7 +136,7 @@ class LocaleParity(unittest.TestCase):
         (res / "values/strings.xml").write_text(
             "<resources>"
             '<string name="hello">Hello %1$s</string>'
-            '<string name="brand" translatable="false">Mintaka</string>'
+            '<string name="brand" translatable="false">Zorya</string>'
             '<plurals name="days"><item quantity="other">%d days</item></plurals>'
             "</resources>"
         )

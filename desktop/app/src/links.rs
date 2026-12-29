@@ -7,7 +7,7 @@
 //! its page on Home (#731); a phone can lock this PC or put it to sleep.
 
 use crate::i18n::tr;
-use nectarlink_core::{
+use zorya_core::{
     ClipKind, DeviceId, Error, FeatureState, HandoffKind, HandoffLink, LinkState, PowerAction,
     address_to_geo_uri, classify_clip, extract_handoff_link, format_video_timestamp, geo_to_maps_https,
     with_video_timestamp,
@@ -138,7 +138,7 @@ fn notice(title: &str, body: &str) {
         key: "notice".into(),
         title: title.into(),
         body: body.into(),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),
@@ -235,7 +235,7 @@ fn send(device: DeviceId, name: String, handoff: HandoffLink) {
                 }
             }
             Err(Error::Unsupported) => {
-                notice(&tr!("Links", "Couldn't send it"), &tr!("Links", "Update Mintaka on %1.", name))
+                notice(&tr!("Links", "Couldn't send it"), &tr!("Links", "Update Zorya on %1.", name))
             }
             Err(e) => notice(&tr!("Links", "Couldn't send it"), &describe(&e)),
         }

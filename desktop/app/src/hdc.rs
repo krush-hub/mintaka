@@ -28,8 +28,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{DeviceId, MIRROR_SCREEN, MirrorInput, TouchAction};
 use serde::{Deserialize, Serialize};
+use zorya_core::{DeviceId, MIRROR_SCREEN, MirrorInput, TouchAction};
 
 use crate::{core_host, i18n::tr, mirror::Window, state::Changes};
 
@@ -311,7 +311,7 @@ impl Command {
 /// The HarmonyOS key code for a `mirror.input` key, where there is one
 /// (`@ohos.multimodalInput.keyCode`). The rest aren't sent.
 pub fn key_code(name: &str) -> Option<u16> {
-    use nectarlink_core::mirror_keys as k;
+    use zorya_core::mirror_keys as k;
     Some(match name {
         k::HOME => 1,
         k::BACK => 2,
@@ -335,7 +335,7 @@ const SHADE_SWIPE: (Point, Point, u32) = (Point { x: 0.5, y: 0.0 }, Point { x: 0
 
 /// What a `mirror.input` key does through HDC, if anything.
 pub fn key_command(name: &str) -> Option<Command> {
-    if name == nectarlink_core::mirror_keys::NOTIFICATIONS {
+    if name == zorya_core::mirror_keys::NOTIFICATIONS {
         let (from, to, ms) = SHADE_SWIPE;
         return Some(Command::Swipe(from, to, ms));
     }
@@ -792,7 +792,7 @@ fn run(program: &Path, args: &[&str], stop: Option<&AtomicBool>) -> Result<Strin
     }
     let mut child = command.spawn().map_err(RunError::Spawn)?;
     let read = |pipe: Option<Box<dyn Read + Send>>| {
-        nectarlink_core::threads::spawn("hdc-output", move || {
+        zorya_core::threads::spawn("hdc-output", move || {
             let mut text = Vec::new();
             if let Some(pipe) = pipe {
                 let _ = pipe.take(OUTPUT_LIMIT).read_to_end(&mut text);
@@ -886,7 +886,7 @@ fn worker(device: DeviceId) -> Arc<Worker> {
         stop: AtomicBool::new(false),
     });
     let running = worker.clone();
-    if nectarlink_core::threads::spawn("hdc-input", move || work(device, &running)).is_some() {
+    if zorya_core::threads::spawn("hdc-input", move || work(device, &running)).is_some() {
         map.insert(device, worker.clone());
     }
     worker
@@ -1118,7 +1118,7 @@ fn busy_job(device: DeviceId, busy: &'static str, job: impl FnOnce(&Path) + Send
     if !started {
         return;
     }
-    let ran = nectarlink_core::threads::spawn("hdc-settings", move || {
+    let ran = zorya_core::threads::spawn("hdc-settings", move || {
         job(&program);
         with_ui(device, |u| u.busy = "");
     });

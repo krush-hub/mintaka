@@ -3,7 +3,7 @@
 The capability matrix decides, for every feature and every paired device,
 whether the feature is **Available**, **Partial**, **Locked** or
 **Unsupported**, and what the user can do about it. Both apps render their UI
-from the matrix, computed by `nectarlink-core` (`features.rs`), so the phone
+from the matrix, computed by `zorya-core` (`features.rs`), so the phone
 and PC agree about what works.
 
 ## Inputs
@@ -137,7 +137,7 @@ A pair that isn't one phone (or tablet) and one desktop (or laptop) has every
 feature Unsupported (`DeviceKinds`). An `Unknown` device kind falls back to
 the OS (`android` → phone, `windows`/`macos`/`linux` → desktop).
 
-A server (`nectarlink daemon`, #731) counts as a desktop. With a phone, only
+A server (`zorya daemon`, #731) counts as a desktop. With a phone, only
 the features in `HEADLESS_FEATURES` apply: `device.find_phone`,
 `device.battery`, `device.links_to_phone`, `clipboard.pc_to_phone`,
 `files.send`, and `clipboard.auto_phone_to_pc` when the server announces
@@ -200,7 +200,7 @@ Available. Everything else in the matrix is identical on both devices.
 | `media.play_on_phone` | desktop `media.stream`, phone `media.watch`, toggle `media` | None | Available |
 | `media.phone_mic` | phone `mic.stream`, desktop `mic.listen`, toggle `mic` | None | Available |
 
-The full registry is `FEATURES` in `core/nectarlink-core/src/features.rs`.
+The full registry is `FEATURES` in `core/zorya-core/src/features.rs`.
 
 ## UI contract
 

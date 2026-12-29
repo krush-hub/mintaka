@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The call audio test card: labelled as a test, says which test ran and why,
 // shows the microphone, the levels and the counters, words the hints, and
@@ -84,14 +84,14 @@ Item {
 
         function test_words_the_hints_and_the_failure() {
             const bad = JSON.parse(JSON.stringify(root.loopback))
-            bad.stage = "failed"; bad.error = "macOS keeps Mintaka off the microphone."
+            bad.stage = "failed"; bad.error = "macOS keeps Zorya off the microphone."
             bad.hints = ["quiet", "clipping", "bluetooth", "dropped", "link"]
             PhoneCall.callAudioTest = JSON.stringify(bad)
             verify(root.find(card, "almost silent"))
             verify(root.find(card, "cut off"))
             verify(root.find(card, "Bluetooth headset"))
             verify(root.find(card, "connection couldn't keep up"))
-            verify(root.find(card, "macOS keeps Mintaka off"))
+            verify(root.find(card, "macOS keeps Zorya off"))
             verify(root.find(card, "Test again"))
         }
 

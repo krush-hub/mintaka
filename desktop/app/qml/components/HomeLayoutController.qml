@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // One phone's Home as the user arranged it (#476): the saved layout, edit
 // mode, a card picked up from the keyboard, and the menu items, keys and
@@ -113,9 +113,9 @@ QtObject {
     // cards and the menus; its saved place and settings are kept, and come
     // back when the phone card is Small (one row).
     function foldedIn(l, id) {
-        // The Mintaka dashboard has the player as its own card, beside the
+        // The Zorya dashboard has the player as its own card, beside the
         // phone card, never folded into it.
-        if (id !== "nowPlaying" || Theme.mintaka)
+        if (id !== "nowPlaying" || Theme.zorya)
             return false
         const d = (l.cards || []).find(c => c.id === "device")
         return d !== undefined && d.hidden !== true && d.size !== "s"

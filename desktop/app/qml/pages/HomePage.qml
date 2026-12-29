@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Dialogs
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // Home: the paired phone at a glance (status, battery, power level) and
 // quick actions. Actions reflect the capability matrix: what isn't
@@ -170,20 +170,6 @@ Item {
 
     visible: active
     readonly property bool resizing: Window.window && Window.window.resizing ? true : false
-    // The pointer moving over Home wakes the Try Hive sample comb (hiveInvite).
-    // Only a real move: a frame redrawn under a still pointer doesn't count.
-    HoverHandler {
-        enabled: hiveInvite.visible
-        property point last
-        onPointChanged: {
-            const at = point.scenePosition
-            if (Math.abs(at.x - last.x) + Math.abs(at.y - last.y) >= 1) {
-                last = at
-                hiveSampleAwake.restart()
-            }
-        }
-    }
-
     onCurrentChanged: {
         if (current >= DeviceList.count) current = 0
         if (AppController.currentDevice !== current)
@@ -238,12 +224,12 @@ Item {
             spacing: Theme.gutter
 
             // Gentle "What's new" banner for returning or upgraded users.
-            // Mintaka keeps the dashboard composition clean: the guide
+            // Zorya keeps the dashboard composition clean: the guide
             // stays one click away in the rail instead.
             Card {
                 id: whatsNewCard
                 width: column.width
-                visible: Preferences.walkthroughCompleted && !Preferences.whatsNewDismissed && !page.editing && !Theme.mintaka
+                visible: Preferences.walkthroughCompleted && !Preferences.whatsNewDismissed && !page.editing && !Theme.zorya
                 padding: 16
                 Item {
                     width: parent.width
@@ -288,106 +274,6 @@ Item {
                             onClicked: {
                                 Preferences.whatsNewDismissed = true
                                 AppController.currentPage = "guide"
-                            }
-                        }
-                    }
-                }
-            }
-
-            // A one-time invitation to try Hive, after the What's new card.
-            Card {
-                id: hiveInvite
-                width: column.width
-                visible: Preferences.walkthroughCompleted && Preferences.whatsNewDismissed
-                         && !Preferences.hiveInviteDismissed && !Theme.hive && !Theme.mintaka && !page.editing
-                padding: 14
-                // The sample comb plays for a while after the card shows, the
-                // window comes to the front or the pointer moves over Home, then
-                // holds its frame: an idle Home doesn't redraw 30 times a second.
-                readonly property bool windowActive: page.Window.window !== null && page.Window.window.active
-                onVisibleChanged: if (visible) hiveSampleAwake.restart()
-                Component.onCompleted: if (visible) hiveSampleAwake.restart()
-                onWindowActiveChanged: if (windowActive) hiveSampleAwake.restart()
-                Timer {
-                    id: hiveSampleAwake
-                    objectName: "hiveSampleAwake"
-                    interval: 10000
-                }
-                Item {
-                    width: parent.width
-                    height: Math.max(hiveSample.height, hiveInviteText.implicitHeight, hiveInviteButtons.implicitHeight)
-
-                    // A small window onto the comb, in Hive's own colors.
-                    Rectangle {
-                        id: hiveSample
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 56; height: 56
-                        radius: 14
-                        color: Theme.dark ? "#121214" : "#FFF8F3"
-                        border.width: 1
-                        border.color: Theme.dark ? Qt.rgba(1.0, 0.73, 0.37, 0.24) : Qt.rgba(0.54, 0.32, 0.0, 0.20)
-                        HiveBackdrop {
-                            objectName: "hiveSampleComb"
-                            anchors.fill: parent
-                            corner: parent.radius
-                            growIn: false
-                            animate: !Theme.reduceMotion && !AppController.powerSaver
-                            paused: !hiveSampleAwake.running || !hiveInvite.windowActive || Theme.softwareRendering
-                            cell: 9
-                            lineColor: Theme.dark ? Qt.rgba(1.0, 0.73, 0.37, 0.28) : Qt.rgba(0.54, 0.32, 0.0, 0.16)
-                            glowColor: Theme.dark ? Qt.rgba(1.0, 0.62, 0.18, 0.70) : Qt.rgba(1.0, 0.72, 0.37, 0.75)
-                            origin: Qt.point(width / 2, height / 2)
-                        }
-                        PathIcon {
-                            anchors.centerIn: parent
-                            size: 22
-                            path: Icons.mark
-                            largePath: Icons.markLarge
-                            color: Theme.brandMark
-                        }
-                    }
-                    Column {
-                        id: hiveInviteText
-                        anchors.left: hiveSample.right
-                        anchors.leftMargin: 14
-                        anchors.right: hiveInviteButtons.left
-                        anchors.rightMargin: 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 4
-                        Txt {
-                            width: parent.width
-                            role: "title"
-                            text: qsTr("Try Hive, the new theme")
-                            wrapMode: Text.WordWrap
-                        }
-                        Txt {
-                            width: parent.width
-                            role: "bodySmall"
-                            muted: true
-                            text: qsTr("Honey on charcoal or warm wax, with a living honeycomb behind the app. Change it any time in Settings › Appearance.")
-                            wrapMode: Text.WordWrap
-                        }
-                    }
-                    Row {
-                        id: hiveInviteButtons
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
-                        Button {
-                            variant: "text"
-                            size: "sm"
-                            text: qsTr("Not now")
-                            onClicked: Preferences.hiveInviteDismissed = true
-                        }
-                        Button {
-                            variant: "tonal"
-                            size: "sm"
-                            iconPath: Icons.sparkle
-                            text: qsTr("Try Hive")
-                            onClicked: {
-                                Preferences.hiveInviteDismissed = true
-                                Preferences.theme = "hive"
                             }
                         }
                     }
@@ -1270,7 +1156,7 @@ Item {
                 cardId: "device"
                 controller: arrange
                 hero: true
-                minHeight: Theme.mintaka && size !== "s" ? 216 : 0
+                minHeight: Theme.zorya && size !== "s" ? 216 : 0
 
                 Column {
                     width: parent.width
@@ -1369,7 +1255,7 @@ Item {
                                 id: phoneArt
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                slotHeight: Theme.mintaka ? 176 : (deviceFrame.width >= 480 ? 156 : 142)
+                                slotHeight: Theme.zorya ? 176 : (deviceFrame.width >= 480 ? 156 : 142)
                                 screenData: home.screenData
                                 kind: home.kind
                                 online: home.online
@@ -1414,7 +1300,7 @@ Item {
                                         width: Math.min(implicitWidth, parent.width - editNicknameBtn.width - parent.spacing)
                                         text: home.name
                                         role: "displaySmall"
-                                        size: home.name.length > 14 ? 20 : (home.name.length > 10 ? 22 : (Theme.mintaka ? 28 : 25))
+                                        size: home.name.length > 14 ? 20 : (home.name.length > 10 ? 22 : (Theme.zorya ? 28 : 25))
                                         fontSizeMode: Text.HorizontalFit
                                         minimumPixelSize: 16
                                         color: Theme.heroContent
@@ -1440,8 +1326,8 @@ Item {
                                     text: home.osVersion.length > 0 ? qsTr("Android %1").arg(home.osVersion) : ""
                                 }
                                 Flow {
-                                    width: Theme.mintaka ? Math.min(parent.width, 196) : parent.width
-                                    spacing: Theme.mintaka ? 8 : 6
+                                    width: Theme.zorya ? Math.min(parent.width, 196) : parent.width
+                                    spacing: Theme.zorya ? 8 : 6
                                     Chip {
                                         objectName: "linkChip"
                                         // Never wider than its column: a long one
@@ -1574,7 +1460,7 @@ Item {
                 id: phoneControls
                 cardId: "phoneControls"
                 controller: arrange
-                minHeight: Theme.mintaka && size !== "s" ? 216 : 0
+                minHeight: Theme.zorya && size !== "s" ? 216 : 0
                 readonly property var chosen: arrange.itemsOf("phoneControls")
                 function shows(item) { return chosen.indexOf(item) >= 0 }
                 readonly property bool connected: home.online && state !== null
@@ -1670,15 +1556,21 @@ Item {
                 function toggleLabel(t) {
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.label(t)
-                    return t === "deck" ? qsTr("Open Deck on phone")
+                    return t === "deck" ? (phoneControls.deckOpen ? qsTr("Deck open on phone") : qsTr("Open Deck on phone"))
                         : t === "dnd" ? qsTr("Do Not Disturb") : t === "torch" ? qsTr("Flashlight") : t === "wifi" ? qsTr("Wi‑Fi")
                         : t === "bt" ? qsTr("Bluetooth") : t === "loc" ? qsTr("Location") : qsTr("Instant Hotspot")
                 }
+                // The phone's own word on whether its Deck is open
+                // (deck.open_state); older phones never report and read
+                // closed. Re-read whenever the revision moves.
+                readonly property bool deckOpen: AppController.deckOpenRevision >= 0
+                    && AppController.deckOpenOnPhone(home.deviceId)
                 function toggleOn(t) {
-                    // The Deck circle is an action, not a state: it never
-                    // stays lit, it just asks the phone to open the Deck.
+                    // The Deck circle lights while the Deck is open on
+                    // the phone, like the other circles; tapping it still
+                    // asks the phone to open (or bring forward) the Deck.
                     if (t === "deck")
-                        return false
+                        return deckOpen
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.on(t)
                     if (t === "hotspot")
@@ -1746,12 +1638,12 @@ Item {
                                 t => ["dnd", "torch", "wifi", "bt", "loc", "hotspot"].indexOf(t) >= 0
                                   && (t !== "torch" || phoneControls.hasFlashlight)
                                   && (t !== "loc" || phoneControls.hasLocation))
-                            // Mintaka: this PC's toggles are switch rows under
+                            // Zorya: this PC's toggles are switch rows under
                             // the round buttons, not buttons themselves. The
                             // Deck circle always sits in this row, after the
                             // phone's own circles: one tap here opens the
                             // Deck full screen on the phone.
-                            const row = Theme.mintaka ? all.filter(t => !mediaHandoff.owns(t)) : all
+                            const row = Theme.zorya ? all.filter(t => !mediaHandoff.owns(t)) : all
                             return phoneControls.connected ? row.concat(["deck"]) : row
                         }
                         visible: toggles.length > 0
@@ -1774,7 +1666,8 @@ Item {
                             // for ids it doesn't own; the Deck circle has none.
                             detail: modelData === "deck" ? "" : mediaHandoff.detail(modelData)
                             // Turning Wi-Fi off asks first: it lights only once confirmed.
-                            // The Deck circle is an action: it never lights up.
+                            // The Deck circle lights from the phone's report,
+                            // not from the tap, so it isn't optimistic either.
                             optimistic: modelData !== "deck" && (modelData !== "wifi" || !shownActive)
                             onLockedClicked: phoneControls.hoveredLockedFeature = (phoneControls.hoveredLockedFeature === feature ? ({}) : feature)
                             // What it showed before the press, as runToggle expects.
@@ -1790,10 +1683,10 @@ Item {
                         }
                     }
 
-                    // Mintaka: Phone as speaker (and this PC's other chosen
+                    // Zorya: Phone as speaker (and this PC's other chosen
                     // toggles) as a switch row under the round buttons.
                     Repeater {
-                        model: Theme.mintaka
+                        model: Theme.zorya
                             ? phoneControls.chosen.filter(t => mediaHandoff.owns(t) && mediaHandoff.shows(t))
                             : []
                         delegate: Rectangle {
@@ -2012,8 +1905,8 @@ Item {
                 id: nowPlayingFrame
                 cardId: "nowPlaying"
                 controller: arrange
-                minHeight: Theme.mintaka && size !== "s" ? 216 : 0
-                ownHeader: Theme.mintaka
+                minHeight: Theme.zorya && size !== "s" ? 216 : 0
+                ownHeader: Theme.zorya
                 idle: home.media.activeMediaRow < 0
                 restingNote: qsTr("Shows when something plays")
 
@@ -2033,9 +1926,9 @@ Item {
                 id: quickFrame
                 cardId: "quickActions"
                 controller: arrange
-                ownHeader: Theme.mintaka
+                ownHeader: Theme.zorya
                 bareSurface: true
-                padding: Theme.mintaka ? 0 : 16
+                padding: Theme.zorya ? 0 : 16
                 readonly property var chosen: arrange.itemsOf("quickActions")
                 // Large adds the tiles' corner actions as tiles of their own.
                 readonly property var shownItems: size !== "l" ? chosen
@@ -2198,7 +2091,7 @@ Item {
                                 deviceOnline: home.online
                                 queueableWhenOffline: quickFrame.queueable(modelData)
                                 playableWhenAddonMissing: modelData === "webcam"
-                                accented: Theme.mintaka ? modelData === "mirror" : modelData === "continuity"
+                                accented: Theme.zorya ? modelData === "mirror" : modelData === "continuity"
                                 title: quickFrame.tileTitle(modelData)
                                 subtitle: quickFrame.tileSubtitle(modelData)
                                 iconPath: quickFrame.tileIcon(modelData)
@@ -2265,7 +2158,7 @@ Item {
                 cardId: "typeOnPhone"
                 controller: arrange
                 headerIcon: Icons.phone
-                minHeight: Theme.mintaka ? 96 : 0
+                minHeight: Theme.zorya ? 96 : 0
                 readonly property var remoteInputFeature: home.feature("mirroring.control")
                 readonly property bool inputReady: remoteInputFeature.state === "available"
                 readonly property bool canStart: home.online
@@ -2303,7 +2196,7 @@ Item {
                         id: typeToggleBtn
                         anchors.verticalCenter: parent.verticalCenter
                         visible: typeOnPhoneCard.canStart
-                        variant: typeOnPhoneCard.activeHere ? "fill" : (Theme.mintaka ? "text" : "tonal")
+                        variant: typeOnPhoneCard.activeHere ? "fill" : (Theme.zorya ? "text" : "tonal")
                         size: "sm"
                         text: typeOnPhoneCard.activeHere ? qsTr("Stop") : qsTr("Start")
                         onClicked: {
@@ -2321,12 +2214,12 @@ Item {
                     width: parent.width
                     spacing: 10
 
-                    // Mintaka: the reference's teal underline under
+                    // Zorya: the reference's teal underline under
                     // "Type on phone", over the joined Timeline below.
                     Item {
                         width: parent.width
-                        height: Theme.mintaka ? 2 : 0
-                        visible: Theme.mintaka
+                        height: Theme.zorya ? 2 : 0
+                        visible: Theme.zorya
                         Rectangle {
                             width: parent.width
                             height: 1
@@ -2507,7 +2400,7 @@ Item {
                 id: feed
                 cardId: "notifications"
                 controller: arrange
-                minHeight: Theme.mintaka ? 380 : 0
+                minHeight: Theme.zorya ? 380 : 0
                 headerIcon: Icons.bell
                 readonly property var state: home.feature("notifications.mirror")
                 readonly property int count: NotificationList.count >= 0 ? NotificationList.countFor(home.deviceId) : 0
@@ -2517,7 +2410,7 @@ Item {
                 headerActions: [
                     Button {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: !Theme.mintaka
+                        visible: !Theme.zorya
                         variant: AppController.notificationsPaused ? "tonal" : "text"
                         size: "sm"
                         iconPath: Icons.bell
@@ -2537,7 +2430,7 @@ Item {
                         id: clearAll
                         anchors.verticalCenter: parent.verticalCenter
                         visible: feed.count > 0
-                        variant: Theme.mintaka ? "text" : "tonal"
+                        variant: Theme.zorya ? "text" : "tonal"
                         size: "sm"
                         iconPath: Icons.close
                         text: qsTr("Clear all")
@@ -2828,7 +2721,7 @@ Item {
                 id: timelineHomeCard
                 cardId: "timeline"
                 controller: arrange
-                minHeight: Theme.mintaka ? 284 : 0
+                minHeight: Theme.zorya ? 284 : 0
                 readonly property var previewItems: {
                     try {
                         return AppController.timelinePreview.length > 0
@@ -2886,9 +2779,9 @@ Item {
                                 border.color: Theme.primary
                             }
 
-                            // Mintaka: the reference's teal icon chips.
+                            // Zorya: the reference's teal icon chips.
                             Rectangle {
-                                visible: Theme.mintaka
+                                visible: Theme.zorya
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 28; height: 28
@@ -2900,7 +2793,7 @@ Item {
                             Icon {
                                 id: previewIcon
                                 anchors.left: parent.left
-                                anchors.leftMargin: Theme.mintaka ? 5 : 0
+                                anchors.leftMargin: Theme.zorya ? 5 : 0
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: 18
                                 name: modelData.kind === "file" ? Icons.folder
@@ -2914,7 +2807,7 @@ Item {
                             }
                             Column {
                                 anchors.left: previewIcon.right
-                                anchors.leftMargin: Theme.mintaka ? 16 : 10
+                                anchors.leftMargin: Theme.zorya ? 16 : 10
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 1
@@ -3778,7 +3671,7 @@ Item {
                                            || (playableWhenAddonMissing && feature.state === "locked" && feature.action === "enableAddon")
                                            || (queueableWhenOffline && (!tile.deviceOnline || feature.state === "unknown") && feature.state !== "locked" && feature.state !== "unsupported"))
 
-        height: Theme.mintaka ? 108 : ((tile.subtitle.length > 0 || !tile.available) ? 96 : 82)
+        height: Theme.zorya ? 108 : ((tile.subtitle.length > 0 || !tile.available) ? 96 : 82)
         activeFocusOnTab: available
         radius: Theme.radiusLg
         color: tile.active
@@ -3786,7 +3679,7 @@ Item {
             : (tile.accented && !Theme.graphite
                 ? Qt.tint(Theme.tileColor, Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, Theme.dark ? 0.14 : 0.10))
                 : Theme.tileColor)
-        border.width: Theme.focusVisible(tile) ? 2 : ((tile.accented || Theme.mintaka || Theme.graphite) && !Theme.glass ? 1 : 0)
+        border.width: Theme.focusVisible(tile) ? 2 : ((tile.accented || Theme.zorya || Theme.graphite) && !Theme.glass ? 1 : 0)
         border.color: Theme.focusVisible(tile)
             ? Theme.primary
             : (tile.accented && !Theme.graphite
@@ -3815,11 +3708,11 @@ Item {
             color: tile.ink
             opacity: tap.pressed && tile.available ? 0.08 : 0
         }
-        // Mintaka: the accented tile (Mirror screen) carries the planet
+        // Zorya: the accented tile (Mirror screen) carries the planet
         // glow in its corner, as in the reference.
         Shape {
             anchors.fill: parent
-            visible: Theme.mintaka && tile.accented && !tile.active
+            visible: Theme.zorya && tile.accented && !tile.active
             ShapePath {
                 strokeWidth: 0
                 strokeColor: "transparent"
@@ -3843,13 +3736,13 @@ Item {
         Column {
             anchors.fill: parent
             anchors.margins: 12
-            anchors.topMargin: Theme.mintaka ? 20 : 12
-            spacing: Theme.mintaka ? 10 : 8
+            anchors.topMargin: Theme.zorya ? 20 : 12
+            spacing: Theme.zorya ? 10 : 8
             Rectangle {
-                anchors.horizontalCenter: Theme.mintaka ? parent.horizontalCenter : undefined
-                width: Theme.mintaka ? 40 : 32; height: Theme.mintaka ? 40 : 32
+                anchors.horizontalCenter: Theme.zorya ? parent.horizontalCenter : undefined
+                width: Theme.zorya ? 40 : 32; height: Theme.zorya ? 40 : 32
                 radius: Theme.graphite ? Theme.radiusSm : Theme.radiusMd
-                color: Theme.mintaka ? "transparent"
+                color: Theme.zorya ? "transparent"
                     : tile.active
                     ? Qt.rgba(1, 1, 1, 0.18)
                     : (Theme.graphite ? "transparent" : (tile.accented ? Theme.primaryContainer : Theme.secondaryContainer))
@@ -3858,19 +3751,19 @@ Item {
                 opacity: tile.available ? 1 : 0.55
                 Icon {
                     anchors.centerIn: parent
-                    size: Theme.mintaka ? 26 : Theme.iconMd
+                    size: Theme.zorya ? 26 : Theme.iconMd
                     name: tile.iconPath
                     // On (mirroring, sharing): the filled glyph.
                     filled: tile.active
                     color: tile.active
                         ? Theme.primaryContent
-                        : (Theme.mintaka ? Theme.surfaceContent : (tile.accented && !Theme.graphite ? Theme.primaryContainerContent : Theme.secondaryContainerContent))
+                        : (Theme.zorya ? Theme.surfaceContent : (tile.accented && !Theme.graphite ? Theme.primaryContainerContent : Theme.secondaryContainerContent))
                 }
             }
             Column {
                 width: parent.width
                 spacing: 2
-                Txt { width: parent.width; text: tile.title; role: "title"; size: 13; elide: Text.ElideRight; color: tile.ink; opacity: tile.available ? 1 : 0.6; horizontalAlignment: Theme.mintaka ? Text.AlignHCenter : Text.AlignLeft }
+                Txt { width: parent.width; text: tile.title; role: "title"; size: 13; elide: Text.ElideRight; color: tile.ink; opacity: tile.available ? 1 : 0.6; horizontalAlignment: Theme.zorya ? Text.AlignHCenter : Text.AlignLeft }
                 Txt { width: parent.width; visible: tile.available && tile.subtitle.length > 0; text: tile.subtitle; role: "caption"; elide: Text.ElideRight; color: tile.ink; opacity: tile.active ? 0.82 : 0.78 }
                 // Capabilities unknown until the device has connected once.
                 Txt {
@@ -3892,7 +3785,7 @@ Item {
             anchors.top: parent.top
             anchors.margins: 12
             compact: true
-            visible: (!Theme.mintaka || hover.hovered) && tile.sideIcon.length > 0 && (tile.available || tile.sideAlwaysAvailable)
+            visible: (!Theme.zorya || hover.hovered) && tile.sideIcon.length > 0 && (tile.available || tile.sideAlwaysAvailable)
             iconPath: tile.sideIcon
             label: tile.sideLabel
             iconColor: tile.ink

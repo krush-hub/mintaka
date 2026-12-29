@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Devices pinned to the sidebar (#873): what fits, what they say, long names
 // on two lines (#1066), picking, reordering by keyboard, menu and drag.

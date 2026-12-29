@@ -5,12 +5,12 @@
 //! minute passing sends nothing. A log this PC asked a phone for arrives
 //! here too, for the report being made.
 
-use nectarlink_core::{DeviceId, NodeEvent, diag::send};
+use zorya_core::{DeviceId, NodeEvent, diag::send};
 
 use crate::{core_host, i18n::tr, platform::toast};
 
 /// The notifications' group.
-pub const TOAST_GROUP: &str = "nectarlink-report";
+pub const TOAST_GROUP: &str = "zorya-report";
 const ACTION_SHARE: &str = "share";
 const ACTION_DONT: &str = "dont_share";
 const ACTION_REPLY: &str = "reply";
@@ -41,7 +41,7 @@ fn ask(device: DeviceId) {
             "ReportRequests",
             "For a problem report you're making. The log has no names, messages, files, numbers or addresses. You see the whole report before it's sent."
         ),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: vec![
@@ -72,7 +72,7 @@ pub fn notice(notice: send::Notice, rid: &str, latest: Option<send::ThreadEntry>
         key: format!("{REPORT_KEY}{rid}"),
         title,
         body,
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),
@@ -87,7 +87,7 @@ pub fn notice(notice: send::Notice, rid: &str, latest: Option<send::ThreadEntry>
 /// Who wrote an answer, as a notification says it.
 pub fn who(who: &send::Who) -> String {
     match who {
-        send::Who::Team => "Mintaka".into(),
+        send::Who::Team => "Zorya".into(),
         send::Who::You => tr!("ReportRequests", "You"),
         send::Who::OtherReporter => tr!("ReportRequests", "Someone with the same problem"),
         send::Who::Someone(login) => login.clone(),
@@ -136,7 +136,7 @@ pub fn on_reply(key: &str, text: &str) {
                     "refused" => tr!("ReportRequests", "This report can't take replies any more."),
                     _ => tr!("ReportRequests", "Check the connection, then send it again from Your reports."),
                 },
-                attribution: "Mintaka".into(),
+                attribution: "Zorya".into(),
                 icon: None,
                 image: None,
                 actions: Vec::new(),

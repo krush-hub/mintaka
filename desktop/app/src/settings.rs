@@ -15,13 +15,11 @@ const FILE_NAME: &str = "desktop-settings.json";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
-    /// Mintaka's own look: deep green-black, emerald glow, always dark.
+    /// Zorya's own look: deep green-black, emerald glow, always dark.
     /// The default for new installs; a saved choice always wins.
     #[default]
-    Mintaka,
+    Zorya,
     Bloom,
-    /// Honey on charcoal or wax, with the living comb.
-    Hive,
     Glass,
     Graphite,
     /// Windows 11's own look (WinUI 3), with the system accent color.
@@ -32,24 +30,25 @@ impl Theme {
     /// The name QML and the settings file use.
     pub fn name(self) -> &'static str {
         match self {
-            Theme::Mintaka => "mintaka",
+            Theme::Zorya => "zorya",
             Theme::Bloom => "bloom",
-            Theme::Hive => "hive",
             Theme::Glass => "glass",
             Theme::Graphite => "graphite",
             Theme::Fluent => "fluent",
         }
     }
 
-    /// A theme by name; anything unknown is Mintaka, the default.
+    /// A theme by name; anything unknown is Zorya, the default. The retired
+    /// Hive look and the pre-rename "mintaka" name read as Zorya too, so a
+    /// saved choice of either lands on the default instead of vanishing.
     pub fn parse(name: &str) -> Theme {
         match name.trim().to_ascii_lowercase().as_str() {
-            "hive" => Theme::Hive,
+            "hive" | "mintaka" => Theme::Zorya,
             "graphite" => Theme::Graphite,
             "glass" | "blurry" => Theme::Glass,
             "fluent" => Theme::Fluent,
             "bloom" => Theme::Bloom,
-            _ => Theme::Mintaka,
+            _ => Theme::Zorya,
         }
     }
 }
@@ -339,7 +338,7 @@ pub enum TrayClickAction {
     Flyout,
     /// Show or hide the File Shelf.
     Shelf,
-    /// Open Mintaka with the Send files picker.
+    /// Open Zorya with the Send files picker.
     SendFiles,
     /// Show the phone's screen.
     Mirror,
@@ -536,7 +535,7 @@ tray_click!(
 );
 
 /// The double-click setting for a settings file from before it existed: a
-/// double-click opened Mintaka when a left-click did, and added nothing
+/// double-click opened Zorya when a left-click did, and added nothing
 /// when a left-click showed Now playing. "none" keeps that, and keeps one
 /// click on the flyout from waiting to see if a second follows.
 fn legacy_tray_double_click(left: &str) -> String {
@@ -824,7 +823,7 @@ static SMALLER_COPIED_PHOTO_PNG: std::sync::atomic::AtomicBool = std::sync::atom
 static OPEN_SHARED_FILES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static ENTER_SENDS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static RING_SOUND: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
-/// The folder the user chose for received files (`None` = `Downloads\Mintaka`).
+/// The folder the user chose for received files (`None` = `Downloads\Zorya`).
 static RECEIVED_FOLDER: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
 static FOLDER_SYNC_RULES: std::sync::OnceLock<std::sync::Mutex<Vec<crate::folder_sync::FolderSyncRule>>> =
@@ -876,7 +875,7 @@ pub fn set_mirror_quality(quality: &str) {
     quality.clone_into(&mut MIRROR_QUALITY.lock().unwrap_or_else(|e| e.into_inner()));
 }
 
-/// Whether Mintaka uses phones' USB debugging (adb) at all (#439). Off,
+/// Whether Zorya uses phones' USB debugging (adb) at all (#439). Off,
 /// it never asks a phone on a cable for it: no USB connection, pairing,
 /// installing or starting Elevated over USB. Read at startup.
 pub fn usb_debugging() -> bool {
@@ -1241,7 +1240,7 @@ pub fn folder_is_writable(dir: &Path) -> bool {
     if !dir.is_dir() {
         return false;
     }
-    let probe = dir.join(format!(".nectarlink-write-check-{}", std::process::id()));
+    let probe = dir.join(format!(".zorya-write-check-{}", std::process::id()));
     match fs::OpenOptions::new().write(true).create_new(true).open(&probe) {
         Ok(file) => {
             drop(file);
@@ -1361,7 +1360,7 @@ pub fn set_hide_cursor_on_phone(on: bool) {
 /// Sets the phone beside the PC (#107): the mouse goes over to it at that
 /// side. An unknown device or side, or an empty one, turns it off.
 pub fn set_phone_beside(device: &str, side: &str) {
-    let target = device.parse::<nectarlink_core::DeviceId>().ok().zip(crate::pointer_flow::Side::parse(side));
+    let target = device.parse::<zorya_core::DeviceId>().ok().zip(crate::pointer_flow::Side::parse(side));
     #[cfg(windows)]
     crate::platform::pointer_hooks::configure(target);
     #[cfg(not(windows))]
@@ -1743,7 +1742,7 @@ pub fn set_obs_settings(port: u16, protected_password: Option<String>) {
 
 /// Encrypts an OBS password for storage (DPAPI on Windows, base64 for the file).
 pub fn protect_obs_password(password: &str) -> Option<String> {
-    let sealed = nectarlink_core::default_protector().protect(password.as_bytes()).ok()?;
+    let sealed = zorya_core::default_protector().protect(password.as_bytes()).ok()?;
     Some(data_encoding::BASE64.encode(&sealed))
 }
 
@@ -1751,7 +1750,7 @@ pub fn protect_obs_password(password: &str) -> Option<String> {
 pub fn obs_password() -> Option<String> {
     let stored = obs_settings().1?;
     let sealed = data_encoding::BASE64.decode(stored.as_bytes()).ok()?;
-    let plain = nectarlink_core::default_protector().unprotect(&sealed).ok()?;
+    let plain = zorya_core::default_protector().unprotect(&sealed).ok()?;
     String::from_utf8(plain).ok()
 }
 
@@ -1894,11 +1893,7 @@ pub struct Settings {
     /// "acrylic" or "none" (the theme's solid colors).
     #[serde(default = "default_fluent_backdrop")]
     pub fluent_backdrop: String,
-    /// Hive's comb breathes and pulses (it holds still when off, and with
-    /// reduced motion or battery saver whatever this says).
-    #[serde(default = "default_true", alias = "comb_motion")]
-    pub comb_motion: bool,
-    /// Closing the window keeps Mintaka running in the tray.
+    /// Closing the window keeps Zorya running in the tray.
     #[serde(default = "default_close_to_tray", alias = "close_to_tray")]
     pub close_to_tray: bool,
     /// The user has said what closing the window does (#814): the first close
@@ -2014,7 +2009,7 @@ pub struct Settings {
     /// (#1090). Answering the call still pauses or lowers it. On by default.
     #[serde(default = "default_true", alias = "call_media_skip_quiet")]
     pub call_media_skip_quiet: bool,
-    /// Play one at a time (#867): pressing Play in Mintaka first pauses
+    /// Play one at a time (#867): pressing Play in Zorya first pauses
     /// every other player it shows, this PC's and the phones'.
     #[serde(alias = "exclusive_playback")]
     pub exclusive_playback: bool,
@@ -2190,7 +2185,7 @@ pub struct Settings {
     /// doesn't.
     #[serde(skip_serializing_if = "Option::is_none", alias = "start_with_windows")]
     pub start_with_windows: Option<bool>,
-    /// Where voice recordings from phones are saved (`None` = `Documents\Mintaka Recordings`).
+    /// Where voice recordings from phones are saved (`None` = `Documents\Zorya Recordings`).
     #[serde(skip_serializing_if = "Option::is_none", alias = "recordings_folder")]
     pub recordings_folder: Option<PathBuf>,
     /// Output format for saved voice recordings (`m4a`, `mp3`, `wav`, or `flac`).
@@ -2259,7 +2254,7 @@ pub struct Settings {
     /// conversations (`GET /v1/notifications`, `GET /v1/messages`); off by default.
     #[serde(default, alias = "local_api_private")]
     pub local_api_private: bool,
-    /// Whether AI agents may use Mintaka through MCP, the CLI or the v2
+    /// Whether AI agents may use Zorya through MCP, the CLI or the v2
     /// API (off by default; see `crate::agents`).
     pub agent_access_enabled: bool,
     /// Every agent is read-only, whatever its own permissions say.
@@ -2268,10 +2263,10 @@ pub struct Settings {
     #[serde(default = "default_true", alias = "clipboard_auto_copy_received_files")]
     pub clipboard_auto_copy_received_files: bool,
     /// Open a single photo or document shared from the phone as soon as it
-    /// arrives. Off by default: it's saved in Downloads\Mintaka either way.
+    /// arrives. Off by default: it's saved in Downloads\Zorya either way.
     #[serde(default, alias = "open_shared_files")]
     pub open_shared_files: bool,
-    /// Where files received from devices are saved (`None` = `Downloads\Mintaka`).
+    /// Where files received from devices are saved (`None` = `Downloads\Zorya`).
     #[serde(skip_serializing_if = "Option::is_none", alias = "received_folder")]
     pub received_folder: Option<PathBuf>,
     /// Show a floating drop pill when dragging files to the screen edge (Windows, off by default).
@@ -2387,7 +2382,7 @@ pub struct Settings {
     /// How big the Island draws, in percent ([`ISLAND_SIZES`]), on top of `ui_scale`.
     #[serde(default = "default_percent")]
     pub nectar_island_size: u16,
-    /// On a Mac, Nectar Island in the menu bar: Mintaka's menu bar item
+    /// On a Mac, Nectar Island in the menu bar: Zorya's menu bar item
     /// shows what's live (a call's time, a transfer's percentage, a badge for
     /// media) and opens the Island's card under it. On by default; the
     /// floating pill (`nectar_island`) takes its place while that's on.
@@ -2426,9 +2421,6 @@ pub struct Settings {
     pub whats_new_dismissed: bool,
     /// The new settings already looked at (#656, `new_settings::NEW` keys).
     pub seen_new_settings: Vec<String>,
-    /// Whether the card on Home inviting to try Hive has been answered.
-    #[serde(default, alias = "hive_invite_dismissed")]
-    pub hive_invite_dismissed: bool,
     /// Whether the one-time ask for a star on GitHub has been answered.
     #[serde(default, alias = "star_prompt_done")]
     pub star_prompt_done: bool,
@@ -2472,7 +2464,7 @@ pub struct Settings {
     /// Whether the main window was maximized when last open.
     #[serde(default, alias = "window_maximized")]
     pub window_maximized: bool,
-    /// Exclude Mintaka windows from screen sharing and screenshots (Windows 10 2004+).
+    /// Exclude Zorya windows from screen sharing and screenshots (Windows 10 2004+).
     #[serde(default, alias = "hide_from_screen_capture")]
     pub hide_from_screen_capture: bool,
     /// The sound file this PC rings with when a phone finds it (`None` is the default sound).
@@ -2543,7 +2535,6 @@ impl Default for Settings {
             amoled: false,
             backdrop: true,
             fluent_backdrop: default_fluent_backdrop(),
-            comb_motion: true,
             close_to_tray: default_close_to_tray(),
             close_choice_made: false,
             tray_one_colour: default_tray_one_colour(),
@@ -2703,7 +2694,6 @@ impl Default for Settings {
             walkthrough_step: 0,
             whats_new_dismissed: false,
             seen_new_settings: Vec::new(),
-            hive_invite_dismissed: false,
             star_prompt_done: false,
             star_prompt_updated: false,
             star_prompt_minutes: 0,
@@ -2940,7 +2930,7 @@ impl Settings {
         }
     }
 
-    /// Settings saves every field, so a Mac that ran Mintaka before the one-color menu bar icon
+    /// Settings saves every field, so a Mac that ran Zorya before the one-color menu bar icon
     /// became the default has `trayOneColour: false` in its file without having chosen it. Once,
     /// on macOS, that is moved to the default; a choice made afterwards is kept.
     fn move_tray_icon_default(&mut self) {
@@ -3110,15 +3100,17 @@ mod tests {
 
     #[test]
     fn every_theme_keeps_its_name() {
-        for theme in [Theme::Mintaka, Theme::Bloom, Theme::Hive, Theme::Glass, Theme::Graphite, Theme::Fluent]
-        {
+        for theme in [Theme::Zorya, Theme::Bloom, Theme::Glass, Theme::Graphite, Theme::Fluent] {
             assert_eq!(Theme::parse(theme.name()), theme);
         }
         assert_eq!(Theme::parse("Fluent "), Theme::Fluent);
         assert_eq!(Theme::parse("blurry"), Theme::Glass);
-        assert_eq!(Theme::parse("unknown"), Theme::Mintaka);
+        assert_eq!(Theme::parse("unknown"), Theme::Zorya);
         assert_eq!(Theme::parse("bloom"), Theme::Bloom, "a saved Bloom choice stays Bloom");
-        assert_eq!(Theme::default(), Theme::Mintaka);
+        assert_eq!(Theme::parse("hive"), Theme::Zorya, "the retired Hive look reads as Zorya");
+        assert_eq!(Theme::parse("mintaka"), Theme::Zorya, "the pre-rename name reads as Zorya");
+        assert_eq!(Theme::parse("graphite"), Theme::Graphite, "other saved looks stay theirs");
+        assert_eq!(Theme::default(), Theme::Zorya);
     }
 
     #[test]
@@ -3212,7 +3204,6 @@ mod tests {
             amoled: false,
             backdrop: false,
             fluent_backdrop: "mica_alt".into(),
-            comb_motion: false,
             close_to_tray: false,
             close_choice_made: true,
             tray_one_colour: true,
@@ -3388,7 +3379,6 @@ mod tests {
             walkthrough_step: 4,
             whats_new_dismissed: true,
             seen_new_settings: vec!["frame-rate".into()],
-            hive_invite_dismissed: true,
             star_prompt_done: true,
             star_prompt_updated: true,
             star_prompt_minutes: 3,
@@ -3859,7 +3849,7 @@ mod tests {
         }"#;
         fs::write(dir.path().join(FILE_NAME), unknown_enums).unwrap();
         let s = Settings::load(dir.path());
-        assert_eq!(s.theme, Theme::Mintaka, "an unknown theme takes the current default");
+        assert_eq!(s.theme, Theme::Zorya, "an unknown theme takes the current default");
         assert_eq!(s.seed, "ultraviolet");
         assert_eq!(s.color_mode, ColorMode::System);
         assert_eq!(s.recordings_format, RecordingFormat::M4a);
@@ -4504,7 +4494,7 @@ mod tests {
         assert_eq!(old.tray_double_click, "none");
         // A middle-click kept running at once: a middle double-click does nothing.
         assert_eq!(old.tray_middle_double_click, "none");
-        // A left-click that opened Mintaka: a double-click opened it too.
+        // A left-click that opened Zorya: a double-click opened it too.
         fs::write(dir.path().join(FILE_NAME), r#"{ "trayLeftClick": "open" }"#).unwrap();
         assert_eq!(Settings::load(dir.path()).tray_double_click, "open");
         // Once chosen, the choice is kept whatever the left-click does.
@@ -4515,7 +4505,7 @@ mod tests {
 
     #[test]
     fn received_files_go_to_the_default_until_a_folder_is_chosen() {
-        let default = PathBuf::from("Downloads").join("Mintaka");
+        let default = PathBuf::from("Downloads").join("Zorya");
         assert_eq!(pick_received_folder(None, default.clone()), (default.clone(), false));
         assert_eq!(
             pick_received_folder(Some(Path::new("")), default.clone()),

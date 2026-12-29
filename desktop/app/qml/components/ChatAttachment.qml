@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A file, photo or recording in the chat with a device (#698), on the side
 // of whoever sent it, with its name and size. A picture on this PC shows

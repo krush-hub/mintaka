@@ -215,11 +215,11 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    /// A phone's Home on this PC. The default is the Mintaka dashboard:
+    /// A phone's Home on this PC. The default is the Zorya dashboard:
     /// device, Now playing and Phone controls across the top (4 + 4 + 4 of
     /// the 12 grid columns), Quick actions full width under them, then
     /// Notifications (8) beside Type on phone and Timeline (4). Chat and
-    /// LocalSend follow in the right column. In the Mintaka theme the
+    /// LocalSend follow in the right column. In the Zorya theme the
     /// player is its own card; other themes fold it into the phone card
     /// while that card is Medium or Large.
     ///
@@ -352,7 +352,7 @@ fn default_weights() -> BTreeMap<String, Vec<u32>> {
     BTreeMap::from([("2".to_owned(), vec![3, 2]), ("3".to_owned(), vec![2, 1, 1])])
 }
 
-/// The pre-Mintaka default, exactly as it was saved: the live cards wide,
+/// The pre-Zorya default, exactly as it was saved: the live cards wide,
 /// then two columns (7 + 5) in the old order and sizes.
 fn is_legacy_default(layout: &HomeLayout) -> bool {
     const LEGACY: &[(&str, usize, usize, Size)] = &[
@@ -562,8 +562,8 @@ impl HomeLayout {
             }
         }
         layout.place_unplaced();
-        // A layout still exactly at the pre-Mintaka default (two columns,
-        // 7 + 5) was never arranged: it becomes the Mintaka dashboard.
+        // A layout still exactly at the pre-Zorya default (two columns,
+        // 7 + 5) was never arranged: it becomes the Zorya dashboard.
         // Anything the user moved, resized or hid is kept as it is.
         if is_legacy_default(&layout) {
             return Some(catalog.default.clone());
@@ -1247,7 +1247,7 @@ impl HomeLayouts {
                     out.layouts.insert(key.clone(), layout);
                 }
                 None => {
-                    match key.parse::<nectarlink_core::DeviceId>() {
+                    match key.parse::<zorya_core::DeviceId>() {
                         Ok(id) => {
                             tracing::warn!(device = %id.short(), "a saved Home layout can't be read; using the default");
                         }
@@ -1552,7 +1552,7 @@ mod tests {
     }
 
     #[test]
-    fn the_phone_default_is_the_mintaka_dashboard() {
+    fn the_phone_default_is_the_zorya_dashboard() {
         let catalog = Catalog::phone();
         let ids: Vec<&str> = catalog.default.cards.iter().map(|c| c.id.as_str()).collect();
         assert_eq!(

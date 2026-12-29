@@ -37,7 +37,7 @@ languages = source.split("pub const LANGUAGES:", 1)[1].split("];", 1)[0]
 for code in re.findall(r'\(\s*"([^"]*)"\s*,', languages):
     if code in ("", "en"):
         continue
-    path = root / "i18n" / f"nectarlink_{code}.ts"
+    path = root / "i18n" / f"zorya_{code}.ts"
     tree = ET.parse(path)
     for message in tree.findall(".//message"):
         translation = message.find("translation")

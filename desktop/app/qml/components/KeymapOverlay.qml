@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The keys of a key mapping (#739), faint on the phone's picture while it's
 // on: each tap's key on its spot, a joystick's four keys around its centre.

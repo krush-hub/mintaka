@@ -1,6 +1,6 @@
-# NectarLink for AI agents
+# Zorya for AI agents
 
-How agents and scripts use NectarLink, for people setting one up or building
+How agents and scripts use Zorya, for people setting one up or building
 on it. The user guide is [../guide/ai-agents.md](../guide/ai-agents.md); the
 decision is [ADR 0010](../adr/0010-agent-access.md).
 
@@ -11,19 +11,19 @@ whichever way it came:
 
 | Channel | For | How |
 |---|---|---|
-| MCP over stdio | IDE and chat agents | `nectarlink-agent mcp --agent <name>` |
-| CLI | shell agents and scripts | `nectarlink-agent do <action> --agent <name> --args '{...}'` |
+| MCP over stdio | IDE and chat agents | `zorya-agent mcp --agent <name>` |
+| CLI | shell agents and scripts | `zorya-agent do <action> --agent <name> --args '{...}'` |
 | HTTP | other apps | `127.0.0.1:<port>` (usually 53321), `/v2/...`, bearer token |
 
 **Settings › AI agents** gives each new agent a prompt to paste into it, which
-has the agent add the `nectarlink` MCP server (or use the CLI) itself and check
+has the agent add the `zorya` MCP server (or use the CLI) itself and check
 that it works. The prompt is English only and holds the command and the agent's
-name, never a token. NectarLink doesn't edit other apps' settings files.
+name, never a token. Zorya doesn't edit other apps' settings files.
 
-`nectarlink-agent` is installed next to the app. The agent's name is the one
+`zorya-agent` is installed next to the app. The agent's name is the one
 added in **Settings › AI agents**; its token is in
-`<NectarLink data>/agents/<name>.token` (or `NECTARLINK_AGENT_TOKEN`), and the
-port in `<NectarLink data>/agents/server.json`. Set `NECTARLINK_APP_DIR` when
+`<Zorya data>/agents/<name>.token` (or `ZORYA_AGENT_TOKEN`), and the
+port in `<Zorya data>/agents/server.json`. Set `ZORYA_APP_DIR` when
 the app uses another data folder.
 
 The app keeps `server.json` while it runs: `{ "port" }` while agent access
@@ -52,9 +52,9 @@ Every channel answers `{ "ok": true, "result": ... }` or
 { "ok": false, "error": { "code": "SCOPE_DENIED", "message": "...", "retryable": false, "user_action": "..." } }
 ```
 
-| Code | Meaning | `nectarlink-agent do` exit |
+| Code | Meaning | `zorya-agent do` exit |
 |---|---|---|
-| `AGENT_ACCESS_OFF`, `APP_NOT_RUNNING`, `APP_NOT_READY` | agent access is off, NectarLink isn't running, or it's still starting (or couldn't start agent access) | 3 |
+| `AGENT_ACCESS_OFF`, `APP_NOT_RUNNING`, `APP_NOT_READY` | agent access is off, Zorya isn't running, or it's still starting (or couldn't start agent access) | 3 |
 | `UNAUTHENTICATED`, `CLIENT_PAUSED`, `SCOPE_DENIED`, `READ_ONLY`, `DENIED`, `DEVICE_NOT_ALLOWED` | not allowed; only the user can change it (`user_action`) | 4 |
 | `CONFIRM_DENIED`, `CONFIRM_TIMEOUT`, `CONFIRMATION_PENDING` | the user said no, didn't answer, or hasn't yet | 5 |
 | `RATE_LIMITED` | wait `details.retry_after_ms` | 6 |
@@ -67,7 +67,7 @@ arguments plus `confirmation_id` to wait again.
 
 ## Following events
 
-`events.wait` (MCP `events_wait`, `GET /v2/events`, `nectarlink-agent events`)
+`events.wait` (MCP `events_wait`, `GET /v2/events`, `zorya-agent events`)
 returns what happened after `since`, waiting up to `wait_s` (at most 50) for
 the first event. Pass `next_since` back to keep following; leave `since` out to
 start from now. Kinds: `device.connected`, `device.disconnected`,
@@ -83,8 +83,8 @@ Photo previews, pictures on the phone and picture attachments come back as
 `_images: [{ "mime", "data" }]` (base64). Over MCP they are image content.
 
 MCP clients also get read-only resources, each one a read action:
-`nectarlink://devices`, `nectarlink://transfers`, `nectarlink://timeline`, and
-`nectarlink://device/{device}/notifications`, `.../sms`, `.../calls`,
+`zorya://devices`, `zorya://transfers`, `zorya://timeline`, and
+`zorya://device/{device}/notifications`, `.../sms`, `.../calls`,
 `.../photos` and `.../settings`.
 
 ## Text from outside

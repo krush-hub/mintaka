@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A window moved to a monitor with another display scale (#1260). Qt walks
 // every item in the window and reloads images as it goes; Home's phone

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Quick actions at the Small size (#1084): one row of same-size tiles
 // (QuickActionTile), sharing the width as the phone's toggles do.

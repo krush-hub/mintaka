@@ -13,7 +13,7 @@ use std::{
     },
 };
 
-use nectarlink_core::{Battery, DeviceId, NodeEvent};
+use zorya_core::{Battery, DeviceId, NodeEvent};
 
 use crate::{
     core_host,
@@ -124,7 +124,7 @@ pub fn on_event(event: &NodeEvent) {
         key: device.to_string(),
         title,
         body,
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: None,
         image: None,
         actions: Vec::new(),

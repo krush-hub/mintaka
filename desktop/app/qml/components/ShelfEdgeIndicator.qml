@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQml.Models
-import app.nectarlink
+import app.zorya
 
 // The bar over the Shelf's screen-edge trigger (Settings > Shelf > Edge
 // indicator), shown while edge activation is on and the Shelf is closed.
@@ -16,7 +16,7 @@ import app.nectarlink
 // it another size or position, for example Windows while the displays come
 // up after a restart. A bound size isn't enough: the binding only runs again
 // when the trigger moves, so a bar resized from outside stayed a large grey
-// window until Mintaka quit.
+// window until Zorya quit.
 Instantiator {
     id: indicator
 

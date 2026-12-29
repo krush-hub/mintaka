@@ -31,9 +31,9 @@ endpoint.
 
 ## Rules
 
-- Only devices already paired in NectarLink, with reconnecting on: an
+- Only devices already paired in Zorya, with reconnecting on: an
   unpaired peer's hello ends the link, and nothing pairs over it. A Bluetooth
-  bond never stands in for NectarLink's pairing.
+  bond never stands in for Zorya's pairing.
 - A USB tunnel wins: no link is set up beside one, and a cable replaces a link.
 - The connection uses any other path it finds (the local network) as soon as
   that works; the session reports `ConnectionPath::Bluetooth` while the link

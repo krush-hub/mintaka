@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Send files never just does nothing (#1328): a picker Qt still counts as
 // open, one that couldn't be made, and one Windows closes at once all end

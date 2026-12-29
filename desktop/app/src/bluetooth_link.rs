@@ -81,9 +81,9 @@ pub struct Facts {
     pub radio_on: Option<bool>,
     /// Phones paired with this PC in its Bluetooth settings.
     pub paired_phones: usize,
-    /// A Mintaka phone is connected over Bluetooth now.
+    /// A Zorya phone is connected over Bluetooth now.
     pub connected: bool,
-    /// A Mintaka phone the link would help is offline now.
+    /// A Zorya phone the link would help is offline now.
     pub phone_offline: bool,
 }
 
@@ -226,13 +226,13 @@ pub fn sleep(wait: Duration) -> bool {
     std::mem::take(&mut *poked)
 }
 
-/// Whether a Mintaka phone is connected over Bluetooth now.
+/// Whether a Zorya phone is connected over Bluetooth now.
 pub fn connected() -> bool {
     core_host::host().hub.read(|s| {
         s.devices.iter().any(|d| {
             matches!(
                 d.link,
-                nectarlink_core::LinkState::Online { path: nectarlink_core::ConnectionPath::Bluetooth, .. }
+                zorya_core::LinkState::Online { path: zorya_core::ConnectionPath::Bluetooth, .. }
             )
         })
     })

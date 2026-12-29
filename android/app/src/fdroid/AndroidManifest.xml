@@ -5,13 +5,13 @@
      CI checks the APK with android/scripts/check-store-build.py. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Mintaka Services, the privileged add-on some custom ROMs ship
+    <!-- Zorya Services, the privileged add-on some custom ROMs ship
          (Elevated without Wireless debugging), and what app management asks
          Android about. -->
     <queries>
-        <package android:name="sn.nectarlink.services" />
+        <package android:name="sn.zorya.services" />
         <intent>
-            <action android:name="sn.nectarlink.services.ACTION_BIND" />
+            <action android:name="sn.zorya.services.ACTION_BIND" />
         </intent>
         <!-- Resolve individual accessibility service metadata for banking pause. -->
         <intent>

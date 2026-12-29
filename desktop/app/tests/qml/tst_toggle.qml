@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The switch: it moves on the click, before `checked` follows, holds that
 // through an older value arriving, eases back with a reason when the change

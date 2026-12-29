@@ -14,7 +14,7 @@ The capability matrix (`docs/architecture/capabilities.md`) turns these into
 feature states. "Unlocked by" is what the matrix offers the user when the
 capability is missing.
 
-A server without a screen (`kind: "server"`, `nectarlink daemon`, 0.1.7)
+A server without a screen (`kind: "server"`, `zorya daemon`, 0.1.7)
 announces only `core.ping`, `device.ring`, `files.transfer`, `update.hint`,
 `diag.link`, and `clip.write` when its config takes text. Nothing unlocks the
 rest on a server.
@@ -26,7 +26,7 @@ rest on a server.
 | `core.ping` | Answers `ping` | always offered |
 | `device.battery` | Sends `event.battery` | always offered |
 | `device.ring` | Rings on `device.ring`, even on silent | always offered |
-| `update.hint` | Sends and takes `event.update` (new NectarLink builds) | always offered |
+| `update.hint` | Sends and takes `event.update` (new Zorya builds) | always offered |
 | `files.transfer` | Sends and receives files ([files service](files.md)) | app update |
 | `link.open` | Opens web links sent to it ([actions](actions.md)) | app update |
 | `task.notify` | Sends or shows watched PC task notifications ([actions](actions.md)) | app update |
@@ -111,7 +111,7 @@ rest on a server.
 | `camera.capture` | Captures a photo or document scan on request ([Continuity Camera](v0.md#12-continuity-camera-cameracapture)) | camera permission |
 | `perm.ask` | Shows its user where to allow what a paired PC asks for (`perm.ask`, [v0 §7.5](v0.md#75-asking-for-permission-permask)) | app update (0.1.7) |
 | `os.harmony` | Runs on Huawei's HarmonyOS: the Android-based versions (4 and older), or the Android app layer of HarmonyOS 5 and later. Says what the phone is, unlocks nothing | always offered there (0.1.7) |
-| `input.assist_blocked` | The phone's system won't run NectarLink's accessibility service, so Assist can't give `mirror.input`. A PC shows the phone's screen view-only and says why, and doesn't ask the phone to turn on control (#541) | offered on HarmonyOS 5 and later (0.1.7) |
+| `input.assist_blocked` | The phone's system won't run Zorya's accessibility service, so Assist can't give `mirror.input`. A PC shows the phone's screen view-only and says why, and doesn't ask the phone to turn on control (#541) | offered on HarmonyOS 5 and later (0.1.7) |
 
 ## Desktop
 

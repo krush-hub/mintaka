@@ -1,7 +1,7 @@
-# NectarLink Security Review
+# Zorya Security Review
 
 **First reviewed:** 2026-10-10. **Checked against the code and corrected:** 2026-11-05, for 0.1.5.
-**Scope:** every network, local IPC, elevated privilege, shared-memory and filesystem surface in `nectarlink-protocol`, `nectarlink-core`, `nectarlink-adb`, `nectarlink-desktop`, `nectarlink-vcam` and the Android app.
+**Scope:** every network, local IPC, elevated privilege, shared-memory and filesystem surface in `zorya-protocol`, `zorya-core`, `zorya-adb`, `zorya-desktop`, `zorya-vcam` and the Android app.
 
 This is a review by the project, not an independent audit. It says what the code does and names what isn't protected. For the design, see [`docs/technical/security-model.md`](technical/security-model.md). To report a problem, see [`SECURITY.md`](../SECURITY.md).
 
@@ -9,34 +9,34 @@ This is a review by the project, not an independent audit. It says what the code
 
 ## Summary
 
-1. **Mutually authenticated sessions.** Each install has a persistent Ed25519 identity. Sessions (`ALPN = "nectarlink/0"`) run over QUIC with TLS 1.3 through `iroh`, which proves each side holds the key for its `DeviceId`. A connection whose `DeviceId` isn't in the local `peers` table is closed with `CLOSE_UNPAIRED` before anything else runs.
-2. **Pairing needs a secret or a person.** Pairing (`ALPN = "nectarlink-pair/0"`) needs either a one-time 128-bit secret from a QR code or link, or a 6-digit code confirmed on both devices.
+1. **Mutually authenticated sessions.** Each install has a persistent Ed25519 identity. Sessions (`ALPN = "zorya/0"`) run over QUIC with TLS 1.3 through `iroh`, which proves each side holds the key for its `DeviceId`. A connection whose `DeviceId` isn't in the local `peers` table is closed with `CLOSE_UNPAIRED` before anything else runs.
+2. **Pairing needs a secret or a person.** Pairing (`ALPN = "zorya-pair/0"`) needs either a one-time 128-bit secret from a QR code or link, or a 6-digit code confirmed on both devices.
 3. **Bounded input.** Frames are capped before allocation (`MAX_FRAME_LEN`, 1 MiB). Messages are validated, and every feature is gated by a per-device toggle.
 
 ### What isn't protected
 
 - **After turning off Connect over mobile data, one idle relay connection stays until the next restart.** Nothing is published, looked up or relayed by then, and non-LAN sessions are closed. iroh 1.3 only lets go of its home relay when the endpoint closes.
-- **On Linux the device key and clipboard history aren't sealed.** `identity.key` is stored with `0600` permissions and no platform protection, and the core logs that it is. Anything running as your user can read it, and so can anyone who reads the disk without full-disk encryption. A Secret Service option is under review for after 0.1.5 ([#189](https://github.com/thtbee/nectarlink/pull/189)).
+- **On Linux the device key and clipboard history aren't sealed.** `identity.key` is stored with `0600` permissions and no platform protection, and the core logs that it is. Anything running as your user can read it, and so can anyone who reads the disk without full-disk encryption. A Secret Service option is under review for after 0.1.5 ([#189](https://github.com/thtbee/zorya/pull/189)).
 - **Windows DPAPI and the macOS Keychain protect against other accounts and offline disks, not against programs running as you.** The same goes for anything else a program running as you can read.
 - **Release binaries aren't code-signed (Authenticode).** Trust in downloads rests on HTTPS to GitHub and the published checksums. Android APKs are signed, and updates must carry the same signature.
 - **LocalSend is an open LAN protocol.** Any device on the network can offer a file. It's off by default, and nothing is written until you accept.
-- **Elevated gives NectarLink shell-level control of the phone.** That's what it's for. Its limits are in Surface 5.
+- **Elevated gives Zorya shell-level control of the phone.** That's what it's for. Its limits are in Surface 5.
 
 ---
 
 ## Surface 1: QUIC sessions, pairing and USB transport
 
-**Code:** `core/nectarlink-core/src/{pairing,session,usb,node,store}.rs`, `core/nectarlink-adb/src/lib.rs`, `core/nectarlink-protocol/src/{pairing,frame}.rs`
+**Code:** `core/zorya-core/src/{pairing,session,usb,node,store}.rs`, `core/zorya-adb/src/lib.rs`, `core/zorya-protocol/src/{pairing,frame}.rs`
 
 **Threats:** a man in the middle on a shared network, silent pairing over USB, oversized or malformed frames, a paired device using a feature you turned off.
 
 **Controls:**
 
-1. **Short authentication string.** Both sides commit to 128-bit nonces first (`pair.commit` with `SHA-256(nA)`, then `pair.nonce`, then `pair.reveal`). The code is `uint32(HMAC-SHA256(nA || nB, "nectarlink-sas-v0" || idA || idB)[0..4]) mod 1,000,000` (`sas_code`). A man in the middle has a different key from the real device, so it changes `idA` or `idB`, and the commitment stops it choosing a nonce after seeing the other side's. It has a one-in-a-million chance of matching codes.
-2. **One-time secret.** The QR secret is 128 random bits. It expires after 5 minutes (`PAIRING_TTL`) and is dropped after 5 failed attempts (`MAX_FAILED_ATTEMPTS`). The proof is `HMAC-SHA256(S, "nectarlink-pair-v0" || joining_id || host_id)`, checked in constant time.
+1. **Short authentication string.** Both sides commit to 128-bit nonces first (`pair.commit` with `SHA-256(nA)`, then `pair.nonce`, then `pair.reveal`). The code is `uint32(HMAC-SHA256(nA || nB, "zorya-sas-v0" || idA || idB)[0..4]) mod 1,000,000` (`sas_code`). A man in the middle has a different key from the real device, so it changes `idA` or `idB`, and the commitment stops it choosing a nonce after seeing the other side's. It has a one-in-a-million chance of matching codes.
+2. **One-time secret.** The QR secret is 128 random bits. It expires after 5 minutes (`PAIRING_TTL`) and is dropped after 5 failed attempts (`MAX_FAILED_ATTEMPTS`). The proof is `HMAC-SHA256(S, "zorya-pair-v0" || joining_id || host_id)`, checked in constant time.
 3. **A link from outside the app never pairs by itself.** The phone asks first and names the PC.
 4. **Consent on USB.** An unpaired phone on a USB cable starts the same 6-digit ceremony, confirmed on both devices. Android emulators don't start it on their own (`auto_pairs`). The tunnel only carries QUIC packets, so encryption and authentication don't depend on the cable. A tunnel that stops answering is closed and reopened (`TUNNEL_SILENCE_LIMIT`).
-5. **ADB serials.** `is_serial_allowed` rejects malformed serials in everything that talks to `adb`, and `NECTARLINK_ADB_ONLY_SERIAL` limits a build to one device for testing.
+5. **ADB serials.** `is_serial_allowed` rejects malformed serials in everything that talks to `adb`, and `ZORYA_ADB_ONLY_SERIAL` limits a build to one device for testing.
 6. **Frame cap.** `read_frame` rejects a length over 1 MiB before allocating.
 7. **Per-device toggles.** See Surface 8 and the security model.
 8. **Sealed data at rest.** `identity.key`, the clipboard vault (`clipboard_history.enc`, `clipboard_images/*.enc`) and queued clips, images, links and task alerts in `send_queue` (`QueueSeal`, including their titles) go through the platform `KeyProtector`: DPAPI on Windows, the login Keychain (AES-256-GCM) on macOS, Android Keystore AES-256-GCM on Android, and none on Linux (see above).
@@ -47,7 +47,7 @@ This is a review by the project, not an independent audit. It says what the code
 
 ## Surface 2: LocalSend server
 
-**Code:** `core/nectarlink-core/src/localsend.rs`, `core/nectarlink-core/src/transfer.rs`
+**Code:** `core/zorya-core/src/localsend.rs`, `core/zorya-core/src/transfer.rs`
 
 **Threats:** any host on the LAN can reach TCP 53317 when LocalSend is on. It can send huge headers or bodies, hostile file names, or try to upload into someone else's session.
 
@@ -88,7 +88,7 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 **Controls:**
 
-1. **Windows.** The mutex and wake event are `Local\Nectarlink.Desktop.<hash>` and `Local\Nectarlink.Desktop.Activate.<hash>`: per logon session and per data folder.
+1. **Windows.** The mutex and wake event are `Local\Zorya.Desktop.<hash>` and `Local\Zorya.Desktop.Activate.<hash>`: per logon session and per data folder.
 2. **Linux.** `flock` on `<data_dir>/instance.lock`, and a Unix socket at `<data_dir>/instance.sock`, inside your private data folder.
 3. **Requests are files in the data folder,** which only you can write to. A malformed one is removed and ignored.
 
@@ -96,9 +96,9 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 ## Surface 5: Elevated helper
 
-**Code:** `android/app/src/main/kotlin/app/nectarlink/android/elevated/{InputServer,Elevated,ShizukuShell}.kt`, `core/nectarlink-core/src/elevated_usb.rs`, `docs/protocol/elevated-usb.md`
+**Code:** `android/app/src/main/kotlin/app/zorya/android/elevated/{InputServer,Elevated,ShizukuShell}.kt`, `core/zorya-core/src/elevated_usb.rs`, `docs/protocol/elevated-usb.md`
 
-**What it is:** `InputServer`, from NectarLink's own APK, run through `app_process` as Android's `shell` user (UID 2000), started over Wireless Debugging, USB `adb` or Shizuku.
+**What it is:** `InputServer`, from Zorya's own APK, run through `app_process` as Android's `shell` user (UID 2000), started over Wireless Debugging, USB `adb` or Shizuku.
 
 **Threats:** another app on the phone connecting to the helper, or commands doing more than they should.
 
@@ -106,8 +106,8 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 1. **Loopback and a token.** Android's SELinux blocks regular apps from `shell`'s Unix sockets, so the helper listens on `127.0.0.1:<ephemeral port>`. Every connection must send a 24-byte (48 hex characters) `SecureRandom` token as its first line, compared with `MessageDigest.isEqual`, or it's closed before any command is read. The helper ends when the shell that started it goes.
 2. **Fixed commands.** Lines are parsed as fixed verbs dispatched to Android APIs: finger and wheel events, keys, text, clipboard, gamepad, display power, app windows and device audio.
-3. **A short list of shell commands.** The `C` verb runs only what's in `allowed`: expanding the notification shade, Wi-Fi, Bluetooth, hotspot, brightness `0..255`, and the grants NectarLink needs for itself, each named exactly. Anything else is rejected.
-4. **Shizuku.** `ShizukuShell` answers only NectarLink's UID and Shizuku's, and runs only its checked grants and `InputServer`. It isn't used when Shizuku runs as root.
+3. **A short list of shell commands.** The `C` verb runs only what's in `allowed`: expanding the notification shade, Wi-Fi, Bluetooth, hotspot, brightness `0..255`, and the grants Zorya needs for itself, each named exactly. Anything else is rejected.
+4. **Shizuku.** `ShizukuShell` answers only Zorya's UID and Shizuku's, and runs only its checked grants and `InputServer`. It isn't used when Shizuku runs as root.
 5. **Sensitive clips stay.** A clip marked `EXTRA_IS_SENSITIVE`, as password managers do, isn't read or sent.
 
 **Limit:** the token is what separates other apps from shell-level input. It isn't written where other apps can read it, but anyone who already has `shell` or root on the phone can do these things anyway.
@@ -122,7 +122,7 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 **Controls:**
 
-1. **Who can open it.** The mapping is `Global\NectarlinkVcamFrame_v2`, created by the service, because the Frame Server runs in another session. Its security descriptor (`GLOBAL_SDDL`) gives the system, LocalService and administrators full access, and signed-in interactive users read and write. A signed-in user on the same PC can therefore write frames to the camera. `Local\` names are used only when the media source runs in-process.
+1. **Who can open it.** The mapping is `Global\ZoryaVcamFrame_v2`, created by the service, because the Frame Server runs in another session. Its security descriptor (`GLOBAL_SDDL`) gives the system, LocalService and administrators full access, and signed-in interactive users read and write. A signed-in user on the same PC can therefore write frames to the camera. `Local\` names are used only when the media source runs in-process.
 2. **Bounds.** Frames are limited to `MAX_WIDTH` × `MAX_HEIGHT` (3840 × 2160) and `MAX_FRAME_BYTES`. Control messages are at most 256 bytes.
 3. **No torn reads.** Readers check a sequence counter around each copy and discard the read if it changed.
 
@@ -132,16 +132,16 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 ## Surface 7: Phone storage and PC folders
 
-**Code:** `core/nectarlink-core/src/storage.rs`, `core/nectarlink-protocol/src/messages.rs`, `android/.../storage/PhoneStorage.kt`, `desktop/app/src/storage.rs`, `desktop/app/src/linux/storage.rs`, `desktop/app/src/pc_storage.rs`
+**Code:** `core/zorya-core/src/storage.rs`, `core/zorya-protocol/src/messages.rs`, `android/.../storage/PhoneStorage.kt`, `desktop/app/src/storage.rs`, `desktop/app/src/linux/storage.rs`, `desktop/app/src/pc_storage.rs`
 
 **Threats:** paths escaping the shared root, or files reaching the PC under names that misbehave.
 
 **Controls:**
 
 1. **Path validation.** `is_valid_storage_path` accepts relative paths only: at most 1,024 bytes and 32 segments, each at most 255 bytes, with no leading `/`, `.` or `..` segments, `\`, or control characters.
-2. **Canonical paths on the phone.** `PhoneStorage` resolves paths canonically, so symlinks can't leave the storage root. It never exposes `/data`, `Android/data`, `Android/obb` or NectarLink's own folders.
+2. **Canonical paths on the phone.** `PhoneStorage` resolves paths canonically, so symlinks can't leave the storage root. It never exposes `/data`, `Android/data`, `Android/obb` or Zorya's own folders.
 3. **Names on the PC.** A phone entry whose name Windows couldn't store safely isn't surfaced as it is (`storable_name` in `storage.rs`).
-4. **Linux mount.** The FUSE mount at `~/Nectarlink/<Phone name>` uses `nosuid,nodev,default_permissions` and only your user can reach it.
+4. **Linux mount.** The FUSE mount at `~/Zorya/<Phone name>` uses `nosuid,nodev,default_permissions` and only your user can reach it.
 5. **Toggles.** Storage needs the `storage` toggle (off by default). Over a relay it also needs `remote_files` (off by default).
 6. **Photos.** A paired PC with the `photos` toggle on can move photos to the phone's trash (`photos.delete`), without a prompt on the phone, when the phone has All files access. It can't delete anything for good.
 7. **PC folders on the phone.** `pc_storage.rs` exposes only `Downloads`, `Documents`, `Desktop` and `Pictures`, only when **share_pc_storage** is turned on, and rejects `.` and `..` segments.
@@ -150,7 +150,7 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 ## Surface 8: PC capabilities a phone can reach
 
-**Code:** `core/nectarlink-core/src/{features,mirror,remote,storage}.rs`, `desktop/app/src/{core_host,pc_mirror,pc_audio_stream,pc_notifications,pc_storage,input_share}.rs`, `desktop/app/qml/MainWindow.qml`
+**Code:** `core/zorya-core/src/{features,mirror,remote,storage}.rs`, `desktop/app/src/{core_host,pc_mirror,pc_audio_stream,pc_notifications,pc_storage,input_share}.rs`, `desktop/app/qml/MainWindow.qml`
 
 **Threats:** a paired phone, possibly in someone else's hands, silently watching or controlling the PC.
 
@@ -168,7 +168,7 @@ Anything running as your user can read `api-token.json`, so this API doesn't sep
 
 ## Surface 9: Updates
 
-**Code:** `desktop/app/src/{updater,feed,update_relay}.rs`, `desktop/installer/nectarlink.nsi`, `android/.../update/AppUpdater.kt`. Details are in the [security model](technical/security-model.md#automatic-updates-and-release-verification).
+**Code:** `desktop/app/src/{updater,feed,update_relay}.rs`, `desktop/installer/zorya.nsi`, `android/.../update/AppUpdater.kt`. Details are in the [security model](technical/security-model.md#automatic-updates-and-release-verification).
 
 **Threats:** a tampered download, a local user abusing the SYSTEM update task, or a paired device pushing a build.
 

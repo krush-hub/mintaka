@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A modal dialog over the window: a scrim and a card that springs in.
 // Escape or a click on the scrim closes it (unless `dismissable` is false).
@@ -87,7 +87,7 @@ Item {
         objectName: "sheetCard"
         readonly property real pad: 24
         // Keep room inside the Flickable's clip around `body` so a button's
-        // Hive halo (4 px), Graphite shadow (3 px) or focus ring (3 px) on
+        // Graphite shadow (3 px) or focus ring (3 px) on
         // the right or bottom edge isn't sliced off.
         readonly property real bleed: 8
         anchors.centerIn: parent

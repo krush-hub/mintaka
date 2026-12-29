@@ -1,10 +1,10 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Installs Mintaka on Linux, with everything it needs, and shows each step
+# Installs Zorya on Linux, with everything it needs, and shows each step
 # as it goes:
 #
-#   curl -fsSL https://github.com/krush-hub/mintaka/releases/latest/download/install.sh | sh
+#   curl -fsSL https://github.com/krush-hub/zorya/releases/latest/download/install.sh | sh
 #
 # It picks the package that fits this system (.deb with apt, .rpm with dnf
 # or zypper, the tarball elsewhere), checks it against the release's
@@ -14,28 +14,28 @@
 # firewall, for your local network only.
 #
 # Options, after `sh -s --` when piped:
-#   --uninstall        Remove Mintaka and the system settings this added
+#   --uninstall        Remove Zorya and the system settings this added
 #   --no-extras        Install the app only
 #   --version X.Y.Z    Install that release instead of the latest
 #   --package KIND     deb, rpm or tarball, instead of the one that fits
 #   --help             Show this
 #
-# NECTARLINK_ASSETS_DIR=/path takes the release files from a folder instead
+# ZORYA_ASSETS_DIR=/path takes the release files from a folder instead
 # of GitHub (for testing).
 
 # Everything is in functions, called on the last line: piped into sh, the
 # whole script has arrived before anything runs.
 
-REPO="krush-hub/mintaka"
+REPO="krush-hub/zorya"
 DATA_PORT=7718
 MDNS_PORT=5353
 LOCALSEND_PORT=53317
 MIN_GLIBC="2.39"
-WEBCAM_NAME="Mintaka Webcam"
-VCAM_MODULES_CONF="/etc/modules-load.d/nectarlink-vcam.conf"
-VCAM_MODPROBE_CONF="/etc/modprobe.d/nectarlink-vcam.conf"
-UINPUT_RULE="/etc/udev/rules.d/70-nectarlink-uinput.rules"
-UINPUT_MODULES_CONF="/etc/modules-load.d/nectarlink-uinput.conf"
+WEBCAM_NAME="Zorya Webcam"
+VCAM_MODULES_CONF="/etc/modules-load.d/zorya-vcam.conf"
+VCAM_MODPROBE_CONF="/etc/modprobe.d/zorya-vcam.conf"
+UINPUT_RULE="/etc/udev/rules.d/70-zorya-uinput.rules"
+UINPUT_MODULES_CONF="/etc/modules-load.d/zorya-uinput.conf"
 PRIVATE_NETS="192.168.0.0/16 10.0.0.0/8 172.16.0.0/12"
 
 STEP=0
@@ -64,7 +64,7 @@ good() { printf '      %s%s%s\n' "$GREEN" "$1" "$RESET"; }
 note() { printf '      %s%s%s\n' "$YELLOW" "$1" "$RESET"; }
 
 fail() {
-    printf '\n%sCould not install Mintaka:%s %s\n' "$RED" "$RESET" "$1" >&2
+    printf '\n%sCould not install Zorya:%s %s\n' "$RED" "$RESET" "$1" >&2
     [ -n "${2:-}" ] && printf '%s\n' "$2" >&2
     exit 1
 }
@@ -103,13 +103,13 @@ admin() {
 
 usage() {
     cat <<EOF
-Installs Mintaka on Linux, with everything it needs.
+Installs Zorya on Linux, with everything it needs.
 
   curl -fsSL https://github.com/$REPO/releases/latest/download/install.sh | sh
   curl -fsSL https://github.com/$REPO/releases/latest/download/install.sh | sh -s -- [options]
 
 Options:
-  --uninstall        Remove Mintaka and the system settings this added
+  --uninstall        Remove Zorya and the system settings this added
   --no-extras        Install the app only (no webcam, keyboard or firewall setup)
   --version X.Y.Z    Install that release instead of the latest
   --package KIND     deb, rpm or tarball, instead of the one that fits
@@ -175,7 +175,7 @@ find_admin() {
     fi
 }
 
-# The user Mintaka runs as: whoever ran this, also through sudo.
+# The user Zorya runs as: whoever ran this, also through sudo.
 find_user() {
     TARGET_USER="$(id -un)"
     TARGET_HOME="$HOME"
@@ -193,13 +193,13 @@ check_system() {
     case "$ARCH" in
         x86_64|amd64) ARCH="x86_64"; DEB_ARCH="amd64" ;;
         aarch64|arm64) ARCH="aarch64"; DEB_ARCH="arm64" ;;
-        *) fail "Mintaka for Linux needs a 64-bit PC: Intel, AMD or ARM (this is $ARCH)." ;;
+        *) fail "Zorya for Linux needs a 64-bit PC: Intel, AMD or ARM (this is $ARCH)." ;;
     esac
     # A 64-bit processor can run a 32-bit system (Raspberry Pi OS's 32-bit
     # edition, say), whose programs can't run the 64-bit app.
     if [ "$(getconf LONG_BIT 2>/dev/null)" = "32" ]; then
-        fail "this is a 32-bit system, and Mintaka needs a 64-bit one." \
-            "The processor is 64-bit ($ARCH): a 64-bit edition of the system runs Mintaka."
+        fail "this is a 32-bit system, and Zorya needs a 64-bit one." \
+            "The processor is 64-bit ($ARCH): a 64-bit edition of the system runs Zorya."
     fi
 
     OS_NAME="Linux"
@@ -209,8 +209,8 @@ check_system() {
     fi
 
     GLIBC="$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')"
-    [ -n "$GLIBC" ] || fail "Mintaka needs glibc, and this system uses another C library (such as musl on Alpine)."
-    version_at_least "$GLIBC" "$MIN_GLIBC" || fail "this system is too old for Mintaka (glibc $GLIBC; it needs $MIN_GLIBC or newer)." \
+    [ -n "$GLIBC" ] || fail "Zorya needs glibc, and this system uses another C library (such as musl on Alpine)."
+    version_at_least "$GLIBC" "$MIN_GLIBC" || fail "this system is too old for Zorya (glibc $GLIBC; it needs $MIN_GLIBC or newer)." \
         "It runs on Ubuntu 24.04 or newer, Debian 13, Fedora 40 or newer, and other distributions from 2024 on."
 
     good "$OS_NAME, $ARCH, glibc $GLIBC"
@@ -228,7 +228,7 @@ check_system() {
     find_user
     if [ "$HAVE_ADMIN" -eq 0 ]; then
         if [ "$PACKAGE" != "tarball" ]; then
-            note "Neither sudo nor doas is here, so Mintaka goes into your home folder instead."
+            note "Neither sudo nor doas is here, so Zorya goes into your home folder instead."
             PACKAGE="tarball"
         fi
         if [ "$EXTRAS" -eq 1 ]; then
@@ -245,20 +245,20 @@ check_system() {
         say "Some steps need administrator rights; $SUDO may ask for your password."
         # Asked once, up front, rather than in the middle of a step. sudo
         # reads the password from the terminal, not from the piped script.
-        "$SUDO" true || fail "administrator rights are needed to install Mintaka."
+        "$SUDO" true || fail "administrator rights are needed to install Zorya."
     fi
 }
 
 # Fetches $1 to file $2.
 fetch() {
-    if [ -n "${NECTARLINK_ASSETS_DIR:-}" ]; then
-        cp "$NECTARLINK_ASSETS_DIR/${1##*/}" "$2"
+    if [ -n "${ZORYA_ASSETS_DIR:-}" ]; then
+        cp "$ZORYA_ASSETS_DIR/${1##*/}" "$2"
     elif has curl; then
         curl -fsSL --retry 3 -o "$2" "$1"
     elif has wget; then
         wget -q -O "$2" "$1"
     else
-        fail "this needs curl or wget to download Mintaka." "Install one of them and run this again."
+        fail "this needs curl or wget to download Zorya." "Install one of them and run this again."
     fi
 }
 
@@ -266,10 +266,10 @@ find_release() {
     step "Finding the release"
     if [ -n "$WANT_VERSION" ]; then
         VERSION="$WANT_VERSION"
-    elif [ -n "${NECTARLINK_ASSETS_DIR:-}" ]; then
-        for f in "$NECTARLINK_ASSETS_DIR"/Mintaka-*-linux-"$ARCH".tar.gz; do
+    elif [ -n "${ZORYA_ASSETS_DIR:-}" ]; then
+        for f in "$ZORYA_ASSETS_DIR"/Zorya-*-linux-"$ARCH".tar.gz; do
             [ -f "$f" ] || continue
-            VERSION="${f##*/Mintaka-}"
+            VERSION="${f##*/Zorya-}"
             VERSION="${VERSION%-linux-"$ARCH".tar.gz}"
         done
     else
@@ -280,11 +280,11 @@ find_release() {
     [ -n "$VERSION" ] || fail "couldn't tell which version is the latest."
     BASE_URL="https://github.com/$REPO/releases/download/v$VERSION"
     case "$PACKAGE" in
-        deb) ASSET="nectarlink_${VERSION}_${DEB_ARCH}.deb" ;;
-        rpm) ASSET="nectarlink-${VERSION}-1.${ARCH}.rpm" ;;
-        tarball) ASSET="Mintaka-${VERSION}-linux-${ARCH}.tar.gz" ;;
+        deb) ASSET="zorya_${VERSION}_${DEB_ARCH}.deb" ;;
+        rpm) ASSET="zorya-${VERSION}-1.${ARCH}.rpm" ;;
+        tarball) ASSET="Zorya-${VERSION}-linux-${ARCH}.tar.gz" ;;
     esac
-    good "Mintaka $VERSION"
+    good "Zorya $VERSION"
 }
 
 download() {
@@ -315,14 +315,14 @@ install_tarball_dependencies() {
     if has pacman; then
         admin pacman -S --needed --noconfirm libglvnd libx11 libxcb libxkbcommon wayland fontconfig freetype2 dbus \
             fuse3 openh264 libpulse libxtst wl-clipboard xclip xdg-utils polkit curl \
-            || note "Some libraries didn't install; Mintaka may not start until they do."
+            || note "Some libraries didn't install; Zorya may not start until they do."
     else
         say "Make sure OpenGL, X11 or Wayland, fontconfig, freetype and D-Bus libraries are installed."
     fi
 }
 
 install_app() {
-    step "Installing Mintaka"
+    step "Installing Zorya"
     case "$PACKAGE" in
         deb)
             admin env DEBIAN_FRONTEND=noninteractive apt-get update || note "Couldn't refresh the package lists; trying with what's there."
@@ -341,17 +341,17 @@ install_app() {
             run tar -xzf "$WORK/$ASSET" -C "$WORK" || fail "couldn't unpack $ASSET."
             if [ "$HAVE_ADMIN" -eq 1 ]; then
                 install_tarball_dependencies
-                admin "$WORK/Mintaka-$VERSION-linux-$ARCH/install.sh" || fail "the tarball's installer failed." "The messages above say why."
+                admin "$WORK/Zorya-$VERSION-linux-$ARCH/install.sh" || fail "the tarball's installer failed." "The messages above say why."
             else
-                run "$WORK/Mintaka-$VERSION-linux-$ARCH/install.sh" || fail "the tarball's installer failed." "The messages above say why."
+                run "$WORK/Zorya-$VERSION-linux-$ARCH/install.sh" || fail "the tarball's installer failed." "The messages above say why."
                 case ":$PATH:" in
                     *":$HOME/.local/bin:"*) ;;
-                    *) note "Add ~/.local/bin to your PATH to start it with nectarlink-desktop from a terminal." ;;
+                    *) note "Add ~/.local/bin to your PATH to start it with zorya-desktop from a terminal." ;;
                 esac
             fi
             ;;
     esac
-    good "Mintaka $VERSION is installed, with its entry in your app menu"
+    good "Zorya $VERSION is installed, with its entry in your app menu"
 }
 
 # Whether the kernel can load modules here (not in most containers).
@@ -367,7 +367,7 @@ setup_webcam() {
         return 0
     fi
     if ! modinfo v4l2loopback >/dev/null 2>&1; then
-        say "Installing the v4l2loopback driver, which gives apps the Mintaka Webcam"
+        say "Installing the v4l2loopback driver, which gives apps the Zorya Webcam"
         if has apt-get; then
             admin env DEBIAN_FRONTEND=noninteractive apt-get install -y "linux-headers-$(uname -r)" \
                 || note "No kernel headers for $(uname -r); the driver may not build."
@@ -396,7 +396,7 @@ setup_webcam() {
         return 0
     fi
     if admin modprobe v4l2loopback exclusive_caps=1 "card_label=$WEBCAM_NAME"; then
-        good "Ready: apps list the Mintaka Webcam"
+        good "Ready: apps list the Zorya Webcam"
     elif has mokutil && mokutil --sb-state 2>/dev/null | grep -q enabled; then
         note "Secure Boot blocks the new driver until its key is enrolled. Run:"
         note "  sudo mokutil --import /var/lib/dkms/mok.pub"
@@ -466,7 +466,7 @@ firewall_kind() {
 # Tells the app the firewall was opened (it can't read the rules itself).
 remember_firewall() {
     [ -n "$TARGET_HOME" ] || return 0
-    dir="${XDG_DATA_HOME:-$TARGET_HOME/.local/share}/Mintaka"
+    dir="${XDG_DATA_HOME:-$TARGET_HOME/.local/share}/Zorya"
     if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
         # The user's shell expands these, so a quote in the folder name stays a quote.
         # shellcheck disable=SC2016
@@ -482,20 +482,20 @@ setup_firewall() {
     if [ "$EXTRAS" -eq 0 ]; then say "Skipped."; return 0; fi
     case "$(firewall_kind)" in
         ufw)
-            say "Opening Mintaka's ports to your local network only"
+            say "Opening Zorya's ports to your local network only"
             ufw_rules "" | while IFS= read -r rule; do
                 # IPv6 rules fail where ufw has IPv6 turned off; that's fine.
                 # shellcheck disable=SC2086
                 admin $rule || case "$rule" in *fe80::*) ;; *) exit 1 ;; esac
-            done || { note "Some rules didn't apply; Mintaka's Settings can fix this later."; return 0; }
+            done || { note "Some rules didn't apply; Zorya's Settings can fix this later."; return 0; }
             remember_firewall
             good "Ready: phones on your network can reach this PC"
             ;;
         firewalld)
-            say "Opening Mintaka's ports to your local network only"
+            say "Opening Zorya's ports to your local network only"
             firewalld_rules add > "$WORK/firewalld.sh"
             echo "firewall-cmd --reload" >> "$WORK/firewalld.sh"
-            admin sh -e "$WORK/firewalld.sh" || { note "Some rules didn't apply; Mintaka's Settings can fix this later."; return 0; }
+            admin sh -e "$WORK/firewalld.sh" || { note "Some rules didn't apply; Zorya's Settings can fix this later."; return 0; }
             remember_firewall
             good "Ready: phones on your network can reach this PC"
             ;;
@@ -506,8 +506,8 @@ setup_firewall() {
 }
 
 finish() {
-    printf '\n%sMintaka %s is ready.%s\n' "$BOLD" "$VERSION" "$RESET"
-    echo "Open it from your app menu, or run nectarlink-desktop. Then install the"
+    printf '\n%sZorya %s is ready.%s\n' "$BOLD" "$VERSION" "$RESET"
+    echo "Open it from your app menu, or run zorya-desktop. Then install the"
     echo "Android app and pair: https://github.com/$REPO#get-started"
     echo "It checks for updates itself and asks before installing one. If it was"
     echo "already open, quit and open it again."
@@ -517,34 +517,34 @@ uninstall() {
     STEPS=3
     find_admin
     find_user
-    step "Removing Mintaka"
+    step "Removing Zorya"
     removed=0
-    if has dpkg && dpkg -s nectarlink >/dev/null 2>&1; then
-        admin env DEBIAN_FRONTEND=noninteractive apt-get remove -y nectarlink && removed=1
+    if has dpkg && dpkg -s zorya >/dev/null 2>&1; then
+        admin env DEBIAN_FRONTEND=noninteractive apt-get remove -y zorya && removed=1
     fi
-    if has rpm && rpm -q --quiet nectarlink 2>/dev/null; then
-        if has dnf; then admin dnf remove -y nectarlink && removed=1
-        elif has zypper; then admin zypper --non-interactive remove nectarlink && removed=1
-        else admin rpm -e nectarlink && removed=1
+    if has rpm && rpm -q --quiet zorya 2>/dev/null; then
+        if has dnf; then admin dnf remove -y zorya && removed=1
+        elif has zypper; then admin zypper --non-interactive remove zorya && removed=1
+        else admin rpm -e zorya && removed=1
         fi
     fi
-    if [ -d /opt/nectarlink ]; then
-        admin rm -rf /opt/nectarlink /usr/local/bin/nectarlink-desktop /usr/share/applications/nectarlink.desktop \
-            /usr/share/metainfo/org.nectarlink.desktop.metainfo.xml /usr/share/icons/hicolor/scalable/apps/nectarlink.svg \
-            /usr/share/icons/hicolor/*/apps/nectarlink.png \
-            /usr/share/icons/hicolor/symbolic/apps/nectarlink-symbolic.svg && removed=1
+    if [ -d /opt/zorya ]; then
+        admin rm -rf /opt/zorya /usr/local/bin/zorya-desktop /usr/share/applications/zorya.desktop \
+            /usr/share/metainfo/org.zorya.desktop.metainfo.xml /usr/share/icons/hicolor/scalable/apps/zorya.svg \
+            /usr/share/icons/hicolor/*/apps/zorya.png \
+            /usr/share/icons/hicolor/symbolic/apps/zorya-symbolic.svg && removed=1
     fi
     user_share="${XDG_DATA_HOME:-$TARGET_HOME/.local/share}"
-    if [ -d "$user_share/nectarlink-app" ]; then
-        run rm -rf "$user_share/nectarlink-app" "$TARGET_HOME/.local/bin/nectarlink-desktop" \
-            "$user_share/metainfo/org.nectarlink.desktop.metainfo.xml" && removed=1
+    if [ -d "$user_share/zorya-app" ]; then
+        run rm -rf "$user_share/zorya-app" "$TARGET_HOME/.local/bin/zorya-desktop" \
+            "$user_share/metainfo/org.zorya.desktop.metainfo.xml" && removed=1
     fi
     # The menu entry and icon the app keeps for itself, and starting with the computer.
-    run rm -f "$user_share/applications/nectarlink.desktop" "$user_share/icons/hicolor/"*/apps/nectarlink.png \
-        "$user_share/icons/hicolor/scalable/apps/nectarlink.svg" \
-        "$user_share/icons/hicolor/symbolic/apps/nectarlink-symbolic.svg" \
-        "$user_share/icons/hicolor/scalable/apps/nectarlink-symbolic.svg" \
-        "${XDG_CONFIG_HOME:-$TARGET_HOME/.config}/autostart/nectarlink.desktop"
+    run rm -f "$user_share/applications/zorya.desktop" "$user_share/icons/hicolor/"*/apps/zorya.png \
+        "$user_share/icons/hicolor/scalable/apps/zorya.svg" \
+        "$user_share/icons/hicolor/symbolic/apps/zorya-symbolic.svg" \
+        "$user_share/icons/hicolor/scalable/apps/zorya-symbolic.svg" \
+        "${XDG_CONFIG_HOME:-$TARGET_HOME/.config}/autostart/zorya.desktop"
     if [ "$removed" -eq 1 ]; then good "The app is removed"; else say "The app wasn't installed by a package or the tarball."; fi
 
     step "Removing the system settings"
@@ -563,19 +563,19 @@ uninstall() {
                 # shellcheck disable=SC2086
                 admin $rule || true
             done
-            good "Mintaka's ports are closed again"
+            good "Zorya's ports are closed again"
             ;;
         firewalld)
             firewalld_rules remove | sed 's/$/ || true/' > "$WORK/firewalld.sh"
             echo "firewall-cmd --reload" >> "$WORK/firewalld.sh"
             admin sh "$WORK/firewalld.sh" || true
-            good "Mintaka's ports are closed again"
+            good "Zorya's ports are closed again"
             ;;
         *) say "No firewall is on." ;;
     esac
 
-    printf '\n%sMintaka is removed.%s\n' "$BOLD" "$RESET"
-    echo "Your settings and paired devices are still in ${user_share}/Mintaka;"
+    printf '\n%sZorya is removed.%s\n' "$BOLD" "$RESET"
+    echo "Your settings and paired devices are still in ${user_share}/Zorya;"
     echo "delete that folder to remove them too."
 }
 
@@ -584,17 +584,17 @@ main() {
     PATH="$PATH:/usr/sbin:/sbin"
     setup_output
     parse_args "$@"
-    WORK="$(mktemp -d "${TMPDIR:-/tmp}/nectarlink-install.XXXXXX")" || fail "couldn't create a temporary folder."
+    WORK="$(mktemp -d "${TMPDIR:-/tmp}/zorya-install.XXXXXX")" || fail "couldn't create a temporary folder."
     trap 'rm -rf "$WORK"' EXIT
     trap 'exit 130' INT TERM
 
     if [ "$UNINSTALL" -eq 1 ]; then
-        printf '%sMintaka uninstaller%s\n' "$BOLD" "$RESET"
+        printf '%sZorya uninstaller%s\n' "$BOLD" "$RESET"
         uninstall
         return 0
     fi
 
-    printf '%sMintaka installer%s\n' "$BOLD" "$RESET"
+    printf '%sZorya installer%s\n' "$BOLD" "$RESET"
     check_system
     find_release
     download

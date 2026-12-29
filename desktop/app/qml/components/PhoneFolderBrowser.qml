@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Browses the phone's folders to pick one, for the phone side of a synced
 // folder (#1358). It lists through the Messages picker's folder listing
@@ -134,8 +134,8 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 role: "body"
-                text: browser.status === "off" ? qsTr("Allow this PC to browse files in the Mintaka app on the phone, then try again.")
-                    : browser.status === "unsupported" ? qsTr("Grant access to files in the Mintaka app on the phone, then try again.")
+                text: browser.status === "off" ? qsTr("Allow this PC to browse files in the Zorya app on the phone, then try again.")
+                    : browser.status === "unsupported" ? qsTr("Grant access to files in the Zorya app on the phone, then try again.")
                     : browser.status === "offline" ? qsTr("The phone isn't connected.")
                     : qsTr("Couldn't open this folder.")
             }

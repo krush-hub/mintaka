@@ -18,8 +18,8 @@ use std::sync::{
 #[cfg(any(windows, target_os = "linux"))]
 use std::time::{Duration, Instant};
 
-use nectarlink_vcam::{MAX_HEIGHT, MAX_WIDTH};
 use serde::Serialize;
+use zorya_vcam::{MAX_HEIGHT, MAX_WIDTH};
 
 /// A selectable desktop window for the PC-window webcam source.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

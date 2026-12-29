@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // The compact Now playing flyout next to the tray icon (#657). It shows Home's
 // NowPlaying card for the same player Home would show, and closes on Esc, focus
@@ -15,7 +15,7 @@ Window {
     // Its size is fixed: its text keeps the design size whatever Text size says (#733).
     readonly property bool fixedText: true
 
-    title: qsTr("Mintaka Now playing")
+    title: qsTr("Zorya Now playing")
     property bool initialNoActivate: false
     property bool noActivate: initialNoActivate
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
@@ -286,7 +286,7 @@ Window {
                             variant: "tonal"
                             size: "sm"
                             text: qsTr("Open")
-                            Accessible.name: qsTr("Open Mintaka")
+                            Accessible.name: qsTr("Open Zorya")
                             onClicked: {
                                 flyoutWin.dismiss(false)
                                 flyoutWin.openAppRequested()

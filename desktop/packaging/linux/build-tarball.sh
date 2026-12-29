@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a portable Linux tarball for Mintaka Desktop:
-#   dist/Mintaka-<version>-linux-<arch>.tar.gz
+# Builds a portable Linux tarball for Zorya Desktop:
+#   dist/Zorya-<version>-linux-<arch>.tar.gz
 # including install.sh and uninstall.sh helper scripts.
 
 set -euo pipefail
@@ -32,35 +32,35 @@ if [[ -z "${QMAKE:-}" ]]; then
     fi
 fi
 
-BIN_PATH="${BIN_PATH:-${REPO_ROOT}/target/release/nectarlink-desktop}"
+BIN_PATH="${BIN_PATH:-${REPO_ROOT}/target/release/zorya-desktop}"
 if [[ ! -f "${BIN_PATH}" ]]; then
-    echo "Building nectarlink-desktop (release)..."
-    (cd "${REPO_ROOT}" && cargo build --release -p nectarlink-desktop -p nectarlink-mcp)
+    echo "Building zorya-desktop (release)..."
+    (cd "${REPO_ROOT}" && cargo build --release -p zorya-desktop -p zorya-mcp)
 fi
 
-STAGE_DIR="$(mktemp -d -t nectarlink-tar-XXXXXX)"
+STAGE_DIR="$(mktemp -d -t zorya-tar-XXXXXX)"
 trap 'rm -rf "${STAGE_DIR}"' EXIT
 
 bash "${SCRIPT_DIR}/build-translations.sh" "${STAGE_DIR}/translations"
 
-BUNDLE_NAME="Mintaka-${VERSION}-linux-${ARCH}"
+BUNDLE_NAME="Zorya-${VERSION}-linux-${ARCH}"
 BUNDLE_DIR="${STAGE_DIR}/${BUNDLE_NAME}"
 mkdir -p "${BUNDLE_DIR}/share/applications" "${BUNDLE_DIR}/share/metainfo"
 
-install -m 0755 "${BIN_PATH}" "${BUNDLE_DIR}/nectarlink-desktop"
-AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/nectarlink-agent}"
-[[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${BUNDLE_DIR}/nectarlink-agent"
-for adapter in "$(dirname "${BIN_PATH}")"/libnectarlink-video-ffmpeg*.so; do
+install -m 0755 "${BIN_PATH}" "${BUNDLE_DIR}/zorya-desktop"
+AGENT_PATH="${AGENT_PATH:-$(dirname "${BIN_PATH}")/zorya-agent}"
+[[ ! -f "${AGENT_PATH}" ]] || install -m 0755 "${AGENT_PATH}" "${BUNDLE_DIR}/zorya-agent"
+for adapter in "$(dirname "${BIN_PATH}")"/libzorya-video-ffmpeg*.so; do
     [[ ! -f "${adapter}" ]] || install -m 0755 "${adapter}" "${BUNDLE_DIR}/"
 done
 printf '%s\n' "${VERSION}" > "${BUNDLE_DIR}/VERSION"
 # Beside the program, where the app looks first and install.sh copies them
 # from: one copy of each.
-for qm in "${STAGE_DIR}"/translations/nectarlink_*.qm; do
+for qm in "${STAGE_DIR}"/translations/zorya_*.qm; do
     [[ ! -f "${qm}" ]] || install -m 0644 "${qm}" "${BUNDLE_DIR}/$(basename "${qm}")"
 done
-install -m 0644 "${SCRIPT_DIR}/nectarlink.desktop" "${BUNDLE_DIR}/share/applications/nectarlink.desktop"
-install -m 0644 "${SCRIPT_DIR}/org.nectarlink.desktop.metainfo.xml" "${BUNDLE_DIR}/share/metainfo/org.nectarlink.desktop.metainfo.xml"
+install -m 0644 "${SCRIPT_DIR}/zorya.desktop" "${BUNDLE_DIR}/share/applications/zorya.desktop"
+install -m 0644 "${SCRIPT_DIR}/org.zorya.desktop.metainfo.xml" "${BUNDLE_DIR}/share/metainfo/org.zorya.desktop.metainfo.xml"
 
 bash "${SCRIPT_DIR}/install-icons.sh" "${BUNDLE_DIR}/share/icons/hicolor"
 
@@ -103,23 +103,23 @@ set -euo pipefail
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
-    PREFIX="/opt/nectarlink"
-    BIN_LINK="/usr/local/bin/nectarlink-desktop"
+    PREFIX="/opt/zorya"
+    BIN_LINK="/usr/local/bin/zorya-desktop"
     APPS_DIR="/usr/share/applications"
     META_DIR="/usr/share/metainfo"
     ICON_ROOT="/usr/share/icons/hicolor"
 else
-    PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/nectarlink-app"
-    BIN_LINK="${HOME}/.local/bin/nectarlink-desktop"
+    PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/zorya-app"
+    BIN_LINK="${HOME}/.local/bin/zorya-desktop"
     APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     META_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/metainfo"
     ICON_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
 fi
 
 mkdir -p "${PREFIX}" "$(dirname "${BIN_LINK}")" "${APPS_DIR}" "${META_DIR}" "${ICON_ROOT}"
-install -m 0755 "${SELF_DIR}/nectarlink-desktop" "${PREFIX}/nectarlink-desktop"
-[[ ! -f "${SELF_DIR}/nectarlink-agent" ]] || install -m 0755 "${SELF_DIR}/nectarlink-agent" "${PREFIX}/nectarlink-agent"
-for adapter in "${SELF_DIR}"/libnectarlink-video-ffmpeg*.so; do
+install -m 0755 "${SELF_DIR}/zorya-desktop" "${PREFIX}/zorya-desktop"
+[[ ! -f "${SELF_DIR}/zorya-agent" ]] || install -m 0755 "${SELF_DIR}/zorya-agent" "${PREFIX}/zorya-agent"
+for adapter in "${SELF_DIR}"/libzorya-video-ffmpeg*.so; do
     [[ ! -f "${adapter}" ]] || install -m 0755 "${adapter}" "${PREFIX}/"
 done
 [[ -f "${SELF_DIR}/VERSION" ]] && install -m 0644 "${SELF_DIR}/VERSION" "${PREFIX}/VERSION"
@@ -134,7 +134,7 @@ for dir in lib plugins qml; do
         cp -a --no-preserve=ownership "${SELF_DIR}/${dir}" "${PREFIX}/${dir}"
     fi
 done
-for qm in "${SELF_DIR}"/nectarlink_*.qm; do
+for qm in "${SELF_DIR}"/zorya_*.qm; do
     [[ -f "${qm}" ]] && install -m 0644 "${qm}" "${PREFIX}/$(basename "${qm}")"
 done
 if [[ -d "${PREFIX}/lib" ]]; then
@@ -153,14 +153,14 @@ case ";\${im};" in
     *";ibus;"*) ;;
     *";fcitx"*) export QT_IM_MODULES="\${im};ibus" ;;
 esac
-exec "${PREFIX}/nectarlink-desktop" "\$@"
+exec "${PREFIX}/zorya-desktop" "\$@"
 WRAPEOF
     chmod 0755 "${BIN_LINK}"
 else
-    ln -sf "${PREFIX}/nectarlink-desktop" "${BIN_LINK}"
+    ln -sf "${PREFIX}/zorya-desktop" "${BIN_LINK}"
 fi
-install -m 0644 "${SELF_DIR}/share/applications/nectarlink.desktop" "${APPS_DIR}/nectarlink.desktop"
-install -m 0644 "${SELF_DIR}/share/metainfo/org.nectarlink.desktop.metainfo.xml" "${META_DIR}/org.nectarlink.desktop.metainfo.xml"
+install -m 0644 "${SELF_DIR}/share/applications/zorya.desktop" "${APPS_DIR}/zorya.desktop"
+install -m 0644 "${SELF_DIR}/share/metainfo/org.zorya.desktop.metainfo.xml" "${META_DIR}/org.zorya.desktop.metainfo.xml"
 # Every icon size, the scalable icon and the symbolic one, each in its folder.
 (cd "${SELF_DIR}/share/icons/hicolor" && find . -type f -print) | while IFS= read -r icon; do
     install -Dm 0644 "${SELF_DIR}/share/icons/hicolor/${icon}" "${ICON_ROOT}/${icon}"
@@ -172,7 +172,7 @@ fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -q -t -f "${ICON_ROOT}" || true
 fi
-echo "Installed Mintaka to ${PREFIX} (${BIN_LINK})"
+echo "Installed Zorya to ${PREFIX} (${BIN_LINK})"
 EOF
 chmod 0755 "${BUNDLE_DIR}/install.sh"
 
@@ -181,27 +181,27 @@ cat > "${BUNDLE_DIR}/uninstall.sh" <<'EOF'
 set -euo pipefail
 
 if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
-    rm -rf /opt/nectarlink
-    rm -f /usr/local/bin/nectarlink-desktop
-    rm -f /usr/share/applications/nectarlink.desktop
-    rm -f /usr/share/metainfo/org.nectarlink.desktop.metainfo.xml
-    rm -f /usr/share/icons/hicolor/*/apps/nectarlink.png /usr/share/icons/hicolor/scalable/apps/nectarlink.svg
-    rm -f /usr/share/icons/hicolor/symbolic/apps/nectarlink-symbolic.svg
+    rm -rf /opt/zorya
+    rm -f /usr/local/bin/zorya-desktop
+    rm -f /usr/share/applications/zorya.desktop
+    rm -f /usr/share/metainfo/org.zorya.desktop.metainfo.xml
+    rm -f /usr/share/icons/hicolor/*/apps/zorya.png /usr/share/icons/hicolor/scalable/apps/zorya.svg
+    rm -f /usr/share/icons/hicolor/symbolic/apps/zorya-symbolic.svg
     ICON_ROOT="/usr/share/icons/hicolor"
 else
-    PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/nectarlink-app"
+    PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/zorya-app"
     rm -rf "${PREFIX}"
-    rm -f "${HOME}/.local/bin/nectarlink-desktop"
-    rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/nectarlink.desktop"
-    rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/metainfo/org.nectarlink.desktop.metainfo.xml"
+    rm -f "${HOME}/.local/bin/zorya-desktop"
+    rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/zorya.desktop"
+    rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/metainfo/org.zorya.desktop.metainfo.xml"
     ICON_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
-    rm -f "${ICON_ROOT}"/*/apps/nectarlink.png "${ICON_ROOT}/scalable/apps/nectarlink.svg"
-    rm -f "${ICON_ROOT}/symbolic/apps/nectarlink-symbolic.svg"
+    rm -f "${ICON_ROOT}"/*/apps/zorya.png "${ICON_ROOT}/scalable/apps/zorya.svg"
+    rm -f "${ICON_ROOT}/symbolic/apps/zorya-symbolic.svg"
 fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -q -t -f "${ICON_ROOT}" >/dev/null 2>&1 || true
 fi
-echo "Uninstalled Mintaka."
+echo "Uninstalled Zorya."
 EOF
 chmod 0755 "${BUNDLE_DIR}/uninstall.sh"
 

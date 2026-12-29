@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // The main window: navigation rail, title bar and pages. Before any device
 // is paired it shows the welcome (pairing) screen instead.
@@ -32,7 +32,7 @@ NativeWindow {
     // The page on screen, once it's built (null before).
     readonly property Item currentPage: pageHost.currentItem
     function pageSource(key) {
-        const base = "qrc:/qt/qml/app/nectarlink/qml/pages/"
+        const base = "qrc:/qt/qml/app/zorya/qml/pages/"
         switch (key) {
         case "notifications": return base + "NotificationsPage.qml"
         case "timeline": return base + "TimelinePage.qml"
@@ -133,7 +133,7 @@ NativeWindow {
         }
         if (targetId.indexOf("settings:") === 0) {
             // Settings opens the section, and the row when the link names one
-            // (settings:quit focuses Quit Mintaka).
+            // (settings:quit focuses Quit Zorya).
             window.pendingSettingsSection = targetId
             window.page = "settings"
             const settings = pageHost.itemFor("settings")
@@ -249,7 +249,7 @@ NativeWindow {
 
     width: normalWidth
     height: normalHeight
-    title: "Mintaka"
+    title: "Zorya"
 
     function screenKey(s) {
         if (!s) return ""
@@ -541,7 +541,7 @@ NativeWindow {
 
     // Window background: a tinted veil of the theme over Mica/Acrylic (so the
     // theme's seed color is rich and clear), opaque otherwise.
-    readonly property color windowSurface: Theme.mintaka || Theme.graphite || Theme.amoled || Theme.hive || Theme.fluent
+    readonly property color windowSurface: Theme.zorya || Theme.graphite || Theme.amoled || Theme.fluent
         ? Theme.surface
         : Qt.tint(
             Theme.surface,
@@ -571,15 +571,15 @@ NativeWindow {
         Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
     }
 
-    // Mintaka: the reference's near-black sky with luminous planet arcs —
+    // Zorya: the reference's near-black sky with luminous planet arcs —
     // a teal rim sweeping the top-right corner and another along the
     // bottom-left, indigo haze, and a vignette. Static vector gradients
     // and strokes, painted once — no blur, no motion, so it stays light.
     Shape {
-        id: mintakaGlow
+        id: zoryaGlow
         anchors.fill: parent
         visible: opacity > 0
-        opacity: Theme.mintaka ? 1 : 0
+        opacity: Theme.zorya ? 1 : 0
         Behavior on opacity {
             enabled: !Theme.reduceMotion
             NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
@@ -589,9 +589,9 @@ NativeWindow {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: mintakaGlow.width * 1.02
-                centerY: -mintakaGlow.height * 0.68
-                centerRadius: mintakaGlow.height * 0.95
+                centerX: zoryaGlow.width * 1.02
+                centerY: -zoryaGlow.height * 0.68
+                centerRadius: zoryaGlow.height * 0.95
                 focalX: centerX
                 focalY: centerY
                 GradientStop { position: 0.0; color: Qt.rgba(0.02, 0.30, 0.34, 0.20) }
@@ -600,10 +600,10 @@ NativeWindow {
                 GradientStop { position: 1.0; color: Qt.rgba(0.35, 1.0, 0.92, 0.55) }
             }
             PathAngleArc {
-                centerX: mintakaGlow.width * 1.02
-                centerY: -mintakaGlow.height * 0.68
-                radiusX: mintakaGlow.height * 0.95
-                radiusY: mintakaGlow.height * 0.95
+                centerX: zoryaGlow.width * 1.02
+                centerY: -zoryaGlow.height * 0.68
+                radiusX: zoryaGlow.height * 0.95
+                radiusY: zoryaGlow.height * 0.95
                 startAngle: 0
                 sweepAngle: 360
             }
@@ -615,10 +615,10 @@ NativeWindow {
             strokeWidth: 44
             strokeColor: Qt.rgba(0.08, 0.80, 0.72, 0.055)
             PathAngleArc {
-                centerX: mintakaGlow.width * 1.02
-                centerY: -mintakaGlow.height * 0.68
-                radiusX: mintakaGlow.height * 0.95
-                radiusY: mintakaGlow.height * 0.95
+                centerX: zoryaGlow.width * 1.02
+                centerY: -zoryaGlow.height * 0.68
+                radiusX: zoryaGlow.height * 0.95
+                radiusY: zoryaGlow.height * 0.95
                 startAngle: 88
                 sweepAngle: 50
             }
@@ -628,10 +628,10 @@ NativeWindow {
             strokeWidth: 14
             strokeColor: Qt.rgba(0.10, 0.88, 0.78, 0.13)
             PathAngleArc {
-                centerX: mintakaGlow.width * 1.02
-                centerY: -mintakaGlow.height * 0.68
-                radiusX: mintakaGlow.height * 0.95
-                radiusY: mintakaGlow.height * 0.95
+                centerX: zoryaGlow.width * 1.02
+                centerY: -zoryaGlow.height * 0.68
+                radiusX: zoryaGlow.height * 0.95
+                radiusY: zoryaGlow.height * 0.95
                 startAngle: 88
                 sweepAngle: 50
             }
@@ -641,10 +641,10 @@ NativeWindow {
             strokeWidth: 2
             strokeColor: Qt.rgba(0.45, 1.0, 0.94, 0.75)
             PathAngleArc {
-                centerX: mintakaGlow.width * 1.02
-                centerY: -mintakaGlow.height * 0.68
-                radiusX: mintakaGlow.height * 0.95
-                radiusY: mintakaGlow.height * 0.95
+                centerX: zoryaGlow.width * 1.02
+                centerY: -zoryaGlow.height * 0.68
+                radiusX: zoryaGlow.height * 0.95
+                radiusY: zoryaGlow.height * 0.95
                 startAngle: 88
                 sweepAngle: 50
             }
@@ -654,9 +654,9 @@ NativeWindow {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: -mintakaGlow.width * 0.02
-                centerY: mintakaGlow.height * 2.0
-                centerRadius: mintakaGlow.height * 1.24
+                centerX: -zoryaGlow.width * 0.02
+                centerY: zoryaGlow.height * 2.0
+                centerRadius: zoryaGlow.height * 1.24
                 focalX: centerX
                 focalY: centerY
                 GradientStop { position: 0.0; color: Qt.rgba(0.05, 0.08, 0.30, 0.16) }
@@ -665,10 +665,10 @@ NativeWindow {
                 GradientStop { position: 1.0; color: Qt.rgba(0.30, 0.95, 0.88, 0.42) }
             }
             PathAngleArc {
-                centerX: -mintakaGlow.width * 0.02
-                centerY: mintakaGlow.height * 2.0
-                radiusX: mintakaGlow.height * 1.24
-                radiusY: mintakaGlow.height * 1.24
+                centerX: -zoryaGlow.width * 0.02
+                centerY: zoryaGlow.height * 2.0
+                radiusX: zoryaGlow.height * 1.24
+                radiusY: zoryaGlow.height * 1.24
                 startAngle: 0
                 sweepAngle: 360
             }
@@ -678,10 +678,10 @@ NativeWindow {
             strokeWidth: 36
             strokeColor: Qt.rgba(0.08, 0.75, 0.70, 0.05)
             PathAngleArc {
-                centerX: -mintakaGlow.width * 0.02
-                centerY: mintakaGlow.height * 2.0
-                radiusX: mintakaGlow.height * 1.24
-                radiusY: mintakaGlow.height * 1.24
+                centerX: -zoryaGlow.width * 0.02
+                centerY: zoryaGlow.height * 2.0
+                radiusX: zoryaGlow.height * 1.24
+                radiusY: zoryaGlow.height * 1.24
                 startAngle: 266
                 sweepAngle: 42
             }
@@ -691,10 +691,10 @@ NativeWindow {
             strokeWidth: 2
             strokeColor: Qt.rgba(0.40, 0.98, 0.92, 0.55)
             PathAngleArc {
-                centerX: -mintakaGlow.width * 0.02
-                centerY: mintakaGlow.height * 2.0
-                radiusX: mintakaGlow.height * 1.24
-                radiusY: mintakaGlow.height * 1.24
+                centerX: -zoryaGlow.width * 0.02
+                centerY: zoryaGlow.height * 2.0
+                radiusX: zoryaGlow.height * 1.24
+                radiusY: zoryaGlow.height * 1.24
                 startAngle: 266
                 sweepAngle: 42
             }
@@ -704,60 +704,33 @@ NativeWindow {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: mintakaGlow.width * 1.02
-                centerY: mintakaGlow.height * 1.10
-                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.55
+                centerX: zoryaGlow.width * 1.02
+                centerY: zoryaGlow.height * 1.10
+                centerRadius: Math.max(zoryaGlow.width, zoryaGlow.height) * 0.55
                 focalX: centerX
                 focalY: centerY
                 GradientStop { position: 0.0; color: Qt.rgba(0.14, 0.10, 0.48, 0.30) }
                 GradientStop { position: 0.55; color: Qt.rgba(0.06, 0.10, 0.38, 0.10) }
                 GradientStop { position: 1.0; color: "transparent" }
             }
-            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+            PathRectangle { x: 0; y: 0; width: zoryaGlow.width; height: zoryaGlow.height }
         }
         // Vignette: the corners fall to black, the middle stays clear.
         ShapePath {
             strokeWidth: 0
             strokeColor: "transparent"
             fillGradient: RadialGradient {
-                centerX: mintakaGlow.width * 0.52
-                centerY: mintakaGlow.height * 0.42
-                centerRadius: Math.max(mintakaGlow.width, mintakaGlow.height) * 0.78
+                centerX: zoryaGlow.width * 0.52
+                centerY: zoryaGlow.height * 0.42
+                centerRadius: Math.max(zoryaGlow.width, zoryaGlow.height) * 0.78
                 focalX: centerX
                 focalY: centerY
                 GradientStop { position: 0.0; color: "transparent" }
                 GradientStop { position: 0.62; color: "transparent" }
                 GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.42) }
             }
-            PathRectangle { x: 0; y: 0; width: mintakaGlow.width; height: mintakaGlow.height }
+            PathRectangle { x: 0; y: 0; width: zoryaGlow.width; height: zoryaGlow.height }
         }
-    }
-
-    // Hive: the living comb behind everything, growing from the logo. It
-    // holds its frame while the window isn't in front or is minimized.
-    HiveBackdrop {
-        id: hiveComb
-        anchors.fill: parent
-        visible: opacity > 0
-        opacity: Theme.hive ? 1 : 0
-        Behavior on opacity {
-            enabled: !Theme.reduceMotion
-            NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
-        }
-        animate: Theme.combMotion
-        ownClock: false
-        time: Theme.combTime
-        cell: Theme.comb.cell
-        frameMs: Theme.comb.frameMs
-        breathSeconds: Theme.comb.breathSeconds
-        pulseSeconds: Theme.comb.pulseSeconds
-        lineColor: Theme.combLine
-        glowColor: Theme.combGlow
-        // The center of the logo mark in the rail; the comb and its pulses
-        // carry across the whole window.
-        origin: Qt.point(Theme.railWidth / 2, Theme.topBarHeight / 2)
-        reach: 2.4
-        pulseReach: 1.05
     }
 
     // No graphics driver: Windows draws in software, so motion stays off.
@@ -765,14 +738,6 @@ NativeWindow {
         target: Theme
         property: "softwareRendering"
         value: window.softwareRendering === true
-    }
-
-    // The comb's clock runs while this window is in front and showing Hive.
-    Binding {
-        target: Theme
-        property: "combClockRunning"
-        value: window.active && window.visible
-               && window.visibility !== Window.Minimized && window.visibility !== Window.Hidden
     }
 
     // Dynamic native GPU-blurred ambient layer when "Glass" theme mode is active.
@@ -1018,9 +983,9 @@ NativeWindow {
         color: "transparent"
         property string hoveredNav: ""
 
-        // Mintaka: a hairline between the rail and the page.
+        // Zorya: a hairline between the rail and the page.
         Rectangle {
-            visible: Theme.mintaka
+            visible: Theme.zorya
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -1034,17 +999,17 @@ NativeWindow {
             // Centered on the top bar, level with the page title and the window buttons.
             y: (Theme.topBarHeight - height) / 2
             width: 38; height: 38
-            radius: Theme.mintaka ? 12 : Theme.radiusSm
-            color: Theme.mintaka ? "#0A1738"
+            radius: Theme.zorya ? 12 : Theme.radiusSm
+            color: Theme.zorya ? "#0A1738"
                 : (Theme.graphite ? Theme.surfaceContent : Theme.primary)
-            border.width: Theme.mintaka ? 1 : 0
+            border.width: Theme.zorya ? 1 : 0
             border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.35)
             PathIcon {
                 anchors.centerIn: parent
                 size: 22
                 path: Icons.mark
                 largePath: Icons.markLarge
-                color: Theme.mintaka ? Theme.primary
+                color: Theme.zorya ? Theme.primary
                     : (Theme.graphite ? Theme.surface : Theme.primaryContent)
             }
         }
@@ -1100,7 +1065,7 @@ NativeWindow {
             }
             NavItem {
                 compact: navColumn.compactItems
-                visible: !Theme.mintaka
+                visible: !Theme.zorya
                 iconPath: Icons.bell
                 text: qsTr("Notifications", "Side rail label; keep it short")
                 badge: AppController.notificationsBadge
@@ -1204,12 +1169,12 @@ NativeWindow {
             id: deviceChip
             // Only where it fits under the pages: a short window has no room (the
             // pages switch devices too).
-            // Mintaka's rail matches the reference: no device chip under
+            // Zorya's rail matches the reference: no device chip under
             // the pages while there's a single device to show (nothing to
             // switch to); with several it returns, and the pages switch
             // devices too.
             visible: DeviceList.count > 0 && !deviceStack.active
-                && !(Theme.mintaka && DeviceList.count <= 1)
+                && !(Theme.zorya && DeviceList.count <= 1)
                 && navColumn.y + navColumn.height + 8 + height + anchors.bottomMargin <= pairButton.y
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: pairButton.top
@@ -1410,7 +1375,7 @@ NativeWindow {
                     : window.page === "guide" ? qsTr("Features guide")
                     : qsTr("Settings")
                 role: "headline"
-                size: Theme.mintaka ? 28 : 20
+                size: Theme.zorya ? 28 : 20
                 Accessible.role: Accessible.Heading
                 Accessible.name: text
             }
@@ -1557,7 +1522,7 @@ NativeWindow {
                     id: customizeTopBtn
                     objectName: "customizeHome"
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !Theme.mintaka && window.page === "home" && AppController.hasDevices && window.currentPage !== null
+                    visible: !Theme.zorya && window.page === "home" && AppController.hasDevices && window.currentPage !== null
                              && window.currentPage.canCustomize === true && window.currentPage.editing !== true
                     iconPath: Icons.edit
                     iconSize: 16
@@ -1593,7 +1558,7 @@ NativeWindow {
                 // update that brought something not seen yet.
                 IconButton {
                     id: whatsNewBtn
-                    visible: !Theme.mintaka
+                    visible: !Theme.zorya
                     anchors.verticalCenter: parent.verticalCenter
                     iconPath: Icons.whatsNew
                     label: qsTr("What's new")
@@ -1614,13 +1579,9 @@ NativeWindow {
             topLeftRadius: main.rtl ? 0 : main.railCorner
             topRightRadius: main.rtl ? main.railCorner : 0
             // Fluent: the WinUI layer behind this already draws layerFill + hairline over the backdrop.
-            // Hive: lets the comb show faintly through, under opaque cards;
-            // with Pure black, nothing between the cards but black and comb.
-            color: Theme.fluent || Theme.hiveAmoled
+            color: Theme.fluent
                 ? "transparent"
-                : (Theme.hive
-                    ? Qt.rgba(Theme.surfaceContainerLow.r, Theme.surfaceContainerLow.g, Theme.surfaceContainerLow.b, Theme.dark ? 0.50 : 0.58)
-                    : (Theme.glass
+                : (Theme.glass
                         ? Qt.rgba(Theme.surfaceContainerLow.r, Theme.surfaceContainerLow.g, Theme.surfaceContainerLow.b, Theme.amoled ? 0.44 : (Theme.dark ? 0.40 : 0.54))
                         : (Theme.amoled
                             ? "#07080C"
@@ -1628,7 +1589,7 @@ NativeWindow {
                                 ? (window.micaVisible
                                     ? Qt.rgba(Theme.surfaceContainerLow.r, Theme.surfaceContainerLow.g, Theme.surfaceContainerLow.b, Theme.dark ? 0.52 : 0.60)
                                     : Theme.surfaceContainerLow)
-                                : Qt.rgba(Theme.surfaceContainerLow.r, Theme.surfaceContainerLow.g, Theme.surfaceContainerLow.b, window.micaVisible ? (Theme.dark ? 0.44 : 0.52) : (Theme.dark ? 0.56 : 0.68))))))
+                                : Qt.rgba(Theme.surfaceContainerLow.r, Theme.surfaceContainerLow.g, Theme.surfaceContainerLow.b, window.micaVisible ? (Theme.dark ? 0.44 : 0.52) : (Theme.dark ? 0.56 : 0.68)))))
             Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
             border.width: 0
 
@@ -1719,14 +1680,14 @@ NativeWindow {
     Loader {
         anchors.fill: parent
         active: AppController.status !== "ready"
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/pages/WelcomePage.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/pages/WelcomePage.qml" : ""
     }
 
     Loader {
         id: walkthroughLoader
         anchors.fill: parent
         active: window.showWalkthrough
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/pages/WalkthroughPage.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/pages/WalkthroughPage.qml" : ""
         onLoaded: {
             if ("deviceId" in item)
                 item.deviceId = Qt.binding(() => window.currentDeviceId)
@@ -1776,7 +1737,7 @@ NativeWindow {
             id: pairingLoader
             width: parent.width
             active: pairingSheet.opened
-            source: active ? "qrc:/qt/qml/app/nectarlink/qml/pages/PairingPanel.qml" : ""
+            source: active ? "qrc:/qt/qml/app/zorya/qml/pages/PairingPanel.qml" : ""
             onLoaded: {
                 item.width = Qt.binding(() => pairingLoader.width)
                 item.running = Qt.binding(() => pairingSheet.opened)
@@ -2031,7 +1992,7 @@ NativeWindow {
         anchors.fill: parent
         z: 120
         active: false
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/components/WhatsNewPanel.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/components/WhatsNewPanel.qml" : ""
         onLoaded: {
             item.anchorItem = whatsNewBtn
             item.open()
@@ -2061,7 +2022,7 @@ NativeWindow {
         id: webShareLoader
         anchors.fill: parent
         active: false
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/components/WebShareSheet.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/components/WebShareSheet.qml" : ""
         onLoaded: item.open()
     }
     Connections {
@@ -2072,21 +2033,21 @@ NativeWindow {
         id: doctorLoader
         anchors.fill: parent
         active: false
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/components/DoctorSheet.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/components/DoctorSheet.qml" : ""
         onLoaded: item.open()
     }
     Loader {
         id: reportLoader
         anchors.fill: parent
         active: false
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/components/ReportSheet.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/components/ReportSheet.qml" : ""
         onLoaded: item.open()
     }
     Loader {
         id: yourReportsLoader
         anchors.fill: parent
         active: false
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/components/YourReportsSheet.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/components/YourReportsSheet.qml" : ""
         onLoaded: item.open()
     }
     Connections {
@@ -2153,7 +2114,7 @@ NativeWindow {
             window.closeAfterAll()
     }
 
-    // Closes for real: App.onMainClosed() keeps Mintaka in the tray.
+    // Closes for real: App.onMainClosed() keeps Zorya in the tray.
     // handleClose() runs inside the close event that was held back, and Qt
     // ignores a close() made during that one, so close once it has returned.
     function closeAfterAll() {
@@ -2197,7 +2158,7 @@ NativeWindow {
         id: commandPaletteLoader
         anchors.fill: parent
         active: AppController.commandPaletteOpen
-        source: active ? "qrc:/qt/qml/app/nectarlink/qml/components/CommandPalette.qml" : ""
+        source: active ? "qrc:/qt/qml/app/zorya/qml/components/CommandPalette.qml" : ""
     }
 
     Toast {

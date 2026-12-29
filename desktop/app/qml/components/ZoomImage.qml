@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A picture fitted to its space that zooms (#587): the wheel zooms around the
 // pointer, a double click goes between fitting and 2.5x, and dragging moves a

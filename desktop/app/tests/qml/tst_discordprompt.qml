@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The ask to join Discord comes only when an update armed it, counts as
 // shown when it appears, and joining ends it for good.

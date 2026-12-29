@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// NectarLink's menu bar item on macOS: a native NSStatusItem in place of Qt's
+// Zorya's menu bar item on macOS: a native NSStatusItem in place of Qt's
 // QSystemTrayIcon, so it can show what's live (Nectar Island in the menu bar,
 // as macOS shows Live Activities): a call's time, a transfer's percentage, a
 // small badge for media. Its menu is the Qt one (app_helpers.cpp), opened on
@@ -47,9 +47,9 @@ namespace {
 NSStatusItem *gItem = nil;
 NSMenu *gMenu = nil;
 NLStatusItemTarget *gTarget = nil;
-// The idle icon: NectarLink's, in colour or as a template glyph.
+// The idle icon: Zorya's, in colour or as a template glyph.
 NSImage *gIcon = nil;
-NSString *gTooltip = @"NectarLink";
+NSString *gTooltip = @"Zorya";
 // What's live (Rust's menu_bar_island::Look) and its tooltip.
 int32_t gGlyph = GlyphApp;
 NSString *gFull = @"";
@@ -259,7 +259,7 @@ bool nl_mac_status_item_create(void *menu)
             }
             gItem = item;
             // Keeps the place the user dragged it to.
-            gItem.autosaveName = @"NectarLink";
+            gItem.autosaveName = @"Zorya";
             gTarget = [NLStatusItemTarget new];
             NSStatusBarButton *button = gItem.button;
             button.target = gTarget;
@@ -380,7 +380,7 @@ bool nl_mac_status_item_in_sight(void)
 }
 
 // The Island's card is open under the item, or closed: the item stays
-// highlighted while it's open, and a click anywhere outside NectarLink
+// highlighted while it's open, and a click anywhere outside Zorya
 // closes it (a mouse click, which needs no permission to watch).
 void nl_mac_status_item_set_panel_open(bool open)
 {

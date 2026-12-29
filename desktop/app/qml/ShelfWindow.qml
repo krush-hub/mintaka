@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // The Shelf stays lightweight by using the shared clipboard history previews
 // and is only instantiated while AppController.shelfOpen is true. It takes focus
@@ -17,7 +17,7 @@ Window {
     LayoutMirroring.childrenInherit: true
     objectName: "nectarShelf"
 
-    title: qsTr("Mintaka Shelf")
+    title: qsTr("Zorya Shelf")
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         | (noActivate ? Qt.WindowDoesNotAcceptFocus : 0)
     color: "transparent"

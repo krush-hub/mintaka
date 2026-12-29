@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Choose what a card shows (#476): a check box for each of its items and
 // Move up and Move down buttons, so the order needs no dragging. Each change

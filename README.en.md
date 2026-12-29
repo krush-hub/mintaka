@@ -2,7 +2,7 @@
 
 <img src="assets/brand/icon.svg" alt="" width="96" height="96">
 
-# Mintaka
+# Zorya
 
 [Português](README.md) · **English**
 
@@ -12,37 +12,32 @@ Notifications, messages, calls, clipboard, files, photos, screen mirroring and
 phone apps in windows, between Android and Windows 10 (2004+), Windows 11, Linux or a Mac (preview). Free and open source.
 Local-first, end-to-end encrypted, no account and no cloud.
 
-**Mintaka is a fork of [NectarLink](https://github.com/thtbee/nectarlink) by
-thtbee**, renamed and maintained independently. All credit for the original
-app goes to the NectarLink contributors; Mintaka keeps the same licenses
-(apps GPL-3.0-or-later, core MPL-2.0) and aims to stay compatible with the
-original protocol while using much less memory.
-
-[![CI](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml)
+[![CI](https://github.com/krush-hub/zorya/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/zorya/actions/workflows/ci.yml)
 [![Apps: GPL-3.0-or-later](https://img.shields.io/badge/apps-GPL--3.0--or--later-blue)](LICENSE)
 [![Core: MPL-2.0](https://img.shields.io/badge/core-MPL--2.0-blue)](LICENSE)
 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-glass-home.png" alt="Mintaka for Windows: Home with the phone's notifications and music playing, Glass theme" width="880">
+  <img src="docs/screenshots/desktop-glass-home.png" alt="Zorya for Windows: Home with the phone's notifications and music playing, Glass theme" width="880">
 </p>
 
-## Why Mintaka
+## Why Zorya
 
-NectarLink came out of its author's frustration juggling Phone Link for
-notifications and messages, KDE Connect for the clipboard and LocalSend for
-files. Mintaka keeps that whole feature set — one app on each side — under
-its own name, icon and releases.
+Anyone using their phone and PC at the same time knows the juggling act: one
+app for notifications and messages, another for the clipboard, another for
+files. Zorya brings all of that together in a single app on each side —
+light, direct and yours.
 
 ## Download
 
-The first release hasn't been published yet. For now, the installer comes
-from the [GitHub Actions](https://github.com/krush-hub/mintaka/actions)
-builds: open the latest CI run that finished green and download the
-`mintaka-windows-x64` artifact at the bottom of the page — the Windows
-installer is inside the archive. The other packages arrive with the first
-release.
+Download **version 0.1.12**:
+
+- **Windows (x64):** [Zorya-0.1.12-x64-setup.exe](https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe)
+- **Android:** [Zorya-0.1.12-android.apk](https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-android.apk)
+
+The other packages are on the
+[v0.1.12 release page](https://github.com/krush-hub/mintaka/releases/tag/v0.1.12).
 
 | | Needs |
 |---|---|
@@ -52,13 +47,14 @@ release.
 | **Linux (x86_64)** | Ubuntu 24.04 or newer, Debian 13, Fedora 40 or newer, 64-bit Intel or AMD |
 | **Android** | Android 8.0 or newer |
 
-Once the first release is out, the apps will update themselves from GitHub
-Releases, checking every download against its SHA-256 sums.
+The apps update themselves from GitHub Releases, checking every download
+against its SHA-256 sums.
 
 ### On Linux
 
-The one-command installer arrives with the first release. Until then, build
-from source — see [Building from source](#building-from-source) and
+See the packages on the
+[v0.1.12 release page](https://github.com/krush-hub/mintaka/releases/tag/v0.1.12),
+or build from source — see [Building from source](#building-from-source) and
 [Installing on Linux](docs/guide/getting-started.md#on-linux).
 
 > [!NOTE]
@@ -75,9 +71,9 @@ from source — see [Building from source](#building-from-source) and
 
 ## Get started
 
-1. Install Mintaka on your PC and on your phone.
+1. Install Zorya on your PC and on your phone.
 2. On the PC, the setup walkthrough shows a QR code. Scan it with the phone
-   (from the Mintaka app or any camera app), or pick the PC from the phone's
+   (from the Zorya app or any camera app), or pick the PC from the phone's
    list of nearby devices and compare a 6-digit code. A USB cable works too, with Android's `adb` running on the PC.
 3. Allow what you want to share. Every feature has its own switch per device,
    and the sensitive ones are off until you turn them on.
@@ -149,7 +145,7 @@ https://github.com/user-attachments/assets/8561261f-bf59-4257-85b5-9ecde4827dd8
 searchable **Timeline** of everything that moved, a **Command Palette**
 (`Ctrl+Alt+Space`), a slide-out **Shelf**, a home-screen widget, and a
 **Connection Doctor** that finds and fixes what keeps devices from connecting.
-An optional **Nectar Island** at the top of the screen shows calls, music and
+An optional **Island** at the top of the screen shows calls, music and
 transfers. Five themes, **Hive**, **Bloom**, **Glass**, **Graphite** and **Fluent**, each
 in light and dark. In English, German, Turkish, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Vietnamese, Spanish, Russian, Japanese, Polish, Ukrainian, Indonesian, Korean, Arabic and French.
 
@@ -235,7 +231,7 @@ Windows backdrop; and **Graphite**, ink on paper. All in light and dark.
           │ UniFFI                                │ cxx-qt
           ▼                                       ▼
  ┌─────────────────────┐   QUIC (iroh),   ┌─────────────────────┐
- │  nectarlink-core    │◄────────────────►│  nectarlink-core    │
+ │  zorya-core    │◄────────────────►│  zorya-core    │
  │  pairing, sessions, │  end-to-end      │  pairing, sessions, │
  │  storage, features  │  encrypted       │  storage, features  │
  └─────────────────────┘                  └─────────────────────┘
@@ -255,13 +251,13 @@ Windows backdrop; and **Graphite**, ink on paper. All in light and dark.
 
 ```
 core/
-  nectarlink-protocol/   Message types, framing, pairing cryptography      (MPL-2.0)
-  nectarlink-core/       Identity, trust store, pairing, sessions, features (MPL-2.0)
-  nectarlink-ffi/        UniFFI bindings used by the Android app          (MPL-2.0)
-  nectarlink-adb/        Client for the PC's adb, for USB connections      (MPL-2.0)
-  nectarlink-actions/    Agent action registry and gateway                 (MPL-2.0)
-  nectarlink-mcp/        MCP server and CLI for AI agents (`nectarlink-agent`) (GPL)
-  nectarlink-cli/        Command-line client (`nectarlink`)                (GPL)
+  zorya-protocol/   Message types, framing, pairing cryptography      (MPL-2.0)
+  zorya-core/       Identity, trust store, pairing, sessions, features (MPL-2.0)
+  zorya-ffi/        UniFFI bindings used by the Android app          (MPL-2.0)
+  zorya-adb/        Client for the PC's adb, for USB connections      (MPL-2.0)
+  zorya-actions/    Agent action registry and gateway                 (MPL-2.0)
+  zorya-mcp/        MCP server and CLI for AI agents (`zorya-agent`) (GPL)
+  zorya-cli/        Command-line client (`zorya`)                (GPL)
 desktop/
   app/                   Desktop app: Rust host, cxx-qt bridge, QML UI     (GPL)
   vcam/                  Windows virtual camera DLL                        (GPL)
@@ -303,14 +299,14 @@ hardware backend, the existing software H.264 path remains available. HEVC
 encoding requires hardware; if unavailable, screen sharing falls back to H.264.
 
 ```sh
-cargo test -p nectarlink-protocol -p nectarlink-core -p nectarlink-ffi   # core and tests
-cargo run -p nectarlink-cli -- --help                                     # command-line client
-cargo run -p nectarlink-desktop                                           # desktop app (Qt's bin on PATH)
+cargo test -p zorya-protocol -p zorya-core -p zorya-ffi   # core and tests
+cargo run -p zorya-cli -- --help                                     # command-line client
+cargo run -p zorya-desktop                                           # desktop app (Qt's bin on PATH)
 cd android && ./gradlew assembleGithubDebug                               # Android app
 ```
 
 ```powershell
-./scripts/package.ps1    # Windows installer: target\package\Mintaka-<version>-x64-setup.exe
+./scripts/package.ps1    # Windows installer: target\package\Zorya-<version>-x64-setup.exe
 ./scripts/check.ps1      # every check CI runs; add -Android and -Arm64 for the full set
 ```
 
@@ -326,10 +322,10 @@ Run the exports in the same Terminal tab as the build: a new tab forgets them, a
 ```sh
 export PATH="$HOME/Qt/6.12.1/macos/bin:$PATH"
 export QT_ROOT_DIR="$HOME/Qt/6.12.1/macos"
-git clone https://github.com/krush-hub/mintaka.git
-cd nectarlink
-cargo run -p nectarlink-desktop                # run it
-./desktop/packaging/macos/build-dmg.sh         # dist/Mintaka-<version>-macos-universal.dmg
+git clone https://github.com/krush-hub/zorya.git
+cd zorya
+cargo run -p zorya-desktop                # run it
+./desktop/packaging/macos/build-dmg.sh         # dist/Zorya-<version>-macos-universal.dmg
 ```
 
 `ARCH=arm64` or `ARCH=x86_64` builds for one chip only, which Homebrew's Qt needs. Signing and
@@ -337,7 +333,7 @@ notarization are in [docs/technical/releasing.md](docs/technical/releasing.md).
 
 ### With Nix
 
-Run or develop Mintaka using Nix flakes:
+Run or develop Zorya using Nix flakes:
 
 ```sh
 nix run                           # run desktop app
@@ -346,19 +342,19 @@ nix develop                       # enter development environment
 ```
 
 Stable releases and recent nightlies are built for x86_64 Linux and kept in the
-[`nectarlink` Cachix cache](https://nectarlink.cachix.org), so Nix downloads them instead of
+[`zorya` Cachix cache](https://zorya.cachix.org), so Nix downloads them instead of
 building for about twenty minutes. Run a release by its tag, such as
-`nix run github:krush-hub/mintaka/v0.1.6`, and use the cache one of two ways:
+`nix run github:krush-hub/zorya/v0.1.6`, and use the cache one of two ways:
 
 - **Answer yes when Nix asks.** The flake names the cache in its `nixConfig`, and Nix asks once
   whether to trust it. Your user has to be in `trusted-users` for that, or pass
   `--accept-flake-config`.
-- **Or add it for good** with [Cachix](https://docs.cachix.org/installation): `cachix use nectarlink`.
+- **Or add it for good** with [Cachix](https://docs.cachix.org/installation): `cachix use zorya`.
   Without Cachix, add it to `/etc/nix/nix.conf` (or your NixOS `nix.settings`) yourself:
 
   ```
-  extra-substituters = https://nectarlink.cachix.org
-  extra-trusted-public-keys = nectarlink.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=
+  extra-substituters = https://zorya.cachix.org
+  extra-trusted-public-keys = zorya.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=
   ```
 
 A build from a commit between nightlies isn't in the cache and still builds locally.
@@ -374,9 +370,9 @@ A build from a commit between nightlies isn't in the cache and still builds loca
 ## Questions and ideas
 
 Ask questions, share ideas and show your setup in
-[Discussions](https://github.com/krush-hub/mintaka/discussions). Issues are for
+[Discussions](https://github.com/krush-hub/zorya/discussions). Issues are for
 bugs and agreed feature work. For quick help and chat, there's the
-[Hive on Discord](https://discord.gg/nectarlink).
+[Hive on Discord](https://discord.gg/zorya).
 
 ## Contributing
 
@@ -385,7 +381,7 @@ for anything larger than a small fix, open an issue to agree on the approach.
 Contributions are accepted under the [Developer Certificate of Origin](DCO.txt),
 and everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-To translate Mintaka into your language, see
+To translate Zorya into your language, see
 [docs/translating.md](docs/translating.md).
 
 To report a security issue, follow [SECURITY.md](SECURITY.md). Please don't
@@ -398,5 +394,5 @@ open a public issue.
 - Core libraries: [MPL-2.0](LICENSES/MPL-2.0.txt)
 - Protocol specification and documentation: [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
 
-See [LICENSE](LICENSE) for which license applies where. The Mintaka name and
+See [LICENSE](LICENSE) for which license applies where. The Zorya name and
 logo are covered by the [trademark policy](TRADEMARKS.md).

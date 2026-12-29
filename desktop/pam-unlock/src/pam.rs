@@ -9,9 +9,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_protocol::LinuxUnlockChallenge;
 use ring::rand::{SecureRandom, SystemRandom};
 use rustix::process::{geteuid, getuid};
+use zorya_protocol::LinuxUnlockChallenge;
 
 use crate::{
     relay::{request_signature, verify_signature},
@@ -25,7 +25,7 @@ const PAM_AUTHINFO_UNAVAIL: c_int = 9;
 const PAM_SERVICE: c_int = 1;
 const PAM_USER: c_int = 2;
 const PAM_RHOST: c_int = 4;
-const SERVICE: &[u8] = b"nectarlink-phone-lock";
+const SERVICE: &[u8] = b"zorya-phone-lock";
 
 #[repr(C)]
 struct PamHandle {
@@ -83,7 +83,7 @@ fn pam_result(error: c_int, check: impl FnOnce() -> Result<(), ()> + std::panic:
 }
 
 enum Failure {
-    /// Nothing is enrolled for this account, or NectarLink isn't serving the session.
+    /// Nothing is enrolled for this account, or Zorya isn't serving the session.
     /// Only reported before the phone signs, so a failed security check never is.
     Unavailable,
     Denied,

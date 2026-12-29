@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The star prompt shows right after an update or after some use on a new install,
 // and starring or closing it ends it for good.

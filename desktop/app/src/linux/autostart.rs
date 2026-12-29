@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! XDG autostart management (`~/.config/autostart/nectarlink.desktop`) on Linux.
+//! XDG autostart management (`~/.config/autostart/zorya.desktop`) on Linux.
 
 use std::{
     fs, io,
     path::{Path, PathBuf},
 };
 
-const DESKTOP_FILE_NAME: &str = "nectarlink.desktop";
+const DESKTOP_FILE_NAME: &str = "zorya.desktop";
 
 /// Escapes a single argument for placement inside double quotes (`"..."`) on a
 /// FreeDesktop `.desktop` `Exec=` line (`\`, `"`, `` ` ``, `$`, and literal `%`).
@@ -62,10 +62,10 @@ fn render_desktop_entry(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\n\
          Type=Application\n\
-         Name=Mintaka\n\
+         Name=Zorya\n\
          Comment=Link your Android phone and PC\n\
          Exec={cmd}\n\
-         Icon=nectarlink\n\
+         Icon=zorya\n\
          Terminal=false\n\
          Categories=Utility;Network;\n\
          StartupNotify=false\n\
@@ -117,13 +117,12 @@ pub fn is_installed_location(exe: &Path) -> bool {
     }
     exe.starts_with("/usr")
         || exe.starts_with("/opt")
-        || s.contains("/.local/share/nectarlink-app/")
+        || s.contains("/.local/share/zorya-app/")
         || s.contains("/.local/bin/")
-        || dirs::data_local_dir()
-            .is_some_and(|d| exe.starts_with(&d) || exe.starts_with(d.join("nectarlink-app")))
+        || dirs::data_local_dir().is_some_and(|d| exe.starts_with(&d) || exe.starts_with(d.join("zorya-app")))
         || dirs::executable_dir().is_some_and(|d| exe.starts_with(d))
         || dirs::home_dir().is_some_and(|h| {
-            exe.starts_with(h.join(".local/share/nectarlink-app"))
+            exe.starts_with(h.join(".local/share/zorya-app"))
                 || exe.starts_with(h.join(".local/bin"))
                 || exe.starts_with(h.join(".local/share"))
         })
@@ -142,14 +141,14 @@ mod tests {
     #[test]
     fn writes_and_removes_xdg_autostart_desktop_file() {
         let dir = tempfile::tempdir().unwrap();
-        let exe = Path::new("/usr/bin/nectarlink-desktop");
+        let exe = Path::new("/usr/bin/zorya-desktop");
 
         assert!(!is_enabled_in(dir.path()));
         set_in(dir.path(), true, exe).unwrap();
         assert!(is_enabled_in(dir.path()));
 
         let desktop = fs::read_to_string(autostart_file_path_in(dir.path())).unwrap();
-        assert!(desktop.contains("Exec=\"/usr/bin/nectarlink-desktop\" --minimized"));
+        assert!(desktop.contains("Exec=\"/usr/bin/zorya-desktop\" --minimized"));
 
         set_in(dir.path(), false, exe).unwrap();
         assert!(!is_enabled_in(dir.path()));
@@ -159,26 +158,24 @@ mod tests {
 
     #[test]
     fn detects_installed_vs_build_paths() {
-        assert!(is_installed(Path::new("/usr/bin/nectarlink-desktop")));
-        assert!(is_installed(Path::new("/usr/local/bin/nectarlink-desktop")));
-        assert!(is_installed(Path::new("/opt/nectarlink/nectarlink-desktop")));
-        assert!(is_installed_location(Path::new(
-            "/home/user/.local/share/nectarlink-app/nectarlink-desktop"
-        )));
-        assert!(is_installed_location(Path::new("/home/user/.local/bin/nectarlink-desktop")));
-        assert!(!is_installed(Path::new("/home/user/repo/target/debug/nectarlink-desktop")));
-        assert!(!is_installed(Path::new("/home/user/repo/target/release/nectarlink-desktop")));
+        assert!(is_installed(Path::new("/usr/bin/zorya-desktop")));
+        assert!(is_installed(Path::new("/usr/local/bin/zorya-desktop")));
+        assert!(is_installed(Path::new("/opt/zorya/zorya-desktop")));
+        assert!(is_installed_location(Path::new("/home/user/.local/share/zorya-app/zorya-desktop")));
+        assert!(is_installed_location(Path::new("/home/user/.local/bin/zorya-desktop")));
+        assert!(!is_installed(Path::new("/home/user/repo/target/debug/zorya-desktop")));
+        assert!(!is_installed(Path::new("/home/user/repo/target/release/zorya-desktop")));
     }
 
     #[test]
     fn launchers_run_the_appimage_not_its_mount() {
         let dir = tempfile::tempdir().unwrap();
-        let appimage = dir.path().join("Mintaka-0.1.5-x86_64.AppImage");
+        let appimage = dir.path().join("Zorya-0.1.5-x86_64.AppImage");
         fs::write(&appimage, b"").unwrap();
-        let mounted = Path::new("/tmp/.mount_NectarAbc123/usr/bin/nectarlink-desktop");
+        let mounted = Path::new("/tmp/.mount_NectarAbc123/usr/bin/zorya-desktop");
         assert_eq!(launcher_from(mounted, Some(appimage.clone())), appimage);
         // Not from an AppImage, or one that isn't there: the program itself.
-        let exe = Path::new("/usr/lib/nectarlink/nectarlink-desktop");
+        let exe = Path::new("/usr/lib/zorya/zorya-desktop");
         assert_eq!(launcher_from(exe, None), exe);
         assert_eq!(launcher_from(exe, Some(dir.path().join("gone.AppImage"))), exe);
         assert_eq!(launcher_from(exe, Some(PathBuf::from("relative.AppImage"))), exe);
@@ -186,11 +183,8 @@ mod tests {
 
     #[test]
     fn command_escapes_desktop_entry_special_characters() {
-        let exe = Path::new("/opt/my \"quoted\" $dir`1`\\bin%20/nectarlink-desktop");
-        assert_eq!(
-            command(exe),
-            r#""/opt/my \"quoted\" \$dir\`1\`\\bin%%20/nectarlink-desktop" --minimized"#
-        );
+        let exe = Path::new("/opt/my \"quoted\" $dir`1`\\bin%20/zorya-desktop");
+        assert_eq!(command(exe), r#""/opt/my \"quoted\" \$dir\`1\`\\bin%%20/zorya-desktop" --minimized"#);
     }
 
     /// Whether the autostart entry under `config_dir` is there and turned on.

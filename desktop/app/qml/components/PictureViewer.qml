@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The chat's pictures, one at a time over the whole page (#766): it zooms like
 // the Photos viewer, and the arrows (or the buttons) go through the chat's

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The progress ring turns by its own `rotation` (#1182): the app draws on the
 // GUI thread, where an Animator moved only the scene graph node and the ring

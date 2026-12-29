@@ -3,7 +3,7 @@
 Takes a problem report from the app's **Report a problem › Send** and files
 it as an issue here, so people without a GitHub account can report too. It
 runs as a Cloudflare Worker with a D1 database, and files issues as the
-**NectarLink Reports** GitHub App.
+**Zorya Reports** GitHub App.
 
 | Endpoint | Answer |
 |---|---|
@@ -45,7 +45,7 @@ sending device keeps. With that key the reporter can answer on the issue
 from the app, without a GitHub account: `POST /v1/report/<rid>/reply` with
 `{ key, text }` (text up to 2000 characters) and the same proof of work as a
 report. The service checks the key against the hash and posts the text as a
-comment from **NectarLink Reports**, quoted, with mentions and issue links
+comment from **Zorya Reports**, quoted, with mentions and issue links
 defused so it can't ping anyone. A wrong key and an unknown report get the
 same `404`. Ten replies a day per report. The report ID alone isn't enough:
 it's printed in the issue.
@@ -107,7 +107,7 @@ minutes files what's waiting.
 
 Once, as the repository owner:
 
-1. **GitHub App** (done: NectarLink Reports, App ID 5845100, installed on
+1. **GitHub App** (done: Zorya Reports, App ID 5845100, installed on
    this repository only as installation 183952957). Its only permission is
    Repository › Issues: Read and write, and its webhook is off. Generate a
    private key on the app's page.
@@ -119,8 +119,8 @@ Once, as the repository owner:
    ```sh
    npm ci
    npx wrangler login
-   npx wrangler d1 create nectarlink-reports      # put its database_id in wrangler.toml
-   npx wrangler d1 migrations apply nectarlink-reports --remote
+   npx wrangler d1 create zorya-reports      # put its database_id in wrangler.toml
+   npx wrangler d1 migrations apply zorya-reports --remote
    npx wrangler secret put GITHUB_APP_KEY < path/to/the-key.pem
    npx wrangler secret put STATS_KEY      # a long random string: the stats page's key
    npx wrangler secret put COUNT_KEY      # another long random string: keys the install hashes
@@ -131,11 +131,11 @@ Once, as the repository owner:
    the app's page any time, and old ones revoked there.
 
    A change that adds a migration (`migrations/`) needs it applied before
-   the deploy: `npx wrangler d1 migrations apply nectarlink-reports --remote`
+   the deploy: `npx wrangler d1 migrations apply zorya-reports --remote`
    applies the ones not applied yet. Changing `COUNT_KEY` later starts the
    distinct-install figures over for 30 days.
 4. Put the Worker's address in `REPORT_SERVICE` in
-   `core/nectarlink-core/src/diag/send.rs`.
+   `core/zorya-core/src/diag/send.rs`.
 
 ## Testing
 

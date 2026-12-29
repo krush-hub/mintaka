@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › Lock, unlock and wake (#36): Unlock this PC with the phone shows
 // whenever the phone offers it, also when its section was folded as the card

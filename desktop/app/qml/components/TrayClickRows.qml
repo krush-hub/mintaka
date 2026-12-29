@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › General: what each click on the tray icon does (#914). Left-click,
 // double-click, middle-click and middle double-click each pick an action, on
@@ -29,7 +29,7 @@ Column {
     // the window, its pages, things to do, and nothing.
     readonly property var actions: {
         const list = [
-            { value: "open", label: qsTr("Open Mintaka"), icon: Icons.window, group: "window" },
+            { value: "open", label: qsTr("Open Zorya"), icon: Icons.window, group: "window" },
             { value: "toggle_window", label: qsTr("Show or hide window"), icon: Icons.resize, group: "window" },
             { value: "command_palette", label: qsTr("Command palette"), icon: Icons.terminal, group: "window" }
         ]

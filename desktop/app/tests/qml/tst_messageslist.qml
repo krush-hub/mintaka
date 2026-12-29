@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The Messages page keeps its lists steady while the phone's are read again:
 // choosing a conversation (which reads it) or a new text doesn't move the

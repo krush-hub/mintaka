@@ -9,15 +9,15 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use nectarlink_protocol::DeviceId;
 use ring::{agreement, rand::SystemRandom};
 use rustix::{
     fs::{AtFlags, Mode, OFlags, open, openat, unlinkat},
     process::{geteuid, getuid},
 };
 use serde::{Deserialize, Serialize};
+use zorya_protocol::DeviceId;
 
-pub const DEFAULT_ENROLLMENT_DIR: &str = "/etc/nectarlink/phone-unlock";
+pub const DEFAULT_ENROLLMENT_DIR: &str = "/etc/zorya/phone-unlock";
 const MAX_ENROLLMENT_BYTES: u64 = 4096;
 const DIRECTORY_FLAGS: OFlags =
     OFlags::RDONLY.union(OFlags::DIRECTORY).union(OFlags::NOFOLLOW).union(OFlags::CLOEXEC);

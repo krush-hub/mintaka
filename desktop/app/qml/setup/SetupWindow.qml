@@ -2,10 +2,10 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // The installer's and the uninstaller's window (src/setup.rs). One window,
-// three moments: welcome, working, done. Always in the Mintaka identity —
+// three moments: welcome, working, done. Always in the Zorya identity —
 // deep navy with an indigo/violet touch and a teal glow, like the logo —
 // whatever the system's light or dark mode.
 NativeWindow {
@@ -51,7 +51,7 @@ NativeWindow {
     minimumHeight: height
     maximumHeight: height
     visible: true
-    title: removing ? qsTr("Uninstall Mintaka") : qsTr("Mintaka Setup")
+    title: removing ? qsTr("Uninstall Zorya") : qsTr("Zorya Setup")
     color: bg
     backdrop: false
     darkFrame: dark
@@ -67,7 +67,7 @@ NativeWindow {
 
     FolderDialog {
         id: dirPicker
-        title: qsTr("Install Mintaka in")
+        title: qsTr("Install Zorya in")
         onAccepted: Setup.chooseDir(selectedFolder.toString())
     }
 
@@ -93,7 +93,7 @@ NativeWindow {
         Keys.onReturnPressed: if (!disclosure.open && window.phase !== "working") window.primary()
         Keys.onEnterPressed: if (!disclosure.open && window.phase !== "working") window.primary()
 
-        // The Mintaka backdrop: deep navy into indigo/violet, a teal glow
+        // The Zorya backdrop: deep navy into indigo/violet, a teal glow
         // behind the emblem and a violet one in the far corner, a few
         // stars. Plain static gradients, painted once — no blur, no motion.
         Rectangle {
@@ -249,7 +249,7 @@ NativeWindow {
                 mipmap: true
                 scale: 1 + emblem.breath * 0.04
                 Accessible.role: Accessible.Graphic
-                Accessible.name: qsTr("Mintaka")
+                Accessible.name: qsTr("Zorya")
             }
         }
 
@@ -270,13 +270,13 @@ NativeWindow {
                 font.weight: Font.DemiBold
                 color: window.ink
                 text: window.phase === "failed"
-                    ? (window.removing ? qsTr("Couldn't uninstall Mintaka") : qsTr("Setup couldn't finish"))
+                    ? (window.removing ? qsTr("Couldn't uninstall Zorya") : qsTr("Setup couldn't finish"))
                     : window.phase === "working"
-                    ? (window.action === "remove" ? qsTr("Uninstalling Mintaka")
-                       : window.action === "update" ? qsTr("Updating Mintaka")
-                       : qsTr("Installing Mintaka"))
-                    : window.removing ? qsTr("Uninstall Mintaka?")
-                    : "Mintaka"
+                    ? (window.action === "remove" ? qsTr("Uninstalling Zorya")
+                       : window.action === "update" ? qsTr("Updating Zorya")
+                       : qsTr("Installing Zorya"))
+                    : window.removing ? qsTr("Uninstall Zorya?")
+                    : "Zorya"
             }
             Item { width: 1; height: 10 }
             Text {
@@ -290,7 +290,7 @@ NativeWindow {
                 text: window.phase === "failed" ? Setup.message
                     : window.phase === "working" ? Setup.step
                     : window.removing
-                    ? qsTr("Sorry to see you go. This uninstalls Mintaka and deletes its settings and pairings on this PC. Files you received stay in %1.").arg(Setup.receivedFolder)
+                    ? qsTr("Sorry to see you go. This uninstalls Zorya and deletes its settings and pairings on this PC. Files you received stay in %1.").arg(Setup.receivedFolder)
                     : Setup.kind === "update"
                     ? qsTr("Update from %1 to %2. Your settings and pairings stay as they are.").arg(Setup.installedVersion).arg(Setup.version)
                     : Setup.kind === "reinstall"
@@ -352,7 +352,7 @@ NativeWindow {
                 SetupButton {
                     visible: window.removing || window.phase === "failed"
                     filled: false
-                    text: window.removing && window.phase !== "failed" ? qsTr("Keep Mintaka") : qsTr("Close")
+                    text: window.removing && window.phase !== "failed" ? qsTr("Keep Zorya") : qsTr("Close")
                     ink: window.ink
                     focusColor: window.brand
                     onClicked: window.close()
@@ -523,7 +523,7 @@ NativeWindow {
                 font.pixelSize: 28
                 font.weight: Font.DemiBold
                 color: window.ink
-                text: window.removing ? qsTr("Mintaka is uninstalled") : qsTr("Mintaka is ready")
+                text: window.removing ? qsTr("Zorya is uninstalled") : qsTr("Zorya is ready")
             }
             Item { width: 1; height: 8 }
             Text {
@@ -567,7 +567,7 @@ NativeWindow {
                 font.pixelSize: 13
                 font.underline: true
                 color: window.brand
-                text: "github.com/krush-hub/mintaka/releases/latest"
+                text: "github.com/krush-hub/zorya/releases/latest"
                 Accessible.role: Accessible.Link
                 Accessible.name: qsTr("Open the Android app download page")
                 Accessible.onPressAction: Setup.openAndroidPage()
@@ -584,7 +584,7 @@ NativeWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 12
                 SetupButton {
-                    text: window.removing ? qsTr("Close") : qsTr("Open Mintaka")
+                    text: window.removing ? qsTr("Close") : qsTr("Open Zorya")
                     fill: window.removing ? window.ink : window.brand
                     ink: window.removing ? window.bg : window.brandInk
                     focusColor: window.brand
@@ -644,7 +644,7 @@ NativeWindow {
                         font.pixelSize: 14
                         color: window.muted
                         textFormat: Text.StyledText
-                        text: qsTr("Mintaka goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:")
+                        text: qsTr("Zorya goes into Program Files, or the folder you choose, for everyone on this PC. Setup also:")
                             + "<br>&#8226; " + qsTr("allows it through Windows Firewall on private networks, so your phone can connect")
                             + "<br>&#8226; " + qsTr("adds a task that installs updates without an administrator prompt, where only administrators can change the folder")
                             + "<br>&#8226; " + qsTr("adds a Start menu shortcut, and a desktop one if you leave that ticked, and starts it with Windows (turn this off in Settings)")

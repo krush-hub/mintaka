@@ -36,14 +36,14 @@ confidence-threshold = 0.9
 # The apps themselves are GPL; nothing else may be, so a GPL dependency can
 # never end up in the MPL core by accident.
 exceptions = [
-    { crate = "nectarlink-cli", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-mcp", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-desktop", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-vcam", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-credprov", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-shellmenu", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-thumbprov", allow = ["GPL-3.0-or-later"] },
-    { crate = "nectarlink-pam-unlock", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-cli", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-mcp", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-desktop", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-vcam", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-credprov", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-shellmenu", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-thumbprov", allow = ["GPL-3.0-or-later"] },
+    { crate = "zorya-pam-unlock", allow = ["GPL-3.0-or-later"] },
     { crate = "xtask", allow = ["GPL-3.0-or-later"] },
 ]
 

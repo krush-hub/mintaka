@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings › Permissions (#293): a phone's missing Android permissions and
 // its switches for this PC that are off, each with Ask on phone, and the
@@ -81,7 +81,7 @@ Item {
             waitForRendering(section)
             compare(findChild(section, "off:storage"), null)
             verify(!findChild(section, "ask:permission:contacts").visible)
-            compare(findChild(section, "missing:contacts").reason, "Open Mintaka on Pixel 9 to allow it.")
+            compare(findChild(section, "missing:contacts").reason, "Open Zorya on Pixel 9 to allow it.")
         }
 
         function test_the_header_counts_what_is_left_to_allow() {

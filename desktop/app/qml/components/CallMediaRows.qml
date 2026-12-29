@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › Calls: what media playing on this PC does while a phone call
 // rings or goes on (#1090), on Preferences.callMedia ("pause", "lower" or

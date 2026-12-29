@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Quick actions at the Small size (#1084): one row of same-size tiles, each
 // an icon with its name under it, folding evenly onto more rows when the

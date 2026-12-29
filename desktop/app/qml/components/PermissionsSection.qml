@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Settings › Permissions (#293): what each paired device allows, and what
 // this PC needs. A device's card has its power level, the Android
@@ -50,7 +50,7 @@ Column {
                 if (section.logic.wasAsked(deviceId, what))
                     return qsTr("Sent. Finish on %1.").arg(deviceName)
                 if (online && !perms.canAsk)
-                    return qsTr("Open Mintaka on %1 to allow it.").arg(deviceName)
+                    return qsTr("Open Zorya on %1 to allow it.").arg(deviceName)
                 return ""
             }
 
@@ -249,7 +249,7 @@ Column {
                     description: Webcam.addonRegistered
                         ? qsTr("Registered for Zoom, Teams & Meet.")
                         : Webcam.addonNeedsProgramFiles
-                        ? qsTr("Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.")
+                        ? qsTr("Needs Zorya in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.")
                         : qsTr("One-time setup (admin required) for Zoom, Teams & Meet.")
                     Row {
                         spacing: 12
@@ -284,7 +284,7 @@ Column {
                     width: parent.width
                     iconPath: StrokeIcons.settingsLock
                     title: qsTr("Unlock this PC with the phone")
-                    description: qsTr("Needs Mintaka in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.")
+                    description: qsTr("Needs Zorya in its default folder, Program Files. Reinstall it there to use this; your settings and pairings stay.")
                 }
             }
             Txt {

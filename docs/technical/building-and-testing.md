@@ -1,6 +1,6 @@
 # Building and Testing
 
-This document covers the pinned toolchain versions, environment variables, build commands, and test suites required to build and verify NectarLink on Windows, Linux and Android.
+This document covers the pinned toolchain versions, environment variables, build commands, and test suites required to build and verify Zorya on Windows, Linux and Android.
 
 ## Pinned Toolchains
 
@@ -13,12 +13,12 @@ This document covers the pinned toolchain versions, environment variables, build
 | **JDK** | JDK `17` or newer (`21` supported) | `JAVA_HOME` |
 | **Android SDK** | Platform `37.1` (`compileSdk = 37.1`, `targetSdk = 37`, `minSdk = 26` / Android 8.0) | `%LOCALAPPDATA%\Android\Sdk` |
 | **Android NDK** | `30.0.16248370` (or side-by-side NDK configured in `android/app/build.gradle.kts`) | `%LOCALAPPDATA%\Android\Sdk\ndk` |
-| **`cargo-ndk`** | `>= 3.5` | Used by Gradle (`buildRustAndroid`) to cross-compile `libnectarlink_ffi.so` |
-| **NSIS** | NSIS `3.x` (`makensis.exe`) | Used by `scripts/package.ps1` (`desktop/installer/nectarlink.nsi`) to build the Windows setup installer |
+| **`cargo-ndk`** | `>= 3.5` | Used by Gradle (`buildRustAndroid`) to cross-compile `libzorya_ffi.so` |
+| **NSIS** | NSIS `3.x` (`makensis.exe`) | Used by `scripts/package.ps1` (`desktop/installer/zorya.nsi`) to build the Windows setup installer |
 
 ## Environment Variables
 
-When building the Windows desktop client (`nectarlink-desktop`) or running workspace-wide `cargo` commands that compile `desktop/app`, ensure Qt's `bin` folder is on `PATH` or point `QMAKE` to its `qmake.exe`:
+When building the Windows desktop client (`zorya-desktop`) or running workspace-wide `cargo` commands that compile `desktop/app`, ensure Qt's `bin` folder is on `PATH` or point `QMAKE` to its `qmake.exe`:
 
 ```powershell
 $env:QMAKE = "C:\Qt\6.12.0\msvc2022_64\bin\qmake.exe"
@@ -37,48 +37,48 @@ Note: [`scripts/check.ps1`](../../scripts/check.ps1) and [`scripts/package.ps1`]
 
 ### 1. Core Rust Crates and Headless CLI
 
-The core crates (`nectarlink-protocol`, `nectarlink-core`, `nectarlink-ffi`, `nectarlink-cli`) do not depend on Qt and can be built on any machine with the Rust toolchain:
+The core crates (`zorya-protocol`, `zorya-core`, `zorya-ffi`, `zorya-cli`) do not depend on Qt and can be built on any machine with the Rust toolchain:
 
 ```powershell
-cargo build -p nectarlink-protocol -p nectarlink-core -p nectarlink-ffi -p nectarlink-cli
+cargo build -p zorya-protocol -p zorya-core -p zorya-ffi -p zorya-cli
 ```
 
-To run the headless CLI (`core/nectarlink-cli/`):
+To run the headless CLI (`core/zorya-cli/`):
 
 ```powershell
-cargo run -p nectarlink-cli -- --help
+cargo run -p zorya-cli -- --help
 ```
 
 On 64-bit ARM Linux, the CLI can be built natively with:
 
 ```sh
-cargo build --locked --release -p nectarlink-cli
+cargo build --locked --release -p zorya-cli
 ```
 
 The release archive is built on Ubuntu 24.04 ARM and needs glibc 2.39 or newer.
 
-### 2. Windows Desktop Application (`nectarlink-desktop`)
+### 2. Windows Desktop Application (`zorya-desktop`)
 
 ```powershell
 # Debug build
-cargo build -p nectarlink-desktop
+cargo build -p zorya-desktop
 
 # Release build (LTO = thin, codegen-units = 1, opt-level = 3)
-cargo build --release -p nectarlink-desktop
+cargo build --release -p zorya-desktop
 ```
 
-The compiled executable is placed at `target/release/nectarlink-desktop.exe`.
+The compiled executable is placed at `target/release/zorya-desktop.exe`.
 
-### 3. Windows Virtual Camera DLL (`nectarlink-vcam`)
+### 3. Windows Virtual Camera DLL (`zorya-vcam`)
 
 ```powershell
-cargo build --release -p nectarlink-vcam
+cargo build --release -p zorya-vcam
 ```
 
-Produces `target/release/nectarlink_vcam.dll`. The desktop app registers its COM classes and the Frame Server source on Windows 11 or the DirectShow capture filter on Windows 10. Build the desktop app (section 2), then run in an elevated PowerShell prompt:
+Produces `target/release/zorya_vcam.dll`. The desktop app registers its COM classes and the Frame Server source on Windows 11 or the DirectShow capture filter on Windows 10. Build the desktop app (section 2), then run in an elevated PowerShell prompt:
 
 ```powershell
-target\release\nectarlink-desktop.exe --register-vcam
+target\release\zorya-desktop.exe --register-vcam
 ```
 
 `--unregister-vcam` removes the registration again.
@@ -86,12 +86,12 @@ target\release\nectarlink-desktop.exe --register-vcam
 > **Debug builds and Frame Server.** The virtual camera is loaded by the Windows
 > Frame Server service, which runs as `NT AUTHORITY\LocalService` and cannot
 > read files under your user profile. Registering
-> `target\debug\nectarlink_vcam.dll` therefore succeeds, but starting the camera
+> `target\debug\zorya_vcam.dll` therefore succeeds, but starting the camera
 > fails with `0x80070005` (access denied). Test with the installed build, which
-> keeps the DLL in its install folder (under `C:\Program Files\Nectarlink` by
+> keeps the DLL in its install folder (under `C:\Program Files\Zorya` by
 > default); to test a local DLL, stop the `FrameServer` service
 > (`Stop-Service FrameServer`), copy it over the installed DLL, and run the
-> installed `nectarlink-desktop.exe --register-vcam` elevated.
+> installed `zorya-desktop.exe --register-vcam` elevated.
 
 ### 4. Design Tokens and Third-Party Notices (`cargo xtask`)
 
@@ -110,7 +110,7 @@ cargo xtask tokens --check
 # list the third-party code inside Qt's libraries, from Qt's own bill of
 # materials (<Qt>/sbom, Qt 6.8 and later)
 cargo xtask notices THIRD-PARTY-NOTICES.txt --target x86_64-unknown-linux-gnu \
-  --qt ~/Qt/6.12.0/gcc_64 --shipped path/to/package/usr/lib/nectarlink
+  --qt ~/Qt/6.12.0/gcc_64 --shipped path/to/package/usr/lib/zorya
 ```
 
 ### 5. Android Native Library, Kotlin Bindings, and APK
@@ -123,13 +123,13 @@ Push-Location android
 .\gradlew.bat assembleGithubDebug
 
 # Fast single-ABI build for an attached arm64 phone:
-.\gradlew.bat assembleGithubDebug -Pnectarlink.abis=arm64-v8a
+.\gradlew.bat assembleGithubDebug -Pzorya.abis=arm64-v8a
 
 # Release APK (the GitHub build):
 .\gradlew.bat assembleGithubRelease
 
 # The Google Play bundle and the F-Droid APK, unsigned (see app-stores.md):
-.\gradlew.bat bundlePlayRelease assembleFdroidRelease -Pnectarlink.abis=arm64-v8a,armeabi-v7a,x86_64
+.\gradlew.bat bundlePlayRelease assembleFdroidRelease -Pzorya.abis=arm64-v8a,armeabi-v7a,x86_64
 Pop-Location
 ```
 
@@ -138,7 +138,7 @@ says what each leaves out and how CI checks them.
 
 ### 6. Full Release Packaging (`scripts/package.ps1`)
 
-To stage the release desktop binary, `nectarlink_vcam.dll`, `windeployqt` Qt runtime DLLs and QML modules, `THIRD-PARTY-NOTICES.txt`, and Sparse Package manifest (`AppxManifest.xml`), and build the NSIS setup installer (`desktop/installer/nectarlink.nsi`):
+To stage the release desktop binary, `zorya_vcam.dll`, `windeployqt` Qt runtime DLLs and QML modules, `THIRD-PARTY-NOTICES.txt`, and Sparse Package manifest (`AppxManifest.xml`), and build the NSIS setup installer (`desktop/installer/zorya.nsi`):
 
 ```powershell
 # Full release build + staging + NSIS installer (default x64):
@@ -147,13 +147,13 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 # Full release build + staging + NSIS installer for Windows 11 ARM64:
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -Arch arm64
 
-# Stage files into target\package\Nectarlink\ without running makensis:
+# Stage files into target\package\Zorya\ without running makensis:
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -StageOnly
 ```
 
 Artifacts are written to `target/package/`:
-- `target/package/Nectarlink/` (staged portable directory)
-- `target/package/Nectarlink-<version>-x64-setup.exe` or `Nectarlink-<version>-arm64-setup.exe` (NSIS installer when `makensis.exe` is installed)
+- `target/package/Zorya/` (staged portable directory)
+- `target/package/Zorya-<version>-x64-setup.exe` or `Zorya-<version>-arm64-setup.exe` (NSIS installer when `makensis.exe` is installed)
 
 ## Running the Test Suites
 
@@ -172,25 +172,25 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -Android -Arm64
 
 ```powershell
 # Protocol framing, pairing SAS/QR proofs, and video packetization tests
-cargo test -p nectarlink-protocol
+cargo test -p zorya-protocol
 
 # Core unit tests (SQLite store v7, send_queue FIFO/TTL/replacement, ADB/USB tunnel, OKLab palette, clipboard vault)
-cargo test -p nectarlink-core --lib
+cargo test -p zorya-core --lib
 
 # End-to-end two-device QUIC integration tests (pairing, capabilities, transfers, pause/resume)
-cargo test -p nectarlink-core --test two_devices
+cargo test -p zorya-core --test two_devices
 
 # Scale benchmarks, opt-in (4 GiB transfer, 10,000 notifications, 5,000 timeline entries, encrypted clipboard history)
-cargo test -p nectarlink-core --release --features perf-tests --test scale_tests -- --ignored
+cargo test -p zorya-core --release --features perf-tests --test scale_tests -- --ignored
 
 # The weekly workflow (.github/workflows/weekly.yml) runs these, the transfer
 # benchmarks and the real relay tests on GitHub every Monday, or by hand
 
 # UniFFI binding round-trip tests
-cargo test -p nectarlink-ffi
+cargo test -p zorya-ffi
 
 # Desktop notification store, localhost HTTP API auth/CORS guards, and vcam shared memory tests
-cargo test -p nectarlink-desktop -p nectarlink-vcam
+cargo test -p zorya-desktop -p zorya-vcam
 ```
 
 ### Frame Times

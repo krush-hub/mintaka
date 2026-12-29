@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The main window drags by its top 68 px (NativeWindow's captionHeight, the top
 // bar). Window-level overlays can reach up there in a short window: a tall

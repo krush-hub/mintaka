@@ -12,7 +12,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::MagnifyAction;
 use windows::Win32::{
     Foundation::POINT,
     UI::{
@@ -20,6 +19,7 @@ use windows::Win32::{
         WindowsAndMessaging::{GetCursorPos, GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN},
     },
 };
+use zorya_core::MagnifyAction;
 
 use crate::magnifier::{Screen, eased, next_level, view_origin};
 

@@ -67,12 +67,12 @@ fn select_translation_dir(exe_dir: &Path) -> PathBuf {
     }
     #[cfg(target_os = "linux")]
     {
-        if let Some(rel_share) = exe_dir.parent().map(|p| p.join("share").join("nectarlink"))
+        if let Some(rel_share) = exe_dir.parent().map(|p| p.join("share").join("zorya"))
             && has_qm_files(&rel_share)
         {
             return rel_share;
         }
-        let sys_share = Path::new("/usr/share/nectarlink");
+        let sys_share = Path::new("/usr/share/zorya");
         if has_qm_files(sys_share) {
             return sys_share.to_path_buf();
         }
@@ -196,8 +196,8 @@ pub(crate) use tr;
 
 /// A session's title in the app's language, by what it was (the core's own
 /// title is English).
-pub fn session_title(kind: nectarlink_core::SessionKind) -> String {
-    use nectarlink_core::SessionKind;
+pub fn session_title(kind: zorya_core::SessionKind) -> String {
+    use zorya_core::SessionKind;
     match kind {
         SessionKind::PhoneScreen | SessionKind::PcScreen => tr!("Timeline", "Screen mirroring"),
         SessionKind::AppWindow(n) => tr!("Timeline", "App window #%1", n),
@@ -283,7 +283,7 @@ mod tests {
         assert!(native_text("auto", "zh_CN", "bloom", "windows", 1.0));
         assert!(native_text("auto", "zh_TW", "bloom", "windows", 1.0));
         assert!(native_text("auto", "ja", "bloom", "windows", 1.0));
-        for theme in ["bloom", "hive", "glass", "graphite"] {
+        for theme in ["zorya", "bloom", "glass", "graphite", "fluent"] {
             assert!(!native_text("auto", "de", theme, "windows", 1.0), "{theme}");
             assert!(!native_text("auto", "en", theme, "windows", 1.0), "{theme}");
         }
@@ -448,7 +448,7 @@ mod tests {
     fn every_offered_language_is_fully_translated() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n");
         for (code, name) in LANGUAGES.iter().filter(|(code, _)| !code.is_empty() && *code != "en") {
-            let ts = std::fs::read_to_string(dir.join(format!("nectarlink_{code}.ts")))
+            let ts = std::fs::read_to_string(dir.join(format!("zorya_{code}.ts")))
                 .unwrap_or_else(|e| panic!("{name} is offered but has no catalogue: {e}"));
             let unfinished = ts.matches("type=\"unfinished\"").count();
             assert_eq!(unfinished, 0, "{name} is offered but has {unfinished} untranslated strings");

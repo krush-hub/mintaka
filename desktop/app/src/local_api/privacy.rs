@@ -26,7 +26,7 @@ fn key() -> Option<&'static [u8; 32]> {
 /// app restarts.
 pub(super) fn app_scope(app: &str) -> Option<String> {
     let mut hasher = blake3::Hasher::new_keyed(key()?);
-    hasher.update(b"nectarlink/local-api/app:");
+    hasher.update(b"zorya/local-api/app:");
     hasher.update(app.as_bytes());
     Some(hasher.finalize().to_hex().to_string())
 }
@@ -42,7 +42,7 @@ pub(super) fn visible(state: &AppState, app: &str) -> bool {
 /// hidden apps does, and `hidden` lists their scopes, sorted.
 pub(super) fn policy(state: &AppState) -> Option<Value> {
     let key = key()?;
-    let instance = blake3::keyed_hash(key, b"nectarlink/local-api/instance").to_hex().to_string();
+    let instance = blake3::keyed_hash(key, b"zorya/local-api/instance").to_hex().to_string();
     let mut hidden = state
         .app_rules
         .iter()
@@ -51,7 +51,7 @@ pub(super) fn policy(state: &AppState) -> Option<Value> {
         .collect::<Vec<_>>();
     hidden.sort_unstable();
     let mut hasher = blake3::Hasher::new_keyed(key);
-    hasher.update(b"nectarlink/local-api/hidden:");
+    hasher.update(b"zorya/local-api/hidden:");
     for scope in &hidden {
         hasher.update(scope.as_bytes());
     }

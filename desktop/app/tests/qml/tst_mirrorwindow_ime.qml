@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Typing with an input method in a phone's window (#1249): the word it
 // finishes goes to the phone as text, and the keys that spell and pick it

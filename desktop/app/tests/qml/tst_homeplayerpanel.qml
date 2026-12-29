@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Now playing on Home (#1172): both inside the phone card and as a card of its
 // own it paints no surface, so it shows the card it sits on, not a second,
@@ -38,7 +38,7 @@ Item {
         name: "HomePlayerPanel"
         when: windowShown
 
-        readonly property var themes: ["mintaka", "bloom", "hive", "graphite", "glass", "fluent"]
+        readonly property var themes: ["zorya", "bloom", "graphite", "glass", "fluent"]
 
         function cleanup() {
             MediaList.clear()

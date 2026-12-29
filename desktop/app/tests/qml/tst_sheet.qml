@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Modal sheets keep outer bleed inside their Flickable clip so a primary
-// button's Hive halo (4 px), Graphite shadow (3 px) or keyboard focus ring
+// button's Graphite shadow (3 px) or keyboard focus ring
 // (3 px) along the right or bottom edge isn't sliced off, while preserving
 // the 24 px visual padding inside the card.
 Item {
@@ -51,7 +51,7 @@ Item {
         when: windowShown
 
         function init() {
-            Preferences.theme = "hive"
+            Preferences.theme = "graphite"
             root.spacerHeight = 0
             sheet.close()
             const flick = findChild(sheet, "sheetFlick")
@@ -82,15 +82,15 @@ Item {
             compare(card.height, body.childrenRect.height + 48)
             verify(!flick.interactive, "short sheet does not scroll")
 
-            // At least 4 px of unclipped bleed on all four sides (covers Hive's
-            // 4 px halo, Graphite's 3 px shadow, and the 3 px focus ring).
+            // At least 4 px of unclipped bleed on all four sides (covers
+            // Graphite's 3 px shadow and the 3 px focus ring).
             const bodyTL = body.mapToItem(flick, 0, 0)
             verify(bodyTL.x >= 4, "left bleed room inside clip: " + bodyTL.x)
             verify(bodyTL.y >= 4, "top bleed room inside clip: " + bodyTL.y)
 
             const allowBR = allow.mapToItem(flick, allow.width, allow.height)
-            verify(flick.width - allowBR.x >= 4, "right halo not clipped: " + (flick.width - allowBR.x))
-            verify(flick.height - allowBR.y >= 4, "bottom halo not clipped: " + (flick.height - allowBR.y))
+            verify(flick.width - allowBR.x >= 4, right shadow not clipped: " + (flick.width - allowBR.x))
+            verify(flick.height - allowBR.y >= 4, bottom shadow not clipped: " + (flick.height - allowBR.y))
         }
 
         function test_tall_sheet_scrolls_and_keeps_bleed_at_top_and_bottom() {

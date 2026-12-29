@@ -52,7 +52,7 @@ class WaitForCi(unittest.TestCase):
         stub.chmod(0o755)
         env = {
             **os.environ,
-            "GITHUB_REPOSITORY": "krush-hub/mintaka",
+            "GITHUB_REPOSITORY": "krush-hub/zorya",
             "GITHUB_SHA": "48a16df000000000000000000000000000000000",
             "GH_BIN": str(stub),
             "STUB_RUN": run,

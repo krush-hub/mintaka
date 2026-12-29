@@ -51,12 +51,12 @@ CHECKS_ONLY = re.compile(
 CORE = re.compile(r"^(core/|tools/xtask/|docs/design/tokens\.json$|CHANGELOG\.md$)")
 DESKTOP = re.compile(
     r"^(desktop/(?!packaging/)|scripts/|assets/|tools/xtask/"
-    r"|desktop/packaging/linux/nectarlink-symbolic\.svg$"
-    r"|core/nectarlink-(protocol|core|adb|actions|mcp)/)"
+    r"|desktop/packaging/linux/zorya-symbolic\.svg$"
+    r"|core/zorya-(protocol|core|adb|actions|mcp)/)"
 )
 # The F-Droid recipe (metadata/) and store texts (fastlane/) go with the Android
 # app, whose store builds CI checks.
-ANDROID = re.compile(r"^(android/|assets/|metadata/|fastlane/|core/nectarlink-(protocol|core|adb|ffi)/)")
+ANDROID = re.compile(r"^(android/|assets/|metadata/|fastlane/|core/zorya-(protocol|core|adb|ffi)/)")
 # build-translations.sh reads the offered languages from i18n.rs.
 LINUX_PACKAGES = re.compile(
     r"^(desktop/packaging/linux/|desktop/app/i18n/|desktop/app/src/i18n\.rs$|assets/)"
@@ -74,7 +74,7 @@ MACOS_DESKTOP = re.compile(
 )
 LINUX_DESKTOP = re.compile(
     r"^desktop/(app/src/linux/|app/cpp/linux_|app/tests/linux_|pam-unlock/"
-    r"|packaging/linux/nectarlink-symbolic\.svg$)"
+    r"|packaging/linux/zorya-symbolic\.svg$)"
 )
 # What the Linux release builds (x64 and arm64) package the real app with: the
 # copy of Qt, its notices and the check that every library finds what it links.
@@ -83,7 +83,7 @@ LINUX_BUNDLE = re.compile(
     r"^(desktop/packaging/linux/(qt-bundle|write-notices|check-libraries|build-deb|build-tarball)\.sh$"
     r"|tools/xtask/src/(notices|qt_sbom)\.rs$)"
 )
-ARM64_CLI = re.compile(r"^(core/nectarlink-cli/|desktop/packaging/linux/build-cli-tarball\.sh$)")
+ARM64_CLI = re.compile(r"^(core/zorya-cli/|desktop/packaging/linux/build-cli-tarball\.sh$)")
 # Core files with code for one platform, found by what they say rather than by
 # name: a cfg for Apple systems, or for 64-bit ARM.
 APPLE_CFG = re.compile(

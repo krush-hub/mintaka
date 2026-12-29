@@ -10,7 +10,7 @@ use std::{
     time::{Instant, SystemTime},
 };
 
-use nectarlink_core::{
+use zorya_core::{
     Battery, CapabilityMatrix, DeviceId, DeviceInfo, DiscoveredDevice, LinkState, LocalSendPeer, MediaPlayer,
     NodeEvent, Notification, PairedDevice, PairingEvent, PairingFailure, PhoneToggles, PowerLevel, Transfer,
     TransferState,
@@ -53,9 +53,9 @@ impl Changes {
     pub const DECK: Changes = Changes(1 << 18);
     /// Phone as a webcam state or preferences (kept by crate::webcam).
     pub const WEBCAM: Changes = Changes(1 << 19);
-    /// Encrypted local clipboard history (kept by nectarlink_core).
+    /// Encrypted local clipboard history (kept by zorya_core).
     pub const CLIPBOARD: Changes = Changes(1 << 20);
-    /// Local cross-device timeline (kept by nectarlink_core).
+    /// Local cross-device timeline (kept by zorya_core).
     pub const TIMELINE: Changes = Changes(1 << 21);
     /// Continuity Camera capture request or fallback paste prompt state.
     pub const CONTINUITY: Changes = Changes(1 << 22);
@@ -130,14 +130,14 @@ pub struct DeviceView {
     pub reconnect: bool,
     /// What the phone last said about being near this PC (#862), while
     /// connected.
-    pub proximity: Option<nectarlink_core::ProximityView>,
+    pub proximity: Option<zorya_core::ProximityView>,
 }
 
 impl DeviceView {
     /// Whether it's another PC (a desktop, laptop or headless server) rather than a phone or
     /// tablet. A kind this version doesn't know goes by its OS, as on Home.
     pub fn is_pc(&self) -> bool {
-        use nectarlink_core::DeviceKind;
+        use zorya_core::DeviceKind;
         match self.info.kind {
             DeviceKind::Desktop | DeviceKind::Laptop | DeviceKind::Server => true,
             DeviceKind::Phone | DeviceKind::Tablet => false,
@@ -151,7 +151,7 @@ impl DeviceView {
     pub fn clipboard_paused_away(&self) -> bool {
         self.proximity
             .as_ref()
-            .is_some_and(|p| p.gates.clipboard && p.state != nectarlink_core::ProximityState::Near)
+            .is_some_and(|p| p.gates.clipboard && p.state != zorya_core::ProximityState::Near)
     }
 }
 
@@ -316,7 +316,7 @@ pub const MAX_NOTIFICATIONS: usize = 200;
 pub struct AppState {
     pub status: Option<CoreStatus>,
     /// What this PC's Bluetooth can do for its beacon, once known (#862).
-    pub own_beacon: Option<nectarlink_core::PcBeacon>,
+    pub own_beacon: Option<zorya_core::PcBeacon>,
     /// Where the Bluetooth link stands, once its loop has looked (#313).
     pub bluetooth_link: Option<crate::bluetooth_link::LinkStatus>,
     /// Paired devices, in pairing order.
@@ -330,6 +330,11 @@ pub struct AppState {
     pub toggles: HashMap<DeviceId, PhoneToggles>,
     /// Bumped whenever `toggles` changes.
     pub toggles_version: u32,
+    /// Whether each paired phone's Deck is open for this PC, and on which
+    /// page (`deck.open_state`); absent reads as closed, as older phones do.
+    pub deck_open: HashMap<DeviceId, (bool, String)>,
+    /// Bumped whenever `deck_open` changes.
+    pub deck_open_version: u32,
     /// The device that asked this PC to ring, while it rings.
     pub ringing_from: Option<DeviceId>,
     pub ringing_devices: BTreeSet<DeviceId>,
@@ -373,7 +378,7 @@ pub struct AppState {
     /// Phone asking to control this PC for the first time while `remote_input` is off.
     pub remote_prompt: Option<DeviceId>,
     /// Phone asking to view this PC's screen while `pc_mirror` is off.
-    pub pc_mirror_prompt: Option<(DeviceId, nectarlink_core::MirrorStart)>,
+    pub pc_mirror_prompt: Option<(DeviceId, zorya_core::MirrorStart)>,
     /// Phone asking to play this PC's sound on itself, not allowed here yet.
     pub pc_audio_prompt: Option<DeviceId>,
     /// Active laser pointer overlay (`(device, x, y)` in `0.0..=1.0`).
@@ -386,7 +391,7 @@ pub struct AppState {
     /// Discovered LocalSend peers on the LAN.
     pub localsend_peers: Vec<LocalSendPeer>,
     /// Persistent outbound queue items waiting for an offline device or in flight.
-    pub send_queue: Vec<nectarlink_core::QueueItem>,
+    pub send_queue: Vec<zorya_core::QueueItem>,
 }
 
 impl AppState {
@@ -435,7 +440,7 @@ impl AppState {
     /// Replaces the device list (at startup, or after an event-channel lag).
     /// Preserves event-only fields (`battery`, `power`, and while not offline,
     /// `proximity`) for still-paired devices so a lag resync stays aligned with
-    /// [`nectarlink_core::Resync`].
+    /// [`zorya_core::Resync`].
     pub fn set_devices(&mut self, devices: Vec<PairedDevice>) -> Changes {
         let mut previous: HashMap<DeviceId, DeviceView> = self.devices.drain(..).map(|d| (d.id, d)).collect();
         self.devices = devices
@@ -495,6 +500,7 @@ impl AppState {
                     self.toggles_version = self.toggles_version.wrapping_add(1);
                     changes |= Changes::TOGGLES;
                 }
+                changes |= self.set_deck_open(*id, None);
                 if self.ringing_devices.remove(id) {
                     changes |= Changes::RINGING;
                 }
@@ -573,6 +579,7 @@ impl AppState {
                 // A device that comes back sends what plays and its toggles then.
                 if matches!(link, LinkState::Offline { .. }) {
                     changes |= self.set_toggles(*device, None);
+                    changes |= self.set_deck_open(*device, None);
                     changes |= self.set_media(*device, Vec::new());
                     changes |= self.update_device_metrics(device, |d| d.proximity = None);
                 }
@@ -591,6 +598,9 @@ impl AppState {
                 self.update_device_metrics(device, |d| d.proximity = view.clone())
             }
             NodeEvent::PhoneToggles { device, toggles } => self.set_toggles(*device, Some(toggles.clone())),
+            NodeEvent::DeckOpenState { device, open, page } => {
+                self.set_deck_open(*device, Some((*open, page.clone())))
+            }
             NodeEvent::Capabilities(matrix) => {
                 if self.matrices.get(&matrix.device) == Some(matrix) {
                     return Changes::NONE;
@@ -782,7 +792,7 @@ impl AppState {
     }
 
     /// Replaces the outbound send queue snapshot from the core.
-    pub fn set_send_queue(&mut self, items: Vec<nectarlink_core::QueueItem>) -> Changes {
+    pub fn set_send_queue(&mut self, items: Vec<zorya_core::QueueItem>) -> Changes {
         self.send_queue = items;
         Changes::QUEUE | Changes::TRANSFERS
     }
@@ -1264,6 +1274,23 @@ impl AppState {
         }
     }
 
+    pub fn set_deck_open(&mut self, device: DeviceId, state: Option<(bool, String)>) -> Changes {
+        let changed = match state {
+            Some(s) if self.deck_open.get(&device) == Some(&s) => false,
+            Some(s) => {
+                self.deck_open.insert(device, s);
+                true
+            }
+            None => self.deck_open.remove(&device).is_some(),
+        };
+        if changed {
+            self.deck_open_version = self.deck_open_version.wrapping_add(1);
+            Changes::TOGGLES
+        } else {
+            Changes::NONE
+        }
+    }
+
     pub fn set_pairing(&mut self, next: PairingView) -> Changes {
         if self.pairing == next {
             return Changes::NONE;
@@ -1343,7 +1370,7 @@ impl Hub {
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use nectarlink_core::{ConnectionPath, DeviceKind};
+    use zorya_core::{ConnectionPath, DeviceKind};
 
     use super::*;
 
@@ -1388,7 +1415,7 @@ mod tests {
 
     #[test]
     fn a_phones_word_on_being_near_is_kept_until_it_goes() {
-        use nectarlink_core::{ProximityGates, ProximityLevel, ProximityState, ProximityView};
+        use zorya_core::{ProximityGates, ProximityLevel, ProximityState, ProximityView};
         let mut s = AppState::default();
         s.apply(&NodeEvent::DeviceAdded(paired(1, 10)));
         let id = DeviceId([1; 32]);
@@ -1426,7 +1453,7 @@ mod tests {
 
     #[test]
     fn set_devices_preserves_proximity_and_battery_while_online_and_clears_proximity_offline() {
-        use nectarlink_core::{Battery, ProximityGates, ProximityLevel, ProximityState, ProximityView};
+        use zorya_core::{Battery, ProximityGates, ProximityLevel, ProximityState, ProximityView};
         let mut s = AppState::default();
         let mut online = paired(1, 10);
         online.link = LinkState::Online { path: ConnectionPath::Lan, rtt_ms: 4 };
@@ -1665,7 +1692,7 @@ mod tests {
         s.apply(&NodeEvent::NotificationPosted { device: phone, notification: note("msg1", 100) });
 
         let mut live1 = note("ride", 50);
-        live1.live = Some(nectarlink_core::NotificationLive {
+        live1.live = Some(zorya_core::NotificationLive {
             v: 1,
             progress: Some(20),
             max: Some(100),
@@ -1752,7 +1779,7 @@ mod tests {
         Transfer {
             id: id.into(),
             device: DeviceId([1; 32]),
-            direction: nectarlink_core::Direction::Outgoing,
+            direction: zorya_core::Direction::Outgoing,
             names: vec!["a.bin".into()],
             files: 1,
             total: 1000,
@@ -2094,13 +2121,13 @@ mod tests {
     fn transfer_events_update_matching_send_queue_item_in_place() {
         let mut s = AppState::default();
         let peer = DeviceId([1; 32]);
-        s.set_send_queue(vec![nectarlink_core::QueueItem {
+        s.set_send_queue(vec![zorya_core::QueueItem {
             id: "q-transfer-1".into(),
             seq: 1,
             peer,
             peer_name: "Pixel".into(),
-            kind: nectarlink_core::QueueKind::Files,
-            status: nectarlink_core::QueueStatus::Sending,
+            kind: zorya_core::QueueKind::Files,
+            status: zorya_core::QueueStatus::Sending,
             created_at: 100,
             expires_at: 200,
             attempts: 1,
@@ -2127,7 +2154,7 @@ mod tests {
 
         // Live updates (new and updated) never bump the Island alert revision.
         let mut live = note("timer", 100);
-        live.live = Some(nectarlink_core::NotificationLive {
+        live.live = Some(zorya_core::NotificationLive {
             v: 1,
             progress: Some(20),
             max: Some(100),

@@ -17,8 +17,6 @@ use std::{
     time::Duration,
 };
 
-use nectarlink_core::{DeviceId, Error, Node, linux_unlock::Refusal};
-use nectarlink_protocol::LinuxUnlockChallenge;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tokio::{
@@ -27,9 +25,11 @@ use tokio::{
     sync::Semaphore,
     time::timeout,
 };
+use zorya_core::{DeviceId, Error, Node, linux_unlock::Refusal};
+use zorya_protocol::LinuxUnlockChallenge;
 
-const SOCKET: &str = "nectarlink-phone-unlock.sock";
-const PAM_CONFIG: &str = "/etc/pam.d/nectarlink-phone-lock";
+const SOCKET: &str = "zorya-phone-unlock.sock";
+const PAM_CONFIG: &str = "/etc/pam.d/zorya-phone-lock";
 const MAX_REQUEST: usize = 2048;
 const MAX_RESPONSE: usize = 16 * 1024;
 const MAX_CLIENTS: usize = 8;
@@ -202,7 +202,7 @@ pub fn start() -> io::Result<()> {
             tokio::spawn(async move {
                 let _client = client;
                 let _ = serve(stream, &signing, &enrolling, |request| async move {
-                    let node = crate::core_host::node().ok_or("Mintaka is still starting")?;
+                    let node = crate::core_host::node().ok_or("Zorya is still starting")?;
                     process(&node, request).await
                 })
                 .await;
@@ -263,7 +263,7 @@ async fn process(node: &Node, request: Request) -> Result<Value, String> {
                 .paired_devices()
                 .map_err(|e| e.to_string())?
                 .into_iter()
-                .filter(|device| device.info.kind == nectarlink_core::DeviceKind::Phone)
+                .filter(|device| device.info.kind == zorya_core::DeviceKind::Phone)
                 .map(|device| json!({ "id": device.id.to_string(), "name": device.info.name }))
                 .collect();
             Ok(json!({ "devices": phones }))
@@ -286,10 +286,10 @@ async fn process(node: &Node, request: Request) -> Result<Value, String> {
 /// What `--linux-unlock-enroll` prints when the enrollment was refused: which
 /// check refused and how to fix it (#808). `refusal` is this PC's view right
 /// after: `Ok(None)` means its own checks pass, so the phone refused.
-fn enroll_denied(refusal: nectarlink_core::Result<Option<Refusal>>) -> String {
+fn enroll_denied(refusal: zorya_core::Result<Option<Refusal>>) -> String {
     match refusal {
         Ok(Some(Refusal::Off)) => "refused by this PC: Unlock this PC with the phone is off for this phone.\n\
-             In Mintaka on this PC, open the phone's card under Settings and turn it on, then run this again."
+             In Zorya on this PC, open the phone's card under Settings and turn it on, then run this again."
             .into(),
         Ok(Some(Refusal::NotDirect)) => "refused by this PC: the phone isn't on a direct connection with it.\n\
              Unlock only works over the same Wi-Fi or a USB cable, not over mobile data or through a VPN. \
@@ -301,7 +301,7 @@ fn enroll_denied(refusal: nectarlink_core::Result<Option<Refusal>>) -> String {
              or a VPN. Then run this again."
             .into(),
         Err(_) => "refused on the phone or this PC.\n\
-             Check that Unlock this PC with the phone is on in Mintaka on this PC (the phone's card under \
+             Check that Unlock this PC with the phone is on in Zorya on this PC (the phone's card under \
              Settings), that Unlock this PC with your fingerprint is on for this PC on the phone, and that both \
              are on the same Wi-Fi or a USB cable. Then run this again."
             .into(),

@@ -25,11 +25,11 @@ if (-not $Setup) {
     $Setup = (Get-ChildItem (Join-Path $PSScriptRoot '..\target\package\*-x64-setup.exe') | Select-Object -First 1).FullName
 }
 if (-not $Setup -or -not (Test-Path $Setup)) { throw "no x64 setup installer to test under target\package" }
-if ($Setup -notmatch 'Mintaka-(.+)-x64-setup\.exe$') { throw "can't read the version from $Setup" }
+if ($Setup -notmatch 'Zorya-(.+)-x64-setup\.exe$') { throw "can't read the version from $Setup" }
 $newVersion = $Matches[1]
 
-$api = 'https://api.github.com/repos/krush-hub/mintaka/releases'
-$headers = @{ 'User-Agent' = 'nectarlink-ci' }
+$api = 'https://api.github.com/repos/krush-hub/zorya/releases'
+$headers = @{ 'User-Agent' = 'zorya-ci' }
 if ($env:GH_TOKEN) { $headers['Authorization'] = "Bearer $env:GH_TOKEN" }
 try {
     $release = if ($From) { Invoke-RestMethod "$api/tags/$From" -Headers $headers } else { Invoke-RestMethod "$api/latest" -Headers $headers }
@@ -46,8 +46,8 @@ if ($oldVersion -eq $newVersion) {
     Write-Host "This build is $newVersion, the latest release itself: nothing to update from."
     exit 0
 }
-$oldName = "Mintaka-$oldVersion-x64-setup.exe"
-$work = Join-Path ($(if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP })) 'nectarlink-upgrade'
+$oldName = "Zorya-$oldVersion-x64-setup.exe"
+$work = Join-Path ($(if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP })) 'zorya-upgrade'
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $work | Out-Null
 $oldSetup = Join-Path $work $oldName
@@ -59,7 +59,7 @@ function Get-ReleaseFile([string]$name, [string]$out) {
     if (-not $file) { throw "the release has no $name" }
     $ways = @(
         @{ Uri = $file.url; Headers = $headers + @{ Accept = 'application/octet-stream' } },
-        @{ Uri = $file.browser_download_url; Headers = @{ 'User-Agent' = 'nectarlink-ci' } }
+        @{ Uri = $file.browser_download_url; Headers = @{ 'User-Agent' = 'zorya-ci' } }
     )
     for ($round = 1; $round -le 3; $round++) {
         foreach ($way in $ways) {
@@ -79,9 +79,9 @@ Get-ReleaseFile 'SHA256SUMS.txt' $sums
 $listed = (Get-Content $sums | Where-Object { $_ -match "^([0-9a-f]{64})\s+\*?$([regex]::Escape($oldName))$" } | ForEach-Object { $Matches[1] }) | Select-Object -First 1
 Check "$oldName is the published one (SHA-256)" ($listed -and (Get-FileHash $oldSetup -Algorithm SHA256).Hash.ToLower() -eq $listed)
 
-$dir = Join-Path $env:ProgramFiles 'Mintaka'
-$exe = Join-Path $dir 'nectarlink-desktop.exe'
-$uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mintaka'
+$dir = Join-Path $env:ProgramFiles 'Zorya'
+$exe = Join-Path $dir 'zorya-desktop.exe'
+$uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Zorya'
 $data = Join-Path $work 'data'
 function DisplayVersion { (Get-ItemProperty $uninstallKey -ErrorAction SilentlyContinue).DisplayVersion }
 function RunOnce([string]$what) {
@@ -106,11 +106,11 @@ Start-Process $Setup -ArgumentList '/S' -Wait
 Check "$newVersion replaced it" ((DisplayVersion) -eq $newVersion)
 $scheduler = New-Object -ComObject Schedule.Service
 $scheduler.Connect()
-$task = try { $scheduler.GetFolder('\').GetTask('Mintaka Update') } catch { $null }
+$task = try { $scheduler.GetFolder('\').GetTask('Zorya Update') } catch { $null }
 Check "the update task is there after the update" ($null -ne $task -and $task.Definition.Actions.Item(1).Path.Trim('"') -eq $exe)
 # Windows' camera service can hold the webcam DLL open; the update must still
 # put the new one in place rather than skip it.
-$staged = Join-Path (Split-Path $Setup) 'Mintaka'
+$staged = Join-Path (Split-Path $Setup) 'Zorya'
 if (Test-Path $staged) {
     $stale = @(Get-ChildItem $staged -Recurse -File | Where-Object {
         $installed = Join-Path $dir $_.FullName.Substring($staged.Length + 1)

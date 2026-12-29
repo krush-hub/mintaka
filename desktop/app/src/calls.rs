@@ -16,11 +16,11 @@ use std::{
     },
 };
 
-use nectarlink_core::{
+use serde_json::{Value, json};
+use zorya_core::{
     CallCommand, CallLogEntry, CallSims, CallState, Contact, DeviceId, Error, FeatureState, LinkState,
     NodeEvent, ringer_modes,
 };
-use serde_json::{Value, json};
 
 use crate::{
     bridge::app::{describe, show_message},
@@ -546,7 +546,7 @@ fn show_ringing(device: DeviceId, call: &CallState, silenced: bool) {
         key: key(device, &call.id),
         title: caller(call),
         body,
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: caller_photo(device, call),
         image: None,
         actions,
@@ -589,7 +589,7 @@ fn show_in_progress(device: DeviceId, call: &CallState) {
             Some(app) => tr!("Calls", "%1 call on %2", app, phone_name(device)),
             None => tr!("Calls", "On %1", phone_name(device)),
         },
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: caller_photo(device, call),
         image: None,
         actions,
@@ -641,7 +641,7 @@ fn show_missed(device: DeviceId, call: &CallState) {
         key: format!("missed {}", key(device, &call.id)),
         title: tr!("Calls", "Missed call from %1", caller(call)),
         body: tr!("Calls", "On %1", phone_name(device)),
-        attribution: "Mintaka".into(),
+        attribution: "Zorya".into(),
         icon: caller_photo(device, call),
         image: None,
         actions: Vec::new(),
@@ -1207,10 +1207,9 @@ fn save_contact_photos(device: DeviceId, contacts: &[Contact]) -> HashMap<String
 pub fn dial_problem(error: &Error) -> String {
     match error {
         Error::Denied => tr!("Calls", "Calls are turned off for this phone."),
-        Error::Unsupported => tr!(
-            "Calls",
-            "The phone doesn't place calls for this PC. Allow it in the Mintaka app on the phone."
-        ),
+        Error::Unsupported => {
+            tr!("Calls", "The phone doesn't place calls for this PC. Allow it in the Zorya app on the phone.")
+        }
         Error::Offline | Error::NotPaired | Error::Timeout => tr!("Calls", "The phone isn't connected."),
         _ => tr!("Calls", "The phone couldn't place that call."),
     }
@@ -1530,7 +1529,7 @@ mod tests {
 
     #[test]
     fn call_log_and_contacts_view_matches_numbers_and_formats_json() {
-        use nectarlink_core::ContactNumber;
+        use zorya_core::ContactNumber;
 
         page_state(|s| {
             *s = PageState {
@@ -1593,7 +1592,7 @@ mod tests {
 
     #[test]
     fn the_sim_is_the_picked_one_then_the_phones_default_then_the_first() {
-        use nectarlink_core::CallSim;
+        use zorya_core::CallSim;
         let sim = |id: &str| CallSim { id: id.into(), label: format!("SIM {id}") };
         let two = CallSims { sims: vec![sim("1"), sim("2")], default: None };
         assert_eq!(sim_from(&two, None).as_deref(), Some("1"));

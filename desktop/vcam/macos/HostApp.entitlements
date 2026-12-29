@@ -6,7 +6,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(TeamIdentifierPrefix)group.com.nectarlink.desktop</string>
+		<string>$(TeamIdentifierPrefix)group.com.zorya.desktop</string>
 	</array>
 </dict>
 </plist>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A count of what's new, in a small red pill ("9+" above nine). Hidden at 0.
 // `ring` is the color it's drawn over, so its edge cuts cleanly into it.

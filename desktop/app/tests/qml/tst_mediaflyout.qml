@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Tray Now playing flyout (#657): shows the active track via Home's NowPlaying
 // card, emits transport commands from its buttons, and closes on Esc.

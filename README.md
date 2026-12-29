@@ -2,7 +2,7 @@
 
 <img src="assets/brand/icon.svg" alt="" width="96" height="96">
 
-# Mintaka
+# Zorya
 
 **Português** · [English](README.en.md)
 
@@ -14,31 +14,32 @@ Windows 10 (2004+), Windows 11, Linux ou Mac (prévia). Gratuito e de código
 aberto. Funciona primeiro na sua rede local, com criptografia de ponta a
 ponta, sem conta e sem nuvem.
 
-[![CI](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/mintaka/actions/workflows/ci.yml)
+[![CI](https://github.com/krush-hub/zorya/actions/workflows/ci.yml/badge.svg)](https://github.com/krush-hub/zorya/actions/workflows/ci.yml)
 [![Apps: GPL-3.0-or-later](https://img.shields.io/badge/apps-GPL--3.0--or--later-blue)](LICENSE)
 [![Core: MPL-2.0](https://img.shields.io/badge/core-MPL--2.0-blue)](LICENSE)
 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-glass-home.png" alt="Mintaka para Windows: tela inicial com as notificações do celular e música tocando, tema Glass" width="880">
+  <img src="docs/screenshots/desktop-glass-home.png" alt="Zorya para Windows: tela inicial com as notificações do celular e música tocando, tema Glass" width="880">
 </p>
 
-## Por que o Mintaka
+## Por que o Zorya
 
 Quem usa o celular e o PC ao mesmo tempo conhece o malabarismo: um aplicativo
 para notificações e mensagens, outro para a área de transferência, outro para
-arquivos. O Mintaka junta tudo isso num aplicativo só de cada lado — leve,
+arquivos. O Zorya junta tudo isso num aplicativo só de cada lado — leve,
 direto e com a sua cara.
 
 ## Download
 
-A primeira release ainda não foi publicada. Por enquanto, o instalador sai
-das compilações do [GitHub Actions](https://github.com/krush-hub/mintaka/actions):
-abra a execução mais recente do CI que terminou verde e baixe o artefato
-`mintaka-windows-x64` no final da página — dentro do arquivo compactado
-está o instalador do Windows. Os demais pacotes chegam com a primeira
-release.
+Baixe a **versão 0.1.12**:
+
+- **Windows (x64):** [Zorya-0.1.12-x64-setup.exe](https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe)
+- **Android:** [Zorya-0.1.12-android.apk](https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-android.apk)
+
+Os demais pacotes estão na
+[página da release v0.1.12](https://github.com/krush-hub/mintaka/releases/tag/v0.1.12).
 
 | | Requisitos |
 |---|---|
@@ -48,14 +49,14 @@ release.
 | **Linux (x86_64)** | Ubuntu 24.04 ou mais novo, Debian 13, Fedora 40 ou mais novo, Intel ou AMD de 64 bits |
 | **Android** | Android 8.0 ou mais novo |
 
-Quando a primeira release sair, os aplicativos vão se atualizar sozinhos a
-partir das releases do GitHub, conferindo cada download contra as somas
-SHA-256.
+Os aplicativos se atualizam sozinhos a partir das releases do GitHub,
+conferindo cada download contra as somas SHA-256.
 
 ### No Linux
 
-O instalador de um comando só chega com a primeira release. Até lá, compile a
-partir do código-fonte — veja
+Veja os pacotes na
+[página da release v0.1.12](https://github.com/krush-hub/mintaka/releases/tag/v0.1.12)
+ou compile a partir do código-fonte — veja
 [Compilando a partir do código-fonte](#compilando-a-partir-do-código-fonte) e
 [Instalando no Linux](docs/guide/getting-started.md#on-linux).
 
@@ -75,9 +76,9 @@ partir do código-fonte — veja
 
 ## Primeiros passos
 
-1. Instale o Mintaka no PC e no celular.
+1. Instale o Zorya no PC e no celular.
 2. No PC, a configuração guiada mostra um código QR. Escaneie com o celular
-   (pelo aplicativo do Mintaka ou qualquer aplicativo de câmera), ou escolha o
+   (pelo aplicativo do Zorya ou qualquer aplicativo de câmera), ou escolha o
    PC na lista de dispositivos próximos do celular e compare o código de 6
    dígitos. Um cabo USB também funciona, com o `adb` do Android rodando no PC.
 3. Permita o que você quer compartilhar. Cada recurso tem seu próprio botão
@@ -251,7 +252,7 @@ escuro.
           │ UniFFI                                │ cxx-qt
           ▼                                       ▼
  ┌─────────────────────┐   QUIC (iroh),   ┌─────────────────────┐
- │  nectarlink-core    │◄────────────────►│  nectarlink-core    │
+ │  zorya-core    │◄────────────────►│  zorya-core    │
  │  pareamento,        │  criptografia   │  pareamento,        │
  │  sessões, dados,    │  de ponta a     │  sessões, dados,    │
  │  recursos           │  ponta          │  recursos           │
@@ -275,13 +276,13 @@ escuro.
 
 ```
 core/
-  nectarlink-protocol/   Tipos de mensagem, enquadramento, criptografia de pareamento (MPL-2.0)
-  nectarlink-core/       Identidade, cofre de confiança, pareamento, sessões, recursos (MPL-2.0)
-  nectarlink-ffi/        Ligações UniFFI usadas pelo aplicativo Android          (MPL-2.0)
-  nectarlink-adb/        Cliente do adb do PC, para conexões USB               (MPL-2.0)
-  nectarlink-actions/    Registro e porta de ações para agentes                 (MPL-2.0)
-  nectarlink-mcp/        Servidor MCP e CLI para agentes de IA (`nectarlink-agent`) (GPL)
-  nectarlink-cli/        Cliente de linha de comando (`nectarlink`)             (GPL)
+  zorya-protocol/   Tipos de mensagem, enquadramento, criptografia de pareamento (MPL-2.0)
+  zorya-core/       Identidade, cofre de confiança, pareamento, sessões, recursos (MPL-2.0)
+  zorya-ffi/        Ligações UniFFI usadas pelo aplicativo Android          (MPL-2.0)
+  zorya-adb/        Cliente do adb do PC, para conexões USB               (MPL-2.0)
+  zorya-actions/    Registro e porta de ações para agentes                 (MPL-2.0)
+  zorya-mcp/        Servidor MCP e CLI para agentes de IA (`zorya-agent`) (GPL)
+  zorya-cli/        Cliente de linha de comando (`zorya`)             (GPL)
 desktop/
   app/                   Aplicativo desktop: hospedeiro Rust, ponte cxx-qt, interface QML (GPL)
   vcam/                  DLL da câmera virtual do Windows                       (GPL)
@@ -325,14 +326,14 @@ disponível. A codificação HEVC exige hardware; se não houver, o
 compartilhamento de tela volta para H.264.
 
 ```sh
-cargo test -p nectarlink-protocol -p nectarlink-core -p nectarlink-ffi   # núcleo e testes
-cargo run -p nectarlink-cli -- --help                                     # cliente de linha de comando
-cargo run -p nectarlink-desktop                                           # aplicativo desktop (bin do Qt no PATH)
+cargo test -p zorya-protocol -p zorya-core -p zorya-ffi   # núcleo e testes
+cargo run -p zorya-cli -- --help                                     # cliente de linha de comando
+cargo run -p zorya-desktop                                           # aplicativo desktop (bin do Qt no PATH)
 cd android && ./gradlew assembleGithubDebug                               # aplicativo Android
 ```
 
 ```powershell
-./scripts/package.ps1    # instalador Windows: target\package\Mintaka-<version>-x64-setup.exe
+./scripts/package.ps1    # instalador Windows: target\package\Zorya-<version>-x64-setup.exe
 ./scripts/check.ps1      # todas as verificações que o CI roda; adicione -Android e -Arm64 para o conjunto completo
 ```
 
@@ -348,10 +349,10 @@ esquece, e o `build-dmg.sh` então falha com "macdeployqt not found".
 ```sh
 export PATH="$HOME/Qt/6.12.1/macos/bin:$PATH"
 export QT_ROOT_DIR="$HOME/Qt/6.12.1/macos"
-git clone https://github.com/krush-hub/mintaka.git
-cd mintaka
-cargo run -p nectarlink-desktop                # rode
-./desktop/packaging/macos/build-dmg.sh         # dist/Mintaka-<version>-macos-universal.dmg
+git clone https://github.com/krush-hub/zorya.git
+cd zorya
+cargo run -p zorya-desktop                # rode
+./desktop/packaging/macos/build-dmg.sh         # dist/Zorya-<version>-macos-universal.dmg
 ```
 
 `ARCH=arm64` ou `ARCH=x86_64` compila só para um chip, o que o Qt do Homebrew
@@ -360,7 +361,7 @@ exige. Assinatura e notarização estão em
 
 ### Com Nix
 
-Rode ou desenvolva o Mintaka usando flakes do Nix:
+Rode ou desenvolva o Zorya usando flakes do Nix:
 
 ```sh
 nix run                           # roda o aplicativo desktop
@@ -369,9 +370,9 @@ nix develop                       # entra no ambiente de desenvolvimento
 ```
 
 Releases estáveis e nightlies recentes são compiladas para Linux x86_64 e
-guardadas no [cache Cachix `nectarlink`](https://nectarlink.cachix.org), então
+guardadas no [cache Cachix `zorya`](https://zorya.cachix.org), então
 o Nix baixa em vez de compilar por uns vinte minutos. Rode uma release pela tag
-dela, como `nix run github:krush-hub/mintaka/v0.1.6`, e use o cache de um de
+dela, como `nix run github:krush-hub/zorya/v0.1.6`, e use o cache de um de
 dois jeitos:
 
 - **Responda sim quando o Nix perguntar.** O flake nomeia o cache no
@@ -379,12 +380,12 @@ dois jeitos:
   precisa estar em `trusted-users` para isso, ou passe
   `--accept-flake-config`.
 - **Ou adicione de vez** com o [Cachix](https://docs.cachix.org/installation):
-  `cachix use nectarlink`. Sem o Cachix, adicione você mesmo ao
+  `cachix use zorya`. Sem o Cachix, adicione você mesmo ao
   `/etc/nix/nix.conf` (ou ao `nix.settings` do seu NixOS):
 
   ```
-  extra-substituters = https://nectarlink.cachix.org
-  extra-trusted-public-keys = nectarlink.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=
+  extra-substituters = https://zorya.cachix.org
+  extra-trusted-public-keys = zorya.cachix.org-1:YG7lG+pV/KJHYYSPo5KInljxLHa335kGinnOLZd1zX4=
   ```
 
 Um build de um commit entre nightlies não está no cache e ainda compila
@@ -401,7 +402,7 @@ localmente.
 ## Perguntas e ideias
 
 Faça perguntas, compartilhe ideias e mostre sua configuração nas
-[Discussões](https://github.com/krush-hub/mintaka/discussions). Issues são para
+[Discussões](https://github.com/krush-hub/zorya/discussions). Issues são para
 bugs e trabalhos de recursos já combinados.
 
 ## Contribuindo
@@ -412,7 +413,7 @@ pequena, abra uma issue para combinar a abordagem. As contribuições são
 aceitas sob o [Developer Certificate of Origin](DCO.txt), e espera-se que
 todos sigam o [Código de Conduta](CODE_OF_CONDUCT.md).
 
-Para traduzir o Mintaka para o seu idioma, veja
+Para traduzir o Zorya para o seu idioma, veja
 [docs/translating.md](docs/translating.md).
 
 Para relatar um problema de segurança, siga o [SECURITY.md](SECURITY.md). Por
@@ -428,7 +429,5 @@ favor, não abra uma issue pública.
   [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
 
 Veja [LICENSE](LICENSE) para saber qual licença vale onde. O nome e o logo
-Mintaka são cobertos pela [política de marcas](TRADEMARKS.md).
+Zorya são cobertos pela [política de marcas](TRADEMARKS.md).
 
-<sub>O Mintaka é um fork do [NectarLink](https://github.com/thtbee/nectarlink),
-mantido de forma independente sob as mesmas licenças.</sub>

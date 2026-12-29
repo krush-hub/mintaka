@@ -37,7 +37,7 @@ than the newest lines. `nonce` is a random number echoed in `diag.log`.
 | `facts` | `app_version`, `channel`, `install`, `os`, `arch`, `hardware` (a phone's maker and model, a PC's graphics), `extra` (`[name, value]` from fixed lists: battery saver, standby bucket, assist listing) |
 | `checks` | `[check, outcome]`: notification access, battery restrictions, permissions, how often Android ended the app in the background |
 | `health` | Up to 14 days of feature outcome counts |
-| `crashes` | Up to 5 crash records: signature, kind, where in NectarLink's code, the fixed part of the message, version, time. From a phone since 0.1.7, optionally also `frames` (where, with line numbers), `cause` (the root cause's top frames in any code, with line numbers), `build` (the version code) and `memory` (after running out of memory: the Java heap's limit, size and free space, the native heap and the binder proxy and thread counts). From a PC since 0.1.7, `memory` also after the system refused a new thread: the process's threads, handles and private memory, and the system's free and total commit and memory load; older devices leave them out and ignore them |
+| `crashes` | Up to 5 crash records: signature, kind, where in Zorya's code, the fixed part of the message, version, time. From a phone since 0.1.7, optionally also `frames` (where, with line numbers), `cause` (the root cause's top frames in any code, with line numbers), `build` (the version code) and `memory` (after running out of memory: the Java heap's limit, size and free space, the native heap and the binder proxy and thread counts). From a PC since 0.1.7, `memory` also after the system refused a new thread: the process's threads, handles and private memory, and the system's free and total commit and memory load; older devices leave them out and ignore them |
 | `log` | `not_asked`, `asking` (its user is being asked) or `busy` (asked less than a minute ago, so not asked again) |
 
 None of it holds names, messages, files, numbers or addresses.
@@ -62,7 +62,7 @@ Errors: `UNSUPPORTED` when the device doesn't answer for reports.
 ## 4. Link test
 
 A device measuring its connection to a paired device (the PC's **Test the
-connection**, `nectarlink link-test`) does it on the path the connection
+connection**, `zorya link-test`) does it on the path the connection
 uses at that moment.
 
 **Round trip.** `ping` / `pong` on the control stream ([v0](v0.md) §4),

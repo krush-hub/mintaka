@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Settings -> Camera -> Source (#1351):
 // capability gating for Phone screen and platform gating for local PC sources,

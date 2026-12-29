@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A quick action at the Small size (#1084): its icon with its name under it,
 // drawn like the phone's toggles on Phone controls. QuickActionStrip sets

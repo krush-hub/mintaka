@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A device in the device list by the rail (DeviceMenu): click it (or Enter)
 // to show it, the pin to keep it in the rail (#873). Right-click, Shift+F10

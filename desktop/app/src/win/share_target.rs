@@ -138,7 +138,7 @@ pub fn register_elevated() -> std::process::ExitCode {
     match dir.map(|dir| register(&dir)) {
         Some(Ok(())) => std::process::ExitCode::SUCCESS,
         Some(Err(error)) => {
-            eprintln!("nectarlink: register-package failed: {error}");
+            eprintln!("zorya: register-package failed: {error}");
             std::process::ExitCode::FAILURE
         }
         None => std::process::ExitCode::FAILURE,
@@ -176,24 +176,24 @@ fn powershell(script: &str, dir: Option<&Path>, name: Option<&str>) -> std::io::
         .stdin(std::process::Stdio::null())
         .creation_flags(CREATE_NO_WINDOW);
     if let Some(dir) = dir {
-        command.env("NECTARLINK_INSTDIR", dir);
+        command.env("ZORYA_INSTDIR", dir);
     }
     if let Some(name) = name {
-        command.env("NECTARLINK_PACKAGE", name);
+        command.env("ZORYA_PACKAGE", name);
     }
     command.output()
 }
 
 /// Whether any version of the package is registered for this user.
 fn registered(name: &str) -> bool {
-    powershell("(Get-AppxPackage -Name $env:NECTARLINK_PACKAGE | Measure-Object).Count", None, Some(name))
+    powershell("(Get-AppxPackage -Name $env:ZORYA_PACKAGE | Measure-Object).Count", None, Some(name))
         .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).trim().parse::<u32>().is_ok_and(|n| n > 0))
 }
 
 /// Registers the package in `dir`; Windows' message if it can't.
 fn register(dir: &Path) -> Result<(), String> {
-    let script = "try { Add-AppxPackage -Register \"$env:NECTARLINK_INSTDIR\\AppxManifest.xml\" \
-                  -ExternalLocation $env:NECTARLINK_INSTDIR -ErrorAction Stop } \
+    let script = "try { Add-AppxPackage -Register \"$env:ZORYA_INSTDIR\\AppxManifest.xml\" \
+                  -ExternalLocation $env:ZORYA_INSTDIR -ErrorAction Stop } \
                   catch { $_.Exception.Message; exit 1 }";
     let out = powershell(script, Some(dir), None).map_err(|e| e.to_string())?;
     if out.status.success() { Ok(()) } else { Err(String::from_utf8_lossy(&out.stdout).trim().to_owned()) }
@@ -396,7 +396,7 @@ mod tests {
         let xml_str = std::fs::read_to_string(&manifest_path).expect("read AppxManifest.xml");
         let doc = XmlDocument::new().unwrap();
         doc.LoadXml(&HSTRING::from(&xml_str)).expect("valid AppxManifest.xml");
-        assert!(xml_str.contains(r#"Name="Mintaka.Desktop""#));
+        assert!(xml_str.contains(r#"Name="Zorya.Desktop""#));
         assert!(xml_str.contains("uap10:AllowExternalContent"));
         assert!(xml_str.contains(r#"Category="windows.shareTarget""#));
         for format in ["StorageItems", "WebLink", "Uri", "Text", "Bitmap"] {
@@ -409,7 +409,7 @@ mod tests {
     #[test]
     fn the_package_name_comes_from_the_installed_manifest() {
         let manifest = include_str!("../../../installer/AppxManifest.xml");
-        assert_eq!(manifest_name(manifest).as_deref(), Some("Mintaka.Desktop"));
+        assert_eq!(manifest_name(manifest).as_deref(), Some("Zorya.Desktop"));
         assert_eq!(manifest_name(r#"<Identity Version="1.0.0.0" Name="A.B" />"#).as_deref(), Some("A.B"));
         // Only the Identity's own Name, never one further on.
         assert_eq!(manifest_name(r#"<Identity Version="1" /><Application Name="x" />"#), None);
@@ -421,7 +421,7 @@ mod tests {
         // An auto-updated install with Developer Mode on (#84).
         assert!(needs_admin(
             "Deployment failed with HRESULT: 0x80070005, Access is denied. Creating the package metadata \
-             directory C:\\Program Files\\Mintaka\\microsoft.system.package.metadata failed."
+             directory C:\\Program Files\\Zorya\\microsoft.system.package.metadata failed."
         ));
         // Without Developer Mode: admin rights don't help, so no prompt.
         assert!(!needs_admin(
@@ -433,14 +433,14 @@ mod tests {
 
     #[test]
     fn a_package_that_isnt_there_is_not_registered() {
-        assert!(!registered("Mintaka.NoSuchPackage"));
+        assert!(!registered("Zorya.NoSuchPackage"));
     }
 
     #[test]
     fn powershell_output_is_utf8_whatever_the_code_page() {
         // Cyrillic, CJK and an emoji: none of them survive an OEM code page.
         let text = "\u{41e}\u{448}\u{438}\u{431}\u{43a}\u{430} \u{9519}\u{8bef} \u{1f41d}";
-        let out = powershell("$env:NECTARLINK_PACKAGE", None, Some(text)).unwrap();
+        let out = powershell("$env:ZORYA_PACKAGE", None, Some(text)).unwrap();
         assert!(out.status.success());
         assert_eq!(String::from_utf8(out.stdout).unwrap().trim_end(), text);
     }

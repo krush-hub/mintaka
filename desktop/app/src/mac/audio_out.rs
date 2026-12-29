@@ -88,7 +88,7 @@ unsafe extern "C" {
 /// How many [`Player`]s are alive.
 static PLAYERS: AtomicUsize = AtomicUsize::new(0);
 
-/// Whether Mintaka is playing a phone's sound on this Mac right now.
+/// Whether Zorya is playing a phone's sound on this Mac right now.
 #[allow(dead_code)]
 pub fn playing() -> bool {
     PLAYERS.load(Ordering::Relaxed) > 0

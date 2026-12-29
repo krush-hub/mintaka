@@ -39,7 +39,7 @@ pub enum TrayEvent {
     /// A left-click on the item while something is live: the Island's card
     /// opens under it, or closes.
     IslandPanel,
-    /// A click outside Mintaka while the Island's card is open.
+    /// A click outside Zorya while the Island's card is open.
     PanelDismiss,
 }
 
@@ -88,7 +88,7 @@ fn write_tray_icon_png() -> Option<PathBuf> {
     }
     let bitmap = crate::platform::image::Bitmap { width: 64, height: 64, bgra };
     let png = crate::platform::image::encode_png(&bitmap).ok()?;
-    let path = std::env::temp_dir().join(format!("nectarlink-tray-{}.png", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zorya-tray-{}.png", std::process::id()));
     std::fs::write(&path, png).ok()?;
     Some(path)
 }
@@ -117,7 +117,7 @@ fn write_glyph_png() -> Option<PathBuf> {
     let bitmap =
         crate::platform::image::Bitmap { width: GLYPH_PIXELS as u32, height: GLYPH_PIXELS as u32, bgra };
     let png = crate::platform::image::encode_png(&bitmap).ok()?;
-    let path = std::env::temp_dir().join(format!("nectarlink-tray-glyph-{}.png", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zorya-tray-glyph-{}.png", std::process::id()));
     std::fs::write(&path, png).ok()?;
     Some(path)
 }
@@ -240,7 +240,7 @@ pub fn update_hotkeys(_photo_spec: &str, _scan_spec: &str, _palette_spec: &str, 
 pub fn record_foreground_window() {}
 
 /// Makes the window titled `title` an overlay: above other windows, on every
-/// Space, and still shown when Mintaka isn't the active app. Runs on the
+/// Space, and still shown when Zorya isn't the active app. Runs on the
 /// Qt thread, once the window is up.
 pub fn apply_no_activate_style_by_title(title: &str) {
     apply_overlay_style_by_title(title, true);
@@ -327,7 +327,7 @@ pub fn item_in_sight() -> bool {
 }
 
 /// The Island's card is open under the item, or closed: the item stays
-/// highlighted while it's open, and a click outside Mintaka closes it.
+/// highlighted while it's open, and a click outside Zorya closes it.
 #[allow(unsafe_code)]
 pub fn set_panel_shown(shown: bool) {
     // SAFETY: a plain value; the call hops to the main thread.

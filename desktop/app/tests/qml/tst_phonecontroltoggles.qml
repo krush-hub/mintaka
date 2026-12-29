@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Home's Phone controls: this PC's three toggles (Phone as speaker, Play on
 // phone, Phone sound on this PC) sit beside the phone's own as the same
@@ -338,7 +338,7 @@ Item {
             return [
                 { tag: "bloom", theme: "bloom" },
                 { tag: "graphite", theme: "graphite" },
-                { tag: "hive", theme: "hive" },
+                { tag: "zorya", theme: "zorya" },
                 { tag: "glass", theme: "glass" },
                 { tag: "fluent", theme: "fluent" }
             ]

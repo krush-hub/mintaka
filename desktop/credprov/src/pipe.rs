@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The credential provider's side of the unlock pipe: ask the signed-in user's
-//! NectarLink for the password, and wait at most [`wire::ANSWER_TIMEOUT_MS`]
+//! Zorya for the password, and wait at most [`wire::ANSWER_TIMEOUT_MS`]
 //! so the lock screen never hangs.
 //!
-//! It only talks to the NectarLink installed next to this DLL (checked by the
+//! It only talks to the Zorya installed next to this DLL (checked by the
 //! pipe server's process image), run by the account signed in to this session
 //! in this session (pipe names are machine-wide, so another account could
 //! otherwise serve this session's pipe), and connects at identification level,
@@ -50,14 +50,14 @@ use crate::wire::{self, Status};
 /// Why asking didn't get an answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AskError {
-    /// Nothing serves this session's unlock pipe: NectarLink isn't running in
+    /// Nothing serves this session's unlock pipe: Zorya isn't running in
     /// this session.
     NotRunning,
-    /// NectarLink serves the pipe but stayed busy with another request.
+    /// Zorya serves the pipe but stayed busy with another request.
     Busy,
     /// The pipe is there, but Windows wouldn't open it (the HRESULT says why).
     CantOpen(HRESULT),
-    /// Something serves the pipe, but not this session's NectarLink.
+    /// Something serves the pipe, but not this session's Zorya.
     Untrusted(Untrusted),
     /// A check of the pipe's server couldn't be made: names the step.
     Unchecked(&'static str),
@@ -76,7 +76,7 @@ impl std::fmt::Display for AskError {
             AskError::CantOpen(code) => write!(f, "couldn't open the unlock pipe: {:#010x}", code.0),
             AskError::Untrusted(Untrusted::Session) => f.write_str("the pipe's server is in another session"),
             AskError::Untrusted(Untrusted::Program) => {
-                f.write_str("the pipe's server isn't the NectarLink installed next to this DLL")
+                f.write_str("the pipe's server isn't the Zorya installed next to this DLL")
             }
             AskError::Untrusted(Untrusted::Account) => {
                 f.write_str("the pipe's server runs as another account than the one signed in")
@@ -93,11 +93,11 @@ impl std::fmt::Display for AskError {
 pub enum Untrusted {
     /// It runs in another Windows session.
     Session,
-    /// It isn't the NectarLink installed next to this DLL (or Windows wouldn't
+    /// It isn't the Zorya installed next to this DLL (or Windows wouldn't
     /// say which program it is).
     Program,
     /// It's run by another account than the one signed in to this session, as
-    /// when NectarLink was started with another account's administrator
+    /// when Zorya was started with another account's administrator
     /// rights (or Windows wouldn't say whose it is).
     Account,
 }
@@ -109,7 +109,7 @@ struct Server {
     user: Option<String>,
 }
 
-/// Whether `server` is the NectarLink `expected_image` (lowercase), run by
+/// Whether `server` is the Zorya `expected_image` (lowercase), run by
 /// `user` in `session`. Every check must pass; anything Windows wouldn't say
 /// fails its check.
 fn judge(server: &Server, session: u32, expected_image: Option<&str>, user: &str) -> Result<(), Untrusted> {
@@ -137,7 +137,7 @@ fn open_failure(code: HRESULT) -> AskError {
     }
 }
 
-/// The executable the pipe's server must be: `nectarlink-desktop.exe` in the
+/// The executable the pipe's server must be: `zorya-desktop.exe` in the
 /// folder this DLL was loaded from.
 fn expected_server() -> Option<String> {
     let mut module = HMODULE::default();
@@ -158,7 +158,7 @@ fn expected_server() -> Option<String> {
         return None;
     }
     let dll = std::path::PathBuf::from(String::from_utf16_lossy(&path[..len]));
-    Some(dll.with_file_name("nectarlink-desktop.exe").to_string_lossy().to_lowercase())
+    Some(dll.with_file_name("zorya-desktop.exe").to_string_lossy().to_lowercase())
 }
 
 fn process_image(pid: u32) -> Option<String> {
@@ -210,7 +210,7 @@ fn process_user(pid: u32) -> Option<String> {
     sid
 }
 
-/// Whether the pipe's server, process `pid`, is the NectarLink next to this DLL,
+/// Whether the pipe's server, process `pid`, is the Zorya next to this DLL,
 /// run by `user` in `session`; if not, which check it failed.
 fn trusted_server(pid: u32, session: u32, user: &str) -> Result<(), Untrusted> {
     let mut their_session = u32::MAX;
@@ -262,7 +262,7 @@ fn overlapped(
     Ok(n)
 }
 
-/// Whether this session's NectarLink is serving the unlock pipe (busy counts).
+/// Whether this session's Zorya is serving the unlock pipe (busy counts).
 pub fn server_present() -> bool {
     let mut session = 0u32;
     // SAFETY: valid out pointer.
@@ -279,7 +279,7 @@ pub fn server_present() -> bool {
     error.code() != windows::Win32::Foundation::ERROR_FILE_NOT_FOUND.to_hresult()
 }
 
-/// Asks this session's NectarLink to unlock `user` (a security identifier). The
+/// Asks this session's Zorya to unlock `user` (a security identifier). The
 /// returned password is UTF-8: wipe it after use.
 pub fn ask(user: &str, from_phone: bool) -> Result<(Status, Vec<u8>), AskError> {
     let request = if from_phone { wire::phone_request(user) } else { wire::request(user) };
@@ -309,7 +309,7 @@ fn exchange(request: &[u8], timeout: u32, connect_timeout: u32) -> Result<(Statu
     result
 }
 
-/// Tells this session's NectarLink that Windows refused `user`'s password from
+/// Tells this session's Zorya that Windows refused `user`'s password from
 /// the phone, so it stops offering one that no longer works.
 pub fn tell_rejected(user: &str) -> Result<(), AskError> {
     let notice = wire::rejected(user).ok_or(AskError::Broken)?;
@@ -319,7 +319,7 @@ pub fn tell_rejected(user: &str) -> Result<(), AskError> {
     Ok(())
 }
 
-/// Opens this session's unlock pipe, served by the NectarLink installed next to
+/// Opens this session's unlock pipe, served by the Zorya installed next to
 /// this DLL and nothing else. Waits at most about `wait` ms for it to be free.
 fn connect(wait: u32) -> Result<Handle, AskError> {
     let mut session = 0u32;
@@ -359,7 +359,7 @@ fn connect(wait: u32) -> Result<Handle, AskError> {
             Err(e) => return Err(open_failure(e.code())),
         }
     };
-    // Only NectarLink, installed next to this DLL and run by this session's
+    // Only Zorya, installed next to this DLL and run by this session's
     // account in this session, gets asked.
     let mut server = 0u32;
     // SAFETY: `pipe` is a connected pipe client handle.
@@ -377,7 +377,7 @@ fn connect(wait: u32) -> Result<Handle, AskError> {
 mod tests {
     use super::*;
 
-    const IMAGE: &str = r"c:\program files\nectarlink\nectarlink-desktop.exe";
+    const IMAGE: &str = r"c:\program files\zorya\zorya-desktop.exe";
     const USER: &str = "S-1-5-21-1-2-3-1001";
 
     fn ours() -> Server {
@@ -385,12 +385,12 @@ mod tests {
     }
 
     #[test]
-    fn only_this_sessions_installed_nectarlink_run_by_the_signed_in_user_is_trusted() {
+    fn only_this_sessions_installed_zorya_run_by_the_signed_in_user_is_trusted() {
         assert_eq!(judge(&ours(), 1, Some(IMAGE), USER), Ok(()));
         // SIDs are compared without case, as Windows does.
         assert_eq!(judge(&ours(), 1, Some(IMAGE), &USER.to_lowercase()), Ok(()));
         assert_eq!(judge(&ours(), 2, Some(IMAGE), USER), Err(Untrusted::Session));
-        let elsewhere = Server { image: Some(r"c:\users\me\nectarlink-desktop.exe".into()), ..ours() };
+        let elsewhere = Server { image: Some(r"c:\users\me\zorya-desktop.exe".into()), ..ours() };
         assert_eq!(judge(&elsewhere, 1, Some(IMAGE), USER), Err(Untrusted::Program));
         assert_eq!(judge(&ours(), 1, Some(IMAGE), "S-1-5-21-1-2-3-1002"), Err(Untrusted::Account));
     }

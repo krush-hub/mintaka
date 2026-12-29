@@ -1,7 +1,7 @@
 # The three Android builds: GitHub, Google Play and F-Droid
 
 The phone app is built three ways from the same code. They share the app ID
-(`app.nectarlink`), the version and nearly every feature; they differ in what
+(`app.zorya`), the version and nearly every feature; they differ in what
 their store allows and in who updates them.
 
 | | GitHub (`github`) | Google Play (`play`) | F-Droid (`fdroid`) |
@@ -16,7 +16,7 @@ their store allows and in who updates them.
 | All files access for phone storage on the PC | Yes | No: picked folders only | Yes |
 | Ring and unlock prompts over the lock screen (full-screen intent, draw over apps) | Yes | No: a high-priority notification | Yes |
 | Asks to run unrestricted in the background | Yes | No: opens the battery settings list | Yes |
-| Nectarlink Services (custom ROM add-on) | Yes | No | Yes |
+| Zorya Services (custom ROM add-on) | Yes | No | Yes |
 | A PC stopping, clearing or turning off phone apps (Elevated, #762) | Yes | No | Yes |
 | Donation and GitHub links | Yes | No (a privacy page link instead) | Yes |
 | Disclosures before Android's permission prompts | No | Yes | No |
@@ -36,7 +36,7 @@ builds. `github` is the default, and the release workflow publishes it
   under "install").
 - `PLAY`: the Google Play build's rules.
 - `STORE_PAGE`: where the crash card's Update goes in the store builds.
-- `SERVICES_ADDON`: whether the app looks for Nectarlink Services.
+- `SERVICES_ADDON`: whether the app looks for Zorya Services.
 - `BANKING_PAUSE`: whether Assist on demand and Pause for banking apps are in.
 - `BANKING_PAUSE_OTHER_ACCESSIBILITY`: whether Pause for banking apps can also
   turn off services the user picks from other apps (#1187). Off in the Play build.
@@ -52,7 +52,7 @@ Source sets:
   two screens only the Play build declares), and its links.
 - `src/play/without-banking-pause`: the same manifest, also taking out what only
   Assist on demand and Pause for banking apps use. Used instead of
-  `src/play/AndroidManifest.xml` with `-Pnectarlink.play.bankingPause=false`.
+  `src/play/AndroidManifest.xml` with `-Pzorya.play.bankingPause=false`.
   Change the two together.
 - `src/fdroid`: its links and the add-on's, app management's and accessibility
   services' `<queries>` (as in `src/github`).
@@ -64,8 +64,8 @@ Source sets:
   updates the app: the update card, which shows nothing (`update/UpdateCard.kt`).
 
 Signing is per build, not per build type: `github` uses our key from
-`NECTARLINK_KEYSTORE` (or the debug key locally), `play` the upload key from
-`NECTARLINK_PLAY_UPLOAD_KEYSTORE` (unsigned without it), `fdroid` our key if
+`ZORYA_KEYSTORE` (or the debug key locally), `play` the upload key from
+`ZORYA_PLAY_UPLOAD_KEYSTORE` (unsigned without it), `fdroid` our key if
 given and unsigned otherwise, since F-Droid signs what it builds. Debug builds
 of all three use the debug key.
 
@@ -74,7 +74,7 @@ Gradle tasks:
 ```
 ./gradlew assembleGithubRelease                 # what GitHub Releases publishes
 ./gradlew bundlePlayRelease                     # Play's App Bundle (.aab)
-./gradlew bundlePlayRelease -Pnectarlink.play.bankingPause=false
+./gradlew bundlePlayRelease -Pzorya.play.bankingPause=false
 ./gradlew assembleFdroidRelease                 # what F-Droid builds
 ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest testFdroidDebugUnitTest
 ```
@@ -90,7 +90,7 @@ Play's policies, and the review of this build (owner decisions of 2026-11-24 and
 2026-12-04), shape these:
 
 - **Disclosures.** Before Android's own prompt or settings page, a screen says
-  what NectarLink reads and where it goes, with Continue and Not now
+  what Zorya reads and where it goes, with Continue and Not now
   (`ui/Disclosures.kt`): texts, calls, contacts, photos, notifications, the
   installed apps list, control from the PC (named as the Accessibility service,
   on its own), Elevated (on its own), and usage access for Pause for banking
@@ -140,11 +140,11 @@ Play's policies, and the review of this build (owner decisions of 2026-11-24 and
 - **No GitHub paths:** no Releases link in What's new, no "Open on GitHub" in
   reports, no repository or donation rows, and the Discord invite doesn't
   promise early builds. Settings › About links the privacy page
-  (nectarlink.org/privacy).
+  (zorya.org/privacy).
 
 The fallbacks the review planned, in the order to use them: build the bundle
 without Assist on demand and Pause for banking apps
-(`-Pnectarlink.play.bankingPause=false`, built and checked by CI on every
+(`-Pzorya.play.bankingPause=false`, built and checked by CI on every
 change); then, if Play objects to broad photo access, the Photo Picker (not
 built yet); then a Play build without Elevated (not built yet).
 
@@ -156,7 +156,7 @@ this flavour. Run `./gradlew assembleFdroidRelease` and
 
 The F-Droid build is the GitHub build without its self-updater. Its recipe, as
 F-Droid's [fdroiddata](https://gitlab.com/fdroid/fdroiddata) repository takes it,
-is [`metadata/app.nectarlink.yml`](../../metadata/app.nectarlink.yml); the store
+is [`metadata/app.zorya.yml`](../../metadata/app.zorya.yml); the store
 texts F-Droid shows come from `fastlane/metadata/android/` in this repository.
 
 Nothing in the build is non-free: no Google Play services, Firebase or ML Kit
@@ -208,7 +208,7 @@ and runs `android/scripts/check-store-build.py` on each:
 - F-Droid: no dependency-info block in the APK signing block.
 
 Pull requests and manual runs keep the files as the artifacts
-`mintaka-android-play` (the unsigned bundle, the one without banking pause,
+`zorya-android-play` (the unsigned bundle, the one without banking pause,
 and an APK signed with a throwaway debug key to install for a look) and
-`mintaka-android-fdroid` (the unsigned APK F-Droid would build, and a
+`zorya-android-fdroid` (the unsigned APK F-Droid would build, and a
 debug-signed copy).

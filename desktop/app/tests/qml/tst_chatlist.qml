@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // How the Messages page lays out a conversation: newest at the bottom (a
 // list view that runs from the bottom up, with the newest message first), so

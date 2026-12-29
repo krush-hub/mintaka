@@ -36,7 +36,7 @@ export interface Report {
   sig?: string;
   /** The first words of the description, for the title. */
   summary: string;
-  /** NectarLink versions of the devices in the report. */
+  /** Zorya versions of the devices in the report. */
   versions: string[];
   platforms: string[];
   /** The report as the app showed it to the user. */
@@ -93,7 +93,7 @@ export function replyBody(rid: string, text: string): string {
     .split("\n")
     .map((line) => (line.length > 0 ? `> ${line}` : ">"))
     .join("\n");
-  return ["The reporter replied from the app:", "", quoted, "", `<!-- nectarlink-reply rid=${rid} -->`].join("\n");
+  return ["The reporter replied from the app:", "", quoted, "", `<!-- zorya-reply rid=${rid} -->`].join("\n");
 }
 
 function list(value: unknown, ok: (s: string) => boolean): boolean {
@@ -144,7 +144,7 @@ function fencedReport(r: Report): string[] {
     body,
     fence,
     "",
-    `<!-- nectarlink-report rid=${r.rid}${r.sig ? ` sig=${r.sig}` : ""} -->`,
+    `<!-- zorya-report rid=${r.rid}${r.sig ? ` sig=${r.sig}` : ""} -->`,
   ];
 }
 

@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // Dynamic Island-style floating pill anchored at the top or bottom of the primary
 // monitor (340×40px compact, expanding smoothly to 380×88px on hover or incoming call).
@@ -237,7 +237,7 @@ Window {
         return due
     }
 
-    // The media equalizer's bars, stepped at 30 fps like Hive's comb: plain
+    // The media equalizer's bars, stepped at 30 fps: plain
     // bindings on this clock, so music playing doesn't keep the Island presenting
     // at the display's rate. It stops while the pill is hidden (behind a
     // full-screen app, say) or open.
@@ -595,7 +595,7 @@ Window {
     }
 
     // ---- In the menu bar (macOS) ----
-    // Like the Mac's own Live Activities: Mintaka's menu bar item shows
+    // Like the Mac's own Live Activities: Zorya's menu bar item shows
     // what's live (a call's time, a transfer's percentage, a badge for media),
     // and this window is the card that opens under it, from a click on the
     // item, or by itself while a call rings and the item can be seen. The
@@ -1100,7 +1100,7 @@ Window {
         }
         if (mode === "notification") {
             if (NotificationList.latestApp.length === 0)
-                return qsTr("Click to view in Mintaka")
+                return qsTr("Click to view in Zorya")
             return NotificationList.alertCount > 1
                 ? qsTr("%1 · %n notification(s)", "", NotificationList.alertCount).arg(NotificationList.latestApp)
                 : NotificationList.latestApp
@@ -1294,7 +1294,7 @@ Window {
             }
 
             // Right-click: a native menu (a QML one would be clipped by this
-            // small window), with Quit Mintaka last (#814).
+            // small window), with Quit Zorya last (#814).
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 gesturePolicy: TapHandler.ReleaseWithinBounds

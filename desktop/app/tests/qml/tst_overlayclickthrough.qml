@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // Window-level overlays (CommandPalette and DeviceMenu) must keep clicks and
 // taps to themselves, matching Sheet (#1309): clicking a row, the card, or the

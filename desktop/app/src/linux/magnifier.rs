@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The screen magnifier on Linux (`crate::magnifier`), where the desktop has
-//! one Mintaka can drive:
+//! one Zorya can drive:
 //!
 //! - **GNOME:** its magnifier (Accessibility › Zoom), by setting
 //!   `org.gnome.desktop.a11y.magnifier mag-factor` and turning
@@ -18,11 +18,11 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-use nectarlink_core::{MAGNIFIER_UNAVAILABLE, MagnifyAction};
+use zorya_core::{MAGNIFIER_UNAVAILABLE, MagnifyAction};
 
 use crate::magnifier::next_level;
 
-/// A desktop whose magnifier Mintaka drives.
+/// A desktop whose magnifier Zorya drives.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Desktop {
     Gnome,
@@ -71,7 +71,7 @@ pub fn apply(action: MagnifyAction) -> Result<(), String> {
     Ok(())
 }
 
-/// Turns the magnifier off as Mintaka quits, if a phone zoomed in from here.
+/// Turns the magnifier off as Zorya quits, if a phone zoomed in from here.
 pub fn reset() {
     if ZOOMED.swap(false, Ordering::Relaxed) {
         let _ = apply(MagnifyAction::Off);

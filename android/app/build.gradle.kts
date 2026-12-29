@@ -35,7 +35,7 @@ val appVersionCode: Int = run {
 }
 
 // F-Droid's update checker reads the version from android/app/version.properties, since
-// it can't run this file (metadata/app.nectarlink.yml). .github/scripts/set-version.sh
+// it can't run this file (metadata/app.zorya.yml). .github/scripts/set-version.sh
 // writes both; a release that says otherwise there stops here, before it's tagged.
 if ('-' !in appVersion && '+' !in appVersion) {
     val written = Properties().apply { file("version.properties").reader().use { load(it) } }
@@ -48,28 +48,28 @@ if ('-' !in appVersion && '+' !in appVersion) {
 /**
  * The cargo to build the core with: the one on PATH, or else rustup's in
  * ~/.cargo/bin (F-Droid's build server installs Rust there, in a shell Gradle
- * doesn't inherit). `nectarlink.cargo` names another.
+ * doesn't inherit). `zorya.cargo` names another.
  */
-val cargoCommand: String = (findProperty("nectarlink.cargo") as String?) ?: run {
+val cargoCommand: String = (findProperty("zorya.cargo") as String?) ?: run {
     val onPath = System.getenv("PATH").orEmpty().split(File.pathSeparator)
         .any { dir -> File(dir, "cargo").canExecute() || File(dir, "cargo.exe").canExecute() }
     val rustup = File(System.getProperty("user.home"), ".cargo/bin/cargo")
     if (!onPath && rustup.canExecute()) rustup.path else "cargo"
 }
 
-/** The ABIs the Rust core is built for (`nectarlink.abis`): devices and the x86_64 emulator by default. */
+/** The ABIs the Rust core is built for (`zorya.abis`): devices and the x86_64 emulator by default. */
 val rustAbis: List<String> =
-    (findProperty("nectarlink.abis") as String?)?.split(",")?.map(String::trim) ?: listOf("arm64-v8a", "x86_64")
+    (findProperty("zorya.abis") as String?)?.split(",")?.map(String::trim) ?: listOf("arm64-v8a", "x86_64")
 
 /**
  * Whether the Play build keeps Assist on demand and Pause for banking apps
- * (`nectarlink.play.bankingPause`, on by default). Off is the fallback if Play's
+ * (`zorya.play.bankingPause`, on by default). Off is the fallback if Play's
  * review objects to them; the other builds always keep them.
  */
-val playBankingPause: Boolean = (findProperty("nectarlink.play.bankingPause") as String?)?.toBooleanStrict() ?: true
+val playBankingPause: Boolean = (findProperty("zorya.play.bankingPause") as String?)?.toBooleanStrict() ?: true
 
 android {
-    namespace = "app.nectarlink.android"
+    namespace = "app.zorya.android"
     // 37.1: Compose 1.13 needs it to build against; targetSdk stays 37.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
@@ -77,7 +77,7 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "app.nectarlink"
+        applicationId = "app.zorya"
         minSdk = 26
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -103,31 +103,31 @@ android {
     }
 
     // Release builds are signed with the project's key when CI provides it
-    // (NECTARLINK_KEYSTORE: a .jks file; NECTARLINK_KEYSTORE_PASSWORD).
+    // (ZORYA_KEYSTORE: a .jks file; ZORYA_KEYSTORE_PASSWORD).
     // Without it, a local release build is signed with the debug key so it can be
     // installed over a debug build for testing. Never publish such a build: the
     // release workflow refuses to run without the key and verifies the signature.
-    val keystore = System.getenv("NECTARLINK_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val keystore = System.getenv("ZORYA_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     // The Google Play bundle is signed with the upload key Play Console registers
-    // (NECTARLINK_PLAY_UPLOAD_KEYSTORE, its password in NECTARLINK_PLAY_UPLOAD_KEYSTORE_PASSWORD,
+    // (ZORYA_PLAY_UPLOAD_KEYSTORE, its password in ZORYA_PLAY_UPLOAD_KEYSTORE_PASSWORD,
     // alias `upload`); Play re-signs it with the app's own key (Play App Signing). Without
     // it the bundle is left unsigned, which is what CI builds to look at.
-    val playUploadKeystore = System.getenv("NECTARLINK_PLAY_UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val playUploadKeystore = System.getenv("ZORYA_PLAY_UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (keystore != null) {
             create("release") {
                 storeFile = keystore
-                storePassword = System.getenv("NECTARLINK_KEYSTORE_PASSWORD")
-                keyAlias = "nectarlink"
-                keyPassword = System.getenv("NECTARLINK_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("ZORYA_KEYSTORE_PASSWORD")
+                keyAlias = "zorya"
+                keyPassword = System.getenv("ZORYA_KEYSTORE_PASSWORD")
             }
         }
         if (playUploadKeystore != null) {
             create("playUpload") {
                 storeFile = playUploadKeystore
-                storePassword = System.getenv("NECTARLINK_PLAY_UPLOAD_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("ZORYA_PLAY_UPLOAD_KEYSTORE_PASSWORD")
                 keyAlias = "upload"
-                keyPassword = System.getenv("NECTARLINK_PLAY_UPLOAD_KEYSTORE_PASSWORD")
+                keyPassword = System.getenv("ZORYA_PLAY_UPLOAD_KEYSTORE_PASSWORD")
             }
         }
     }
@@ -163,8 +163,8 @@ android {
             dimension = "store"
             buildConfigField("String", "STORE", "\"play\"")
             buildConfigField("boolean", "PLAY", "true")
-            buildConfigField("String", "STORE_PAGE", "\"market://details?id=app.nectarlink\"")
-            // Nectarlink Services is a separate app: the Play build doesn't look for it.
+            buildConfigField("String", "STORE_PAGE", "\"market://details?id=app.zorya\"")
+            // Zorya Services is a separate app: the Play build doesn't look for it.
             buildConfigField("boolean", "SERVICES_ADDON", "false")
             buildConfigField("boolean", "BANKING_PAUSE", playBankingPause.toString())
             buildConfigField("boolean", "BANKING_PAUSE_OTHER_ACCESSIBILITY", "false")
@@ -175,7 +175,7 @@ android {
             dimension = "store"
             buildConfigField("String", "STORE", "\"fdroid\"")
             buildConfigField("boolean", "PLAY", "false")
-            buildConfigField("String", "STORE_PAGE", "\"https://f-droid.org/packages/app.nectarlink/\"")
+            buildConfigField("String", "STORE_PAGE", "\"https://f-droid.org/packages/app.zorya/\"")
             buildConfigField("boolean", "SERVICES_ADDON", "true")
             buildConfigField("boolean", "BANKING_PAUSE", "true")
             buildConfigField("boolean", "BANKING_PAUSE_OTHER_ACCESSIBILITY", "true")
@@ -192,7 +192,7 @@ android {
         sourceSets.getByName(store).kotlin.srcDir("src/storeUpdates/kotlin")
     }
     // The Play build without Assist on demand and Pause for banking apps
-    // (-Pnectarlink.play.bankingPause=false), ready in case Play's review objects
+    // (-Pzorya.play.bankingPause=false), ready in case Play's review objects
     // to them: its manifest also drops what only they use.
     if (!playBankingPause) {
         sourceSets.getByName("play").manifest.srcFile("src/play/without-banking-pause/AndroidManifest.xml")
@@ -266,9 +266,9 @@ composeCompiler {
     stabilityConfigurationFiles.add(project.layout.projectDirectory.file("compose_stability.conf"))
 }
 
-// ---- The Rust core (nectarlink-ffi) ----
+// ---- The Rust core (zorya-ffi) ----
 //
-// Built with cargo-ndk for the ABIs in `nectarlink.abis` (default: devices
+// Built with cargo-ndk for the ABIs in `zorya.abis` (default: devices
 // and the x86_64 emulator), then UniFFI generates the Kotlin bindings from
 // the built library. Both are registered as generated sources, so AGP runs
 // them when needed. Rust is always built in release: debug builds of the
@@ -285,7 +285,7 @@ object CargoPath {
         File(cargo).takeIf { it.isAbsolute }?.parentFile?.let { it.path + File.pathSeparator + System.getenv("PATH").orEmpty() }
 }
 
-/** Builds the Rust core into `<outputDir>/<abi>/libnectarlink_ffi.so`. */
+/** Builds the Rust core into `<outputDir>/<abi>/libzorya_ffi.so`. */
 abstract class CargoNdkBuild : DefaultTask() {
     @get:Inject abstract val exec: ExecOperations
     @get:Internal abstract val cargoBinary: Property<String>
@@ -306,7 +306,7 @@ abstract class CargoNdkBuild : DefaultTask() {
                 buildList {
                     addAll(listOf(cargoBinary.get(), "ndk", "--platform", "26", "-o", outputDir.get().asFile.path))
                     abis.get().forEach { addAll(listOf("-t", it)) }
-                    addAll(listOf("build", "--profile", "android", "--locked", "-p", "nectarlink-ffi"))
+                    addAll(listOf("build", "--profile", "android", "--locked", "-p", "zorya-ffi"))
                 },
             )
         }
@@ -314,7 +314,7 @@ abstract class CargoNdkBuild : DefaultTask() {
         // as shared libraries, and cargo-ndk copies them here. The core links them
         // statically and nothing loads them, so they stay out of the APK.
         outputDir.get().asFile.walk()
-            .filter { it.isFile && it.extension == "so" && it.name != "libnectarlink_ffi.so" && it.name != "libc++_shared.so" }
+            .filter { it.isFile && it.extension == "so" && it.name != "libzorya_ffi.so" && it.name != "libc++_shared.so" }
             .forEach { it.delete() }
     }
 }
@@ -333,7 +333,7 @@ abstract class UniffiBindgen : DefaultTask() {
             workingDir = workspace.get().asFile
             CargoPath.forCargo(cargoBinary.get())?.let { environment("PATH", it) }
             commandLine(
-                cargoBinary.get(), "run", "--quiet", "--locked", "-p", "nectarlink-ffi", "--features", "bindgen",
+                cargoBinary.get(), "run", "--quiet", "--locked", "-p", "zorya-ffi", "--features", "bindgen",
                 "--bin", "uniffi-bindgen", "--", "generate", "--library", library.get().asFile.path,
                 "--language", "kotlin", "--no-format", "--out-dir", outputDir.get().asFile.path,
             )
@@ -378,7 +378,7 @@ androidComponents {
         val bindgen = tasks.register<UniffiBindgen>("uniffiBindgen$suffix") {
             description = "Generates the Kotlin bindings for the Rust core."
             cargoBinary.set(cargoCommand)
-            library.set(cargo.flatMap { it.outputDir.file("${rustAbis.first()}/libnectarlink_ffi.so") })
+            library.set(cargo.flatMap { it.outputDir.file("${rustAbis.first()}/libzorya_ffi.so") })
             workspace.set(workspaceDir)
         }
         val fonts = tasks.register<BundleFonts>("bundleFonts$suffix") {

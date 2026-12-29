@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A fake call, labelled as a test, that runs the sound path of a real one
 // (Settings › Calls through this PC): the PC's microphone goes to the phone
@@ -178,7 +178,7 @@ Card {
                         ? qsTr("This PC only: no phone is connected. It records 5 seconds, then plays them back.")
                     : card.t.reason === "refused"
                         ? qsTr("This PC only: the phone didn't take the test. It records 5 seconds, then plays them back.")
-                        : qsTr("This PC only: the phone's Mintaka doesn't offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.")
+                        : qsTr("This PC only: the phone's Zorya doesn't offer this test (update it, or check that calls through this PC are on for it). It records 5 seconds, then plays them back.")
             }
         }
 

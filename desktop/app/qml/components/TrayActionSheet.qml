@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Picks what a click on a tray icon does (#914): the actions in a list, the
 // current one checked. `ask(title, actions, current, onPick)` opens it. Each

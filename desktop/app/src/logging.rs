@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Logs go to `<data>\logs\nectarlink.log` and `nectarlink.1.log`, at most
+//! Logs go to `<data>\logs\zorya.log` and `zorya.1.log`, at most
 //! [`SEGMENT_BYTES`] each, so a bug report can include them. The log keeps
 //! names, messages, files, folders and addresses out by construction
-//! (`nectarlink_core::diag`).
+//! (`zorya_core::diag`).
 //!
-//! `RUST_LOG` changes what's logged. `NECTARLINK_LOG_FULL=1` writes every
+//! `RUST_LOG` changes what's logged. `ZORYA_LOG_FULL=1` writes every
 //! field as it is instead, for chasing a hard bug on your own PC; that log
 //! may hold personal details, so check it before sharing it.
 
@@ -15,8 +15,8 @@ use std::{
     sync::{Arc, Mutex, OnceLock},
 };
 
-use nectarlink_core::diag::{self, RingLayer, RingLog};
 use tracing_subscriber::{EnvFilter, Registry, fmt, prelude::*, reload};
+use zorya_core::diag::{self, RingLayer, RingLog};
 
 /// One of the two log files: days of normal use.
 const SEGMENT_BYTES: u64 = 1024 * 1024;
@@ -30,7 +30,7 @@ const DEFAULT_FILTER: &str = "info,iroh=warn,iroh_quinn=warn,iroh_quinn_proto=wa
 /// encoders sharing the PC's screen, clicks on the tray icons, and media commands and
 /// Open the player's app for this PC's players (#1157), and how each stroke of a phone's
 /// pen was played, at the level that says what each step did. Still within the private log's rules.
-const DETAILED_FILTER: &str = ",nectarlink_core::usb=debug,nectarlink_adb=debug,nectarlink_core::session=debug,nectarlink_core::node=debug,nectarlink_desktop::call_audio=debug,nectarlink_desktop::pc_mirror=debug,nectarlink_desktop::win::encoder_memory=debug,nectarlink_desktop::win::screen_capture=debug,nectarlink_desktop::tray_clicks=debug,nectarlink_desktop::media=debug,nectarlink_desktop::win::media_sessions=debug,nectarlink_desktop::win::player_window=debug,nectarlink_desktop::pen_player=debug,nectarlink_desktop::platform::pen=debug";
+const DETAILED_FILTER: &str = ",zorya_core::usb=debug,zorya_adb=debug,zorya_core::session=debug,zorya_core::node=debug,zorya_desktop::call_audio=debug,zorya_desktop::pc_mirror=debug,zorya_desktop::win::encoder_memory=debug,zorya_desktop::win::screen_capture=debug,zorya_desktop::tray_clicks=debug,zorya_desktop::media=debug,zorya_desktop::win::media_sessions=debug,zorya_desktop::win::player_window=debug,zorya_desktop::pen_player=debug,zorya_desktop::platform::pen=debug";
 
 /// Changes what's logged while the app runs.
 static FILTER: OnceLock<reload::Handle<EnvFilter, Registry>> = OnceLock::new();
@@ -66,12 +66,12 @@ pub fn init(data_dir: &Path) {
         reload::Layer::new(filter_for(crate::settings::Settings::load(data_dir).detailed_log));
     let _ = FILTER.set(handle);
     let dir = logs_dir(data_dir);
-    let full = std::env::var_os("NECTARLINK_LOG_FULL").is_some_and(|v| v == "1");
+    let full = std::env::var_os("ZORYA_LOG_FULL").is_some_and(|v| v == "1");
     let (ring_layer, full_layer) = if full {
         let layer = match open_full_log(&dir) {
             Ok(file) => Some(fmt::layer().with_ansi(false).with_writer(Mutex::new(file))),
             Err(e) => {
-                eprintln!("nectarlink: can't open the log file: {e}");
+                eprintln!("zorya: can't open the log file: {e}");
                 None
             }
         };
@@ -81,7 +81,7 @@ pub fn init(data_dir: &Path) {
         let layer = match RingLog::open(&dir, SEGMENT_BYTES) {
             Ok(ring) => Some(RingLayer::new(Arc::new(ring))),
             Err(e) => {
-                eprintln!("nectarlink: can't open the log file: {e}");
+                eprintln!("zorya: can't open the log file: {e}");
                 None
             }
         };

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // The live cards on an arranged Home (Del on Discord): the call, the webcam,
 // what waits to send and the transfers. They're there only while something

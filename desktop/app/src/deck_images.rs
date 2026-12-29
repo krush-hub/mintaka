@@ -10,7 +10,7 @@ use std::{
     sync::Mutex,
 };
 
-use nectarlink_core::deck::{deck_image, image_id};
+use zorya_core::deck::{deck_image, image_id};
 
 use crate::{i18n::tr, platform::image::Bitmap};
 
@@ -247,7 +247,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("nectarlink-deck-images-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zorya-deck-images-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

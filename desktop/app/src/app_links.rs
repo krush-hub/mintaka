@@ -14,11 +14,11 @@ fn dir() -> &'static Path {
 #[test]
 fn the_links_are_pinned() {
     for (key, url) in [
-        ("discord", "https://discord.gg/nectarlink"),
+        ("discord", "https://discord.gg/zorya"),
         ("x", "https://x.com/thtbee_"),
         ("donate", "https://buymeacoffee.com/thtbee_"),
-        ("repo", "https://github.com/krush-hub/mintaka"),
-        ("releases", "https://github.com/krush-hub/mintaka/releases"),
+        ("repo", "https://github.com/krush-hub/zorya"),
+        ("releases", "https://github.com/krush-hub/zorya/releases"),
     ] {
         let line = format!("readonly property string {key}: \"{url}\"");
         assert!(LINKS.contains(&line), "{key} must be {url}");

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A phone app in Settings › Notifications: its icon (its initial until one
 // loads, #1072), its name and what its notifications do on this PC.

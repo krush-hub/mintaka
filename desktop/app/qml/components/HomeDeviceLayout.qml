@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // The phone card at Medium and Large (#476): the phone's picture and details,
 // and Now playing. With room, the player sits on the right with a line
@@ -18,7 +18,7 @@ Item {
     property alias player: playerSlot.data
     // The part of the details a short player lines up with (the picture).
     property Item lineUpWith: null
-    // Off when the player is its own card (the Mintaka dashboard): the
+    // Off when the player is its own card (the Zorya dashboard): the
     // details take the whole card, with no divider or empty player slot.
     property bool showPlayer: true
     property color lineColor: Qt.rgba(Theme.heroContent.r, Theme.heroContent.g, Theme.heroContent.b, 0.14)

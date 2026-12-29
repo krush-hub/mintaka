@@ -64,7 +64,7 @@ GstPadProbeReturn pace(GstPad*, GstPadProbeInfo* info, gpointer opaque) {
 }
 } // namespace
 
-extern "C" int nectarlink_run_nvenc_worker(int fd, const char* target, unsigned w, unsigned h,
+extern "C" int zorya_run_nvenc_worker(int fd, const char* target, unsigned w, unsigned h,
     unsigned fps, unsigned bitrate) {
     for (auto lib : {"libgstreamer-1.0.so.0", "libgstapp-1.0.so.0", "libgstvideo-1.0.so.0"}) {
         if (!dlopen(lib, RTLD_NOW | RTLD_GLOBAL)) {

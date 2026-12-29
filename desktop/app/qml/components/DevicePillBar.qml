@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // Fixed horizontal bar of device-selection pills shown at the top of device
 // pages when more than one device is paired (#913), scrolling horizontally if

@@ -23,17 +23,15 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nectarlink_core::{
+use zorya_core::{
     DeviceId, Error, FeatureState, MIRROR_SCREEN, MirrorConfig, MirrorSink, MirrorStart, NodeEvent,
     WebcamConfig, WebcamSink, WebcamStart,
 };
 #[cfg(not(windows))]
-use nectarlink_vcam::DEFAULT_MAPPING_NAME;
+use zorya_vcam::DEFAULT_MAPPING_NAME;
 #[cfg(windows)]
-use nectarlink_vcam::channel::CameraChannel;
-use nectarlink_vcam::{
-    LOCAL_MAPPING_NAME, MAX_HEIGHT, MAX_WIDTH, SharedFrameMapping, render_placeholder_bgrx,
-};
+use zorya_vcam::channel::CameraChannel;
+use zorya_vcam::{LOCAL_MAPPING_NAME, MAX_HEIGHT, MAX_WIDTH, SharedFrameMapping, render_placeholder_bgrx};
 
 use crate::{
     bridge::{app::describe, native::ffi},
@@ -384,15 +382,12 @@ pub fn selected_phone() -> Option<DeviceId> {
             && app
                 .devices
                 .iter()
-                .any(|d| d.id == id && matches!(d.link, nectarlink_core::LinkState::Online { .. }))
+                .any(|d| d.id == id && matches!(d.link, zorya_core::LinkState::Online { .. }))
         {
             return Some(id);
         }
-        if let Some(online_id) = app
-            .devices
-            .iter()
-            .find(|d| matches!(d.link, nectarlink_core::LinkState::Online { .. }))
-            .map(|d| d.id)
+        if let Some(online_id) =
+            app.devices.iter().find(|d| matches!(d.link, zorya_core::LinkState::Online { .. })).map(|d| d.id)
         {
             return Some(online_id);
         }
@@ -696,7 +691,7 @@ fn torch_on_start(device: DeviceId) {
     }
     let Some(node) = core_host::node() else { return };
     core_host::spawn(async move {
-        let on = nectarlink_core::PhoneToggleValue::Bool(true);
+        let on = zorya_core::PhoneToggleValue::Bool(true);
         if let Err(error) = node.set_phone_toggle(device, "flashlight".into(), on).await {
             tracing::info!(%error, "couldn't turn the webcam's torch on");
         }
@@ -715,7 +710,7 @@ pub fn addon_busy() -> bool {
     state(|s| s.addon_busy)
 }
 
-/// Whether the add-on can't be set up because this copy of Mintaka isn't
+/// Whether the add-on can't be set up because this copy of Zorya isn't
 /// in Program Files, the only place it's registered from on Windows.
 pub fn addon_needs_program_files() -> bool {
     #[cfg(windows)]
@@ -776,7 +771,7 @@ pub fn addon_status() -> String {
 pub fn setup_addon() {
     if addon_needs_program_files() {
         // The helper would refuse it: don't ask for administrator rights for nothing.
-        tracing::warn!("virtual camera: Mintaka isn't installed in Program Files; not asking");
+        tracing::warn!("virtual camera: Zorya isn't installed in Program Files; not asking");
         return;
     }
     if addon_needs_signed_app() {
@@ -1087,7 +1082,7 @@ enum RemoteStop {
 }
 
 impl RemoteStop {
-    async fn send(self, node: &nectarlink_core::Node) {
+    async fn send(self, node: &zorya_core::Node) {
         match self {
             RemoteStop::Camera(device) => node.webcam_stop(device).await,
             RemoteStop::Screen(device) => node.mirror_stop(device, MIRROR_SCREEN).await,
@@ -1197,7 +1192,7 @@ fn start_phone_camera(device: Option<DeviceId>, before: Option<RemoteStop>) {
                     crate::bridge::app::needs_network()
                 }
                 Error::Unsupported => {
-                    tr!("Webcam", "This phone's app doesn't support Webcam yet. Update Mintaka on the phone.")
+                    tr!("Webcam", "This phone's app doesn't support Webcam yet. Update Zorya on the phone.")
                 }
                 Error::Offline | Error::NotPaired => tr!("Webcam", "The phone isn't connected."),
                 e => describe(&e),
@@ -1284,7 +1279,7 @@ fn start_phone_screen(device: Option<DeviceId>, before: Option<RemoteStop>) {
                     crate::bridge::app::needs_network()
                 }
                 Error::Unsupported => {
-                    tr!("Webcam", "This phone can't share its screen. Update Mintaka on the phone.")
+                    tr!("Webcam", "This phone can't share its screen. Update Zorya on the phone.")
                 }
                 Error::Offline | Error::NotPaired => tr!("Webcam", "The phone isn't connected."),
                 e => describe(&e),
@@ -1538,7 +1533,7 @@ pub fn on_event(event: &NodeEvent) {
                 core_host::host().hub.changed(Changes::WEBCAM);
             }
         }
-        NodeEvent::LinkChanged { device, link: nectarlink_core::LinkState::Offline { .. } }
+        NodeEvent::LinkChanged { device, link: zorya_core::LinkState::Offline { .. } }
         | NodeEvent::DeviceRemoved(device) => {
             let changed = state(|s| {
                 if matches!(
@@ -1934,7 +1929,7 @@ fn decode(device: DeviceId, source: Source, items: &Receiver<Item>, waiting: &At
     let mut last_mapping_check = Instant::now();
     let mut scaled_buf = Vec::new();
     #[cfg(windows)]
-    let mut gpu_publisher = nectarlink_vcam::gpu::GpuPublisher::new();
+    let mut gpu_publisher = zorya_vcam::gpu::GpuPublisher::new();
     #[cfg(windows)]
     gpu_publisher.set_channel(camera_channel());
     #[cfg(windows)]
@@ -2228,7 +2223,7 @@ mod tests {
     #[test]
     fn a_fresh_window_list_replaces_the_old_one_and_says_when_it_changed() {
         let mut s = State::default();
-        // Listed before any window was open (Mintaka started at sign-in).
+        // Listed before any window was open (Zorya started at sign-in).
         assert!(!take_window_list(&mut s, Vec::new()));
         assert!(s.pc_windows.is_empty());
 

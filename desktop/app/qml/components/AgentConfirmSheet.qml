@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // An AI agent asks to do something that needs the user's say-so (send a
 // text, call, delete...). Shows exactly what will happen. Deny is the safe

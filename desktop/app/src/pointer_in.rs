@@ -11,9 +11,7 @@
 
 use std::sync::Mutex;
 
-use nectarlink_core::{
-    ButtonAction, DeviceId, MouseButton, PointerAt, PointerEdge, PointerMove, PointerScreen,
-};
+use zorya_core::{ButtonAction, DeviceId, MouseButton, PointerAt, PointerEdge, PointerMove, PointerScreen};
 
 use crate::platform;
 

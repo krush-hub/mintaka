@@ -3,11 +3,11 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import app.nectarlink
+import app.zorya
 
 // Photos: the phone's gallery on the PC. Albums on the left, a virtualized
 // GridView of thumbnails grouped by day on the right, multi-select, Save (to
-// a chosen folder or Downloads\Mintaka), Copy to clipboard, Open in the
+// a chosen folder or Downloads\Zorya), Copy to clipboard, Open in the
 // Windows Photos app, and an in-app viewer with arrow-key navigation.
 // When the phone shares its storage, a Photos | Files switch heads the left
 // column, and Files shows the phone's folders (PhoneFilesPane, #761).

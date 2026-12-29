@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `nectarlink_shellmenu`: "Send with NectarLink" in the first level of File
+//! `zorya_shellmenu`: "Send with Zorya" in the first level of File
 //! Explorer's right-click menu (#451). Windows 11 only shows apps there through
 //! an `IExplorerCommand` in a package, so this DLL is declared in the app's
 //! sparse package (`desktop/installer/AppxManifest.xml`) and Explorer loads it.
@@ -52,10 +52,10 @@ mod com {
     use crate::menu::{self, Phone};
 
     /// CLSID of the menu entry, as the package manifest declares it.
-    pub const CLSID_NECTARLINK_SEND_MENU: GUID = GUID::from_u128(0x728fb82f_ebaf_4a6f_b8e2_64008ed454bf);
+    pub const CLSID_ZORYA_SEND_MENU: GUID = GUID::from_u128(0x728fb82f_ebaf_4a6f_b8e2_64008ed454bf);
 
     /// The app the entry starts, next to this DLL.
-    const APP_EXE: &str = "nectarlink-desktop.exe";
+    const APP_EXE: &str = "zorya-desktop.exe";
 
     /// Objects from this DLL still alive, for [`DllCanUnloadNow`].
     static ACTIVE_OBJECTS: AtomicU32 = AtomicU32::new(0);
@@ -91,7 +91,7 @@ mod com {
             let title = reg_value(menu::TITLE, false)
                 .and_then(|v| v.into_iter().next())
                 .filter(|t| !t.trim().is_empty())
-                .unwrap_or_else(|| "Send with NectarLink".into());
+                .unwrap_or_else(|| "Send with Zorya".into());
             Menu { title, phones }
         }
     }
@@ -230,7 +230,7 @@ mod com {
         }
 
         fn GetCanonicalName(&self) -> windows::core::Result<GUID> {
-            Ok(CLSID_NECTARLINK_SEND_MENU)
+            Ok(CLSID_ZORYA_SEND_MENU)
         }
 
         fn GetState(&self, _items: Ref<'_, IShellItemArray>, _slow_ok: BOOL) -> windows::core::Result<u32> {
@@ -397,7 +397,7 @@ mod com {
         }
     }
 
-    /// Standard COM entry point: the class factory for [`CLSID_NECTARLINK_SEND_MENU`].
+    /// Standard COM entry point: the class factory for [`CLSID_ZORYA_SEND_MENU`].
     ///
     /// # Safety
     /// `rclsid`, `riid` and `ppv` must be valid as COM specifies.
@@ -417,7 +417,7 @@ mod com {
                 return E_INVALIDARG;
             }
             // SAFETY: checked non-null.
-            if unsafe { *rclsid } != CLSID_NECTARLINK_SEND_MENU {
+            if unsafe { *rclsid } != CLSID_ZORYA_SEND_MENU {
                 return CLASS_E_CLASSNOTAVAILABLE;
             }
             let factory: IClassFactory = Factory { _guard: ObjectGuard::new() }.into();
@@ -438,15 +438,12 @@ mod com {
         use super::*;
 
         fn phone(id: &str, name: &str) -> Phone {
-            Phone { id: id.into(), name: name.into(), title: format!("Send to {name} with NectarLink") }
+            Phone { id: id.into(), name: name.into(), title: format!("Send to {name} with Zorya") }
         }
 
         fn root(phones: Vec<Phone>) -> IExplorerCommand {
-            Root {
-                fixed: Some(Menu { title: "Send with NectarLink".into(), phones }),
-                _guard: ObjectGuard::new(),
-            }
-            .into()
+            Root { fixed: Some(Menu { title: "Send with Zorya".into(), phones }), _guard: ObjectGuard::new() }
+                .into()
         }
 
         fn text(s: PWSTR) -> String {
@@ -462,15 +459,15 @@ mod com {
         fn the_dll_makes_the_menu_entry() {
             let mut raw = std::ptr::null_mut();
             // SAFETY: valid pointers to locals.
-            let hr = unsafe { DllGetClassObject(&CLSID_NECTARLINK_SEND_MENU, &IClassFactory::IID, &mut raw) };
+            let hr = unsafe { DllGetClassObject(&CLSID_ZORYA_SEND_MENU, &IClassFactory::IID, &mut raw) };
             assert_eq!(hr, S_OK);
             // SAFETY: `raw` is the IClassFactory just returned.
             let factory = unsafe { IClassFactory::from_raw(raw) };
             // SAFETY: plain COM calls.
             unsafe {
                 let command: IExplorerCommand = factory.CreateInstance(None).unwrap();
-                assert_eq!(command.GetCanonicalName().unwrap(), CLSID_NECTARLINK_SEND_MENU);
-                assert!(text(command.GetIcon(None).unwrap()).ends_with("nectarlink-desktop.exe,0"));
+                assert_eq!(command.GetCanonicalName().unwrap(), CLSID_ZORYA_SEND_MENU);
+                assert!(text(command.GetIcon(None).unwrap()).ends_with("zorya-desktop.exe,0"));
             }
             let other = GUID::from_u128(1);
             let mut raw = std::ptr::null_mut();
@@ -491,7 +488,7 @@ mod com {
             // SAFETY: plain COM calls.
             unsafe {
                 assert_eq!(command.GetState(None, false).unwrap(), ECS_ENABLED.0 as u32);
-                assert_eq!(text(command.GetTitle(None).unwrap()), "Send to Pixel 8 with NectarLink");
+                assert_eq!(text(command.GetTitle(None).unwrap()), "Send to Pixel 8 with Zorya");
                 assert_eq!(command.GetFlags().unwrap(), ECF_DEFAULT.0 as u32);
                 assert!(command.EnumSubCommands().is_err());
             }
@@ -502,7 +499,7 @@ mod com {
             let command = root(vec![phone("0a", "Pixel 8"), phone("0b", "Galaxy Tab")]);
             // SAFETY: plain COM calls; Next gets room for as many as it's asked.
             unsafe {
-                assert_eq!(text(command.GetTitle(None).unwrap()), "Send with NectarLink");
+                assert_eq!(text(command.GetTitle(None).unwrap()), "Send with Zorya");
                 assert_eq!(command.GetFlags().unwrap(), ECF_HASSUBCOMMANDS.0 as u32);
                 let list = command.EnumSubCommands().unwrap();
                 let mut got: [Option<IExplorerCommand>; 3] = Default::default();
@@ -517,7 +514,7 @@ mod com {
                 let mut one: [Option<IExplorerCommand>; 1] = Default::default();
                 assert_eq!(list.Next(&mut one, None), S_OK);
                 let tip = text(one[0].as_ref().unwrap().GetToolTip(None).unwrap());
-                assert_eq!(tip, "Send to Pixel 8 with NectarLink");
+                assert_eq!(tip, "Send to Pixel 8 with Zorya");
             }
         }
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // ScrollRail shows while its view moves and for a moment after the last move,
 // however long the motion lasts, and can sit on the view itself when the view

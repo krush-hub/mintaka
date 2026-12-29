@@ -144,7 +144,7 @@ and `broadcast` values that match a paired PC's stored `pc.wake_info`.
 A PC may broadcast a Bluetooth LE beacon so a paired phone set to "Wake when
 PC is nearby" wakes when it's in range. Its manufacturer data (company
 `0xFFFF`) is 13 bytes: `NCTR\x02`, then the first 8 bytes of
-`BLAKE3-keyed(key, "nectarlink-beacon-v2" || u64_le(window))`, where `window`
+`BLAKE3-keyed(key, "zorya-beacon-v2" || u64_le(window))`, where `window`
 is Unix time divided by 900 (15 minutes) and `key` is a random 32-byte secret
 the PC keeps.
 
@@ -167,7 +167,7 @@ for phones that offer `beacon.uuid` too ([proximity](proximity.md) §5).
 
 ### 2.4 `task.notify` ("Ping me when it's done")
 
-Sent by a PC (`nectarlink notify-when <pid | -- command...>`) to report a
+Sent by a PC (`zorya notify-when <pid | -- command...>`) to report a
 watched process or command to a paired phone:
 
 - `id`: stable identifier for the task (`1..=64` ASCII graphic bytes).
@@ -194,7 +194,7 @@ When a phone is connected to a paired PC over an authenticated USB ADB tunnel,
 it can send `elevated.usb { apk, token, grants? }` to ask the PC to grant the
 listed `android.permission.*` permissions via `pm grant` and start the phone
 app's `ElevatedHelperMain` entry point via `adb shell app_process`. Once the
-helper prints `NECTARLINK_ELEVATED_READY <port>`, the PC replies with
+helper prints `ZORYA_ELEVATED_READY <port>`, the PC replies with
 `elevated.usb.ready { port }` and holds the ADB shell open until the USB
 tunnel disconnects.
 

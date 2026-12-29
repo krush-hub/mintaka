@@ -28,7 +28,7 @@
          phone's sound while mirrored (playback capture, with the screen share's consent). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Elevated: turning wireless debugging back on after a reboot or a new
-         Wi-Fi network. Not grantable to apps; Mintaka grants it to itself
+         Wi-Fi network. Not grantable to apps; Zorya grants it to itself
          through the shell once the user has paired it with wireless debugging. -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -58,7 +58,7 @@
     <!-- Asking to run unrestricted in the background: phones such as Samsung's
          otherwise freeze the app, and PCs can't reach it. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Companion Device Manager association: lets Android wake Mintaka when
+    <!-- Companion Device Manager association: lets Android wake Zorya when
          a paired PC's BLE proximity beacon appears nearby. -->
     <uses-feature
         android:name="android.software.companion_device_setup"
@@ -170,15 +170,15 @@
          installers show an APK's label without loading its resources, and then
          fell back to the class name below. -->
     <application
-        android:name=".NectarlinkApplication"
+        android:name=".ZoryaApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="Mintaka"
+        android:label="Zorya"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Mintaka">
+        android:theme="@style/Theme.Zorya">
 
         <activity
             android:name=".ui.MainActivity"
@@ -195,9 +195,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="nectarlink" android:host="pair" />
+                <data android:scheme="zorya" android:host="pair" />
             </intent-filter>
-            <!-- Long-pressing a Quick Settings tile (Send clipboard, Mintaka, USB only) opens the app. -->
+            <!-- Long-pressing a Quick Settings tile (Send clipboard, Zorya, USB only) opens the app. -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
@@ -234,7 +234,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
-            <!-- Map locations (geo: URIs) opened with Mintaka go straight to the PC. -->
+            <!-- Map locations (geo: URIs) opened with Zorya go straight to the PC. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -280,7 +280,7 @@
             android:name=".notifications.PhoneBatteryAlerts$ActionReceiver"
             android:exported="false" />
 
-        <!-- Reconnects after the phone restarts or Mintaka updates. -->
+        <!-- Reconnects after the phone restarts or Zorya updates. -->
         <receiver
             android:name=".service.StartupReceiver"
             android:exported="false">
@@ -295,7 +295,7 @@
             android:name=".media.PcMedia$CommandReceiver"
             android:exported="false" />
 
-        <!-- Shizuku hands Mintaka its Binder through this (Elevated through
+        <!-- Shizuku hands Zorya its Binder through this (Elevated through
              Shizuku, #110). Only callers that may act across users (Shizuku,
              the system) can reach it. -->
         <provider
@@ -329,7 +329,7 @@
             </intent-filter>
         </service>
 
-        <!-- Mintaka on and off: off does what Quit does, on starts it again. -->
+        <!-- Zorya on and off: off does what Quit does, on starts it again. -->
         <service
             android:name=".service.PowerTileService"
             android:exported="true"
@@ -517,14 +517,14 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
             android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Mintaka" />
+            android:theme="@style/Theme.Zorya" />
 
         <activity
             android:name=".camera.ContinuityCameraActivity"
             android:exported="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
-            android:theme="@style/Theme.Mintaka" />
+            android:theme="@style/Theme.Zorya" />
 
         <!-- Exported for a PC's adb to start it while the phone is plugged in with USB only on
              (usb.rs). DUMP keeps ordinary apps out, but a user can grant it to any app that

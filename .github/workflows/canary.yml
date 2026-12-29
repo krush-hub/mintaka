@@ -213,7 +213,7 @@ jobs:
             "$missing_note" \
             "" \
             "- It installs over the Nightly it's based on (the phone app is signed with the same key). The next Nightly or release updates it as usual." \
-            "- Hit a problem? Say it's a canary and give the version above: in an [issue](https://github.com/$GITHUB_REPOSITORY/issues) or the Hive on Discord: https://discord.gg/nectarlink" \
+            "- Hit a problem? Say it's a canary and give the version above: in an [issue](https://github.com/$GITHUB_REPOSITORY/issues) or the Hive on Discord: https://discord.gg/zorya" \
             "" \
             "$compare" > ../notes.md
           # The old one goes first; its tag moves to this commit.

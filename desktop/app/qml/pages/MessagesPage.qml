@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Window
-import app.nectarlink
+import app.zorya
 
 // Messages: the phone's SMS and mirrored MessagingStyle chat conversations on
 // the left, the open one on the right, and a box to text, attach an MMS image,
@@ -1494,7 +1494,7 @@ Item {
                                     ? qsTr("Add another recipient")
                                     : Messages.canGroup
                                         ? qsTr("Up to %1 people in a group text").arg(page.groupLimit)
-                                        : qsTr("Update Mintaka on the phone to text a group")
+                                        : qsTr("Update Zorya on the phone to text a group")
                         }
                     }
                 }
@@ -1906,7 +1906,7 @@ Item {
                             : composer.isChat
                                 ? qsTr("Reply in %1…").arg(Messages.currentAppName)
                                 : composer.groupBlocked
-                                    ? qsTr("Update Mintaka on the phone to reply to a group")
+                                    ? qsTr("Update Zorya on the phone to reply to a group")
                                     : Messages.hasAttachment
                                         ? qsTr("Add a caption (optional)…")
                                         : composer.groupText

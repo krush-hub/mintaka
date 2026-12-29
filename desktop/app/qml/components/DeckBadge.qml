@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // A Deck tile's badge: the picture the user gave the tile (#490), rounded
 // like the tile, or else its icon on the badge's colour. A picture that

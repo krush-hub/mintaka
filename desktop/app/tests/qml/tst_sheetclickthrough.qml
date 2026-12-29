@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A click on a sheet is the sheet's alone (#1309): Home's Choose what it
 // shows sheet let a click on a row also reach the Home button under it, which

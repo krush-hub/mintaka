@@ -80,7 +80,7 @@ def main() -> None:
     request = urllib.request.Request(
         webhook,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "nectarlink-release"},
+        headers={"Content-Type": "application/json", "User-Agent": "zorya-release"},
     )
     try:
         with urllib.request.urlopen(request, timeout=30) as response:

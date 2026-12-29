@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A phone's charging limits on the PC (#1219): the pill on Home says what to
 // do at the phone's own levels, and Settings' Full charge target offers the

@@ -18,12 +18,12 @@ mod imp {
         time::{Duration, Instant},
     };
 
-    use nectarlink_core::{DeviceId, Error, FeatureState, LinkState, MediaAction, PlayOnPhone};
     #[cfg(windows)]
     use windows::Win32::{
         Foundation::{HWND, RECT},
         System::Com::{COINIT_MULTITHREADED, CoInitializeEx},
     };
+    use zorya_core::{DeviceId, Error, FeatureState, LinkState, MediaAction, PlayOnPhone};
 
     #[cfg(target_os = "linux")]
     use crate::platform::browser::{HWND, RECT};
@@ -166,7 +166,7 @@ mod imp {
                 .as_ref()
                 .filter(|w| browser::is_browser(&w.program))
                 .and_then(|w| Automation::new().ok()?.page_url(w));
-            let plan = nectarlink_core::play_on_phone::plan(url.as_deref(), position);
+            let plan = zorya_core::play_on_phone::plan(url.as_deref(), position);
             let Some(node) = core_host::node() else { return };
             core_host::spawn(async move {
                 if let Some(file) = file {
@@ -238,7 +238,7 @@ mod imp {
 
     fn failed(error: &Error, phone: &str) -> String {
         match error {
-            Error::Unsupported => tr!("PlayOnPhone", "Update Mintaka on %1 to play on it.", phone),
+            Error::Unsupported => tr!("PlayOnPhone", "Update Zorya on %1 to play on it.", phone),
             Error::Denied => tr!("PlayOnPhone", "Media is turned off for %1.", phone),
             other => describe(other),
         }
@@ -397,7 +397,7 @@ mod imp {
 mod imp {
     #![allow(dead_code)]
 
-    use nectarlink_core::DeviceId;
+    use zorya_core::DeviceId;
 
     pub fn phone() -> Option<(DeviceId, String)> {
         None

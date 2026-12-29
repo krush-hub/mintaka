@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Shapes
-import app.nectarlink
+import app.zorya
 
 // One card on an arranged Home (#476): the surface, a header with the card's
 // title, its own actions and a "…" menu (shown while arranging; the menu also
@@ -30,20 +30,20 @@ FocusScope {
     // What the faded card says in edit mode while it's not showing.
     property string restingNote: ""
     property int padding: 16
-    // Mintaka dashboard: cards in a row share a height even when one is
+    // Zorya dashboard: cards in a row share a height even when one is
     // idle (the player with nothing playing), so the row never sags.
     property int minHeight: 0
-    // Mintaka: an icon before the title instead of the teal tick
+    // Zorya: an icon before the title instead of the teal tick
     // (Notifications carries its bell, as in the reference).
     property string headerIcon: ""
-    // No surface of its own (Quick actions in Mintaka: the tiles sit
+    // No surface of its own (Quick actions in Zorya: the tiles sit
     // straight on the sky, as in the reference).
     property bool bareSurface: false
-    // Mintaka: this card is drawn joined to the one above/below it as a
+    // Zorya: this card is drawn joined to the one above/below it as a
     // single surface (Type on phone + Timeline in the right column).
-    readonly property bool joinedTop: Theme.mintaka && parent !== null
+    readonly property bool joinedTop: Theme.zorya && parent !== null
                                       && parent.joinedBottomId === cardId
-    readonly property bool joinedBottom: Theme.mintaka && parent !== null
+    readonly property bool joinedBottom: Theme.zorya && parent !== null
                                          && parent.joinedTopId === cardId
     property alias headerActions: actionRow.data
     default property alias content: body.data
@@ -192,33 +192,33 @@ FocusScope {
         width: parent.width
         implicitHeight: Math.max(column.implicitHeight + frame.padding * 2, frame.minHeight)
         height: parent.height
-        radius: frame.hero && !Theme.mintaka ? Theme.radiusXl : Theme.radiusLg
-        color: frame.bareSurface && Theme.mintaka ? "transparent" : (frame.hero ? Theme.heroColor : Theme.cardColor)
-        border.width: frame.bareSurface && Theme.mintaka ? 0 : frame.hero
-            ? ((Theme.mintaka || Theme.graphite || Theme.amoled || Theme.hiveAmoled) && !Theme.glass ? 1 : 0)
-            : ((Theme.mintaka || Theme.graphite || Theme.hive || Theme.fluent || Theme.ambientBlurActive || Theme.amoled) && !Theme.glass ? 1 : 0)
+        radius: frame.hero && !Theme.zorya ? Theme.radiusXl : Theme.radiusLg
+        color: frame.bareSurface && Theme.zorya ? "transparent" : (frame.hero ? Theme.heroColor : Theme.cardColor)
+        border.width: frame.bareSurface && Theme.zorya ? 0 : frame.hero
+            ? ((Theme.zorya || Theme.graphite || Theme.amoled) && !Theme.glass ? 1 : 0)
+            : ((Theme.zorya || Theme.graphite || Theme.fluent || Theme.ambientBlurActive || Theme.amoled) && !Theme.glass ? 1 : 0)
         border.color: frame.hero ? Theme.heroBorder : Theme.cardBorder
         Behavior on color { ColorAnimation { duration: Theme.fadeNormal } }
 
         GlassRim { radius: surface.radius }
 
-        // Mintaka: dark glass — a static overhead sheen so the card reads
+        // Zorya: dark glass — a static overhead sheen so the card reads
         // as a lit pane over the planet glow, never a flat navy block.
         Rectangle {
             anchors.fill: parent
             radius: surface.radius
-            visible: Theme.mintaka && !frame.bareSurface
+            visible: Theme.zorya && !frame.bareSurface
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.055) }
                 GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.012) }
                 GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.10) }
             }
         }
-        // Mintaka hero: a teal radial glow behind the phone, like light
+        // Zorya hero: a teal radial glow behind the phone, like light
         // spilling from the planet arc — static gradient, no blur.
         Shape {
             anchors.fill: parent
-            visible: Theme.mintaka && frame.hero
+            visible: Theme.zorya && frame.hero
             ShapePath {
                 strokeWidth: 0
                 strokeColor: "transparent"
@@ -360,15 +360,15 @@ FocusScope {
                 readonly property real room: Math.max(0, parent.width - (header.stacked ? 0 : actionRow.width) - header.moreRoom - 12)
                 spacing: 8
                 Icon {
-                    visible: Theme.mintaka && frame.headerIcon.length > 0
+                    visible: Theme.zorya && frame.headerIcon.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     size: 18
                     name: frame.headerIcon
                     color: Theme.primary
                 }
-                // Mintaka: the reference's small teal tick before a card title.
+                // Zorya: the reference's small teal tick before a card title.
                 Rectangle {
-                    visible: Theme.mintaka && !frame.hero && frame.headerIcon.length === 0
+                    visible: Theme.zorya && !frame.hero && frame.headerIcon.length === 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: 3; height: 16
                     radius: 2
@@ -380,10 +380,10 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, titleRow.room - (newPill.visible ? newPill.width + titleRow.spacing : 0))
                     role: "label"
-                    size: Theme.mintaka ? 15 : 13
+                    size: Theme.zorya ? 15 : 13
                     weight: 600
-                    muted: !frame.hero && !Theme.mintaka
-                    color: frame.hero || Theme.mintaka ? Theme.surfaceContent : Theme.surfaceContentVariant
+                    muted: !frame.hero && !Theme.zorya
+                    color: frame.hero || Theme.zorya ? Theme.surfaceContent : Theme.surfaceContentVariant
                     opacity: frame.hero ? 0.8 : 1
                     elide: Text.ElideRight
                     text: frame.title

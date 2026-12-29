@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The credential provider LogonUI loads (ADR 0009): a tile, "Unlock with
 //! phone", for the account signed in to the locked session, and only while its
-//! NectarLink is running (so never at the first sign-in after a restart). Its
-//! button asks the user's NectarLink over the unlock pipe; with the password
+//! Zorya is running (so never at the first sign-in after a restart). Its
+//! button asks the user's Zorya over the unlock pipe; with the password
 //! the phone's owner released, it hands Windows a Kerberos unlock credential.
 //! Every entry point catches panics: nothing may unwind into LogonUI.
 
@@ -42,7 +42,7 @@ use windows::{
 };
 
 use crate::{
-    CLSID_NECTARLINK_UNLOCK, kerb, pipe, session,
+    CLSID_ZORYA_UNLOCK, kerb, pipe, session,
     text::{self, Text},
     trace::note,
     wire::{self, Status},
@@ -81,7 +81,7 @@ const FIELD_SUBMIT: u32 = 2;
 const FIELD_TILE: u32 = 3;
 const FIELD_COUNT: u32 = 4;
 
-/// The tile's picture: NectarLink's icon, 128 px square, as top-down BGRA rows.
+/// The tile's picture: Zorya's icon, 128 px square, as top-down BGRA rows.
 const TILE: &[u8; 128 * 128 * 4] = include_bytes!("tile.bgra");
 
 /// A new bitmap of [`TILE`]; LogonUI deletes it.
@@ -223,7 +223,7 @@ impl ICredentialProvider_Impl for Provider_Impl {
             let auto = self.auto_unlock.clone();
             let guard = ObjectGuard::new();
             if std::thread::Builder::new()
-                .name("nectarlink-phone-unlock".into())
+                .name("zorya-phone-unlock".into())
                 .spawn(move || {
                     let _guard = guard;
                     // SAFETY: this dedicated thread balances COM init and uninit.
@@ -317,13 +317,13 @@ impl ICredentialProvider_Impl for Provider_Impl {
             if pdwcount.is_null() || pdwdefault.is_null() || pbautologonwithdefault.is_null() {
                 return Err(E_POINTER.into());
             }
-            // Nothing to offer unless NectarLink is running in this session.
+            // Nothing to offer unless Zorya is running in this session.
             let scenario = self.scenario.load(Ordering::SeqCst);
             let served = scenario != 0 && pipe::server_present();
             let tiles = self.credentials.lock().map_err(|_| E_UNEXPECTED)?.len() as u32;
             let count = if served { tiles } else { 0 };
             note!(
-                "credential count: scenario {scenario}, NectarLink running {served}, tiles {tiles}, offering {count}"
+                "credential count: scenario {scenario}, Zorya running {served}, tiles {tiles}, offering {count}"
             );
             // SAFETY: checked non-null above; LogonUI owns them.
             unsafe {
@@ -431,12 +431,12 @@ impl Credential {
         }
     }
 
-    /// Asks the user's NectarLink and builds the serialization; `Err(text)`
+    /// Asks the user's Zorya and builds the serialization; `Err(text)`
     /// says why it didn't work.
     fn unlock(&self) -> Result<CREDENTIAL_PROVIDER_CREDENTIAL_SERIALIZATION, Text> {
         let from_phone = self.auto_unlock.swap(false, Ordering::AcqRel);
         let (status, mut password) = pipe::ask(&self.sid, from_phone).map_err(|e| {
-            note!("unlock: no answer from NectarLink: {e}");
+            note!("unlock: no answer from Zorya: {e}");
             ask_error_text(e)
         })?;
         let refusal = match status {
@@ -452,7 +452,7 @@ impl Credential {
             wire::wipe(&mut password);
             return Err(text);
         }
-        // NectarLink hands over the password sealed to the machine key, which only
+        // Zorya hands over the password sealed to the machine key, which only
         // SYSTEM (this process) can open; it never has the password itself.
         let opened = crate::system_seal::open_machine_key().and_then(|key| {
             let opened = crate::system_seal::open(key, &self.sid, &password);
@@ -495,7 +495,7 @@ impl Credential {
         wire::wipe(&mut packed);
         Ok(CREDENTIAL_PROVIDER_CREDENTIAL_SERIALIZATION {
             ulAuthenticationPackage: package,
-            clsidCredentialProvider: CLSID_NECTARLINK_UNLOCK,
+            clsidCredentialProvider: CLSID_ZORYA_UNLOCK,
             cbSerialization: size,
             rgbSerialization: buffer,
         })
@@ -662,12 +662,12 @@ impl ICredentialProviderCredential_Impl for Credential_Impl {
         guarded(|| {
             note!("result from Windows: {:#x}", ntsstatus.0);
             // The password from the phone is wrong: it was changed since setting up.
-            // NectarLink drops it, so this tile doesn't keep trying it (and lock
+            // Zorya drops it, so this tile doesn't keep trying it (and lock
             // the account under a lockout policy).
             if wrong_password(ntsstatus) {
                 match pipe::tell_rejected(&self.sid) {
-                    Ok(()) => note!("told NectarLink the password is out of date"),
-                    Err(e) => note!("couldn't tell NectarLink the password is out of date: {e}"),
+                    Ok(()) => note!("told Zorya the password is out of date"),
+                    Err(e) => note!("couldn't tell Zorya the password is out of date: {e}"),
                 }
             }
             let message = ntsstatus.is_err().then(|| say(Text::Rejected));
@@ -683,7 +683,7 @@ impl ICredentialProviderCredential2_Impl for Credential_Impl {
     }
 }
 
-/// What the tile says when asking NectarLink didn't get an answer.
+/// What the tile says when asking Zorya didn't get an answer.
 fn ask_error_text(e: pipe::AskError) -> Text {
     match e {
         pipe::AskError::NotRunning => Text::NotRunning,
@@ -728,7 +728,7 @@ mod tests {
     }
 
     #[test]
-    fn the_tile_says_why_nectarlink_didnt_answer() {
+    fn the_tile_says_why_zorya_didnt_answer() {
         use pipe::{AskError, Untrusted};
         assert_eq!(ask_error_text(AskError::NotRunning), Text::NotRunning);
         assert_eq!(ask_error_text(AskError::Busy), Text::Busy);

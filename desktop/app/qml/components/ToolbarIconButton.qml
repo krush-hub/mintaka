@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import app.nectarlink
+import app.zorya
 
 // An icon-only action in a row of small buttons (`Button`, size "sm"), as in
 // the Photos and Files toolbars: their height and icon size, tonal, with its

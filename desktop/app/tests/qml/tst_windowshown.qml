@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
-import app.nectarlink
+import app.zorya
 
 // A window hidden to the tray keeps its items "visible", so looping
 // animations and timers used to keep waking the app with nothing on screen.

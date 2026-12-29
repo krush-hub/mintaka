@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
-import app.nectarlink
+import app.zorya
 
-// Quit Mintaka at the foot of the Settings rail (#814): a button that asks
+// Quit Zorya at the foot of the Settings rail (#814): a button that asks
 // to quit, by mouse or keyboard, and that search can point at without quitting.
 Item {
     id: root
@@ -39,7 +39,7 @@ Item {
 
         function test_it_is_announced_as_a_button() {
             compare(row.Accessible.role, Accessible.Button)
-            compare(row.Accessible.name, "Quit Mintaka")
+            compare(row.Accessible.name, "Quit Zorya")
             compare(row.Accessible.description, "Stop running on this PC until you open it again")
         }
 
