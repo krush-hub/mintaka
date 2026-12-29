@@ -68,10 +68,8 @@ where
             Ok(Command::Query { data_dir, search })
         }
         "invoke" => {
-            let action = rest
-                .get(1)
-                .cloned()
-                .ok_or_else(|| "usage: zorya-ptrun invoke <action> [arg]".to_owned())?;
+            let action =
+                rest.get(1).cloned().ok_or_else(|| "usage: zorya-ptrun invoke <action> [arg]".to_owned())?;
             let arg = rest.get(2).cloned();
             Ok(Command::Invoke { data_dir, action, arg })
         }

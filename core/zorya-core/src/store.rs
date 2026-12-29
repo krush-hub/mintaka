@@ -884,12 +884,13 @@ fn database_path(dir: &Path) -> PathBuf {
     for suffix in ["", "-wal", "-shm", "-journal"] {
         let (from, to) =
             (dir.join(format!("{LEGACY_FILE_NAME}{suffix}")), dir.join(format!("{FILE_NAME}{suffix}")));
-        if from.is_file() && !to.exists() {
-            if let Err(e) = std::fs::rename(&from, &to) {
-                tracing::warn!(error = %e, "couldn't rename the old database file");
-                if suffix.is_empty() {
-                    return legacy;
-                }
+        if from.is_file()
+            && !to.exists()
+            && let Err(e) = std::fs::rename(&from, &to)
+        {
+            tracing::warn!(error = %e, "couldn't rename the old database file");
+            if suffix.is_empty() {
+                return legacy;
             }
         }
     }

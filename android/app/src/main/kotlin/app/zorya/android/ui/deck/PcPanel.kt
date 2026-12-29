@@ -221,7 +221,7 @@ internal val DefaultDeckPanelConfig = DeckPanelConfig(
     ramCard = true,
     pingCard = true,
     alwaysFullscreen = true,
-    cardOrder = listOf(0u, 1u, 2u, 3u),
+    cardOrder = byteArrayOf(0, 1, 2, 3),
     theme = 0u,
 )
 
