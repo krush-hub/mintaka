@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -220,7 +221,7 @@ internal fun PcPanelPage(
 
 @Composable
 private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, modifier: Modifier) {
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val time = remember(now / 1_000) { SimpleDateFormat("HH:mm", locale).format(Date(now)) }
     val seconds = remember(now / 1_000) { SimpleDateFormat("ss", locale).format(Date(now)) }
     val date = remember(now / 60_000) {
@@ -309,7 +310,7 @@ private fun MediaBlock(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        player.app.uppercase(Locale.getDefault()),
+                        player.app.uppercase(LocalConfiguration.current.locales[0]),
                         color = MintakaTeal,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -534,7 +535,7 @@ private fun StatCards(device: Device, panel: PcPanelState, columns: Int = 4) {
             detail = panel.pingAvgMs?.let { avg ->
                 stringResource(
                     R.string.deck_panel_ping_detail,
-                    String.format(Locale.getDefault(), "%.1f", avg),
+                    String.format(LocalConfiguration.current.locales[0], "%.1f", avg),
                     panel.pingLossPercent,
                 )
             } ?: "",
@@ -819,7 +820,7 @@ private fun ProcessRow(group: ProcessGroup, byRam: Boolean, maxCpu: Float, maxMe
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 group.cpuPercent?.let {
-                    String.format(Locale.getDefault(), "%.1f%%", it)
+                    String.format(LocalConfiguration.current.locales[0], "%.1f%%", it)
                 } ?: "—",
                 color = PanelText,
                 fontSize = 13.sp,
