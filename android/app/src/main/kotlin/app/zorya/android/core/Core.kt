@@ -4215,6 +4215,36 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
         }
     }
 
+    /** Why a camera frame didn't come back. */
+    enum class PcCameraResult { Ok, NoCamera, Unsupported, Denied, Offline, Failed }
+
+    /**
+     * One still frame from a camera PC `id` can see (`pc.camera.frame`),
+     * for the Deck's camera page and its panel thumbnail. The page asks
+     * about twice a second and the thumbnail about every two seconds,
+     * only while one of them is on screen; nothing is fetched otherwise.
+     * A PC with no camera configured never offered the `pc.camera`
+     * capability and answers [PcCameraResult.Unsupported], which the
+     * page shows as "no camera"; a camera that was offered but did not
+     * answer is [PcCameraResult.Failed], which the page retries.
+     */
+    suspend fun pcCameraFrame(id: String): Pair<PcCameraResult, app.zorya.core.PcCameraFrame?> {
+        startJob?.join()
+        val node = node ?: return PcCameraResult.Offline to null
+        return try {
+            PcCameraResult.Ok to node.pcCameraFrame(id)
+        } catch (e: ZoryaException) {
+            val result = when (e) {
+                is ZoryaException.Unsupported -> PcCameraResult.Unsupported
+                is ZoryaException.Denied -> PcCameraResult.Denied
+                is ZoryaException.Offline -> PcCameraResult.Offline
+                is ZoryaException.NotFound -> PcCameraResult.NoCamera
+                else -> PcCameraResult.Failed
+            }
+            result to null
+        }
+    }
+
     /**
      * Tells PC `id` whether this phone's Deck is open for it, and on which
      * page (`deck.open_state`), so the PC lights its Deck button. Fire and

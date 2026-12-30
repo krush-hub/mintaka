@@ -21,6 +21,7 @@ never sends commands, file paths, or URLs.
 | `pc.audio` | desktop | Reports active audio output devices in `deck.state` and accepts `pc.audio.set` requests (`media.pc_audio`) |
 | `pc.radios` | desktop | Reports its Wi-Fi and Bluetooth in `deck.state` and accepts `pc.radio.set` requests (#636) |
 | `pc.stats` | desktop | Answers `pc.stats` with one reading of its load (CPU, memory, network, GPU, busiest processes) for the phone's panel page |
+| `pc.camera` | desktop | Answers `pc.camera.frame` with one JPEG still from a camera the PC can see (§2.11). Offered only while a camera source is registered on the PC — a PC with no camera configured never offers it, and removing the camera withdraws it |
 | `deck.show` | phone | Opens its Deck full screen when a paired PC sends `deck.show` (§2.9) |
 | `deck.open_state` | phone | Reports whether its Deck is open, and on which page, with `deck.open_state` (§2.10) |
 
@@ -40,6 +41,7 @@ t = "deck.state"    b = DeckState                               // PC → phone,
 t = "deck.press"    id = n  b = { tile: text }                  // phone → PC
 t = "deck.image"    id = n  b = { id: text }                    // phone → PC, answered with deck.image.data
 t = "pc.stats"      id = n  b = {}                              // phone → PC, answered with pc.stats.data
+t = "pc.camera.frame" id = n  b = {}                            // phone → PC, answered with pc.camera.frame.data (§2.11)
 t = "deck.show"     id = n  b = {}                              // PC → phone, answered ok (§2.9)
 t = "pc.audio.set"  id = n  b = { volume?: uint, muted?: bool } // phone → PC
 t = "audio.pcm"     b = AudioPcmFrame                           // PC → phone, no reply
@@ -62,6 +64,8 @@ DeckPanelConfig = {
   panel_page:        bool,  // the PC panel page (clock, media, load cards)
   processes_page:    bool,  // the busiest-processes page
   buttons_page:      bool,  // the tile pages above
+  camera_page?:      bool,  // the optional camera page (§2.11); absent = off
+  camera_thumbnail?: bool,  // a small camera still on the panel page; absent = off
   clock:             bool,  // the big clock on the panel page
   media:             bool,  // what the PC is playing, with its controls
   cpu_card:          bool,
@@ -71,6 +75,7 @@ DeckPanelConfig = {
   always_fullscreen: bool,  // the Deck stays immersive full screen while open
   card_order: [uint; 4],    // load cards in display order: 0 CPU, 1 GPU, 2 RAM, 3 Ping
   theme:      uint,         // panel color theme; 0 is the Zorya palette
+  card_columns: uint,       // landscape load cards: 2 = two rows, 0/4 = one row
 }
 
 DeckPage = {
@@ -97,12 +102,23 @@ fields are ignored.
 
 Every `panel` switch defaults to true, `card_order` to CPU/GPU/RAM/Ping
 and `theme` to 0, so a layout from an older PC shows everything, exactly
-as before; an older phone ignores `card_order` and `theme`. A broken
-`card_order` (duplicates, unknown IDs) sanitizes back to a permutation
-and an unknown `theme` to 0. The PC owns every choice — the phone offers no
+as before; an older phone ignores `card_order`, `theme` and
+`card_columns`. A broken `card_order` (duplicates, unknown IDs) sanitizes
+back to a permutation, an unknown `theme` to 0 and a `card_columns`
+other than 2 or 4 to 0 (the row of four). The PC owns every choice — the phone offers no
 settings for this screen and only displays what the layout says. Turning all
-three pages off is sanitized back to showing the panel page, so the phone is
+pages off is sanitized back to showing the panel page, so the phone is
 never stranded on an empty Deck.
+
+The camera switches are the exception: `camera_page` and
+`camera_thumbnail` default to **false** and are left out of the wire form
+while off, so a layout from an older PC has no camera page and a default
+layout is what an older phone already reads. The camera page is optional,
+never fixed: the PC turns it on only when it has a camera configured (and
+offers `pc.camera`, §2.11), and an older phone ignores both fields. The
+camera page counts as a page for the never-stranded rule — a Deck showing
+only the camera stands — but the thumbnail alone does not, since it lives
+on the panel page.
 
 ### 2.2 `deck.state`
 
@@ -343,12 +359,64 @@ and mirror the page:
 ```
 DeckOpenState = {
   open: bool,
-  page: text,   // "panel" | "processes" | "buttons" while open, "" otherwise
+  page: text,   // "panel" | "processes" | "buttons" | "camera" while open, "" otherwise
 }               // t = "deck.open_state", never answered
 ```
 
 Sent when the Deck opens, closes, changes page, or the app leaves the
 foreground (closed). Only a phone that offers the `deck.open_state`
 capability sends it; an older phone never does and reads as closed on
-the PC, and an older PC ignores the message. A page outside the three
-names, or claimed while closed, sanitizes to `""`.
+the PC, and an older PC ignores the message. A page outside the four
+names, or claimed while closed, sanitizes to `""`; an older PC doesn't
+know `"camera"` and reads it as unknown, which only affects its Deck
+button.
+
+### 2.11 `pc.camera.frame`
+
+A PC can show the phone one still at a time from a camera it can see — a
+camera on the PC's own network, configured on the PC. The camera itself,
+its address and any credentials for it stay on the PC; only the picture
+crosses, and only when the phone asks. There is no stream and no
+background polling: a phone asks while its camera page (or the panel
+thumbnail, §2.1) is on screen and in the foreground, and stops when it
+leaves.
+
+```
+PcCameraFrameGet = {}       // the ask, t = "pc.camera.frame"
+
+PcCameraFrame = {           // the answer, t = "pc.camera.frame.data"
+  jpeg:         bytes,      // one still, a JPEG (limits below)
+  timestamp_ms: uint,       // when the PC fetched it, ms since the Unix epoch
+}
+```
+
+The capability is the registration: a PC offers `pc.camera` **only while
+it has a camera source registered** — a camera configured and ready to
+fetch from. Configuring a camera while a phone is connected announces
+the capability (`hello.update`); removing it withdraws it the same way.
+A PC with no camera configured never offers it, so a new phone shows no
+camera page for it instead of asking into the void; an older PC never
+offers it either, and an older phone never asks and ignores the
+capability. Adding `pc.camera` to an app's capability list without a
+registered source announces nothing: the core settles this one from the
+source alone.
+
+A frame is at most **512 KiB** (524,288 bytes) and at most **4096 pixels
+a side** by its own JPEG header; the PC scales a bigger camera picture
+down before sending. Both sides check: the PC drops a frame outside the
+limits (or not a JPEG, or cut short, or without a fetch time) instead of
+sending it, and the phone drops one that arrives that way. The header is
+read, not the pixels; whoever shows the picture still decodes it with
+care. `timestamp_ms` is when the PC fetched the still, so the phone can
+say how old the picture is rather than presenting a still as a live
+feed.
+
+The PC answers only a phone it sends its layout to: `DENIED` when both
+`remote_input` and `pc_actions` are off for it, `UNSUPPORTED` when it
+has no camera source registered, `BAD_MESSAGE` for a body that isn't the
+empty ask, and `INTERNAL` when the camera didn't answer or answered
+outside the limits — the capability was offered, so the phone retries
+rather than saying "update the PC". Fetching happens on a side thread
+with the usual request timeout; a camera source bounds its own wait
+well inside that. The ask never goes over Bluetooth: half a megabyte
+coming back is not a light message.

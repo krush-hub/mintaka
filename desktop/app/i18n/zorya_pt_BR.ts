@@ -4179,6 +4179,66 @@
         <source>The picture is missing. Choose it again.</source>
         <translation>A imagem sumiu. Escolha de novo.</translation>
     </message>
+    <message>
+        <source>Camera answered: a %1 KB picture.</source>
+        <translation>A câmera respondeu: uma foto de %1 KB.</translation>
+    </message>
+    <message>
+        <source>Enter the camera's IP address and access key first.</source>
+        <translation>Primeiro informe o IP da câmera e a chave de acesso.</translation>
+    </message>
+    <message>
+        <source>Enter the camera's IP address or host name, like 192.168.1.10.</source>
+        <translation>Informe o IP ou o nome da câmera na rede, como 192.168.1.10.</translation>
+    </message>
+    <message>
+        <source>Use the camera's IP address without https:// — snapshots use plain HTTP on your network.</source>
+        <translation>Use o IP da câmera sem https:// — a foto vem por HTTP simples na sua rede.</translation>
+    </message>
+    <message>
+        <source>That host name didn't resolve. Check the camera's IP address.</source>
+        <translation>Esse nome não foi encontrado na rede. Confira o IP da câmera.</translation>
+    </message>
+    <message>
+        <source>Couldn't connect to the camera. Check it's on and on the same network as this PC.</source>
+        <translation>Não deu para conectar na câmera. Confira se ela está ligada e na mesma rede deste PC.</translation>
+    </message>
+    <message>
+        <source>The camera took too long to answer.</source>
+        <translation>A câmera demorou demais para responder.</translation>
+    </message>
+    <message>
+        <source>The connection to the camera broke.</source>
+        <translation>A conexão com a câmera caiu.</translation>
+    </message>
+    <message>
+        <source>The camera refused the access key. Check the key in the Mibo app.</source>
+        <translation>A câmera recusou a chave de acesso. Confira a chave no app Mibo.</translation>
+    </message>
+    <message>
+        <source>That address answered, but it has no camera snapshot. Check the IP is the camera's.</source>
+        <translation>Esse endereço respondeu, mas não tem foto de câmera. Confira se o IP é o da câmera.</translation>
+    </message>
+    <message>
+        <source>The camera answered with an error (HTTP %1).</source>
+        <translation>A câmera respondeu com um erro (HTTP %1).</translation>
+    </message>
+    <message>
+        <source>That address didn't return a camera picture. Check the IP is the camera's.</source>
+        <translation>Esse endereço não devolveu uma foto de câmera. Confira se o IP é o da câmera.</translation>
+    </message>
+    <message>
+        <source>The camera's picture is too large for the phone. Lower the sub-stream resolution in the Mibo app.</source>
+        <translation>A foto da câmera é grande demais para o celular. Diminua a resolução do sub-stream no app Mibo.</translation>
+    </message>
+    <message>
+        <source>The camera asks for a sign-in this app doesn't speak.</source>
+        <translation>A câmera pede um tipo de login que este app não conhece.</translation>
+    </message>
+    <message>
+        <source>The camera's answer couldn't be read.</source>
+        <translation>Não deu para ler a resposta da câmera.</translation>
+    </message>
 </context>
 <context>
     <name>DeckPage</name>
@@ -4203,8 +4263,8 @@
         <translation>Grafite</translation>
     </message>
     <message>
-        <source>Live preview, as on the phone. Use the arrows on a card to move it, and its switch to show or hide it.</source>
-        <translation>Prévia ao vivo, como no celular. Use as setas de um card para movê-lo e o interruptor para mostrar ou esconder.</translation>
+        <source>Live preview, as on the phone. Drag a card to move it — up for two rows, down for one — and use its switch to show or hide it.</source>
+        <translation>Prévia ao vivo, como no celular. Arraste um card para movê-lo — para cima vira duas fileiras, para baixo volta a uma — e use o interruptor para mostrar ou esconder.</translation>
     </message>
     <message>
         <source>NOW PLAYING</source>
@@ -4891,6 +4951,62 @@
         <location filename="../qml/pages/DeckPage.qml" line="1311"/>
         <source>Optional. Square pictures look best.</source>
         <translation>Opcional. Imagens quadradas ficam melhores.</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Câmera</translation>
+    </message>
+    <message>
+        <source>An Intelbras Mibo camera on this PC's network. The phone sees a still picture, fetched by this PC when it asks; the camera's address and access key stay on this PC.</source>
+        <translation>Uma câmera Intelbras Mibo na rede deste PC. O celular vê uma foto, buscada por este PC quando ele pede; o endereço da câmera e a chave de acesso ficam neste PC.</translation>
+    </message>
+    <message>
+        <source>Camera IP address</source>
+        <translation>Endereço IP da câmera</translation>
+    </message>
+    <message>
+        <source>Access key</source>
+        <translation>Chave de acesso</translation>
+    </message>
+    <message>
+        <source>Saved — type to replace it</source>
+        <translation>Salva — digite para trocar</translation>
+    </message>
+    <message>
+        <source>The key from the Mibo app</source>
+        <translation>A chave do app Mibo</translation>
+    </message>
+    <message>
+        <source>Save camera</source>
+        <translation>Salvar câmera</translation>
+    </message>
+    <message>
+        <source>Test camera</source>
+        <translation>Testar câmera</translation>
+    </message>
+    <message>
+        <source>Remove camera</source>
+        <translation>Remover câmera</translation>
+    </message>
+    <message>
+        <source>Camera saved on this PC.</source>
+        <translation>Câmera salva neste PC.</translation>
+    </message>
+    <message>
+        <source>Testing the camera…</source>
+        <translation>Testando a câmera…</translation>
+    </message>
+    <message>
+        <source>Camera removed.</source>
+        <translation>Câmera removida.</translation>
+    </message>
+    <message>
+        <source>Camera page on the phone</source>
+        <translation>Página da câmera no celular</translation>
+    </message>
+    <message>
+        <source>Camera thumbnail on the panel</source>
+        <translation>Miniatura da câmera no painel</translation>
     </message>
 </context>
 <context>

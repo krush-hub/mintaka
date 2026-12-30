@@ -632,6 +632,13 @@
 <string name="deck_panel_waiting">Đang đọc PC…</string>
 <string name="deck_panel_unsupported">Cập nhật Zorya trên %1$s để xem bảng điều khiển của nó tại đây.</string>
 <string name="deck_panel_denied">Bật quyền truy cập Deck cho điện thoại này trong Zorya trên %1$s để xem bảng điều khiển của nó.</string>
+    <string name="deck_camera_page">Máy ảnh</string>
+    <string name="deck_camera_loading">Đang tải máy ảnh…</string>
+    <string name="deck_camera_none">Không có máy ảnh nào khả dụng trên %1$s. Hãy thiết lập máy ảnh trong Zorya trên PC.</string>
+    <string name="deck_camera_denied">Bật quyền truy cập Deck cho điện thoại này trong Zorya trên %1$s để xem máy ảnh của nó.</string>
+    <string name="deck_camera_error">Không tải được máy ảnh. Đang thử lại…</string>
+    <string name="deck_camera_open">Mở máy ảnh</string>
+    <string name="deck_camera_age">%1$d giây trước</string>
 <string name="deck_processes_header">TIẾN TRÌNH</string>
 <string name="deck_processes_summary">CPU tổng %1$s · %2$d tiến trình</string>
 <string name="deck_processes_cpu">CPU</string>

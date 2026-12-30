@@ -651,6 +651,13 @@
     <string name="deck_panel_waiting">Reading the PC…</string>
     <string name="deck_panel_unsupported">Update Zorya on %1$s to see its panel here.</string>
     <string name="deck_panel_denied">Turn on Deck access for this phone in Zorya on %1$s to see its panel.</string>
+    <string name="deck_camera_page">Camera</string>
+    <string name="deck_camera_loading">Loading camera…</string>
+    <string name="deck_camera_none">No camera available on %1$s. Set up the camera in Zorya on the PC.</string>
+    <string name="deck_camera_denied">Turn on Deck access for this phone in Zorya on %1$s to see its camera.</string>
+    <string name="deck_camera_error">Couldn\'t load the camera. Trying again…</string>
+    <string name="deck_camera_open">Open camera</string>
+    <string name="deck_camera_age">%1$ds ago</string>
     <string name="deck_processes_header">PROCESSES</string>
     <string name="deck_processes_summary">CPU total %1$s · %2$d processes</string>
     <string name="deck_processes_cpu">CPU</string>

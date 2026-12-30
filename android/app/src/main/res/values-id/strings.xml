@@ -882,6 +882,13 @@
     <string name="deck_panel_waiting">Membaca PC…</string>
     <string name="deck_panel_unsupported">Perbarui Zorya di %1$s untuk melihat panelnya di sini.</string>
     <string name="deck_panel_denied">Aktifkan akses Deck untuk ponsel ini di Zorya di %1$s untuk melihat panelnya.</string>
+    <string name="deck_camera_page">Kamera</string>
+    <string name="deck_camera_loading">Memuat kamera…</string>
+    <string name="deck_camera_none">Tidak ada kamera yang tersedia di %1$s. Siapkan kamera di Zorya di PC.</string>
+    <string name="deck_camera_denied">Aktifkan akses Deck untuk ponsel ini di Zorya di %1$s untuk melihat kameranya.</string>
+    <string name="deck_camera_error">Tidak dapat memuat kamera. Mencoba lagi…</string>
+    <string name="deck_camera_open">Buka kamera</string>
+    <string name="deck_camera_age">%1$d dtk lalu</string>
     <string name="deck_processes_header">PROSES</string>
     <string name="deck_processes_summary">CPU total %1$s · %2$d proses</string>
     <string name="deck_processes_cpu">CPU</string>

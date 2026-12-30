@@ -968,13 +968,20 @@ impl From<core::DeckPage> for DeckPage {
 }
 
 /// How a PC wants its Deck panel pages shown on the phone, chosen on the
-/// PC (`docs/protocol/deck.md` §2.1). All true, cards in CPU/GPU/RAM/Ping
-/// order and theme 0 is the default look.
+/// PC (`docs/protocol/deck.md` §2.1). The page and card switches all
+/// true, the camera switches false, cards in CPU/GPU/RAM/Ping order and
+/// theme 0 is the default look.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct DeckPanelConfig {
     pub panel_page: bool,
     pub processes_page: bool,
     pub buttons_page: bool,
+    /// The optional camera page: false unless the PC turned it on (a PC
+    /// with no camera configured never does).
+    pub camera_page: bool,
+    /// A small camera still on the panel page; also false unless the PC
+    /// turned it on.
+    pub camera_thumbnail: bool,
     pub clock: bool,
     pub media: bool,
     pub cpu_card: bool,
@@ -986,6 +993,9 @@ pub struct DeckPanelConfig {
     pub card_order: Vec<u8>,
     /// Panel color theme; 0 is the Zorya palette.
     pub theme: u8,
+    /// Load-card columns on the landscape panel: 2 for two rows, 0 or 4
+    /// for one row of four.
+    pub card_columns: u8,
 }
 
 impl From<core::DeckPanelConfig> for DeckPanelConfig {
@@ -994,6 +1004,8 @@ impl From<core::DeckPanelConfig> for DeckPanelConfig {
             panel_page: p.panel_page,
             processes_page: p.processes_page,
             buttons_page: p.buttons_page,
+            camera_page: p.camera_page,
+            camera_thumbnail: p.camera_thumbnail,
             clock: p.clock,
             media: p.media,
             cpu_card: p.cpu_card,
@@ -1003,6 +1015,7 @@ impl From<core::DeckPanelConfig> for DeckPanelConfig {
             always_fullscreen: p.always_fullscreen,
             card_order: p.card_order.to_vec(),
             theme: p.theme,
+            card_columns: p.card_columns,
         }
     }
 }
@@ -1142,6 +1155,34 @@ impl From<core::PcStats> for PcStats {
                 })
                 .collect(),
         }
+    }
+}
+
+/// One still from a paired PC's camera, for the Deck's camera page
+/// (`docs/protocol/deck.md` §2.11).
+#[derive(Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcCameraFrame {
+    /// The still, a JPEG of at most 512 KiB and 4096 pixels a side;
+    /// already checked against those limits before it gets here.
+    pub jpeg: Vec<u8>,
+    /// When the PC fetched the still, milliseconds since the Unix epoch,
+    /// so the page can say how old the picture is.
+    pub timestamp_ms: u64,
+}
+
+/// Never prints the picture.
+impl std::fmt::Debug for PcCameraFrame {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PcCameraFrame")
+            .field("bytes", &self.jpeg.len())
+            .field("timestamp_ms", &self.timestamp_ms)
+            .finish()
+    }
+}
+
+impl From<core::PcCameraFrame> for PcCameraFrame {
+    fn from(frame: core::PcCameraFrame) -> Self {
+        PcCameraFrame { jpeg: frame.jpeg, timestamp_ms: frame.timestamp_ms }
     }
 }
 
@@ -6058,6 +6099,16 @@ impl ZoryaNode {
         let id = parse_id(&id)?;
         let node = self.node.clone();
         self.run(async move { Ok(node.pc_stats(id).await?.into()) }).await
+    }
+
+    /// Asks a paired PC for one still from its camera
+    /// (`pc.camera.frame`), for the Deck's camera page. Ask only while
+    /// that page (or the panel thumbnail) is on screen; a PC with no
+    /// camera configured answers unsupported.
+    pub async fn pc_camera_frame(&self, id: String) -> Result<PcCameraFrame> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        self.run(async move { Ok(node.pc_camera_frame(id).await?.into()) }).await
     }
 
     /// Asks a paired PC to run the action bound to `tile` (`deck.press`).

@@ -218,6 +218,12 @@ pub mod types {
     /// PC panel page is on screen; nothing is sampled or sent otherwise.
     pub const PC_STATS: &str = "pc.stats";
     pub const PC_STATS_DATA: &str = "pc.stats.data";
+    /// Asks a PC for one still frame from a camera it can see
+    /// (`PcCameraFrameGet`); answered with [`PC_CAMERA_FRAME_DATA`]. A phone
+    /// asks only while its camera page (or thumbnail) is on screen; the PC
+    /// fetches a frame on request and never streams in the background.
+    pub const PC_CAMERA_FRAME: &str = "pc.camera.frame";
+    pub const PC_CAMERA_FRAME_DATA: &str = "pc.camera.frame.data";
     pub const STORAGE_LIST: &str = "storage.list";
     pub const STORAGE_ENTRIES: &str = "storage.entries";
     pub const STORAGE_READ: &str = "storage.read";
@@ -5134,6 +5140,20 @@ pub mod deck {
     /// Offered by PCs that answer `pc.stats` with one reading of their load
     /// (CPU, memory, network, GPU, busiest processes) for a phone's panel.
     pub const PC_STATS: &str = "pc.stats";
+    /// Offered by a PC only while it has a camera frame source registered
+    /// (a camera the PC can fetch a still from, e.g. one on its LAN): it
+    /// answers `pc.camera.frame` with one JPEG still. A PC with no camera
+    /// configured never offers it, so a phone never shows a camera page
+    /// for it. Registering or clearing the source is what turns the
+    /// capability on or off; it is never a fixed, always-on claim.
+    pub const PC_CAMERA: &str = "pc.camera";
+    /// Most bytes in one `PcCameraFrame` JPEG: a bigger frame is dropped,
+    /// never truncated (a cut JPEG is not a picture).
+    pub const MAX_PC_CAMERA_FRAME_BYTES: usize = 512 * 1024;
+    /// Longest side of a `PcCameraFrame` JPEG, in pixels. Compressed size
+    /// alone does not bound what a decoder allocates, so the frame's own
+    /// header must also fit this; the PC scales a bigger camera down.
+    pub const MAX_PC_CAMERA_FRAME_SIDE: u32 = 4096;
     /// Offered by phones that open their Deck full screen when a paired PC
     /// asks with `deck.show` (docs/protocol/deck.md §2.9). Older phones never
     /// offer it, so a PC knows not to ask.
@@ -5532,9 +5552,12 @@ fn default_true() -> bool {
 
 /// How the phone's Deck panel pages look, chosen on the PC
 /// (`docs/protocol/deck.md` §2.1): the PC owns every choice and the phone
-/// only shows what it is told. Every field defaults to shown, so a layout
-/// from an older PC (no `panel`) and a phone that doesn't know the field
-/// both keep today's look.
+/// only shows what it is told. The page and card switches default to
+/// shown, so a layout from an older PC (no `panel`) and a phone that
+/// doesn't know the field both keep today's look. The camera switches are
+/// the exception: they default to off, because a camera page exists only
+/// when the PC has a camera configured (`pc.camera`, §2.11) — it is an
+/// optional page the PC turns on, never a fixed one every Deck carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeckPanelConfig {
     /// The PC panel page (clock, media, load cards).
@@ -5546,6 +5569,17 @@ pub struct DeckPanelConfig {
     /// The tile (button) pages configured on the PC.
     #[serde(default = "default_true")]
     pub buttons_page: bool,
+    /// The camera page (one still at a time from `pc.camera.frame`).
+    /// Optional and off unless the PC turned it on: a PC with no camera
+    /// configured leaves it out, and older phones ignore it. Left out of
+    /// the wire form when off, so a default layout is byte-for-byte what
+    /// an older phone already reads.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub camera_page: bool,
+    /// A small camera still on the panel page, beside the cards. Also
+    /// optional and off unless the PC turned it on, and left out when off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub camera_thumbnail: bool,
     /// The big clock on the panel page.
     #[serde(default = "default_true")]
     pub clock: bool,
@@ -5573,6 +5607,12 @@ pub struct DeckPanelConfig {
     /// Zorya palette. Older phones ignore it.
     #[serde(default)]
     pub theme: u8,
+    /// How the load cards stand on the landscape panel: 4 in one row or
+    /// 2 in two rows, chosen by dragging a card up or down in the PC
+    /// preview. 0 (older PCs) is the row of 4; anything else sanitizes
+    /// back to it. Older phones ignore it and keep the row.
+    #[serde(default)]
+    pub card_columns: u8,
 }
 
 fn default_card_order() -> [u8; 4] {
@@ -5585,6 +5625,8 @@ impl Default for DeckPanelConfig {
             panel_page: true,
             processes_page: true,
             buttons_page: true,
+            camera_page: false,
+            camera_thumbnail: false,
             clock: true,
             media: true,
             cpu_card: true,
@@ -5594,15 +5636,19 @@ impl Default for DeckPanelConfig {
             always_fullscreen: true,
             card_order: default_card_order(),
             theme: 0,
+            card_columns: 0,
         }
     }
 }
 
 impl DeckPanelConfig {
     /// At least one page stays reachable: turning every page off on the PC
-    /// would strand the phone on an empty Deck, so the panel page comes back.
+    /// would strand the phone on an empty Deck, so the panel page comes
+    /// back. The camera page counts as a page here — a Deck showing only
+    /// the camera is a Deck with somewhere to stand — but the thumbnail
+    /// alone does not: it lives on the panel page.
     pub fn sanitized(mut self) -> Self {
-        if !self.panel_page && !self.processes_page && !self.buttons_page {
+        if !self.panel_page && !self.processes_page && !self.buttons_page && !self.camera_page {
             self.panel_page = true;
         }
         // The order must name each card once: keep the first mention of
@@ -5621,6 +5667,9 @@ impl DeckPanelConfig {
         self.card_order = [order[0], order[1], order[2], order[3]];
         if self.theme > deck::MAX_PANEL_THEME {
             self.theme = 0;
+        }
+        if !matches!(self.card_columns, 0 | 2 | 4) {
+            self.card_columns = 0;
         }
         self
     }
@@ -5644,15 +5693,17 @@ pub struct DeckShow {}
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeckOpenState {
     pub open: bool,
-    /// `"panel"`, `"processes"` or `"buttons"` while open; `""` when closed
-    /// or unknown. Anything else sanitizes to `""`.
+    /// `"panel"`, `"processes"`, `"buttons"` or `"camera"` while open; `""`
+    /// when closed or unknown. Anything else sanitizes to `""`. An older
+    /// PC doesn't know `"camera"` and reads it as unknown, which is fine:
+    /// it only lights its Deck button from this.
     #[serde(default)]
     pub page: String,
 }
 
 impl DeckOpenState {
     pub fn sanitized(mut self) -> Self {
-        if !self.open || !matches!(self.page.as_str(), "panel" | "processes" | "buttons") {
+        if !self.open || !matches!(self.page.as_str(), "panel" | "processes" | "buttons" | "camera") {
             self.page.clear();
         }
         self
@@ -6043,6 +6094,59 @@ impl PcStats {
             return None;
         }
         Some(self)
+    }
+}
+
+/// Body of `pc.camera.frame`: asks the PC for one still from a camera it
+/// can see. Empty for now; fields may be added later, and older PCs ignore
+/// the whole message (they never offered the `pc.camera` capability).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcCameraFrameGet {}
+
+/// Body of `pc.camera.frame.data`: one still from the PC's camera
+/// (`docs/protocol/deck.md` §2.11). The camera itself, its address and
+/// any credentials for it stay on the PC; only the picture crosses.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcCameraFrame {
+    /// The still, a JPEG of at most
+    /// [`deck::MAX_PC_CAMERA_FRAME_BYTES`] bytes and
+    /// [`deck::MAX_PC_CAMERA_FRAME_SIDE`] pixels a side.
+    #[serde(with = "serde_bytes")]
+    pub jpeg: Vec<u8>,
+    /// When the PC fetched the still, milliseconds since the Unix epoch.
+    /// A phone shows how old the picture is from this rather than
+    /// pretending a still is a live feed; 0 (or a frame from before this
+    /// field) is not a time and sanitizes away with the frame.
+    #[serde(default)]
+    pub timestamp_ms: u64,
+}
+
+/// Never prints the picture.
+impl std::fmt::Debug for PcCameraFrame {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PcCameraFrame")
+            .field("bytes", &self.jpeg.len())
+            .field("timestamp_ms", &self.timestamp_ms)
+            .finish()
+    }
+}
+
+impl PcCameraFrame {
+    /// Whether this is a frame a phone may show: a JPEG within the byte
+    /// and side limits, ending where a JPEG ends, with a real fetch time.
+    /// The header is read, not the pixels — whoever shows it still
+    /// decodes it with care.
+    pub fn is_valid(&self) -> bool {
+        self.timestamp_ms > 0
+            && self.jpeg.ends_with(&[0xFF, 0xD9])
+            && valid_jpeg_within(&self.jpeg, deck::MAX_PC_CAMERA_FRAME_BYTES, deck::MAX_PC_CAMERA_FRAME_SIDE)
+    }
+
+    /// The frame when it is one a phone may show, else `None`: an
+    /// oversized, truncated or non-JPEG picture is dropped whole, never
+    /// trimmed into something that merely looks like a JPEG.
+    pub fn sanitized(self) -> Option<Self> {
+        self.is_valid().then_some(self)
     }
 }
 
@@ -9556,6 +9660,43 @@ name"
         }
         .sanitized();
         assert!(stranded.panel_page);
+        // The camera page and thumbnail are opt-in: off by default (an
+        // older PC's layout has no camera page), and left off the wire
+        // while off so that layout stays what an older phone reads.
+        assert!(!DeckPanelConfig::default().camera_page);
+        assert!(!DeckPanelConfig::default().camera_thumbnail);
+        let env = Envelope::new(types::DECK_LAYOUT, &DeckLayout::default_layout()).unwrap();
+        assert!(!env.to_cbor().windows(11).any(|w| w == b"camera_page"), "off means absent");
+        // Turned on, they ride the layout; and a Deck whose only page is
+        // the camera is not stranded — sanitizing keeps the panel off.
+        let camera_only = DeckPanelConfig {
+            panel_page: false,
+            processes_page: false,
+            buttons_page: false,
+            camera_page: true,
+            camera_thumbnail: true,
+            ..DeckPanelConfig::default()
+        };
+        let env = Envelope::new(
+            types::DECK_LAYOUT,
+            &DeckLayout { pages: panel_layout.pages.clone(), panel: camera_only },
+        )
+        .unwrap();
+        let back: DeckLayout = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(back.panel, camera_only);
+        let clean = camera_only.sanitized();
+        assert!(clean.camera_page && !clean.panel_page, "the camera page stands on its own");
+        // The thumbnail alone is not a page: with every page off the
+        // panel page still comes back under it.
+        let thumb_only = DeckPanelConfig {
+            panel_page: false,
+            processes_page: false,
+            buttons_page: false,
+            camera_thumbnail: true,
+            ..DeckPanelConfig::default()
+        }
+        .sanitized();
+        assert!(thumb_only.panel_page && thumb_only.camera_thumbnail);
         // Card order and theme ride along; a broken order (duplicates,
         // unknown IDs) sanitizes back to a permutation, an unknown theme
         // to the Zorya palette.
@@ -9578,10 +9719,16 @@ name"
         assert_eq!(styled.sanitized().theme, 2);
         styled.theme = 99;
         assert_eq!(styled.sanitized().theme, 0);
+        // Card columns: 2 and 4 stand, anything else is the row of 4.
+        styled.card_columns = 2;
+        assert_eq!(styled.sanitized().card_columns, 2);
+        styled.card_columns = 3;
+        assert_eq!(styled.sanitized().card_columns, 0);
 
         // The phone's open report: known pages survive, anything else (or
         // a page claimed while closed) sanitizes away.
         assert_eq!(DeckOpenState { open: true, page: "panel".into() }.sanitized().page, "panel");
+        assert_eq!(DeckOpenState { open: true, page: "camera".into() }.sanitized().page, "camera");
         assert_eq!(DeckOpenState { open: true, page: "elsewhere".into() }.sanitized().page, "");
         assert_eq!(DeckOpenState { open: false, page: "panel".into() }.sanitized().page, "");
 
@@ -9678,6 +9825,54 @@ name"
         assert_eq!(back.ping_ms, None);
         assert_eq!(back.ping_avg_ms, None);
         assert_eq!(back.ping_loss_percent, None);
+
+        // One camera still: the ask is empty, the answer is a JPEG and
+        // when the PC fetched it, and only a frame within the limits is
+        // kept. The JPEG here is a header (SOI, SOF0 with its size) and
+        // an end marker, padded to the length asked for: the check reads
+        // the header, like the wallpaper and thumbnail checks do.
+        let jpeg = |width: u16, height: u16, len: usize| {
+            let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x0B, 0x08];
+            jpeg.extend_from_slice(&height.to_be_bytes());
+            jpeg.extend_from_slice(&width.to_be_bytes());
+            jpeg.extend_from_slice(&[0x01, 0x01, 0x11, 0x00]);
+            jpeg.resize(len.saturating_sub(2), 0);
+            jpeg.extend_from_slice(&[0xFF, 0xD9]);
+            jpeg
+        };
+        let frame = PcCameraFrame { jpeg: jpeg(1280, 720, 40_000), timestamp_ms: 1_767_000_000_000 };
+        assert!(frame.is_valid());
+        let env = Envelope::new(types::PC_CAMERA_FRAME, &PcCameraFrameGet::default()).unwrap();
+        assert_eq!(
+            Envelope::from_cbor(&env.to_cbor()).unwrap().body::<PcCameraFrameGet>().unwrap(),
+            PcCameraFrameGet::default()
+        );
+        let env = Envelope::new(types::PC_CAMERA_FRAME_DATA, &frame).unwrap();
+        let back: PcCameraFrame = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(back, frame);
+        assert_eq!(back.clone().sanitized(), Some(frame.clone()));
+        assert!(!format!("{frame:?}").contains("255"), "the picture stays out of logs");
+        // Exactly at the byte limit stands; one byte over is dropped.
+        let at_limit =
+            PcCameraFrame { jpeg: jpeg(1920, 1080, deck::MAX_PC_CAMERA_FRAME_BYTES), timestamp_ms: 1 };
+        assert!(at_limit.is_valid());
+        for bad in [
+            PcCameraFrame { jpeg: jpeg(1920, 1080, deck::MAX_PC_CAMERA_FRAME_BYTES + 1), timestamp_ms: 1 },
+            // Wider than the side limit, however small the file.
+            PcCameraFrame {
+                jpeg: jpeg(deck::MAX_PC_CAMERA_FRAME_SIDE as u16 + 1, 720, 1_000),
+                timestamp_ms: 1,
+            },
+            // Not a JPEG at all, and a JPEG with no end (cut short).
+            PcCameraFrame { jpeg: b"not a jpeg".to_vec(), timestamp_ms: 1 },
+            PcCameraFrame { jpeg: jpeg(1280, 720, 1_000)[..900].to_vec(), timestamp_ms: 1 },
+            PcCameraFrame { jpeg: Vec::new(), timestamp_ms: 1 },
+            // No fetch time is not a frame a phone may show as current.
+            PcCameraFrame { jpeg: jpeg(1280, 720, 1_000), timestamp_ms: 0 },
+        ] {
+            assert!(!bad.is_valid(), "{} bytes", bad.jpeg.len());
+            assert_eq!(bad.sanitized(), None);
+        }
 
         // PC audio set validation and round-trip.
         let audio_set = PcAudioSet { volume: Some(65), muted: Some(false), output: None, keys: false };

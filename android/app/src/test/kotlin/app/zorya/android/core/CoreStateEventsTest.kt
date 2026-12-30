@@ -175,7 +175,7 @@ class CoreStateEventsTest {
         Event.Proximity(PC, proximityView),
         Event.WakeInfoChanged(PC, true),
         Event.ReconnectChanged(PC, false),
-        Event.DeckLayout(PC, DeckLayout(emptyList(), DeckPanelConfig(true, true, true, true, true, true, true, true, true, true, byteArrayOf(0, 1, 2, 3), 0u))),
+        Event.DeckLayout(PC, DeckLayout(emptyList(), DeckPanelConfig(panelPage = true, processesPage = true, buttonsPage = true, cameraPage = false, cameraThumbnail = false, clock = true, media = true, cpuCard = true, gpuCard = true, ramCard = true, pingCard = true, alwaysFullscreen = true, cardOrder = byteArrayOf(0, 1, 2, 3), theme = 0u, cardColumns = 0u))),
         Event.DeckState(PC, deckState),
         Event.StorageRequested(PC),
     )
@@ -338,7 +338,7 @@ class CoreStateEventsTest {
         state = state.reduce(Event.ReconnectChanged(PC, false))
         assertFalse(state.device(PC)!!.reconnect)
 
-        val layout = DeckLayout(emptyList(), DeckPanelConfig(true, true, true, true, true, true, true, true, true, true, byteArrayOf(0, 1, 2, 3), 0u))
+        val layout = DeckLayout(emptyList(), DeckPanelConfig(panelPage = true, processesPage = true, buttonsPage = true, cameraPage = false, cameraThumbnail = false, clock = true, media = true, cpuCard = true, gpuCard = true, ramCard = true, pingCard = true, alwaysFullscreen = true, cardOrder = byteArrayOf(0, 1, 2, 3), theme = 0u, cardColumns = 0u))
         state = state.reduce(Event.DeckLayout(PC, layout)).reduce(Event.DeckState(PC, deckState))
         assertEquals(layout, state.device(PC)!!.deckLayout)
         assertEquals(deckState, state.device(PC)!!.deckState)

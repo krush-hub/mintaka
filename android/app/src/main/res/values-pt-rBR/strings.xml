@@ -641,6 +641,13 @@
     <string name="deck_panel_waiting">Lendo o PC…</string>
     <string name="deck_panel_unsupported">Atualize o Zorya em %1$s para ver o painel dele aqui.</string>
     <string name="deck_panel_denied">Ative o acesso ao Deck para este celular no Zorya em %1$s para ver o painel.</string>
+    <string name="deck_camera_page">Câmera</string>
+    <string name="deck_camera_loading">Carregando a câmera…</string>
+    <string name="deck_camera_none">Nenhuma câmera disponível em %1$s. Configure a câmera no Zorya do PC.</string>
+    <string name="deck_camera_denied">Ative o acesso ao Deck para este celular no Zorya em %1$s para ver a câmera dele.</string>
+    <string name="deck_camera_error">Não foi possível carregar a câmera. Tentando de novo…</string>
+    <string name="deck_camera_open">Abrir a câmera</string>
+    <string name="deck_camera_age">há %1$ds</string>
     <string name="deck_processes_header">PROCESSOS</string>
     <string name="deck_processes_summary">CPU total %1$s · %2$d processos</string>
     <string name="deck_processes_cpu">CPU</string>

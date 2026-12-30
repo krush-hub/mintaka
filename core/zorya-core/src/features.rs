@@ -1400,6 +1400,14 @@ pub const FEATURES: &[FeatureDef] = &[
         requires: &[desktop("deck.actions", UPDATE)],
         partial: None,
     },
+    // A security camera the PC fetches on the LAN, shown on the phone's
+    // Deck. The PC only offers `pc.camera` while one is configured there.
+    FeatureDef {
+        id: "pc.camera",
+        group: FeatureGroup::Camera,
+        requires: &[desktop("pc.camera", UPDATE)],
+        partial: None,
+    },
     // A phone's stylus drawing on the PC's screen it is viewing.
     FeatureDef {
         id: "input.pen",

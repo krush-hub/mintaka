@@ -18,6 +18,7 @@ use crate::{bridge::app::show_message, deck, state::Changes};
 pub struct DeckControllerRust {
     pub(super) pages_json: QString,
     pub(super) panel_json: QString,
+    pub(super) camera_json: QString,
     pub(super) volume: i32,
     pub(super) muted: bool,
     pub(super) mic_state: i32,
@@ -211,9 +212,22 @@ impl qobject::DeckController {
                 _ => "ping",
             }).collect::<Vec<_>>(),
             "theme": panel.theme,
+            "cardColumns": panel.card_columns,
+            "cameraPage": panel.camera_page,
+            "cameraThumbnail": panel.camera_thumbnail,
         })
         .to_string();
         self.as_mut().set_panel_json(QString::from(&panel_json));
+        // The camera as the Deck page may see it: its host and whether a
+        // key is saved, never the key itself.
+        let camera = deck::camera_config();
+        let camera_json = serde_json::json!({
+            "host": camera.host,
+            "configured": camera.is_configured(),
+            "hasKey": !camera.access_key.is_empty(),
+        })
+        .to_string();
+        self.as_mut().set_camera_json(QString::from(&camera_json));
         self.as_mut().set_volume(i32::from(st.volume));
         self.as_mut().set_muted(st.muted);
         self.as_mut().set_mic_state(match st.mic_muted {
@@ -354,8 +368,59 @@ impl qobject::DeckController {
         }
     }
 
+    /// The preview's card columns (2 or 4), from dragging a card up or
+    /// down: saved and sent to phones.
+    pub fn set_panel_card_columns(self: Pin<&mut Self>, columns: i32) {
+        if let Ok(columns) = u8::try_from(columns) {
+            deck::set_panel_card_columns(columns);
+            self.refresh();
+        }
+    }
+
     pub fn set_page_active(&self, active: bool) {
         deck::set_page_active(active);
+    }
+
+    /// Saves the Mibo camera's host and access key on this PC only. An
+    /// empty key keeps the saved one. Returns "" or what is wrong, in
+    /// words for the Deck page.
+    pub fn save_camera(self: Pin<&mut Self>, host: &QString, access_key: &QString) -> QString {
+        match deck::save_camera(&String::from(host), &String::from(access_key)) {
+            Ok(()) => {
+                self.refresh();
+                QString::from("")
+            }
+            Err(error) => QString::from(&camera_error_text(&error)),
+        }
+    }
+
+    /// Forgets the camera and turns its panel surfaces off.
+    pub fn clear_camera(self: Pin<&mut Self>) {
+        deck::clear_camera();
+        self.refresh();
+    }
+
+    /// Fetches one snapshot now, off the UI thread; `camera_tested`
+    /// follows with whether the camera answered, a message for the page,
+    /// and the picture as a data URL when it did.
+    pub fn test_camera(self: Pin<&mut Self>) {
+        let qt = self.qt_thread();
+        let work = move || {
+            let (ok, message, picture) = match deck::test_camera() {
+                Ok(jpeg) => {
+                    let message = tr!("Deck", "Camera answered: a %1 KB picture.", jpeg.len() / 1024);
+                    let picture = format!("data:image/jpeg;base64,{}", data_encoding::BASE64.encode(&jpeg));
+                    (true, message, picture)
+                }
+                Err(error) => (false, camera_error_text(&error), String::new()),
+            };
+            let _ = qt.queue(move |object| {
+                object.camera_tested(ok, QString::from(&message), QString::from(&picture))
+            });
+        };
+        if let Err(e) = std::thread::Builder::new().name("deck-camera-test".into()).spawn(work) {
+            tracing::warn!(error = %e, "couldn't start testing the camera");
+        }
     }
 
     /// Makes the picture file at `url` a tile picture, off the UI thread;
@@ -383,5 +448,51 @@ impl qobject::DeckController {
     /// A `file:` URL for the tile picture `id`, or "" when it's not on disk.
     pub fn image_url(&self, id: &QString) -> QString {
         QString::from(&deck::image_url(&String::from(id)))
+    }
+}
+
+/// A camera failure in words for the Deck page: what happened and what
+/// to check, without ever naming the access key.
+fn camera_error_text(error: &crate::pc_camera::CameraError) -> String {
+    use crate::pc_camera::CameraError;
+    match error {
+        CameraError::NotConfigured => {
+            tr!("Deck", "Enter the camera's IP address and access key first.")
+        }
+        CameraError::InvalidHost => {
+            tr!("Deck", "Enter the camera's IP address or host name, like 192.168.1.10.")
+        }
+        CameraError::HttpsNotSupported => tr!(
+            "Deck",
+            "Use the camera's IP address without https:// — snapshots use plain HTTP on your network."
+        ),
+        CameraError::Resolve => {
+            tr!("Deck", "That host name didn't resolve. Check the camera's IP address.")
+        }
+        CameraError::Connect => {
+            tr!("Deck", "Couldn't connect to the camera. Check it's on and on the same network as this PC.")
+        }
+        CameraError::Timeout => tr!("Deck", "The camera took too long to answer."),
+        CameraError::Io => tr!("Deck", "The connection to the camera broke."),
+        CameraError::Unauthorized => {
+            tr!("Deck", "The camera refused the access key. Check the key in the Mibo app.")
+        }
+        CameraError::NotFound => {
+            tr!("Deck", "That address answered, but it has no camera snapshot. Check the IP is the camera's.")
+        }
+        CameraError::HttpStatus(status) => {
+            tr!("Deck", "The camera answered with an error (HTTP %1).", status)
+        }
+        CameraError::NotImage => {
+            tr!("Deck", "That address didn't return a camera picture. Check the IP is the camera's.")
+        }
+        CameraError::TooLarge => tr!(
+            "Deck",
+            "The camera's picture is too large for the phone. Lower the sub-stream resolution in the Mibo app."
+        ),
+        CameraError::UnsupportedAuth => {
+            tr!("Deck", "The camera asks for a sign-in this app doesn't speak.")
+        }
+        CameraError::BadResponse => tr!("Deck", "The camera's answer couldn't be read."),
     }
 }

@@ -645,6 +645,13 @@
     <string name="deck_panel_waiting">جارٍ قراءة الكمبيوتر…</string>
     <string name="deck_panel_unsupported">حدّث Zorya على %1$s لرؤية لوحته هنا.</string>
     <string name="deck_panel_denied">فعّل وصول Deck لهذا الهاتف في Zorya على %1$s لرؤية لوحته.</string>
+    <string name="deck_camera_page">الكاميرا</string>
+    <string name="deck_camera_loading">جارٍ تحميل الكاميرا…</string>
+    <string name="deck_camera_none">لا توجد كاميرا متاحة على %1$s. قم بإعداد الكاميرا في Zorya على الكمبيوتر.</string>
+    <string name="deck_camera_denied">فعّل وصول Deck لهذا الهاتف في Zorya على %1$s لرؤية كاميرته.</string>
+    <string name="deck_camera_error">تعذّر تحميل الكاميرا. جارٍ إعادة المحاولة…</string>
+    <string name="deck_camera_open">فتح الكاميرا</string>
+    <string name="deck_camera_age">قبل %1$d ث</string>
     <string name="deck_processes_header">العمليات</string>
     <string name="deck_processes_summary">CPU الإجمالي %1$s · %2$d عملية</string>
     <string name="deck_processes_cpu">CPU</string>

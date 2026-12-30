@@ -640,6 +640,13 @@
     <string name="deck_panel_waiting">PC okunuyor…</string>
     <string name="deck_panel_unsupported">Panelini burada görmek için %1$s üzerindeki Zorya\'yı güncelleyin.</string>
     <string name="deck_panel_denied">Panelini görmek için %1$s üzerindeki Zorya\'da bu telefon için Deck erişimini açın.</string>
+    <string name="deck_camera_page">Kamera</string>
+    <string name="deck_camera_loading">Kamera yükleniyor…</string>
+    <string name="deck_camera_none">%1$s üzerinde kullanılabilir kamera yok. Kamerayı PC\'deki Zorya\'da kurun.</string>
+    <string name="deck_camera_denied">Kamerasını görmek için %1$s üzerindeki Zorya\'da bu telefon için Deck erişimini açın.</string>
+    <string name="deck_camera_error">Kamera yüklenemedi. Yeniden deneniyor…</string>
+    <string name="deck_camera_open">Kamerayı aç</string>
+    <string name="deck_camera_age">%1$ds önce</string>
     <string name="deck_processes_header">İŞLEMLER</string>
     <string name="deck_processes_summary">CPU toplam %1$s · %2$d işlem</string>
     <string name="deck_processes_cpu">CPU</string>

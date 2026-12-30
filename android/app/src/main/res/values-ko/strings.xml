@@ -638,6 +638,13 @@
     <string name="deck_panel_waiting">PC 읽는 중…</string>
     <string name="deck_panel_unsupported">%1$s의 Zorya를 업데이트하면 여기서 패널을 볼 수 있습니다.</string>
     <string name="deck_panel_denied">%1$s의 Zorya에서 이 휴대폰의 Deck 액세스를 켜면 패널을 볼 수 있습니다.</string>
+    <string name="deck_camera_page">카메라</string>
+    <string name="deck_camera_loading">카메라 불러오는 중…</string>
+    <string name="deck_camera_none">%1$s에서 사용할 수 있는 카메라가 없습니다. PC의 Zorya에서 카메라를 설정하세요.</string>
+    <string name="deck_camera_denied">카메라를 보려면 %1$s의 Zorya에서 이 휴대전화의 Deck 액세스를 켜세요.</string>
+    <string name="deck_camera_error">카메라를 불러오지 못했습니다. 다시 시도 중…</string>
+    <string name="deck_camera_open">카메라 열기</string>
+    <string name="deck_camera_age">%1$d초 전</string>
     <string name="deck_processes_header">프로세스</string>
     <string name="deck_processes_summary">CPU 합계 %1$s · %2$d개 프로세스</string>
     <string name="deck_processes_cpu">CPU</string>

@@ -18,7 +18,12 @@ use zorya_core::{
     deck_colors, deck_icons, deck_kinds,
 };
 
-use crate::{core_host, deck_images, links, platform, state::Changes};
+use crate::{
+    core_host, deck_images, links,
+    pc_camera::{self, CameraConfig},
+    platform,
+    state::Changes,
+};
 
 const FILE_NAME: &str = "deck.json";
 /// How often Wi-Fi and Bluetooth are looked at for a change made on the PC.
@@ -33,6 +38,10 @@ const LOCK_FOLLOW_UP_FOR: Duration = Duration::from_secs(4);
 
 struct RuntimeState {
     config: DeckConfig,
+    /// The Mibo camera configured on this PC, from the `camera` section of
+    /// deck.json. Local only: it is not part of `DeckConfig`, so the layout
+    /// and panel sent to phones cannot carry its host or access key.
+    camera: CameraConfig,
     state: DeckState,
     path: Option<PathBuf>,
     last_mtime: Option<SystemTime>,
@@ -48,6 +57,38 @@ static LOCK_WAKE: tokio::sync::Notify = tokio::sync::Notify::const_new();
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// deck.json as written: the Deck configuration plus, when a camera was
+/// configured on this PC, its local `camera` section. `DeckConfig` knows
+/// nothing of that section (its loader ignores it), so every save here
+/// must go through this to keep it, and `to_wire_layout` can never carry
+/// the camera's host or access key to a phone.
+fn deck_file_json(config: &DeckConfig, camera: &CameraConfig) -> String {
+    let mut value = serde_json::to_value(config).unwrap_or_else(|_| serde_json::json!({}));
+    if !camera.is_default()
+        && let Some(object) = value.as_object_mut()
+    {
+        object.insert("camera".into(), camera.stored_value());
+    }
+    serde_json::to_string_pretty(&value).unwrap_or_default()
+}
+
+/// Writes deck.json (layout plus the local camera section), all or nothing.
+fn save_deck_file(path: &Path, config: &DeckConfig, camera: &CameraConfig) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let temp = path.with_extension("json.tmp");
+    std::fs::write(&temp, deck_file_json(config, camera))?;
+    std::fs::rename(&temp, path).inspect_err(|_| {
+        let _ = std::fs::remove_file(&temp);
+    })
+}
+
+/// The camera section of the deck.json at `path`, if it has one.
+fn load_camera(path: &Path) -> CameraConfig {
+    std::fs::read_to_string(path).map(|text| CameraConfig::from_deck_json(&text)).unwrap_or_default()
 }
 
 fn file_mtime(path: &Path) -> Option<SystemTime> {
@@ -161,12 +202,14 @@ pub fn set_page_active(active: bool) {
 /// `deck.json` edits in sync.
 pub fn init(data_dir: &Path) {
     let path = data_dir.join(FILE_NAME);
+    // Read before the layout: a deck.json the layout loader can't read is
+    // renamed aside, and the camera configured in it should survive that.
+    let camera = load_camera(&path);
     if !path.exists() {
-        let default = DeckConfig::default_deck();
-        let _ = default.save(&path);
+        let _ = save_deck_file(&path, &DeckConfig::default_deck(), &camera);
     }
     let mut mtime = file_mtime(&path);
-    let config = load_config(&path, &mut mtime);
+    let config = load_config(&path, &mut mtime, &camera);
     let initial_state = DeckState {
         volume: 50,
         muted: false,
@@ -181,7 +224,8 @@ pub fn init(data_dir: &Path) {
     let wire_layout = config.to_wire_layout();
     {
         let mut guard = lock(&DECK);
-        *guard = Some(RuntimeState { config, state: initial_state, path: Some(path), last_mtime: mtime });
+        *guard =
+            Some(RuntimeState { config, camera, state: initial_state, path: Some(path), last_mtime: mtime });
     }
     core_host::host().hub.update(|_| Changes::DECK);
 
@@ -209,6 +253,9 @@ pub fn init(data_dir: &Path) {
             // The phone's PC panel (`pc.stats`): sampled only when a phone
             // asks, about once a second while its panel page is visible.
             node.set_pc_stats_source(std::sync::Arc::new(pc_stats_reading));
+            // The Mibo camera, when one is configured on this PC: the
+            // phone asks, the PC fetches a snapshot, the key stays here.
+            register_camera_source();
             node.set_deck_images(images_for(&wire_layout).await);
             let _ = node.set_deck_layout(wire_layout).await;
             let _ = node.set_deck_state(sampled).await;
@@ -292,14 +339,14 @@ pub fn init(data_dir: &Path) {
     });
 }
 
-fn load_config(path: &Path, mtime: &mut Option<SystemTime>) -> DeckConfig {
+fn load_config(path: &Path, mtime: &mut Option<SystemTime>, camera: &CameraConfig) -> DeckConfig {
     let config = DeckConfig::load(path);
     let Some(migrated) = migrate_tile_ids(&config) else { return config };
     if file_mtime(path) != *mtime {
         return config;
     }
     // Phones can keep these IDs across connections. Only advertise them once saved.
-    if let Err(e) = migrated.save(path) {
+    if let Err(e) = save_deck_file(path, &migrated, camera) {
         tracing::warn!(error = %e, "failed to save migrated Deck tile IDs");
         return config;
     }
@@ -308,23 +355,30 @@ fn load_config(path: &Path, mtime: &mut Option<SystemTime>) -> DeckConfig {
 }
 
 fn reload_from_disk_if_modified() {
-    let updated_wire = {
+    let updated = {
         let mut guard = lock(&DECK);
         let Some(rt) = guard.as_mut() else { return };
-        let Some(path) = rt.path.as_ref() else { return };
-        let mut mtime = file_mtime(path);
+        let Some(path) = rt.path.clone() else { return };
+        let mut mtime = file_mtime(&path);
         if mtime.is_none() || mtime == rt.last_mtime {
             return;
         }
-        let fresh = load_config(path, &mut mtime);
+        let fresh = load_config(&path, &mut mtime, &rt.camera.clone());
+        let fresh_camera = load_camera(&path);
         rt.last_mtime = mtime;
-        if fresh == rt.config {
+        if fresh == rt.config && fresh_camera == rt.camera {
             return;
         }
+        let camera_changed = fresh_camera != rt.camera;
         rt.config = fresh;
-        Some(rt.config.to_wire_layout())
+        rt.camera = fresh_camera;
+        Some((rt.config.to_wire_layout(), camera_changed))
     };
-    if let Some(wire) = updated_wire {
+    if let Some((wire, camera_changed)) = updated {
+        if camera_changed {
+            pc_camera::collector().clear_cache();
+            register_camera_source();
+        }
         core_host::host().hub.update(|_| Changes::DECK);
         publish(wire);
     }
@@ -444,6 +498,10 @@ pub fn set_panel_option(key: &str, on: bool) {
         let panel = &mut cfg.panel;
         match key {
             "panelPage" => panel.panel_page = on,
+            // The camera surfaces ride the panel like every other choice
+            // (off by default); the camera's host and key never do.
+            "cameraPage" => panel.camera_page = on,
+            "cameraThumbnail" => panel.camera_thumbnail = on,
             "processesPage" => panel.processes_page = on,
             "buttonsPage" => panel.buttons_page = on,
             "clock" => panel.clock = on,
@@ -485,6 +543,113 @@ pub fn set_panel_theme(theme: u8) {
     commit_config(|cfg| cfg.panel.theme = theme);
 }
 
+/// The camera configured on this PC, access key included: for this PC's
+/// own snapshot fetching and the Deck page's fields. Callers that show
+/// anything to QML or a phone must pick fields, never pass this along.
+pub fn camera_config() -> CameraConfig {
+    lock(&DECK).as_ref().map(|rt| rt.camera.clone()).unwrap_or_default()
+}
+
+/// Saves the camera's host and access key from the Deck page. An empty
+/// `access_key` keeps the saved one (the page never receives it back, so
+/// its field starts empty); clearing is [`clear_camera`].
+pub fn save_camera(host: &str, access_key: &str) -> Result<(), pc_camera::CameraError> {
+    let mut camera = camera_config();
+    camera.host = host.to_owned();
+    if !access_key.is_empty() {
+        camera.access_key = access_key.to_owned();
+    }
+    let camera = camera.validated()?;
+    commit_camera(|current| *current = camera);
+    Ok(())
+}
+
+/// Forgets the camera: host and access key here, and the panel's camera
+/// surfaces with them, so no phone keeps a page for a camera that is gone.
+pub fn clear_camera() {
+    commit_camera(|camera| *camera = CameraConfig::default());
+    commit_config(|cfg| {
+        cfg.panel.camera_page = false;
+        cfg.panel.camera_thumbnail = false;
+    });
+}
+
+/// One snapshot for a paired phone, when a camera is configured here
+/// and at least one of its panel surfaces is on. This is the core's
+/// `PcCameraSource`, on the `PcStatsSource` pattern: called only when a
+/// phone asks (on a blocking thread), cached for
+/// [`pc_camera::CACHE_TTL`], and `None` whenever the camera is off,
+/// unconfigured or unreachable.
+pub fn camera_snapshot() -> Option<zorya_core::PcCameraFrame> {
+    let panel = config().panel;
+    if !panel.camera_page && !panel.camera_thumbnail {
+        return None;
+    }
+    let config = camera_config();
+    if !config.is_configured() {
+        return None;
+    }
+    let picture = pc_camera::collector().snapshot(&config).ok()?;
+    Some(zorya_core::PcCameraFrame { jpeg: (*picture.jpeg).clone(), timestamp_ms: picture.fetched_at_ms })
+}
+
+/// One snapshot fetched now for the Deck page's Test button, toggles or
+/// not: the user is standing at this PC proving the camera answers.
+pub fn test_camera() -> Result<Vec<u8>, pc_camera::CameraError> {
+    let config = camera_config();
+    pc_camera::collector().snapshot_fresh(&config).map(|picture| (*picture.jpeg).clone())
+}
+
+/// Keeps the core's camera source in step with the configuration:
+/// registered (offering `pc.camera` to phones) while a camera is
+/// configured here, withdrawn when it is removed. The source itself
+/// answers `None` while both panel surfaces are off.
+fn register_camera_source() {
+    let Some(node) = core_host::node() else { return };
+    if camera_config().is_configured() {
+        node.set_pc_camera_source(std::sync::Arc::new(camera_snapshot));
+    } else {
+        node.clear_pc_camera_source();
+    }
+}
+
+/// Applies a change to the local camera section: saved in deck.json with
+/// the layout, the cached picture forgotten, the Deck page refreshed.
+/// The wire layout doesn't change (it never carries the camera), so
+/// phones are not republished to.
+fn commit_camera(mutate: impl FnOnce(&mut CameraConfig)) {
+    {
+        let mut guard = lock(&DECK);
+        let rt = guard.get_or_insert_with(|| {
+            let path = core_host::host().data_dir.join(FILE_NAME);
+            RuntimeState {
+                config: DeckConfig::default_deck(),
+                camera: load_camera(&path),
+                state: sample_live_state(),
+                path: Some(path),
+                last_mtime: None,
+            }
+        });
+        mutate(&mut rt.camera);
+        if let Some(path) = &rt.path {
+            if let Err(e) = save_deck_file(path, &rt.config, &rt.camera) {
+                tracing::warn!(error = %e, "failed to save deck.json");
+            }
+            rt.last_mtime = file_mtime(path);
+        }
+    }
+    pc_camera::collector().clear_cache();
+    register_camera_source();
+    core_host::host().hub.update(|_| Changes::DECK);
+}
+
+/// How the panel cards stand (2 or 4 columns), from dragging a card up
+/// or down in the Deck page preview: saved in `deck.json` and sent to
+/// phones in the next `deck.layout`. Sanitizing drops anything else.
+pub fn set_panel_card_columns(columns: u8) {
+    commit_config(|cfg| cfg.panel.card_columns = columns);
+}
+
 /// Returns the current [`DeckState`].
 pub fn state() -> DeckState {
     lock(&DECK).as_ref().map(|rt| rt.state.clone()).unwrap_or_else(sample_live_state)
@@ -493,18 +658,22 @@ pub fn state() -> DeckState {
 fn commit_config(mutate: impl FnOnce(&mut DeckConfig)) {
     let (wire, dir) = {
         let mut guard = lock(&DECK);
-        let rt = guard.get_or_insert_with(|| RuntimeState {
-            config: DeckConfig::default_deck(),
-            state: sample_live_state(),
-            path: Some(core_host::host().data_dir.join(FILE_NAME)),
-            last_mtime: None,
+        let rt = guard.get_or_insert_with(|| {
+            let path = core_host::host().data_dir.join(FILE_NAME);
+            RuntimeState {
+                config: DeckConfig::default_deck(),
+                camera: load_camera(&path),
+                state: sample_live_state(),
+                path: Some(path),
+                last_mtime: None,
+            }
         });
         mutate(&mut rt.config);
         if let Some(clean) = rt.config.clone().sanitized() {
             rt.config = clean;
         }
         if let Some(path) = &rt.path {
-            if let Err(e) = rt.config.save(path) {
+            if let Err(e) = save_deck_file(path, &rt.config, &rt.camera) {
                 tracing::warn!(error = %e, "failed to save deck.json");
             }
             rt.last_mtime = file_mtime(path);
@@ -678,7 +847,7 @@ fn set_toggle(tile_id: &str, on: bool) {
     let Some(rt) = guard.as_mut() else { return };
     rt.config.set_toggle(tile_id, on);
     if let Some(path) = &rt.path {
-        if let Err(e) = rt.config.save(path) {
+        if let Err(e) = save_deck_file(path, &rt.config, &rt.camera) {
             tracing::warn!(error = %e, "failed to save deck.json");
         }
         rt.last_mtime = file_mtime(path);
@@ -897,7 +1066,9 @@ pub fn remove_page(page_id: &str) {
     });
 }
 
-/// Resets the Deck to the default layout.
+/// Resets the Deck to the default layout. The camera configured on this
+/// PC is not part of the layout and stays; removing it is its own choice
+/// on the Deck page.
 pub fn reset_default() {
     commit_config(|cfg| {
         *cfg = DeckConfig::default_deck();
@@ -1320,6 +1491,40 @@ mod tests {
         assert!(update_local_media_playing(&[player(false)]));
         assert!(!update_local_media_playing(&[]));
         assert!(!HAS_MEDIA_SESSION.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn the_wire_layout_never_carries_the_camera() {
+        let camera = CameraConfig {
+            host: "192.168.1.10".into(),
+            access_key: "segredo-da-camera".into(),
+            ..CameraConfig::default()
+        };
+        let mut config = DeckConfig::default_deck();
+        config.panel.camera_page = true;
+        config.panel.camera_thumbnail = true;
+        // deck.json holds the local section, the key sealed.
+        let file = deck_file_json(&config, &camera);
+        assert!(file.contains("\"camera\""), "{file}");
+        assert!(!file.contains("segredo-da-camera"), "{file}");
+        assert_eq!(CameraConfig::from_deck_json(&file), camera);
+        // What phones get: no host, no key, no camera section at all.
+        let loaded: DeckConfig = serde_json::from_str(&file).unwrap();
+        let wire = serde_json::to_string(&loaded.to_wire_layout()).unwrap();
+        assert!(!wire.contains("192.168.1.10"), "{wire}");
+        assert!(!wire.contains("segredo"), "{wire}");
+        // The panel's camera switches are the only camera words a phone
+        // ever sees; no host, no key, no local section.
+        assert!(wire.contains("camera_page"), "{wire}");
+        assert!(!wire.contains("access_key"), "{wire}");
+        // Saving a Deck edit afterwards keeps the camera section.
+        let mut edited = loaded;
+        edited.panel.clock = false;
+        let file = deck_file_json(&edited, &camera);
+        assert_eq!(CameraConfig::from_deck_json(&file), camera);
+        // And an unconfigured camera leaves no section behind.
+        let file = deck_file_json(&config, &CameraConfig::default());
+        assert!(!file.contains("\"camera\""), "{file}");
     }
 
     #[test]

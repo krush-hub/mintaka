@@ -346,15 +346,19 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Deck", "Alt + Tab"), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Application path must end with .exe or .lnk."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Asks on the phone first"), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "Camera answered: a %1 KB picture."), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Can't open that picture."), // desktop/app/src/deck_images.rs
     QT_TRANSLATE_NOOP("Deck", "Can't read that picture. Try a PNG or JPEG."), // desktop/app/src/deck_images.rs
     QT_TRANSLATE_NOOP("Deck", "Can't save the picture."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Choose a key for the shortcut."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Choose an application (.exe or .lnk) on this PC."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Choose what turning it on does, and what turning it off does."), // desktop/app/src/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "Couldn't connect to the camera. Check it's on and on the same network as this PC."), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Enter a command to run on this PC."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Enter an application path (/usr/bin/..., .desktop, or .AppImage)."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Enter an http:// or https:// web address."), // desktop/app/src/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "Enter the camera's IP address and access key first."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "Enter the camera's IP address or host name, like 192.168.1.10."), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Enter the text snippet to type."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Invalid action configuration."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Invalid tile properties."), // desktop/app/src/deck.rs
@@ -367,14 +371,25 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Deck", "Step %1: %2"), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Step %1: restart, shut down and macros can't be steps."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Step %1: wait at most 10 seconds."), // desktop/app/src/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "That address answered, but it has no camera snapshot. Check the IP is the camera's."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "That address didn't return a camera picture. Check the IP is the camera's."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "That host name didn't resolve. Check the camera's IP address."), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "That picture has too much detail to send to a phone. Try a simpler one."), // desktop/app/src/deck_images.rs
     QT_TRANSLATE_NOOP("Deck", "That picture is over 20 MB. Choose a smaller one."), // desktop/app/src/deck_images.rs
+    QT_TRANSLATE_NOOP("Deck", "The camera answered with an error (HTTP %1)."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "The camera asks for a sign-in this app doesn't speak."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "The camera refused the access key. Check the key in the Mibo app."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "The camera took too long to answer."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "The camera's answer couldn't be read."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "The camera's picture is too large for the phone. Lower the sub-stream resolution in the Mibo app."), // desktop/app/src/bridge/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "The connection to the camera broke."), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "The picture is missing. Choose it again."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "This page already has the maximum number of tiles (24)."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Tile not found."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Turning off"), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Turning on"), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Use a single key (a-z, 0-9, f1-f12, enter, tab, space, escape, arrows, etc.)."), // desktop/app/src/deck.rs
+    QT_TRANSLATE_NOOP("Deck", "Use the camera's IP address without https:// — snapshots use plain HTTP on your network."), // desktop/app/src/bridge/deck.rs
     QT_TRANSLATE_NOOP("Deck", "Web address must start with http:// or https://."), // desktop/app/src/deck.rs
     QT_TRANSLATE_NOOP("DisconnectAlerts", "%1 disconnected"), // desktop/app/src/disconnect_alerts.rs
     QT_TRANSLATE_NOOP("DisconnectAlerts", "Lost connection to this PC."), // desktop/app/src/disconnect_alerts.rs

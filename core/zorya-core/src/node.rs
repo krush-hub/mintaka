@@ -999,14 +999,27 @@ impl Shared {
             .unwrap_or(false)
     }
 
-    /// The capabilities this device offers right now.
+    /// The capabilities this device offers right now. `pc.camera` is
+    /// settled here, not by the app's list: it is present exactly while
+    /// a camera source is registered (`deck::PcCameraSource`), added
+    /// when one is and stripped from the app's list when none is, so a
+    /// PC never announces a camera it can't answer for.
     pub fn local_capabilities(&self) -> Vec<String> {
-        self.local.read().unwrap_or_else(|e| e.into_inner()).capabilities()
+        let mut caps = self.local.read().unwrap_or_else(|e| e.into_inner()).capabilities();
+        caps.retain(|cap| cap != crate::deck::PC_CAMERA);
+        if self.deck.has_pc_camera_source() {
+            caps.push(crate::deck::PC_CAMERA.to_owned());
+        }
+        caps
     }
 
     /// Whether this device offers `cap` right now (checked per message, so it
-    /// doesn't build the list).
+    /// doesn't build the list). `pc.camera` follows the registered
+    /// source, as in [`Self::local_capabilities`].
     pub fn we_offer(&self, cap: &str) -> bool {
+        if cap == crate::deck::PC_CAMERA {
+            return self.deck.has_pc_camera_source();
+        }
         self.local.read().unwrap_or_else(|e| e.into_inner()).offers(cap)
     }
 
@@ -1673,8 +1686,9 @@ impl Shared {
         let record = self.store.get_peer(peer)?.ok_or(Error::NotPaired)?;
         let toggles = self.store.toggles(peer)?;
         let local = {
+            let caps = self.local_capabilities().into_iter().collect();
             let local = self.local.read().unwrap_or_else(|e| e.into_inner());
-            DeviceFacts::new(&local.device, local.capabilities().into_iter().collect(), local.power)
+            DeviceFacts::new(&local.device, caps, local.power)
         };
         let remote = DeviceFacts::new(&record.info, record.caps, record.power);
         let usb_only = self.usb_only();
@@ -6095,6 +6109,55 @@ impl Node {
         crate::deck::pc_stats(&self.shared, &session).await
     }
 
+    /// Registers this PC's camera still fetcher, answering phones'
+    /// `pc.camera.frame` requests for the camera page. Registering it is
+    /// what offers the `pc.camera` capability — the app does not add it
+    /// to its capability list — and connected phones are told at once,
+    /// so a camera configured while a phone is connected appears
+    /// without a reconnect. Called only on a request, on a blocking
+    /// thread, so an idle PC never touches the camera.
+    pub fn set_pc_camera_source(&self, source: crate::deck::PcCameraSource) {
+        if !self.shared.deck.set_pc_camera_source(source) {
+            self.announce_capabilities();
+        }
+    }
+
+    /// Drops this PC's camera still fetcher, withdrawing `pc.camera`:
+    /// connected phones are told at once and their camera page goes
+    /// away. A PC with no camera configured registers nothing and never
+    /// offers the capability.
+    pub fn clear_pc_camera_source(&self) {
+        if self.shared.deck.clear_pc_camera_source() {
+            self.announce_capabilities();
+        }
+    }
+
+    /// Tells connected phones this device's capabilities as they now
+    /// stand (`hello.update`), after a change the app's list doesn't
+    /// carry — `pc.camera` appearing or going away with its source.
+    /// With no runtime running there is nobody connected to tell; the
+    /// next hello carries the list as it stands then.
+    fn announce_capabilities(&self) {
+        self.shared.refresh_all_capabilities();
+        let Ok(handle) = tokio::runtime::Handle::try_current() else { return };
+        let shared = self.shared.clone();
+        handle.spawn(async move {
+            let update = HelloUpdate { caps: Some(shared.local_capabilities()), ..Default::default() };
+            if let Ok(env) = Envelope::new(types::HELLO_UPDATE, &update) {
+                shared.broadcast(env).await;
+            }
+        });
+    }
+
+    /// Asks a paired PC for one still from its camera
+    /// (`pc.camera.frame`): a JPEG and when the PC fetched it. A phone
+    /// asks only while its camera page or thumbnail is on screen; a PC
+    /// with no camera source registered answers unsupported.
+    pub async fn pc_camera_frame(&self, peer: DeviceId) -> Result<crate::PcCameraFrame> {
+        let session = self.connected(&peer)?;
+        crate::deck::pc_camera_frame(&self.shared, &session).await
+    }
+
     /// Asks a paired PC to run the action bound to `tile` (`deck.press`).
     pub async fn deck_press(&self, peer: DeviceId, tile: String) -> Result<()> {
         let session = self.connected(&peer)?;
@@ -6367,15 +6430,17 @@ impl Node {
     /// Elevated starting or stopping), and every call sent each PC the whole
     /// capability list and Deck.
     pub async fn update_power(&self, power: PowerLevel, extra_capabilities: Vec<String>) {
-        let caps = {
+        {
             let mut local = self.shared.local.write().unwrap_or_else(|e| e.into_inner());
             if local.power == power && local.extra_capabilities == extra_capabilities {
                 return;
             }
             local.power = power;
             local.extra_capabilities = extra_capabilities;
-            local.capabilities()
-        };
+        }
+        // Through `local_capabilities`, so `pc.camera` follows the
+        // registered source whatever the app's list says.
+        let caps = self.shared.local_capabilities();
         let update = HelloUpdate { power: Some(power), caps: Some(caps), ..Default::default() };
         if let Ok(env) = Envelope::new(types::HELLO_UPDATE, &update) {
             self.shared.broadcast(env).await;

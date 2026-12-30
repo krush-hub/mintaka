@@ -194,7 +194,7 @@ internal fun rememberPcPanelState(core: Core, device: Device, active: Boolean): 
 
 /** A one-second clock tick while [active], for the panel's big clock. */
 @Composable
-private fun rememberNow(active: Boolean): Long {
+internal fun rememberNow(active: Boolean): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(active, lifecycle) {
@@ -209,11 +209,17 @@ private fun rememberNow(active: Boolean): Long {
     return now
 }
 
-/** Everything shown: what a PC that sends no panel choices means. */
+/**
+ * Everything shown: what a PC that sends no panel choices means. The
+ * camera page and thumbnail are the exception, off here as on the wire:
+ * they exist only when the PC turned them on and offers `pc.camera`.
+ */
 internal val DefaultDeckPanelConfig = DeckPanelConfig(
     panelPage = true,
     processesPage = true,
     buttonsPage = true,
+    cameraPage = false,
+    cameraThumbnail = false,
     clock = true,
     media = true,
     cpuCard = true,
@@ -223,6 +229,7 @@ internal val DefaultDeckPanelConfig = DeckPanelConfig(
     alwaysFullscreen = true,
     cardOrder = byteArrayOf(0, 1, 2, 3),
     theme = 0u,
+    cardColumns = 0u,
 )
 
 @Composable
@@ -236,6 +243,10 @@ internal fun PcPanelPage(
     weather: PanelWeather? = null,
     // What this PC chose to show here, in its Deck page (deck.layout).
     config: DeckPanelConfig = DefaultDeckPanelConfig,
+    // The shared camera frame, for the optional thumbnail; tapping it
+    // opens the camera page. Null (no camera page in the pager) hides it.
+    cameraState: PcCameraState? = null,
+    onOpenCamera: () -> Unit = {},
 ) {
     val now = rememberNow(active)
     val theme = panelTheme(config.theme)
@@ -255,7 +266,23 @@ internal fun PcPanelPage(
                 if (config.clock) ClockBlock(device, now, weather, theme, Modifier.weight(1f))
                 if (config.media) MediaBlock(device, core, liveState, now, theme, Modifier.weight(1.15f))
             }
-            StatCards(panel, config = config)
+            // Dragged into two rows on the PC, or one row of four.
+            StatCards(panel, columns = if (config.cardColumns.toInt() == 2) 2 else 4, config = config)
+            if (cameraState != null &&
+                cameraThumbnailShown(config, device.has(PC_CAMERA_CAPABILITY))
+            ) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    PcCameraThumbnail(
+                        device = device,
+                        core = core,
+                        state = cameraState,
+                        active = active,
+                        landscape = true,
+                        theme = theme,
+                        onOpen = onOpenCamera,
+                    )
+                }
+            }
         } else {
             Column(
                 modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
@@ -264,6 +291,19 @@ internal fun PcPanelPage(
                 if (config.clock) ClockBlock(device, now, weather, theme, Modifier.fillMaxWidth())
                 if (config.media) MediaBlock(device, core, liveState, now, theme, Modifier.fillMaxWidth())
                 StatCards(panel, columns = 2, config = config)
+                if (cameraState != null &&
+                    cameraThumbnailShown(config, device.has(PC_CAMERA_CAPABILITY))
+                ) {
+                    PcCameraThumbnail(
+                        device = device,
+                        core = core,
+                        state = cameraState,
+                        active = active,
+                        landscape = false,
+                        theme = theme,
+                        onOpen = onOpenCamera,
+                    )
+                }
             }
         }
         PanelFootnote(device, panel, theme)

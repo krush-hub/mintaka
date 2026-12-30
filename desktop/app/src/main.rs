@@ -79,6 +79,7 @@ mod otp;
 mod palette;
 mod pc_audio_stream;
 mod pc_battery;
+mod pc_camera;
 mod pc_mirror;
 mod pc_mute;
 mod pc_notifications;

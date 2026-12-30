@@ -96,9 +96,10 @@ pub use deck::{
     DeckConfig, DeckLayout, DeckOpenState, DeckPage, DeckPageConfig, DeckPanelConfig, DeckPress, DeckState,
     DeckTile, DeckTileConfig, INPUT_TOGGLE as DECK_INPUT_TOGGLE, MAX_DECK_ID_BYTES, MAX_DECK_LABEL_BYTES,
     MAX_DECK_PAGES, MAX_DECK_TILES_PER_PAGE, MAX_MACRO_DELAY_MS, MAX_MACRO_STEPS, MAX_MACRO_TOTAL_DELAY_MS,
-    MacroStep, PC_AUDIO, PC_RADIOS, PC_STATS, PcGpuLoad, PcProcessLoad, PcStats, PcStatsSource, deck_colors,
-    deck_icons, deck_kinds, format_shortcut, is_valid_app_path, is_valid_command, is_valid_deck_id,
-    is_valid_http_url, is_valid_shortcut, is_valid_snippet,
+    MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE, MacroStep, PC_AUDIO, PC_CAMERA, PC_RADIOS, PC_STATS,
+    PcCameraFrame, PcCameraFrameGet, PcCameraSource, PcGpuLoad, PcProcessLoad, PcStats, PcStatsSource,
+    deck_colors, deck_icons, deck_kinds, format_shortcut, is_valid_app_path, is_valid_command,
+    is_valid_deck_id, is_valid_http_url, is_valid_shortcut, is_valid_snippet,
 };
 pub use diag_ask::{PeerLog, PeerPart};
 pub use error::{Error, Result, Side};

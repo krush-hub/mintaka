@@ -652,6 +652,13 @@
     <string name="deck_panel_waiting">Читання ПК…</string>
     <string name="deck_panel_unsupported">Оновіть Zorya на %1$s, щоб бачити його панель тут.</string>
     <string name="deck_panel_denied">Увімкніть доступ до Deck для цього телефона в Zorya на %1$s, щоб бачити його панель.</string>
+    <string name="deck_camera_page">Камера</string>
+    <string name="deck_camera_loading">Завантаження камери…</string>
+    <string name="deck_camera_none">На %1$s немає доступної камери. Налаштуйте камеру в Zorya на ПК.</string>
+    <string name="deck_camera_denied">Увімкніть доступ до Deck для цього телефона в Zorya на %1$s, щоб бачити його камеру.</string>
+    <string name="deck_camera_error">Не вдалося завантажити камеру. Повторна спроба…</string>
+    <string name="deck_camera_open">Відкрити камеру</string>
+    <string name="deck_camera_age">%1$d с тому</string>
     <string name="deck_processes_header">ПРОЦЕСИ</string>
     <string name="deck_processes_summary">CPU разом %1$s · %2$d процесів</string>
     <string name="deck_processes_cpu">CPU</string>

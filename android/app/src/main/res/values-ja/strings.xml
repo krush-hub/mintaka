@@ -634,6 +634,13 @@
     <string name="deck_panel_waiting">PC を読み込み中…</string>
     <string name="deck_panel_unsupported">%1$s の Zorya を更新すると、ここにパネルが表示されます。</string>
     <string name="deck_panel_denied">%1$s の Zorya で、このスマートフォンの Deck アクセスをオンにすると、パネルが表示されます。</string>
+    <string name="deck_camera_page">カメラ</string>
+    <string name="deck_camera_loading">カメラを読み込んでいます…</string>
+    <string name="deck_camera_none">%1$s で利用できるカメラがありません。PC の Zorya でカメラを設定してください。</string>
+    <string name="deck_camera_denied">カメラを見るには、%1$s の Zorya でこのスマートフォンの Deck アクセスをオンにしてください。</string>
+    <string name="deck_camera_error">カメラを読み込めませんでした。再試行しています…</string>
+    <string name="deck_camera_open">カメラを開く</string>
+    <string name="deck_camera_age">%1$d秒前</string>
     <string name="deck_processes_header">プロセス</string>
     <string name="deck_processes_summary">CPU 合計 %1$s · %2$d プロセス</string>
     <string name="deck_processes_cpu">CPU</string>

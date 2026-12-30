@@ -662,6 +662,9 @@ pub mod qobject {
         #[qproperty(QString, pages_json)]
         /// The panel choices as JSON (`panelPage`, `cpuCard`, …), chosen here.
         #[qproperty(QString, panel_json)]
+        /// The Mibo camera on this PC as JSON (`host`, `configured`,
+        /// `hasKey`): never the access key.
+        #[qproperty(QString, camera_json)]
         #[qproperty(i32, volume)]
         #[qproperty(bool, muted)]
         /// `-1`: no mic, `0`: live, `1`: muted.
@@ -717,7 +720,19 @@ pub mod qobject {
         #[cxx_name = "setPanelTheme"]
         fn set_panel_theme(self: Pin<&mut DeckController>, theme: i32);
         #[qinvokable]
+        #[cxx_name = "setPanelCardColumns"]
+        fn set_panel_card_columns(self: Pin<&mut DeckController>, columns: i32);
+        #[qinvokable]
         fn set_page_active(self: &DeckController, active: bool);
+        /// Saves the camera's host and access key on this PC; "" or the
+        /// problem, in words.
+        #[qinvokable]
+        fn save_camera(self: Pin<&mut DeckController>, host: &QString, access_key: &QString) -> QString;
+        #[qinvokable]
+        fn clear_camera(self: Pin<&mut DeckController>);
+        /// Fetches one snapshot now; `camera_tested` follows.
+        #[qinvokable]
+        fn test_camera(self: Pin<&mut DeckController>);
         /// Makes the picture file at `url` a tile picture, off the UI thread
         /// (#490); `image_chosen` follows.
         #[qinvokable]
@@ -727,6 +742,10 @@ pub mod qobject {
         /// A chosen picture is ready: its ID and `file:` URL, or `error`.
         #[qsignal]
         fn image_chosen(self: Pin<&mut DeckController>, id: QString, url: QString, error: QString);
+        /// The camera test finished: whether it answered, a message for
+        /// the page, and the picture as a data URL when it did.
+        #[qsignal]
+        fn camera_tested(self: Pin<&mut DeckController>, ok: bool, message: QString, picture: QString);
     }
 
     impl cxx_qt::Threading for Preferences {}

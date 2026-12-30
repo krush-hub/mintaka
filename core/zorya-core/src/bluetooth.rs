@@ -80,6 +80,8 @@ pub fn allows(t: &str) -> bool {
                 | types::CALL_AUDIO_TEST_STOP
                 // Picture messages: their parts.
                 | types::SMS_PART
+                // One camera still is up to 512 KiB coming back.
+                | types::PC_CAMERA_FRAME
         ))
 }
 
@@ -271,6 +273,7 @@ mod tests {
             types::AUDIO_PCM,
             types::WALLPAPER_WATCH,
             types::WALLPAPER_IMAGE,
+            types::PC_CAMERA_FRAME,
         ] {
             assert!(!allows(t), "{t} shouldn't pass");
         }

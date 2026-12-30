@@ -20,12 +20,13 @@ use std::{
 
 pub use zorya_protocol::messages::{
     AudioOutputDevice, DeckImage, DeckImageGet, DeckLayout, DeckOpenState, DeckPage, DeckPanelConfig,
-    DeckPress, DeckShow, DeckState, DeckTile, KeyMod, PcAudioSet, PcGpuLoad, PcProcessLoad, PcRadioSet,
-    PcStats, PcStatsGet,
+    DeckPress, DeckShow, DeckState, DeckTile, KeyMod, PcAudioSet, PcCameraFrame, PcCameraFrameGet, PcGpuLoad,
+    PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
     deck::{
         ACTIONS as DECK_ACTIONS, MAX_ID_BYTES as MAX_DECK_ID_BYTES, MAX_LABEL_BYTES as MAX_DECK_LABEL_BYTES,
-        MAX_PAGES as MAX_DECK_PAGES, MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE,
-        OPEN_STATE as DECK_OPEN_STATE, PC_AUDIO, PC_RADIOS, PC_STATS, SHOW as DECK_SHOW,
+        MAX_PAGES as MAX_DECK_PAGES, MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE,
+        MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE, OPEN_STATE as DECK_OPEN_STATE, PC_AUDIO, PC_CAMERA,
+        PC_RADIOS, PC_STATS, SHOW as DECK_SHOW,
     },
     deck_colors, deck_icons, deck_image, deck_kinds, is_valid_deck_id, remote_keys,
 };
@@ -34,6 +35,21 @@ pub use zorya_protocol::messages::{
 /// The desktop app registers its collector; called only on a request, so
 /// an idle PC never samples. `None` answers "unsupported".
 pub type PcStatsSource = Arc<dyn Fn() -> Option<PcStats> + Send + Sync>;
+
+/// Where one camera still comes from when a phone asks
+/// (`pc.camera.frame`): the desktop app registers a fetcher for a camera
+/// the PC can see, and registering it is what offers the `pc.camera`
+/// capability — with no source registered the PC never claims it, and
+/// clearing the source withdraws it. Called only on a request, on a
+/// blocking thread, so an idle PC never touches the camera and a slow
+/// camera never stalls the session; the fetcher should bound its own
+/// wait well inside the request timeout and hand back a JPEG within
+/// [`MAX_PC_CAMERA_FRAME_BYTES`] (scaling the camera's picture down if
+/// it must), stamped with when it fetched it. `None` — or a frame that
+/// doesn't sanitize — answers an internal error the phone retries, not
+/// "unsupported": the capability was offered, the camera just didn't
+/// answer this time.
+pub type PcCameraSource = Arc<dyn Fn() -> Option<PcCameraFrame> + Send + Sync>;
 use serde::{Deserialize, Serialize};
 use zorya_protocol::{
     DeviceId, Envelope, ErrorCode,
@@ -658,6 +674,9 @@ pub(crate) struct Current {
     peer_images: Mutex<HashMap<DeviceId, Images>>,
     /// This PC's load collector, once the app registers one (`pc.stats`).
     pc_stats_source: Mutex<Option<PcStatsSource>>,
+    /// This PC's camera still fetcher, once the app registers one
+    /// (`pc.camera.frame`). Its presence alone offers `pc.camera`.
+    pc_camera_source: Mutex<Option<PcCameraSource>>,
 }
 
 impl Default for Current {
@@ -670,6 +689,7 @@ impl Default for Current {
             local_images: Mutex::new(HashMap::new()),
             peer_images: Mutex::new(HashMap::new()),
             pc_stats_source: Mutex::new(None),
+            pc_camera_source: Mutex::new(None),
         }
     }
 }
@@ -695,6 +715,32 @@ impl Current {
     pub fn pc_stats(&self) -> Option<PcStats> {
         let source = self.pc_stats_source.lock().unwrap_or_else(|e| e.into_inner()).clone()?;
         source().and_then(PcStats::sanitized)
+    }
+
+    /// Registers (or replaces) this PC's camera still fetcher for
+    /// `pc.camera.frame`. Whether a source was already registered: the
+    /// `pc.camera` capability appears with the first one, so only that
+    /// change needs announcing to connected phones.
+    pub fn set_pc_camera_source(&self, source: PcCameraSource) -> bool {
+        self.pc_camera_source.lock().unwrap_or_else(|e| e.into_inner()).replace(source).is_some()
+    }
+
+    /// Drops this PC's camera still fetcher, withdrawing `pc.camera`.
+    /// Whether one was registered (and so needs announcing).
+    pub fn clear_pc_camera_source(&self) -> bool {
+        self.pc_camera_source.lock().unwrap_or_else(|e| e.into_inner()).take().is_some()
+    }
+
+    /// Whether a camera source is registered: the whole of what offers
+    /// the `pc.camera` capability.
+    pub fn has_pc_camera_source(&self) -> bool {
+        self.pc_camera_source.lock().unwrap_or_else(|e| e.into_inner()).is_some()
+    }
+
+    /// One still from this PC's camera, when a fetcher is registered.
+    pub fn pc_camera_frame(&self) -> Option<PcCameraFrame> {
+        let source = self.pc_camera_source.lock().unwrap_or_else(|e| e.into_inner()).clone()?;
+        source().and_then(PcCameraFrame::sanitized)
     }
 
     pub fn local_image(&self, id: &str) -> Option<Arc<Vec<u8>>> {
@@ -790,6 +836,14 @@ impl Shared {
 
     fn offers_pc_stats(&self) -> bool {
         self.we_offer(PC_STATS)
+    }
+
+    /// `pc.camera` is offered exactly while a camera source is
+    /// registered — never from the app's capability list alone, so a PC
+    /// with no camera configured can't claim a camera page it would
+    /// answer with nothing.
+    fn offers_pc_camera(&self) -> bool {
+        self.deck.has_pc_camera_source()
     }
 
     fn deck_allowed(&self, peer: &DeviceId) -> bool {
@@ -888,6 +942,50 @@ fn serve_pc_stats(shared: &Shared, peer: &DeviceId) -> Envelope {
         // panel retries Internal and comes to life on its own.
         None => Envelope::error(ErrorCode::Internal, "no load reading yet"),
     }
+}
+
+/// Answers a phone's `pc.camera.frame`: one still, to a phone the Deck
+/// goes to. Fetching happens here, on request only — a phone asks while
+/// its camera page or thumbnail is visible and not at all otherwise, so
+/// the camera is never polled in the background.
+fn serve_pc_camera_frame(shared: &Shared, peer: &DeviceId) -> Envelope {
+    if !shared.offers_pc_camera() {
+        return Envelope::error(ErrorCode::Unsupported, "no camera here");
+    }
+    if !shared.deck_allowed(peer) {
+        return Envelope::error(ErrorCode::Denied, "the Deck is turned off for this device");
+    }
+    match shared.deck.pc_camera_frame() {
+        Some(frame) => Envelope::new(types::PC_CAMERA_FRAME_DATA, &frame)
+            .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't send the frame")),
+        // The capability was offered, so this PC does have a camera: it
+        // just didn't answer, or answered with a frame outside the
+        // limits. Internal, not Unsupported — Unsupported tells the
+        // phone to say "update the PC", which would be wrong here; the
+        // camera page retries Internal and comes back on its own.
+        None => Envelope::error(ErrorCode::Internal, "no camera frame yet"),
+    }
+}
+
+/// Phone side: asks a paired PC for one still from its camera
+/// (`pc.camera.frame`). A PC with no camera source registered never
+/// offered the capability, which the camera page shows as "no camera"
+/// rather than retrying blindly. A PC that did offer it but still
+/// answers unsupported is broken, not camera-less: that comes back as a
+/// plain failure the page retries, never as "no camera".
+pub(crate) async fn pc_camera_frame(shared: &Arc<Shared>, session: &Arc<Session>) -> Result<PcCameraFrame> {
+    let peer_caps = shared.store.get_peer(&session.peer)?.map(|p| p.caps).unwrap_or_default();
+    if !peer_caps.contains(PC_CAMERA) {
+        return Err(Error::Unsupported);
+    }
+    let env = Envelope::new(types::PC_CAMERA_FRAME, &PcCameraFrameGet::default())?;
+    let reply = session.request(env, REQUEST_TIMEOUT).await?;
+    let frame: PcCameraFrame =
+        reply.expect_body(types::PC_CAMERA_FRAME_DATA).map_err(Error::from).map_err(|e| match e {
+            Error::Unsupported => Error::Protocol("PC offered pc.camera but answered unsupported".into()),
+            other => other,
+        })?;
+    frame.sanitized().ok_or_else(|| Error::Protocol("invalid pc.camera.frame".into()))
 }
 
 /// Phone side: asks a paired PC for one reading of its load (`pc.stats`).
@@ -1047,8 +1145,8 @@ pub(crate) async fn set_pc_radio(
 }
 
 /// Handles `deck.layout`, `deck.state`, `deck.press`, `deck.image`,
-/// `deck.show`, `deck.open_state`, `pc.audio.set`, `pc.radio.set` and
-/// `pc.stats`.
+/// `deck.show`, `deck.open_state`, `pc.audio.set`, `pc.radio.set`,
+/// `pc.stats` and `pc.camera.frame`.
 pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &Envelope) -> Result<bool> {
     let peer = session.peer;
     match env.t.as_str() {
@@ -1125,6 +1223,19 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
             let reply = tokio::task::spawn_blocking(move || serve_pc_stats(&shared, &peer))
                 .await
                 .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't read the load"));
+            session.send(reply.reply_to(env.id)).await?;
+        }
+        types::PC_CAMERA_FRAME => {
+            // Fetching a still can wait on the camera; keep it off the
+            // session task, like sampling.
+            let reply = if env.body::<PcCameraFrameGet>().is_err() {
+                Envelope::error(ErrorCode::BadMessage, "invalid pc.camera.frame body")
+            } else {
+                let shared = shared.clone();
+                tokio::task::spawn_blocking(move || serve_pc_camera_frame(&shared, &peer))
+                    .await
+                    .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't fetch the frame"))
+            };
             session.send(reply.reply_to(env.id)).await?;
         }
         _ => return Ok(false),
@@ -1648,5 +1759,44 @@ mod tests {
         let stats = current.pc_stats().unwrap();
         assert_eq!(stats.cpu_percent, Some(100.0));
         assert_eq!(stats.mem_used, 9);
+    }
+
+    #[test]
+    fn pc_camera_needs_a_registered_source_with_a_real_frame() {
+        // A JPEG header (SOI, SOF0 1280x720) and an end marker: the
+        // check reads the header, like the protocol's other pictures.
+        let jpeg = || {
+            let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x02, 0xD0, 0x05, 0x00];
+            jpeg.extend_from_slice(&[0x01, 0x01, 0x11, 0x00, 0xFF, 0xD9]);
+            jpeg
+        };
+        let current = Current::default();
+        // No source yet: no frame, and `pc.camera` is not offered —
+        // registering a source is the only thing that offers it.
+        assert!(!current.has_pc_camera_source());
+        assert!(current.pc_camera_frame().is_none());
+        // The first registration is the capability appearing; replacing
+        // the source is not.
+        assert!(!current.set_pc_camera_source(Arc::new(|| None)));
+        assert!(current.has_pc_camera_source());
+        assert!(current.pc_camera_frame().is_none());
+        // A source answering outside the limits is no frame either.
+        assert!(current.set_pc_camera_source(Arc::new(|| {
+            Some(PcCameraFrame { jpeg: vec![0; MAX_PC_CAMERA_FRAME_BYTES + 1], timestamp_ms: 1 })
+        })));
+        assert!(current.pc_camera_frame().is_none());
+        // A real frame passes through sanitized.
+        assert!(current.set_pc_camera_source(Arc::new(move || {
+            Some(PcCameraFrame { jpeg: jpeg(), timestamp_ms: 1_767_000_000_000 })
+        })));
+        let frame = current.pc_camera_frame().unwrap();
+        assert_eq!(frame.timestamp_ms, 1_767_000_000_000);
+        assert!(frame.is_valid());
+        // Clearing withdraws the capability; clearing again changes
+        // nothing.
+        assert!(current.clear_pc_camera_source());
+        assert!(!current.has_pc_camera_source());
+        assert!(current.pc_camera_frame().is_none());
+        assert!(!current.clear_pc_camera_source());
     }
 }

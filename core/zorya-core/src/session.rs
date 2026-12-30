@@ -194,14 +194,19 @@ pub(crate) fn is_same_ipv6_subnet(a: std::net::Ipv6Addr, b: std::net::Ipv6Addr) 
 
 /// Builds this device's hello from the shared local state.
 pub(crate) fn local_hello(shared: &Shared) -> Hello {
-    let local = shared.local.read().unwrap_or_else(|e| e.into_inner());
+    let (app, device, power) = {
+        let local = shared.local.read().unwrap_or_else(|e| e.into_inner());
+        (local.app_version.clone(), local.device.clone(), local.power)
+    };
     Hello {
         proto: PROTOCOL_VERSION,
         min: MIN_PROTOCOL_VERSION,
-        app: local.app_version.clone(),
-        device: local.device.clone(),
-        caps: local.capabilities(),
-        power: local.power,
+        app,
+        device,
+        // Through `local_capabilities`, so `pc.camera` is announced
+        // exactly while a camera source is registered.
+        caps: shared.local_capabilities(),
+        power,
         // Public (LocalSend announces it), and only told to paired devices.
         localsend: Some(shared.localsend.fingerprint().to_owned()),
     }
@@ -1038,7 +1043,11 @@ fn is_background_rpc(t: &str) -> bool {
 /// Deck handler in 0.1.10 and the phone's panel said "update the PC" on a
 /// PC that had already announced the capability.
 fn is_deck_message(t: &str) -> bool {
-    t.starts_with("deck.") || t == types::PC_AUDIO_SET || t == types::PC_RADIO_SET || t == types::PC_STATS
+    t.starts_with("deck.")
+        || t == types::PC_AUDIO_SET
+        || t == types::PC_RADIO_SET
+        || t == types::PC_STATS
+        || t == types::PC_CAMERA_FRAME
 }
 
 /// Handles one incoming message that isn't a reply.
@@ -1551,6 +1560,7 @@ mod tests {
             types::PC_AUDIO_SET,
             types::PC_RADIO_SET,
             types::PC_STATS,
+            types::PC_CAMERA_FRAME,
         ] {
             assert!(is_deck_message(t), "{t} must route to the Deck handler");
         }

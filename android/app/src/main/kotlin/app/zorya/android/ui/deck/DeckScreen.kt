@@ -266,22 +266,48 @@ fun DeckScreen(
         emptyList()
     }
     // The PC panel and its processes lead the pager, before the tile pages
-    // the PC configured — each only when the PC left it on. Desk mode
+    // the PC configured — each only when the PC left it on. The camera
+    // page follows them, only when the PC turned it on and offers the
+    // `pc.camera` capability (it does only while a camera is configured
+    // there, so a PC without one never grows the page). Desk mode
     // already is a clock, so it keeps tiles only.
+    val hasCameraCapability = device.has(PC_CAMERA_CAPABILITY)
     val panelKinds = if (embeddedInDesk) {
         emptyList()
     } else {
         buildList {
             if (panelConfig.panelPage) add("panel")
             if (panelConfig.processesPage) add("processes")
+            if (cameraPageShown(panelConfig, hasCameraCapability)) add("camera")
         }
     }
     val panelPages = panelKinds.size
     val pagerState = rememberPagerState(pageCount = { panelPages + pages.size })
     val isFullScreen = fullScreen
     val onPanelPage = pagerState.currentPage < panelPages
-    // Load readings are asked for only while a panel page is current.
-    val panelState = rememberPcPanelState(core, device, active = onPanelPage)
+    val currentPanelKind = panelKinds.getOrNull(pagerState.currentPage)
+    // Load readings are asked for only while the panel or processes page
+    // is current — not from the camera page, which asks for frames.
+    val panelState = rememberPcPanelState(
+        core,
+        device,
+        active = currentPanelKind == "panel" || currentPanelKind == "processes",
+    )
+    // The last camera frame, shared by the panel thumbnail and the
+    // camera page so tapping the thumbnail opens on the same picture.
+    val cameraState = remember(device.id) { PcCameraState() }
+    val cameraPageIndex = panelKinds.indexOf("camera")
+    val onOpenCamera: () -> Unit = {
+        if (cameraPageIndex >= 0) {
+            scope.launch {
+                if (reducedMotion) {
+                    pagerState.scrollToPage(cameraPageIndex)
+                } else {
+                    pagerState.animateScrollToPage(cameraPageIndex)
+                }
+            }
+        }
+    }
     // Tell the PC the Deck is open here, and on which page, so its Deck
     // circle in the phone controls stays lit while this screen is up
     // (deck.open_state). Closing, leaving the foreground or disconnecting
@@ -405,7 +431,11 @@ fun DeckScreen(
                 panelKinds.forEach { kind ->
                     add(
                         stringResource(
-                            if (kind == "panel") R.string.deck_panel_page else R.string.deck_processes_page,
+                            when (kind) {
+                                "panel" -> R.string.deck_panel_page
+                                "camera" -> R.string.deck_camera_page
+                                else -> R.string.deck_processes_page
+                            },
                         ),
                     )
                 }
@@ -442,7 +472,7 @@ fun DeckScreen(
             }
         }
 
-        // Swipable pages: PC panel, its processes, then tactile Deck tiles
+        // Swipable pages: PC panel, its processes, its camera, then tiles
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
@@ -450,8 +480,8 @@ fun DeckScreen(
                 .weight(1f),
         ) { pageIndex ->
             if (pageIndex < panelPages) {
-                if (panelKinds[pageIndex] == "panel") {
-                    PcPanelPage(
+                when (panelKinds[pageIndex]) {
+                    "panel" -> PcPanelPage(
                         device = device,
                         core = core,
                         liveState = liveState,
@@ -459,9 +489,17 @@ fun DeckScreen(
                         active = pagerState.currentPage == pageIndex,
                         landscape = isLandscape,
                         config = panelConfig,
+                        cameraState = cameraState,
+                        onOpenCamera = onOpenCamera,
                     )
-                } else {
-                    PcProcessesPage(
+                    "camera" -> PcCameraPage(
+                        device = device,
+                        core = core,
+                        state = cameraState,
+                        active = pagerState.currentPage == pageIndex,
+                        config = panelConfig,
+                    )
+                    else -> PcProcessesPage(
                         device = device,
                         panel = panelState,
                         landscape = isLandscape,

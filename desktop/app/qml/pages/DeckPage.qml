@@ -14,7 +14,10 @@ Item {
         && Window.window.visibility !== Window.Minimized
     readonly property bool liveActive: active && windowShown
     onLiveActiveChanged: DeckController.setPageActive(liveActive)
-    Component.onCompleted: if (liveActive) DeckController.setPageActive(true)
+    Component.onCompleted: {
+        if (liveActive) DeckController.setPageActive(true)
+        cameraHostText = cameraOptions.host || ""
+    }
     Component.onDestruction: DeckController.setPageActive(false)
 
     visible: active
@@ -36,6 +39,21 @@ Item {
             return ({})
         }
     }
+    // The Mibo camera configured on this PC: host and whether a key is
+    // saved. The key itself never comes back to this page, let alone to
+    // a phone; the phone only receives still pictures.
+    readonly property var cameraOptions: {
+        try {
+            return JSON.parse(DeckController.cameraJson)
+        } catch (e) {
+            return ({})
+        }
+    }
+    readonly property bool cameraConfigured: cameraOptions.configured === true
+    property string cameraHostText: ""
+    property string cameraStatus: ""
+    property string cameraPicture: ""
+    property bool cameraTesting: false
     readonly property var panelChoices: [
         { key: "panelPage", label: qsTr("Panel page") },
         { key: "processesPage", label: qsTr("Processes page") },
@@ -136,15 +154,26 @@ Item {
                      : qsTr("Average %1 ms · loss %2%").arg(s.pingAvgMs.toFixed(1))
                          .arg(Math.round(s.pingLossPercent || 0)) }
     }
-    function movePreviewCard(key, by) {
+    // Cards stand in one row of four, or two rows of two when one was
+    // dragged up into the space above (dragging back down past the grid
+    // returns to the row). The phone obeys the same choice.
+    readonly property int previewCardColumns: panelOptions.cardColumns === 2 ? 2 : 4
+    // Drag state for the preview cards: the dragged card follows the
+    // mouse, the slot it would land in lights up, and the move (plus any
+    // row/grid change) is only saved on release, like the tiles below.
+    property string draggedCardKey: ""
+    property int dropCardIndex: -1
+    property int pendingCardColumns: 0
+    function dropPreviewCard(key, to, columns) {
         const order = previewCardOrder.slice()
         const at = order.indexOf(key)
-        const to = at + by
         if (at < 0 || to < 0 || to >= order.length)
             return
         order.splice(at, 1)
         order.splice(to, 0, key)
         DeckController.setPanelCardOrder(JSON.stringify(order))
+        if (columns !== previewCardColumns)
+            DeckController.setPanelCardColumns(columns)
     }
     readonly property var previewProcesses: {
         const list = Array.isArray(previewStats.processes) ? previewStats.processes : []
@@ -342,6 +371,11 @@ Item {
 
     Connections {
         target: DeckController
+        function onCameraTested(ok, message, picture) {
+            page.cameraTesting = false
+            page.cameraStatus = message
+            page.cameraPicture = ok ? picture : ""
+        }
         function onImageChosen(id, url, error) {
             if (!editorSheet.choosingImage)
                 return
@@ -564,7 +598,7 @@ Item {
                         wrapMode: Text.WordWrap
                         role: "bodySmall"
                         muted: true
-                        text: qsTr("Live preview, as on the phone. Use the arrows on a card to move it, and its switch to show or hide it.")
+                        text: qsTr("Live preview, as on the phone. Drag a card to move it — up for two rows, down for one — and use its switch to show or hide it.")
                     }
                     // The phone, landscape: what the Deck shows there.
                     Rectangle {
@@ -670,24 +704,125 @@ Item {
                                 }
                             }
 
-                            Row {
+                            Grid {
                                 id: previewCards
                                 width: parent.width
+                                columns: page.previewCardColumns
                                 spacing: 10
                                 Repeater {
                                     model: page.previewCardOrder
                                     delegate: Rectangle {
+                                        id: cardSlot
                                         required property string modelData
                                         required property int index
                                         readonly property var card: page.previewCard(modelData)
                                         readonly property bool shown: page.panelOptions[card.option] !== false
-                                        width: (previewCards.width - 30) / 4
-                                        height: 104
+                                        readonly property bool isDragged: page.draggedCardKey === modelData
+                                        readonly property bool isDropTarget: page.draggedCardKey !== ""
+                                            && !isDragged && page.dropCardIndex === index
+                                        width: (previewCards.width - (page.previewCardColumns - 1) * 10)
+                                            / page.previewCardColumns
+                                        height: page.previewCardColumns === 2 ? 88 : 104
                                         radius: 16
                                         color: page.previewTheme.card
-                                        border.width: 1
-                                        border.color: page.previewTheme.border
+                                        border.width: isDragged || isDropTarget ? 2 : 1
+                                        border.color: isDragged || isDropTarget
+                                            ? page.previewTheme.accent : page.previewTheme.border
                                         opacity: shown ? 1 : 0.45
+                                        z: isDragged ? 10 : 0
+                                        scale: isDragged ? 1.03 : 1.0
+                                        // The card itself follows the mouse while
+                                        // dragging; its grid slot stays put until
+                                        // release, so nothing rebuilds mid-drag.
+                                        property real dragDx: 0
+                                        property real dragDy: 0
+                                        transform: Translate { x: cardSlot.dragDx; y: cardSlot.dragDy }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            acceptedButtons: Qt.LeftButton
+                                            cursorShape: cardSlot.isDragged
+                                                ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                            property point pressInGrid: Qt.point(0, 0)
+                                            property bool dragging: false
+                                            onPressed: (mouse) => {
+                                                pressInGrid = cardSlot.mapToItem(previewCards, mouse.x, mouse.y)
+                                                dragging = false
+                                            }
+                                            onPositionChanged: (mouse) => {
+                                                if (!pressed) return
+                                                const here = cardSlot.mapToItem(previewCards, mouse.x, mouse.y)
+                                                let dx = here.x - pressInGrid.x
+                                                let dy = here.y - pressInGrid.y
+                                                if (!dragging && dx * dx + dy * dy > 64) {
+                                                    dragging = true
+                                                    page.draggedCardKey = cardSlot.modelData
+                                                }
+                                                if (!dragging) return
+                                                const cols = page.previewCardColumns
+                                                const slotW = cardSlot.width + 10
+                                                const slotH = cardSlot.height + 10
+                                                const col = cardSlot.index % cols
+                                                const row = Math.floor(cardSlot.index / cols)
+                                                // Free inside the phone: sideways
+                                                // within the grid, up over the
+                                                // clock/media, a little down.
+                                                dx = Math.max(-col * slotW,
+                                                    Math.min(previewCards.width - col * slotW - cardSlot.width, dx))
+                                                dy = Math.max(-(row * slotH + 170), Math.min(70, dy))
+                                                cardSlot.dragDx = dx
+                                                cardSlot.dragDy = dy
+                                                const centerX = col * slotW + dx + cardSlot.width / 2
+                                                const centerY = row * slotH + dy + cardSlot.height / 2
+                                                // Up out of the row makes two
+                                                // rows; down past the grid makes
+                                                // one row again.
+                                                let pending = cols
+                                                if (cols === 4 && dy < -46)
+                                                    pending = 2
+                                                else if (cols === 2 && dy > cardSlot.height + 46)
+                                                    pending = 4
+                                                page.pendingCardColumns = pending
+                                                let target
+                                                if (pending === cols) {
+                                                    const tCol = Math.max(0, Math.min(cols - 1,
+                                                        Math.floor(centerX / slotW)))
+                                                    const tRow = Math.max(0, Math.min(Math.ceil(4 / cols) - 1,
+                                                        Math.floor(centerY / slotH)))
+                                                    target = Math.min(3, tRow * cols + tCol)
+                                                } else if (pending === 2) {
+                                                    target = (centerY < -20 ? 0 : 2)
+                                                        + (centerX < previewCards.width / 2 ? 0 : 1)
+                                                } else {
+                                                    target = Math.max(0, Math.min(3,
+                                                        Math.floor(centerX / (previewCards.width / 4))))
+                                                }
+                                                page.dropCardIndex = target
+                                            }
+                                            onReleased: {
+                                                const wasDragging = dragging
+                                                const key = cardSlot.modelData
+                                                const to = page.dropCardIndex
+                                                const columns = page.pendingCardColumns
+                                                // Cleared first: saving rebuilds
+                                                // the cards, this one included.
+                                                dragging = false
+                                                cardSlot.dragDx = 0
+                                                cardSlot.dragDy = 0
+                                                page.draggedCardKey = ""
+                                                page.dropCardIndex = -1
+                                                page.pendingCardColumns = 0
+                                                if (wasDragging && to >= 0)
+                                                    page.dropPreviewCard(key, to, columns)
+                                            }
+                                            onCanceled: {
+                                                dragging = false
+                                                cardSlot.dragDx = 0
+                                                cardSlot.dragDy = 0
+                                                page.draggedCardKey = ""
+                                                page.dropCardIndex = -1
+                                                page.pendingCardColumns = 0
+                                            }
+                                        }
                                         Column {
                                             anchors.fill: parent
                                             anchors.margins: 12
@@ -702,28 +837,12 @@ Item {
                                                 }
                                                 Row {
                                                     id: cardTools
-                                                    spacing: 2
+                                                    spacing: 6
                                                     Txt {
+                                                        anchors.verticalCenter: parent.verticalCenter
                                                         role: "bodySmall"
                                                         color: page.previewTheme.muted
-                                                        opacity: index > 0 ? 1 : 0.3
-                                                        text: "◀"
-                                                        MouseArea {
-                                                            anchors.fill: parent
-                                                            cursorShape: Qt.PointingHandCursor
-                                                            onClicked: page.movePreviewCard(modelData, -1)
-                                                        }
-                                                    }
-                                                    Txt {
-                                                        role: "bodySmall"
-                                                        color: page.previewTheme.muted
-                                                        opacity: index < 3 ? 1 : 0.3
-                                                        text: "▶"
-                                                        MouseArea {
-                                                            anchors.fill: parent
-                                                            cursorShape: Qt.PointingHandCursor
-                                                            onClicked: page.movePreviewCard(modelData, 1)
-                                                        }
+                                                        text: "⠿"
                                                     }
                                                     Toggle {
                                                         compact: true
@@ -859,6 +978,209 @@ Item {
                                 checked: page.panelOptions[modelData.key] !== false
                                 onToggled: (next) => DeckController.setPanelOption(modelData.key, next)
                             }
+                        }
+                    }
+                }
+            }
+
+            // ---- Camera: configured here, stills on the phone ----
+            Card {
+                width: parent.width
+                Column {
+                    width: parent.width
+                    spacing: 6
+                    Txt { text: qsTr("Camera"); role: "headline" }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        text: qsTr("An Intelbras Mibo camera on this PC's network. The phone sees a still picture, fetched by this PC when it asks; the camera's address and access key stay on this PC.")
+                    }
+                    Row {
+                        width: parent.width
+                        spacing: 12
+                        Column {
+                            width: (parent.width - 12) / 2
+                            spacing: 4
+                            Txt { text: qsTr("Camera IP address"); role: "label"; muted: true }
+                            Rectangle {
+                                width: parent.width
+                                height: 36
+                                radius: Theme.radiusSm
+                                color: Theme.surfaceContainerHigh
+                                border.width: cameraHostField.activeFocus ? 2 : 1
+                                border.color: cameraHostField.activeFocus ? Theme.primary : Theme.outlineVariant
+                                TextInput {
+                                    id: cameraHostField
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
+                                    color: Theme.surfaceContent
+                                    selectionColor: Theme.primaryContainer
+                                    selectedTextColor: Theme.primaryContainerContent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.textPx(13)
+                                    renderType: Theme.textRenderType
+                                    text: page.cameraHostText
+                                    onTextEdited: page.cameraHostText = text
+                                    Accessible.name: qsTr("Camera IP address")
+                                }
+                                Txt {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: cameraHostField.text.length === 0
+                                    role: "bodySmall"
+                                    muted: true
+                                    text: "192.168.1.10"
+                                }
+                            }
+                        }
+                        Column {
+                            width: (parent.width - 12) / 2
+                            spacing: 4
+                            Txt { text: qsTr("Access key"); role: "label"; muted: true }
+                            Rectangle {
+                                width: parent.width
+                                height: 36
+                                radius: Theme.radiusSm
+                                color: Theme.surfaceContainerHigh
+                                border.width: cameraKeyField.activeFocus ? 2 : 1
+                                border.color: cameraKeyField.activeFocus ? Theme.primary : Theme.outlineVariant
+                                TextInput {
+                                    id: cameraKeyField
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
+                                    color: Theme.surfaceContent
+                                    selectionColor: Theme.primaryContainer
+                                    selectedTextColor: Theme.primaryContainerContent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.textPx(13)
+                                    renderType: Theme.textRenderType
+                                    echoMode: TextInput.Password
+                                    Accessible.name: qsTr("Access key")
+                                }
+                                Txt {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: cameraKeyField.text.length === 0
+                                    role: "bodySmall"
+                                    muted: true
+                                    text: page.cameraOptions.hasKey === true
+                                        ? qsTr("Saved — type to replace it")
+                                        : qsTr("The key from the Mibo app")
+                                }
+                            }
+                        }
+                    }
+                    Row {
+                        spacing: 8
+                        Button {
+                            variant: "fill"
+                            size: "sm"
+                            text: qsTr("Save camera")
+                            onClicked: {
+                                const error = DeckController.saveCamera(cameraHostField.text, cameraKeyField.text)
+                                if (error.length > 0) {
+                                    page.cameraStatus = error
+                                } else {
+                                    cameraKeyField.text = ""
+                                    page.cameraStatus = qsTr("Camera saved on this PC.")
+                                }
+                            }
+                        }
+                        Button {
+                            variant: "tonal"
+                            size: "sm"
+                            enabled: page.cameraConfigured
+                            busy: page.cameraTesting
+                            text: qsTr("Test camera")
+                            onClicked: {
+                                page.cameraTesting = true
+                                page.cameraStatus = qsTr("Testing the camera…")
+                                DeckController.testCamera()
+                            }
+                        }
+                        Button {
+                            variant: "text"
+                            size: "sm"
+                            visible: page.cameraConfigured
+                            text: qsTr("Remove camera")
+                            onClicked: {
+                                DeckController.clearCamera()
+                                page.cameraHostText = ""
+                                cameraKeyField.text = ""
+                                page.cameraPicture = ""
+                                page.cameraStatus = qsTr("Camera removed.")
+                            }
+                        }
+                    }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        visible: page.cameraStatus.length > 0
+                        text: page.cameraStatus
+                    }
+                    Rectangle {
+                        width: Math.min(parent.width, 480)
+                        height: Math.round(width * 9 / 16)
+                        radius: Theme.radiusSm
+                        color: Theme.surfaceContainerHigh
+                        clip: true
+                        visible: page.cameraPicture.length > 0
+                        Image {
+                            anchors.fill: parent
+                            source: page.cameraPicture
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                        }
+                    }
+                    Row {
+                        width: parent.width
+                        height: 40
+                        opacity: page.cameraConfigured ? 1 : 0.45
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - cameraPageToggle.width - 12
+                            role: "body"
+                            text: qsTr("Camera page on the phone")
+                        }
+                        Toggle {
+                            id: cameraPageToggle
+                            anchors.verticalCenter: parent.verticalCenter
+                            label: qsTr("Camera page on the phone")
+                            enabled: page.cameraConfigured
+                            checked: page.panelOptions.cameraPage === true
+                            onToggled: (next) => DeckController.setPanelOption("cameraPage", next)
+                        }
+                    }
+                    Row {
+                        width: parent.width
+                        height: 40
+                        opacity: page.cameraConfigured ? 1 : 0.45
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - cameraThumbnailToggle.width - 12
+                            role: "body"
+                            text: qsTr("Camera thumbnail on the panel")
+                        }
+                        Toggle {
+                            id: cameraThumbnailToggle
+                            anchors.verticalCenter: parent.verticalCenter
+                            label: qsTr("Camera thumbnail on the panel")
+                            enabled: page.cameraConfigured
+                            checked: page.panelOptions.cameraThumbnail === true
+                            onToggled: (next) => DeckController.setPanelOption("cameraThumbnail", next)
                         }
                     }
                 }
