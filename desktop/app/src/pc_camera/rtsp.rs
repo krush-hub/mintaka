@@ -2198,6 +2198,12 @@ mod tests {
             }
         };
         assert_eq!(ended, Some(StreamError::Camera(CameraError::Unauthorized)));
+        // `Ended` is sent from inside the stream thread, just before it
+        // returns: wait for the thread itself to finish.
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while handle.is_running() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+        }
         assert!(!handle.is_running());
         handle.stop();
         assert_eq!(connections.load(Ordering::SeqCst), 1, "no retry against a refused key");

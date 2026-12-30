@@ -1032,7 +1032,7 @@ Item {
                                     anchors.left: parent.left
                                     anchors.leftMargin: 12
                                     anchors.verticalCenter: parent.verticalCenter
-                                    visible: cameraHostField.text.length === 0
+                                    visible: Theme.hintShown(cameraHostField)
                                     role: "bodySmall"
                                     muted: true
                                     text: "192.168.1.10"
@@ -1070,7 +1070,7 @@ Item {
                                     anchors.left: parent.left
                                     anchors.leftMargin: 12
                                     anchors.verticalCenter: parent.verticalCenter
-                                    visible: cameraKeyField.text.length === 0
+                                    visible: Theme.hintShown(cameraKeyField)
                                     role: "bodySmall"
                                     muted: true
                                     text: page.cameraOptions.hasKey === true
