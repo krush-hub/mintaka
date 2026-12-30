@@ -4,6 +4,22 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.1.13 (unreleased)
+
+### Novo
+
+- **Câmera ao vivo na Deck.** Uma câmera Intelbras Mibo na mesma rede (testado
+  com a iMX C) aparece em vídeo de verdade numa página Câmera da Deck, em tela
+  cheia no celular. A configuração fica só no Zorya para Windows — endereço da
+  câmera e chave de acesso, que nunca sai do PC — e o vídeo só flui enquanto a
+  página está visível. Sem áudio e sem girar a câmera nesta versão.
+- **Miniatura da câmera no Painel, se você quiser.** Interruptor no Windows
+  coloca uma imagem ao vivo menorzinha no Painel; tocar nela abre a página
+  Câmera. Vem desligada: nada aparece até você ligar.
+- **Cards do Painel arrastáveis.** Na prévia da página Deck do Windows, clicar
+  e arrastar move os cards livremente — para os lados, para cima virando grade
+  2×2 e para baixo voltando à fileira de quatro. O celular obedece na hora.
+
 ## 0.1.12
 
 O aplicativo passa a se chamar **Zorya** em tudo: nome, instalador, APK,

@@ -31,13 +31,13 @@ light, direct and yours.
 
 ## Download
 
-Download **version 0.1.12**:
+Download **version 0.1.13**:
 
-- **Windows (x64):** [Zorya-0.1.12-x64-setup.exe](https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe)
-- **Android:** [Zorya-0.1.12-android.apk](https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-android.apk)
+- **Windows (x64):** [Zorya-0.1.13-x64-setup.exe](https://github.com/krush-hub/zorya/releases/download/v0.1.13/Zorya-0.1.13-x64-setup.exe)
+- **Android:** [Zorya-0.1.13-android.apk](https://github.com/krush-hub/zorya/releases/download/v0.1.13/Zorya-0.1.13-android.apk)
 
 The other packages are on the
-[v0.1.12 release page](https://github.com/krush-hub/mintaka/releases/tag/v0.1.12).
+[v0.1.13 release page](https://github.com/krush-hub/zorya/releases/tag/v0.1.13).
 
 | | Needs |
 |---|---|
@@ -53,7 +53,7 @@ against its SHA-256 sums.
 ### On Linux
 
 See the packages on the
-[v0.1.12 release page](https://github.com/krush-hub/mintaka/releases/tag/v0.1.12),
+[v0.1.13 release page](https://github.com/krush-hub/zorya/releases/tag/v0.1.13),
 or build from source — see [Building from source](#building-from-source) and
 [Installing on Linux](docs/guide/getting-started.md#on-linux).
 
