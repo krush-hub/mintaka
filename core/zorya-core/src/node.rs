@@ -6085,6 +6085,15 @@ impl Node {
         crate::deck::show(&self.shared, &session).await
     }
 
+    /// Asks a connected phone to close the Deck it has open for this PC
+    /// (`deck.hide`, docs/protocol/deck.md §2.9). `Unsupported` when the
+    /// phone's app is too old to offer it; its Deck then stays open until
+    /// closed on the phone, and its `deck.open_state` report keeps saying so.
+    pub async fn hide_deck(&self, phone: DeviceId) -> Result<()> {
+        let session = self.connected(&phone)?;
+        crate::deck::hide(&self.shared, &session).await
+    }
+
     /// Tells a paired PC whether this phone's Deck is open for it, and on
     /// which page (`deck.open_state`, docs/protocol/deck.md §2.10).
     pub async fn report_deck_open(&self, pc: DeviceId, open: bool, page: &str) -> Result<()> {

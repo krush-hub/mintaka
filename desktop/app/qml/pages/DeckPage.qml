@@ -58,8 +58,6 @@ Item {
         { key: "panelPage", label: qsTr("Panel page") },
         { key: "processesPage", label: qsTr("Processes page") },
         { key: "buttonsPage", label: qsTr("Button pages") },
-        { key: "clock", label: qsTr("Clock") },
-        { key: "media", label: qsTr("Now playing") },
         { key: "alwaysFullscreen", label: qsTr("Always full screen on the phone") }
     ]
     // ---- Live phone preview of the panel pages ----
@@ -98,21 +96,6 @@ Item {
         return (typeof t === "number" && t >= 0 && t < panelThemes.length) ? t : 0
     }
     readonly property var previewTheme: panelThemes[previewThemeIndex]
-    readonly property var previewCardOrder: {
-        const raw = panelOptions.cardOrder
-        const order = []
-        if (Array.isArray(raw)) {
-            for (const key of raw) {
-                if (["cpu", "gpu", "ram", "ping"].indexOf(key) >= 0 && order.indexOf(key) < 0)
-                    order.push(key)
-            }
-        }
-        for (const key of ["cpu", "gpu", "ram", "ping"]) {
-            if (order.indexOf(key) < 0)
-                order.push(key)
-        }
-        return order
-    }
     function previewCard(key) {
         const s = previewStats
         const gpu = s.gpu || null
@@ -154,26 +137,52 @@ Item {
                      : qsTr("Average %1 ms · loss %2%").arg(s.pingAvgMs.toFixed(1))
                          .arg(Math.round(s.pingLossPercent || 0)) }
     }
-    // Cards stand in one row of four, or two rows of two when one was
-    // dragged up into the space above (dragging back down past the grid
-    // returns to the row). The phone obeys the same choice.
-    readonly property int previewCardColumns: panelOptions.cardColumns === 2 ? 2 : 4
-    // Drag state for the preview cards: the dragged card follows the
-    // mouse, the slot it would land in lights up, and the move (plus any
-    // row/grid change) is only saved on release, like the tiles below.
-    property string draggedCardKey: ""
-    property int dropCardIndex: -1
-    property int pendingCardColumns: 0
-    function dropPreviewCard(key, to, columns) {
-        const order = previewCardOrder.slice()
-        const at = order.indexOf(key)
-        if (at < 0 || to < 0 || to >= order.length)
-            return
-        order.splice(at, 1)
-        order.splice(to, 0, key)
-        DeckController.setPanelCardOrder(JSON.stringify(order))
-        if (columns !== previewCardColumns)
-            DeckController.setPanelCardColumns(columns)
+    // ---- Free widget layout of the panel preview ----
+    // Every block of the panel is a widget here — clock, now playing,
+    // the four load cards and the camera — dragged and resized freely
+    // (bottom-right handle). Geometry is permille of the preview
+    // stage, saved in deck.layout; the phone obeys the same numbers.
+    // Until something is dragged, the built-in arrangement below is
+    // what both sides show (camera beside the cards, cards narrowed).
+    readonly property var previewWidgetDefs: [
+        { id: 4, key: "clock", option: "clock", x: 0, y: 0, width: 430, height: 520 },
+        { id: 5, key: "media", option: "media", x: 455, y: 0, width: 545, height: 520 },
+        { id: 0, key: "cpu", option: "cpuCard", x: 0, y: 550, width: 175, height: 450 },
+        { id: 1, key: "gpu", option: "gpuCard", x: 190, y: 550, width: 175, height: 450 },
+        { id: 2, key: "ram", option: "ramCard", x: 380, y: 550, width: 175, height: 450 },
+        { id: 3, key: "ping", option: "pingCard", x: 570, y: 550, width: 175, height: 450 },
+        { id: 6, key: "camera", option: "cameraThumbnail", x: 760, y: 550, width: 240, height: 450 }
+    ]
+    readonly property var previewWidgets: {
+        const saved = {}
+        const raw = panelOptions.panelWidgets
+        if (Array.isArray(raw)) {
+            for (const w of raw)
+                if (w && typeof w.id === "number")
+                    saved[w.id] = w
+        }
+        return previewWidgetDefs.map(def => {
+            const w = saved[def.id]
+            return w ? { id: def.id, key: def.key, option: def.option,
+                         x: w.x, y: w.y, width: w.width, height: w.height }
+                     : def
+        })
+    }
+    function previewWidgetShown(widget) {
+        return widget.key === "camera"
+            ? panelOptions.cameraThumbnail === true
+            : panelOptions[widget.option] !== false
+    }
+    function savePreviewWidget(widget, x, y, width, height) {
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)))
+        const list = previewWidgets.map(w => w.id === widget.id
+            ? { id: w.id,
+                x: clamp(x, 0, 1000 - clamp(width, 80, 1000)),
+                y: clamp(y, 0, 1000 - clamp(height, 80, 1000)),
+                width: clamp(width, 80, 1000),
+                height: clamp(height, 80, 1000) }
+            : { id: w.id, x: w.x, y: w.y, width: w.width, height: w.height })
+        DeckController.setPanelWidgets(JSON.stringify(list))
     }
     readonly property var previewProcesses: {
         const list = Array.isArray(previewStats.processes) ? previewStats.processes : []
@@ -410,6 +419,28 @@ Item {
         }
     }
 
+    // Home's security camera tile, with no camera configured yet, asks
+    // for this page's Camera section by name (deck:camera): scroll to it.
+    Connections {
+        target: AppController
+        function scrollToCamera() {
+            Qt.callLater(() => {
+                const target = mainCol.y + cameraCard.y - Theme.contentPadding
+                deckFlick.contentY = Math.max(0, Math.min(target,
+                    deckFlick.contentHeight - deckFlick.height))
+            })
+        }
+        function onHighlightTargetChanged() {
+            if (AppController.highlightTarget === "deck:camera")
+                scrollToCamera()
+        }
+        // First visit: the ask was already standing when this page built.
+        Component.onCompleted: {
+            if (AppController.highlightTarget === "deck:camera")
+                scrollToCamera()
+        }
+    }
+
     ScrollRail { flick: deckFlick }
     Flickable {
         id: deckFlick
@@ -598,7 +629,7 @@ Item {
                         wrapMode: Text.WordWrap
                         role: "bodySmall"
                         muted: true
-                        text: qsTr("Live preview, as on the phone. Drag a card to move it — up for two rows, down for one — and use its switch to show or hide it.")
+                        text: qsTr("Live preview, as on the phone. Drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.")
                     }
                     // The phone, landscape: what the Deck shows there.
                     Rectangle {
@@ -611,271 +642,299 @@ Item {
                         border.color: Theme.outlineVariant
                         clip: true
 
-                        Column {
+                        Item {
+                            id: previewStage
                             anchors.fill: parent
                             anchors.margins: 18
-                            spacing: 10
+                            anchors.bottomMargin: 34
                             visible: page.previewPage === "panel"
 
-                            Row {
-                                width: parent.width
-                                height: parent.height - previewCards.height - 10
-                                spacing: 24
+                            Repeater {
+                                model: page.previewWidgets
+                                delegate: Rectangle {
+                                    id: widgetBox
+                                    required property var modelData
+                                    readonly property bool shown: page.previewWidgetShown(modelData)
+                                    readonly property var card: (modelData.id >= 0 && modelData.id <= 3)
+                                        ? page.previewCard(modelData.key) : null
+                                    // Draft geometry while dragging/resizing;
+                                    // saved (permille) only on release, so
+                                    // the Repeater never rebuilds mid-drag.
+                                    property real draftX: 0
+                                    property real draftY: 0
+                                    property real draftW: 0
+                                    property real draftH: 0
+                                    property bool editing: false
+                                    x: previewStage.width * modelData.x / 1000 + draftX
+                                    y: previewStage.height * modelData.y / 1000 + draftY
+                                    width: Math.max(48, previewStage.width * modelData.width / 1000 + draftW)
+                                    height: Math.max(40, previewStage.height * modelData.height / 1000 + draftH)
+                                    radius: 16
+                                    color: modelData.key === "camera" ? "#0a0f10" : page.previewTheme.card
+                                    border.width: editing ? 2 : 1
+                                    border.color: editing ? page.previewTheme.accent : page.previewTheme.border
+                                    opacity: shown ? 1 : 0.45
+                                    z: editing ? 10 : 1
+                                    clip: true
 
-                                Column {
-                                    visible: page.panelOptions.clock !== false
-                                    width: (parent.width - 24) * 0.44
-                                    spacing: 2
-                                    Row {
-                                        spacing: 7
-                                        Rectangle {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: 8; height: 8; radius: 4
-                                            color: "#3fb950"
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        acceptedButtons: Qt.LeftButton
+                                        cursorShape: widgetBox.editing ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                        property point pressAt: Qt.point(0, 0)
+                                        property bool dragging: false
+                                        onPressed: (mouse) => {
+                                            pressAt = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
+                                            dragging = false
                                         }
-                                        Txt {
-                                            role: "label"
-                                            color: page.previewTheme.muted
-                                            text: AppController.deviceName.toUpperCase()
+                                        onPositionChanged: (mouse) => {
+                                            if (!pressed) return
+                                            const here = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
+                                            let dx = here.x - pressAt.x
+                                            let dy = here.y - pressAt.y
+                                            if (!dragging && dx * dx + dy * dy > 64) {
+                                                dragging = true
+                                                widgetBox.editing = true
+                                            }
+                                            if (!dragging) return
+                                            const baseX = previewStage.width * widgetBox.modelData.x / 1000
+                                            const baseY = previewStage.height * widgetBox.modelData.y / 1000
+                                            widgetBox.draftX = Math.max(-baseX,
+                                                Math.min(previewStage.width - baseX - widgetBox.width, dx))
+                                            widgetBox.draftY = Math.max(-baseY,
+                                                Math.min(previewStage.height - baseY - widgetBox.height, dy))
+                                        }
+                                        onReleased: {
+                                            const wasDragging = dragging
+                                            const dx = widgetBox.draftX
+                                            const dy = widgetBox.draftY
+                                            dragging = false
+                                            widgetBox.editing = false
+                                            widgetBox.draftX = 0
+                                            widgetBox.draftY = 0
+                                            if (wasDragging)
+                                                page.savePreviewWidget(widgetBox.modelData,
+                                                    widgetBox.modelData.x + dx * 1000 / previewStage.width,
+                                                    widgetBox.modelData.y + dy * 1000 / previewStage.height,
+                                                    widgetBox.modelData.width, widgetBox.modelData.height)
+                                        }
+                                        onCanceled: {
+                                            dragging = false
+                                            widgetBox.editing = false
+                                            widgetBox.draftX = 0
+                                            widgetBox.draftY = 0
                                         }
                                     }
-                                    Row {
-                                        spacing: 6
+
+                                    Column {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 2
+                                        Row {
+                                            width: parent.width
+                                            spacing: 6
+                                            Txt {
+                                                width: parent.width - widgetTools.width - 6
+                                                role: "label"
+                                                elide: Text.ElideRight
+                                                color: widgetBox.card ? widgetBox.card.color
+                                                    : page.previewTheme.accent
+                                                text: widgetBox.modelData.key === "clock" ? AppController.deviceName.toUpperCase()
+                                                    : widgetBox.modelData.key === "media" ? qsTr("NOW PLAYING")
+                                                    : widgetBox.modelData.key === "camera" ? qsTr("Camera")
+                                                    : widgetBox.card.title
+                                            }
+                                            Row {
+                                                id: widgetTools
+                                                spacing: 6
+                                                Txt {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    role: "bodySmall"
+                                                    color: page.previewTheme.muted
+                                                    text: "⠿"
+                                                }
+                                                Toggle {
+                                                    compact: true
+                                                    label: widgetBox.modelData.key
+                                                    checked: widgetBox.shown
+                                                    onToggled: (next) => DeckController.setPanelOption(widgetBox.modelData.option, next)
+                                                }
+                                            }
+                                        }
+                                        // Clock
                                         Txt {
+                                            visible: widgetBox.modelData.key === "clock"
                                             role: "displayLarge"
-                                            size: 56
+                                            size: Math.max(28, Math.min(56, widgetBox.height * 0.42, widgetBox.width * 0.20))
                                             color: page.previewTheme.text
                                             text: Qt.formatTime(page.previewNow, "HH:mm")
                                         }
                                         Txt {
+                                            visible: widgetBox.modelData.key === "clock"
+                                            width: parent.width
                                             role: "body"
-                                            color: page.previewTheme.muted
-                                            text: Qt.formatTime(page.previewNow, "ss")
-                                        }
-                                    }
-                                    Txt {
-                                        role: "body"
-                                        color: page.previewTheme.text
-                                        text: Qt.formatDate(page.previewNow, "dddd, d 'de' MMMM")
-                                    }
-                                }
-                                Column {
-                                    visible: page.panelOptions.media !== false
-                                    width: (parent.width - 24) * 0.56
-                                    spacing: 6
-                                    Txt {
-                                        role: "label"
-                                        color: page.previewTheme.accent
-                                        text: qsTr("NOW PLAYING")
-                                    }
-                                    Txt {
-                                        role: "headline"
-                                        color: page.previewTheme.text
-                                        text: DeckController.playing ? qsTr("Playing on this PC") : qsTr("Paused")
-                                    }
-                                    Row {
-                                        spacing: 10
-                                        Icon {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            size: 22
-                                            name: DeckController.playing ? Icons.pause : Icons.play
-                                            filled: true
+                                            elide: Text.ElideRight
                                             color: page.previewTheme.text
+                                            text: Qt.formatDate(page.previewNow, "dddd, d 'de' MMMM")
                                         }
-                                        Rectangle {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: 180; height: 6; radius: 3
-                                            color: page.previewTheme.muted
-                                            opacity: 0.35
-                                            Rectangle {
-                                                width: parent.width * Math.max(0, Math.min(100, DeckController.volume)) / 100
-                                                height: parent.height; radius: 3
-                                                color: page.previewTheme.text
-                                                opacity: 1
-                                            }
-                                        }
+                                        // Now playing
                                         Txt {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            role: "bodySmall"
-                                            color: page.previewTheme.muted
-                                            text: DeckController.muted ? qsTr("Muted") : DeckController.volume + "%"
+                                            visible: widgetBox.modelData.key === "media"
+                                            width: parent.width
+                                            role: "headline"
+                                            elide: Text.ElideRight
+                                            color: page.previewTheme.text
+                                            text: DeckController.playing ? qsTr("Playing on this PC") : qsTr("Paused")
                                         }
-                                    }
-                                }
-                            }
-
-                            Grid {
-                                id: previewCards
-                                width: parent.width
-                                columns: page.previewCardColumns
-                                spacing: 10
-                                Repeater {
-                                    model: page.previewCardOrder
-                                    delegate: Rectangle {
-                                        id: cardSlot
-                                        required property string modelData
-                                        required property int index
-                                        readonly property var card: page.previewCard(modelData)
-                                        readonly property bool shown: page.panelOptions[card.option] !== false
-                                        readonly property bool isDragged: page.draggedCardKey === modelData
-                                        readonly property bool isDropTarget: page.draggedCardKey !== ""
-                                            && !isDragged && page.dropCardIndex === index
-                                        width: (previewCards.width - (page.previewCardColumns - 1) * 10)
-                                            / page.previewCardColumns
-                                        height: page.previewCardColumns === 2 ? 88 : 104
-                                        radius: 16
-                                        color: page.previewTheme.card
-                                        border.width: isDragged || isDropTarget ? 2 : 1
-                                        border.color: isDragged || isDropTarget
-                                            ? page.previewTheme.accent : page.previewTheme.border
-                                        opacity: shown ? 1 : 0.45
-                                        z: isDragged ? 10 : 0
-                                        scale: isDragged ? 1.03 : 1.0
-                                        // The card itself follows the mouse while
-                                        // dragging; its grid slot stays put until
-                                        // release, so nothing rebuilds mid-drag.
-                                        property real dragDx: 0
-                                        property real dragDy: 0
-                                        transform: Translate { x: cardSlot.dragDx; y: cardSlot.dragDy }
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            acceptedButtons: Qt.LeftButton
-                                            cursorShape: cardSlot.isDragged
-                                                ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                            property point pressInGrid: Qt.point(0, 0)
-                                            property bool dragging: false
-                                            onPressed: (mouse) => {
-                                                pressInGrid = cardSlot.mapToItem(previewCards, mouse.x, mouse.y)
-                                                dragging = false
+                                        Row {
+                                            visible: widgetBox.modelData.key === "media"
+                                            spacing: 10
+                                            Icon {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                size: 22
+                                                name: DeckController.playing ? Icons.pause : Icons.play
+                                                filled: true
+                                                color: page.previewTheme.text
                                             }
-                                            onPositionChanged: (mouse) => {
-                                                if (!pressed) return
-                                                const here = cardSlot.mapToItem(previewCards, mouse.x, mouse.y)
-                                                let dx = here.x - pressInGrid.x
-                                                let dy = here.y - pressInGrid.y
-                                                if (!dragging && dx * dx + dy * dy > 64) {
-                                                    dragging = true
-                                                    page.draggedCardKey = cardSlot.modelData
-                                                }
-                                                if (!dragging) return
-                                                const cols = page.previewCardColumns
-                                                const slotW = cardSlot.width + 10
-                                                const slotH = cardSlot.height + 10
-                                                const col = cardSlot.index % cols
-                                                const row = Math.floor(cardSlot.index / cols)
-                                                // Free inside the phone: sideways
-                                                // within the grid, up over the
-                                                // clock/media, a little down.
-                                                dx = Math.max(-col * slotW,
-                                                    Math.min(previewCards.width - col * slotW - cardSlot.width, dx))
-                                                dy = Math.max(-(row * slotH + 170), Math.min(70, dy))
-                                                cardSlot.dragDx = dx
-                                                cardSlot.dragDy = dy
-                                                const centerX = col * slotW + dx + cardSlot.width / 2
-                                                const centerY = row * slotH + dy + cardSlot.height / 2
-                                                // Up out of the row makes two
-                                                // rows; down past the grid makes
-                                                // one row again.
-                                                let pending = cols
-                                                if (cols === 4 && dy < -46)
-                                                    pending = 2
-                                                else if (cols === 2 && dy > cardSlot.height + 46)
-                                                    pending = 4
-                                                page.pendingCardColumns = pending
-                                                let target
-                                                if (pending === cols) {
-                                                    const tCol = Math.max(0, Math.min(cols - 1,
-                                                        Math.floor(centerX / slotW)))
-                                                    const tRow = Math.max(0, Math.min(Math.ceil(4 / cols) - 1,
-                                                        Math.floor(centerY / slotH)))
-                                                    target = Math.min(3, tRow * cols + tCol)
-                                                } else if (pending === 2) {
-                                                    target = (centerY < -20 ? 0 : 2)
-                                                        + (centerX < previewCards.width / 2 ? 0 : 1)
-                                                } else {
-                                                    target = Math.max(0, Math.min(3,
-                                                        Math.floor(centerX / (previewCards.width / 4))))
-                                                }
-                                                page.dropCardIndex = target
-                                            }
-                                            onReleased: {
-                                                const wasDragging = dragging
-                                                const key = cardSlot.modelData
-                                                const to = page.dropCardIndex
-                                                const columns = page.pendingCardColumns
-                                                // Cleared first: saving rebuilds
-                                                // the cards, this one included.
-                                                dragging = false
-                                                cardSlot.dragDx = 0
-                                                cardSlot.dragDy = 0
-                                                page.draggedCardKey = ""
-                                                page.dropCardIndex = -1
-                                                page.pendingCardColumns = 0
-                                                if (wasDragging && to >= 0)
-                                                    page.dropPreviewCard(key, to, columns)
-                                            }
-                                            onCanceled: {
-                                                dragging = false
-                                                cardSlot.dragDx = 0
-                                                cardSlot.dragDy = 0
-                                                page.draggedCardKey = ""
-                                                page.dropCardIndex = -1
-                                                page.pendingCardColumns = 0
-                                            }
-                                        }
-                                        Column {
-                                            anchors.fill: parent
-                                            anchors.margins: 12
-                                            spacing: 1
-                                            Row {
-                                                width: parent.width
-                                                Txt {
-                                                    width: parent.width - cardTools.width
-                                                    role: "label"
-                                                    color: card.color
-                                                    text: card.title
-                                                }
-                                                Row {
-                                                    id: cardTools
-                                                    spacing: 6
-                                                    Txt {
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        role: "bodySmall"
-                                                        color: page.previewTheme.muted
-                                                        text: "⠿"
-                                                    }
-                                                    Toggle {
-                                                        compact: true
-                                                        label: card.title
-                                                        checked: shown
-                                                        onToggled: (next) => DeckController.setPanelOption(card.option, next)
-                                                    }
-                                                }
-                                            }
-                                            Row {
-                                                spacing: 3
-                                                Txt {
-                                                    role: "headline"
-                                                    size: 28
+                                            Rectangle {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                width: Math.max(40, widgetBox.width - 130); height: 6; radius: 3
+                                                color: page.previewTheme.muted
+                                                opacity: 0.35
+                                                Rectangle {
+                                                    width: parent.width * Math.max(0, Math.min(100, DeckController.volume)) / 100
+                                                    height: parent.height; radius: 3
                                                     color: page.previewTheme.text
-                                                    text: card.value
-                                                }
-                                                Txt {
-                                                    anchors.bottom: parent.bottom
-                                                    role: "bodySmall"
-                                                    color: page.previewTheme.muted
-                                                    text: card.unit
+                                                    opacity: 1
                                                 }
                                             }
                                             Txt {
-                                                width: parent.width
+                                                anchors.verticalCenter: parent.verticalCenter
                                                 role: "bodySmall"
-                                                size: 11
                                                 color: page.previewTheme.muted
-                                                wrapMode: Text.WordWrap
-                                                maximumLineCount: 2
-                                                elide: Text.ElideRight
-                                                text: card.detail
+                                                text: DeckController.muted ? qsTr("Muted") : DeckController.volume + "%"
+                                            }
+                                        }
+                                        // Load cards
+                                        Row {
+                                            visible: widgetBox.card !== null
+                                            spacing: 3
+                                            Txt {
+                                                role: "headline"
+                                                size: Math.max(20, Math.min(28, widgetBox.height * 0.30))
+                                                color: page.previewTheme.text
+                                                text: widgetBox.card ? widgetBox.card.value : ""
+                                            }
+                                            Txt {
+                                                anchors.bottom: parent.bottom
+                                                role: "bodySmall"
+                                                color: page.previewTheme.muted
+                                                text: widgetBox.card ? widgetBox.card.unit : ""
+                                            }
+                                        }
+                                        Txt {
+                                            visible: widgetBox.card !== null
+                                            width: parent.width
+                                            role: "bodySmall"
+                                            size: 11
+                                            color: page.previewTheme.muted
+                                            wrapMode: Text.WordWrap
+                                            maximumLineCount: 2
+                                            elide: Text.ElideRight
+                                            text: widgetBox.card ? widgetBox.card.detail : ""
+                                        }
+                                        // Camera: placeholder with the same
+                                        // status dot the phone shows.
+                                        Row {
+                                            visible: widgetBox.modelData.key === "camera"
+                                            spacing: 8
+                                            Rectangle {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                width: 10; height: 10; radius: 5
+                                                color: page.cameraConfigured ? "#3fb950" : "#f85149"
+                                            }
+                                            Icon {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                size: 30
+                                                name: Icons.camera
+                                                color: page.previewTheme.muted
+                                            }
+                                        }
+                                        Txt {
+                                            visible: widgetBox.modelData.key === "camera"
+                                            width: parent.width
+                                            role: "bodySmall"
+                                            wrapMode: Text.WordWrap
+                                            maximumLineCount: 2
+                                            elide: Text.ElideRight
+                                            color: page.previewTheme.muted
+                                            text: page.cameraConfigured
+                                                ? qsTr("Live on the panel. Drag or resize me.")
+                                                : qsTr("Set up the camera below to show it here.")
+                                        }
+                                    }
+
+                                    // Resize handle, bottom-right corner.
+                                    Rectangle {
+                                        anchors.right: parent.right
+                                        anchors.bottom: parent.bottom
+                                        width: 24; height: 24
+                                        radius: 8
+                                        color: "transparent"
+                                        Txt {
+                                            anchors.centerIn: parent
+                                            role: "bodySmall"
+                                            color: page.previewTheme.muted
+                                            text: "◢"
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            acceptedButtons: Qt.LeftButton
+                                            cursorShape: Qt.SizeFDiagCursor
+                                            property point pressAt: Qt.point(0, 0)
+                                            property bool resizing: false
+                                            onPressed: (mouse) => {
+                                                pressAt = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
+                                                resizing = false
+                                            }
+                                            onPositionChanged: (mouse) => {
+                                                if (!pressed) return
+                                                const here = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
+                                                let dw = here.x - pressAt.x
+                                                let dh = here.y - pressAt.y
+                                                if (!resizing && dw * dw + dh * dh > 16) {
+                                                    resizing = true
+                                                    widgetBox.editing = true
+                                                }
+                                                if (!resizing) return
+                                                const baseW = previewStage.width * widgetBox.modelData.width / 1000
+                                                const baseH = previewStage.height * widgetBox.modelData.height / 1000
+                                                const baseX = previewStage.width * widgetBox.modelData.x / 1000
+                                                const baseY = previewStage.height * widgetBox.modelData.y / 1000
+                                                widgetBox.draftW = Math.max(64 - baseW,
+                                                    Math.min(previewStage.width - baseX - baseW, dw))
+                                                widgetBox.draftH = Math.max(52 - baseH,
+                                                    Math.min(previewStage.height - baseY - baseH, dh))
+                                            }
+                                            onReleased: {
+                                                const wasResizing = resizing
+                                                const dw = widgetBox.draftW
+                                                const dh = widgetBox.draftH
+                                                resizing = false
+                                                widgetBox.editing = false
+                                                widgetBox.draftW = 0
+                                                widgetBox.draftH = 0
+                                                if (wasResizing)
+                                                    page.savePreviewWidget(widgetBox.modelData,
+                                                        widgetBox.modelData.x, widgetBox.modelData.y,
+                                                        widgetBox.modelData.width + dw * 1000 / previewStage.width,
+                                                        widgetBox.modelData.height + dh * 1000 / previewStage.height)
+                                            }
+                                            onCanceled: {
+                                                resizing = false
+                                                widgetBox.editing = false
+                                                widgetBox.draftW = 0
+                                                widgetBox.draftH = 0
                                             }
                                         }
                                     }
@@ -985,6 +1044,7 @@ Item {
 
             // ---- Camera: configured here, live on the phone ----
             Card {
+                id: cameraCard
                 width: parent.width
                 Column {
                     width: parent.width

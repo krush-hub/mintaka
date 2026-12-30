@@ -138,7 +138,7 @@ QtObject {
                 app.shelfWindow = null
             }
             if (!app.mainWindow && Object.keys(app.openMirrors).length === 0 && !AppController.mediaFlyoutOpen && !AppController.edgeDropOpen
-                    && !Webcam.windowOpen)
+                    && !Webcam.windowOpen && !SecurityCamera.windowOpen)
                 trayTrimTimer.restart()
         }
     }
@@ -168,7 +168,7 @@ QtObject {
                 app.mediaFlyoutWindow = null
             }
             if (!app.mainWindow && Object.keys(app.openMirrors).length === 0 && !AppController.shelfOpen && !AppController.edgeDropOpen
-                    && !Webcam.windowOpen)
+                    && !Webcam.windowOpen && !SecurityCamera.windowOpen)
                 trayTrimTimer.restart()
         }
     }
@@ -202,6 +202,35 @@ QtObject {
         }
     }
 
+    // The security camera live on this PC, in a window of its own, while
+    // SecurityCamera.windowOpen says so.
+    property var securityCameraWindow: null
+    readonly property Component securityCameraWindowComponent: Component {
+        SecurityCameraWindow {}
+    }
+
+    function syncSecurityCameraWindow() {
+        if (SecurityCamera.windowOpen) {
+            trayTrimTimer.stop()
+            if (!app.securityCameraWindow) {
+                const w = securityCameraWindowComponent.createObject(app)
+                if (w) {
+                    app.securityCameraWindow = w
+                } else {
+                    console.warn("SecurityCameraWindow createObject failed:", securityCameraWindowComponent.errorString())
+                }
+            }
+        } else {
+            if (app.securityCameraWindow) {
+                app.securityCameraWindow.destroy()
+                app.securityCameraWindow = null
+            }
+            if (!app.mainWindow && Object.keys(app.openMirrors).length === 0 && !AppController.shelfOpen && !AppController.mediaFlyoutOpen
+                    && !AppController.edgeDropOpen && !Webcam.windowOpen)
+                trayTrimTimer.restart()
+        }
+    }
+
     property var edgeDropWindow: null
     readonly property Component edgeDropWindowComponent: Component {
         EdgeDropWindow {}
@@ -224,7 +253,7 @@ QtObject {
                 app.edgeDropWindow = null
             }
             if (!app.mainWindow && Object.keys(app.openMirrors).length === 0 && !AppController.shelfOpen && !AppController.mediaFlyoutOpen
-                    && !Webcam.windowOpen)
+                    && !Webcam.windowOpen && !SecurityCamera.windowOpen)
                 trayTrimTimer.restart()
         }
     }
@@ -260,7 +289,7 @@ QtObject {
             }
         }
         if (!app.mainWindow && Object.keys(current).length === 0 && !AppController.shelfOpen && !AppController.mediaFlyoutOpen && !AppController.edgeDropOpen
-                && !Webcam.windowOpen)
+                && !Webcam.windowOpen && !SecurityCamera.windowOpen)
             trayTrimTimer.restart()
     }
     readonly property bool startMinimized: Qt.application.arguments.indexOf("--minimized") >= 0
@@ -270,7 +299,7 @@ QtObject {
         interval: 350
         onTriggered: {
             if (!app.mainWindow && Object.keys(app.openMirrors).length === 0 && !AppController.shelfOpen && !AppController.mediaFlyoutOpen && !AppController.edgeDropOpen
-                    && !Webcam.windowOpen) {
+                    && !Webcam.windowOpen && !SecurityCamera.windowOpen) {
                 gc()
                 AppController.trimWorkingSet()
             }
@@ -353,6 +382,7 @@ QtObject {
         app.syncShelfWindow()
         app.syncMediaFlyoutWindow()
         app.syncCameraWindow()
+        app.syncSecurityCameraWindow()
         app.syncEdgeDropWindow()
         app.syncIslandWindow()
         if (!startMinimized) {
@@ -412,6 +442,15 @@ QtObject {
         function onWindowRaiseRequested() {
             if (app.cameraWindow)
                 app.cameraWindow.bringToFront()
+        }
+    }
+
+    readonly property Connections securityCameraWindowRequests: Connections {
+        target: SecurityCamera
+        function onWindowOpenChanged() { app.syncSecurityCameraWindow() }
+        function onWindowRaiseRequested() {
+            if (app.securityCameraWindow)
+                app.securityCameraWindow.bringToFront()
         }
     }
 }

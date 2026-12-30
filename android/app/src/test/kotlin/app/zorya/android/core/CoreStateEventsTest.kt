@@ -147,6 +147,8 @@ class CoreStateEventsTest {
         Event.ProximityAsked(PC),
         // Core brings the app forward on that PC's Deck; the state is left alone.
         Event.DeckShow(PC),
+        // Core hands the close ask to the UI; the state is left alone.
+        Event.DeckHide(PC),
         // A phone's Deck report: only a PC shows it; the state is left alone.
         Event.DeckOpenState(PC, true, "panel"),
         // Test calls of a PC's audio: Core plays and ends them; the state is left alone.
@@ -175,7 +177,7 @@ class CoreStateEventsTest {
         Event.Proximity(PC, proximityView),
         Event.WakeInfoChanged(PC, true),
         Event.ReconnectChanged(PC, false),
-        Event.DeckLayout(PC, DeckLayout(emptyList(), DeckPanelConfig(panelPage = true, processesPage = true, buttonsPage = true, cameraPage = false, cameraThumbnail = false, clock = true, media = true, cpuCard = true, gpuCard = true, ramCard = true, pingCard = true, alwaysFullscreen = true, cardOrder = byteArrayOf(0, 1, 2, 3), theme = 0u, cardColumns = 0u))),
+        Event.DeckLayout(PC, DeckLayout(emptyList(), DeckPanelConfig(panelPage = true, processesPage = true, buttonsPage = true, cameraPage = false, cameraThumbnail = false, cameraThumbnailX = 885u.toUShort(), cameraThumbnailY = 650u.toUShort(), clock = true, media = true, cpuCard = true, gpuCard = true, ramCard = true, pingCard = true, alwaysFullscreen = true, cardOrder = byteArrayOf(0, 1, 2, 3), theme = 0u, cardColumns = 0u, panelWidgets = emptyList()))),
         Event.DeckState(PC, deckState),
         Event.StorageRequested(PC),
     )
@@ -189,7 +191,7 @@ class CoreStateEventsTest {
         val covered = (quiet + shown).map { it.javaClass.simpleName }
         assertEquals("each kind once", covered.size, covered.toSet().size)
         assertEquals(kinds, covered.toSet())
-        assertEquals(59, kinds.size)
+        assertEquals(60, kinds.size)
     }
 
     @Test
@@ -338,7 +340,7 @@ class CoreStateEventsTest {
         state = state.reduce(Event.ReconnectChanged(PC, false))
         assertFalse(state.device(PC)!!.reconnect)
 
-        val layout = DeckLayout(emptyList(), DeckPanelConfig(panelPage = true, processesPage = true, buttonsPage = true, cameraPage = false, cameraThumbnail = false, clock = true, media = true, cpuCard = true, gpuCard = true, ramCard = true, pingCard = true, alwaysFullscreen = true, cardOrder = byteArrayOf(0, 1, 2, 3), theme = 0u, cardColumns = 0u))
+        val layout = DeckLayout(emptyList(), DeckPanelConfig(panelPage = true, processesPage = true, buttonsPage = true, cameraPage = false, cameraThumbnail = false, cameraThumbnailX = 885u.toUShort(), cameraThumbnailY = 650u.toUShort(), clock = true, media = true, cpuCard = true, gpuCard = true, ramCard = true, pingCard = true, alwaysFullscreen = true, cardOrder = byteArrayOf(0, 1, 2, 3), theme = 0u, cardColumns = 0u, panelWidgets = emptyList()))
         state = state.reduce(Event.DeckLayout(PC, layout)).reduce(Event.DeckState(PC, deckState))
         assertEquals(layout, state.device(PC)!!.deckLayout)
         assertEquals(deckState, state.device(PC)!!.deckState)

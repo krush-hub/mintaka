@@ -24,6 +24,7 @@ never sends commands, file paths, or URLs.
 | `pc.camera` | desktop | Answers `pc.camera.frame` with one JPEG still from a camera the PC can see (§2.11). Offered only while a camera source is registered on the PC — a PC with no camera configured never offers it, and removing the camera withdraws it |
 | `pc.camera.live` | desktop | Streams that camera live as H.264 when a phone asks with `pc.camera.stream.start` (§2.12). Offered only while a camera is configured on the PC *and* a live source is registered for it — a PC with no camera configured, or stills only, never offers it, and removing the camera withdraws it and ends any stream |
 | `deck.show` | phone | Opens its Deck full screen when a paired PC sends `deck.show` (§2.9) |
+| `deck.hide` | phone | Closes the Deck it has open for a paired PC when that PC sends `deck.hide` (§2.9) |
 | `deck.open_state` | phone | Reports whether its Deck is open, and on which page, with `deck.open_state` (§2.10) |
 
 - **Per-device toggles on the PC:**
@@ -47,6 +48,7 @@ t = "pc.camera.stream.start"    id = n  b = PcCameraStreamStart    // phone → 
 t = "pc.camera.stream.stop"     id = n? b = {}                     // phone → PC, answered ok when it carries an id (§2.12)
 t = "pc.camera.stream.keyframe"        b = {}                     // phone → PC, never answered (§2.12)
 t = "deck.show"     id = n  b = {}                              // PC → phone, answered ok (§2.9)
+t = "deck.hide"     id = n  b = {}                              // PC → phone, answered ok (§2.9)
 t = "pc.audio.set"  id = n  b = { volume?: uint, muted?: bool } // phone → PC
 t = "audio.pcm"     b = AudioPcmFrame                           // PC → phone, no reply
 t = "ok"            re = n
@@ -69,7 +71,9 @@ DeckPanelConfig = {
   processes_page:    bool,  // the busiest-processes page
   buttons_page:      bool,  // the tile pages above
   camera_page?:      bool,  // the optional camera page (§2.11); absent = off
-  camera_thumbnail?: bool,  // a small camera still on the panel page; absent = off
+  camera_thumbnail?: bool,  // a small live camera thumbnail on the panel page; absent = off
+  camera_thumbnail_x: uint, // thumbnail center, permille of panel inner width (default 885)
+  camera_thumbnail_y: uint, // thumbnail center, permille of panel inner height (default 650)
   clock:             bool,  // the big clock on the panel page
   media:             bool,  // what the PC is playing, with its controls
   cpu_card:          bool,
@@ -80,6 +84,15 @@ DeckPanelConfig = {
   card_order: [uint; 4],    // load cards in display order: 0 CPU, 1 GPU, 2 RAM, 3 Ping
   theme:      uint,         // panel color theme; 0 is the Zorya palette
   card_columns: uint,       // landscape load cards: 2 = two rows, 0/4 = one row
+  panel_widgets?: [PanelWidgetLayout], // free widget layout; absent = built-in arrangement
+}
+
+PanelWidgetLayout = {
+  id:     uint,  // 0-3 load cards, 4 clock, 5 now playing, 6 camera; future IDs skipped by older phones
+  x:      uint,  // top-left and size in permille of the landscape panel stage
+  y:      uint,
+  width:  uint,  // sanitized to 80..=1000 and clamped inside the stage
+  height: uint,
 }
 
 DeckPage = {
@@ -106,10 +119,17 @@ fields are ignored.
 
 Every `panel` switch defaults to true, `card_order` to CPU/GPU/RAM/Ping
 and `theme` to 0, so a layout from an older PC shows everything, exactly
-as before; an older phone ignores `card_order`, `theme` and
-`card_columns`. A broken `card_order` (duplicates, unknown IDs) sanitizes
-back to a permutation, an unknown `theme` to 0 and a `card_columns`
-other than 2 or 4 to 0 (the row of four). The PC owns every choice — the phone offers no
+as before; an older phone ignores `card_order`, `theme`,
+`card_columns`, the thumbnail position and `panel_widgets`. A broken
+`card_order` (duplicates, unknown IDs) sanitizes back to a permutation,
+an unknown `theme` to 0 and a `card_columns` other than 2 or 4 to 0
+(the row of four). Every panel block is a widget in `panel_widgets` —
+clock, now playing, the four load cards and the camera today, future
+blocks under new IDs — dragged and resized freely in the PC preview;
+geometry sanitizes inside the stage, duplicates drop, and unknown IDs
+survive a round trip so newer phones can place them. Empty means the
+built-in responsive arrangement (camera beside the cards, never a row
+that squeezes the clock/player). The PC owns every choice — the phone offers no
 settings for this screen and only displays what the layout says. Turning all
 pages off is sanitized back to showing the panel page, so the phone is
 never stranded on an empty Deck.
@@ -336,23 +356,38 @@ doesn't offer `pc.stats`. An older PC never offers the capability, so a
 new phone shows "update the PC" instead of asking; an older phone never
 asks and ignores the capability.
 
-### 2.9 `deck.show`
+### 2.9 `deck.show` and `deck.hide`
 
 A paired PC asks the phone to open its Deck full screen now — the desk-panel
-button in the PC app's phone controls — so nobody has to pick the phone up:
+button in the PC app's phone controls — so nobody has to pick the phone up.
+The same button toggles: while the phone reports its Deck open (§2.10), the
+button is lit and tapping it again asks the phone to close that Deck:
 
 ```
-DeckShow = {}               // the ask, t = "deck.show"
+DeckShow = {}               // the open ask, t = "deck.show"
+DeckHide = {}               // the close ask, t = "deck.hide"
 ```
 
-Only a phone that offers the `deck.show` capability is asked; an older phone
-never offered it and the PC says its app doesn't support that yet instead of
-asking into the void. The phone answers `ok` once it has taken the ask and
-brings its Deck forward for that PC. Opening a screen is changing what the
-phone shows, so the same per-device `toggles` switch that covers
-`phone.toggle.set` covers this: off for that PC, the answer is `DENIED`.
-Android may still refuse to bring a background app forward on newer
-versions; the Deck then opens the next time the app comes to the front.
+Only a phone that offers the `deck.show` capability is asked to open; an
+older phone never offered it and the PC says its app doesn't support that
+yet instead of asking into the void. The phone answers `ok` once it has
+taken the ask and brings its Deck forward for that PC. Opening a screen is
+changing what the phone shows, so the same per-device `toggles` switch that
+covers `phone.toggle.set` covers this: off for that PC, the answer is
+`DENIED`. Android may still refuse to bring a background app forward on
+newer versions; the Deck then opens the next time the app comes to the front.
+
+Closing is its own message and capability, never a flag on `deck.show`: an
+older phone that knows `deck.show` but not `deck.hide` must never read a
+close ask as "open". Only a phone that offers `deck.hide` is asked to close;
+an older phone's Deck stays open until closed on the phone itself, and the
+PC button stays lit from its §2.10 report — the PC never flips the button
+on the ask, only on the phone's next report. The phone answers `ok` once it
+has taken the ask and closes the standalone Deck for that PC (in Desk, it
+leaves the Deck page for the clock page); closing then reports
+`deck.open_state` closed like any other close. The same `toggles` switch
+covers closing, for the same reason it covers opening. A close ask for a
+Deck that isn't open is harmless: nothing changes.
 
 ### 2.10 `deck.open_state`
 

@@ -501,7 +501,14 @@ pub fn set_panel_option(key: &str, on: bool) {
             // The camera surfaces ride the panel like every other choice
             // (off by default); the camera's host and key never do.
             "cameraPage" => panel.camera_page = on,
-            "cameraThumbnail" => panel.camera_thumbnail = on,
+            "cameraThumbnail" => {
+                panel.camera_thumbnail = on;
+                // The thumbnail opens the camera page when tapped, so
+                // turning it on brings the page with it.
+                if on {
+                    panel.camera_page = true;
+                }
+            }
             "processesPage" => panel.processes_page = on,
             "buttonsPage" => panel.buttons_page = on,
             "clock" => panel.clock = on,
@@ -706,6 +713,26 @@ fn commit_camera(mutate: impl FnOnce(&mut CameraConfig)) {
 /// phones in the next `deck.layout`. Sanitizing drops anything else.
 pub fn set_panel_card_columns(columns: u8) {
     commit_config(|cfg| cfg.panel.card_columns = columns);
+}
+
+/// The free panel layout from the Deck page preview (every widget
+/// dragged/resized there): saved in `deck.json` and sent to phones in
+/// the next `deck.layout`. Sanitizing clamps geometry, drops
+/// duplicates and caps the count; unknown future widgets survive.
+pub fn set_panel_widgets(widgets: Vec<zorya_core::PanelWidgetLayout>) {
+    commit_config(|cfg| cfg.panel.panel_widgets = widgets);
+}
+
+/// Where the camera thumbnail stands on the landscape panel: its
+/// center in permille of the panel's inner width/height, saved in
+/// `deck.json` and sent to phones in the next `deck.layout`.
+/// Sanitizing clamps it to the panel. (The free widget layout above
+/// supersedes this once the preview is rearranged.)
+pub fn set_panel_camera_thumbnail_position(x: u16, y: u16) {
+    commit_config(|cfg| {
+        cfg.panel.camera_thumbnail_x = x;
+        cfg.panel.camera_thumbnail_y = y;
+    });
 }
 
 /// Returns the current [`DeckState`].

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -68,6 +70,7 @@ import app.zorya.core.DeckPanelConfig
 import app.zorya.core.DeckState
 import app.zorya.core.MediaAction
 import app.zorya.core.PcProcessLoad
+import app.zorya.core.PanelWidgetLayout
 import app.zorya.core.PcStats
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -220,6 +223,8 @@ internal val DefaultDeckPanelConfig = DeckPanelConfig(
     buttonsPage = true,
     cameraPage = false,
     cameraThumbnail = false,
+    cameraThumbnailX = 885u.toUShort(),
+    cameraThumbnailY = 650u.toUShort(),
     clock = true,
     media = true,
     cpuCard = true,
@@ -230,7 +235,68 @@ internal val DefaultDeckPanelConfig = DeckPanelConfig(
     cardOrder = byteArrayOf(0, 1, 2, 3),
     theme = 0u,
     cardColumns = 0u,
+    panelWidgets = emptyList(),
 )
+
+/** Panel widget IDs (`DeckPanelConfig.panelWidgets`); cards reuse 0-3. */
+internal const val WIDGET_CLOCK = 4
+internal const val WIDGET_MEDIA = 5
+internal const val WIDGET_CAMERA = 6
+
+private fun widget(id: Int, x: Int, y: Int, width: Int, height: Int) = PanelWidgetLayout(
+    id = id.toUByte(),
+    x = x.toUShort(),
+    y = y.toUShort(),
+    width = width.toUShort(),
+    height = height.toUShort(),
+)
+
+/**
+ * The built-in landscape arrangement, in permille of the panel stage:
+ * clock and now playing on top, load cards below, and the camera
+ * beside the cards when it is on (cards narrow to make room, so
+ * nothing is squeezed vertically and the date/player never clip).
+ * The PC preview starts from this and saves a free layout once
+ * anything is dragged or resized.
+ */
+internal fun defaultPanelWidgets(cameraShown: Boolean): List<PanelWidgetLayout> {
+    val cards = if (cameraShown) {
+        listOf(0, 190, 380, 570).mapIndexed { id, x -> widget(id, x, 550, 175, 450) }
+    } else {
+        listOf(0, 255, 510, 765).mapIndexed { id, x -> widget(id, x, 550, 235, 450) }
+    }
+    return listOf(
+        widget(WIDGET_CLOCK, 0, 0, 430, 520),
+        widget(WIDGET_MEDIA, 455, 0, 545, 520),
+    ) + cards + widget(WIDGET_CAMERA, 760, 550, 240, 450)
+}
+
+/** Saved free layout over the defaults, so a partial or future layout
+ * still places every widget this build knows. */
+internal fun mergedPanelWidgets(
+    config: DeckPanelConfig,
+    cameraShown: Boolean,
+): List<PanelWidgetLayout> {
+    val saved = config.panelWidgets.associateBy { it.id.toInt() }
+    return defaultPanelWidgets(cameraShown).map { saved[it.id.toInt()] ?: it }
+}
+
+/** Pixel rect for a widget inside a stage, clamped inside it. */
+internal fun panelWidgetRect(
+    stageWidth: Float,
+    stageHeight: Float,
+    widget: PanelWidgetLayout,
+): FloatArray {
+    val width = (stageWidth * widget.width.toInt().coerceIn(80, 1000) / 1000f)
+        .coerceAtMost(stageWidth)
+    val height = (stageHeight * widget.height.toInt().coerceIn(80, 1000) / 1000f)
+        .coerceAtMost(stageHeight)
+    val x = (stageWidth * widget.x.toInt().coerceIn(0, 1000) / 1000f)
+        .coerceIn(0f, maxOf(0f, stageWidth - width))
+    val y = (stageHeight * widget.y.toInt().coerceIn(0, 1000) / 1000f)
+        .coerceIn(0f, maxOf(0f, stageHeight - height))
+    return floatArrayOf(x, y, width, height)
+}
 
 @Composable
 internal fun PcPanelPage(
@@ -253,68 +319,152 @@ internal fun PcPanelPage(
 ) {
     val now = rememberNow(active)
     val theme = panelTheme(config.theme)
-    Column(
+    val showThumbnail = cameraState != null &&
+        cameraThumbnailShown(config, device.has(PC_CAMERA_CAPABILITY))
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(20.dp))
             .background(theme.bg)
             .padding(horizontal = 18.dp, vertical = if (landscape) 10.dp else 14.dp),
-        verticalArrangement = Arrangement.spacedBy(if (landscape) 8.dp else 12.dp),
     ) {
-        if (landscape) {
-            Row(
-                modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                if (config.clock) ClockBlock(device, now, weather, theme, Modifier.weight(1f))
-                if (config.media) MediaBlock(device, core, liveState, now, theme, Modifier.weight(1.15f))
-            }
-            // Dragged into two rows on the PC, or one row of four.
-            StatCards(panel, columns = if (config.cardColumns.toInt() == 2) 2 else 4, config = config)
-            if (cameraState != null &&
-                cameraThumbnailShown(config, device.has(PC_CAMERA_CAPABILITY))
-            ) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    PcCameraThumbnail(
-                        device = device,
-                        state = cameraState,
-                        active = active,
-                        landscape = true,
-                        theme = theme,
-                        onOpen = onOpenCamera,
-                        videoSource = cameraVideoSource,
+        // The thumbnail is an overlay at the center the PC preview
+        // dragged it to, never another row in the column: as a row it
+        // stole its whole height from the clock/media row and cut the
+        // date and the player controls (Rodrigo's 30/12 photo). The
+        // cards and footnote reserve its width on the right instead,
+        // so its default place beside the cards overlaps nothing and
+        // the clock/player row keeps the height it has without it.
+        val thumbnailHeight = minOf(maxWidth * 0.22f * 9f / 16f, maxHeight * 0.30f)
+        val thumbnailWidth = thumbnailHeight * 16f / 9f
+        val cardColumns = if (config.cardColumns.toInt() == 2) 2 else 4
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(if (landscape) 8.dp else 12.dp),
+        ) {
+            if (landscape && config.panelWidgets.isNotEmpty()) {
+                // Free layout dragged/resized in the PC preview: every
+                // widget at its normalized place, content sized to its
+                // box so nothing clips.
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val cards = panelStatCards(panel, config, theme)
+                    val shown = mapOf(
+                        WIDGET_CLOCK to config.clock,
+                        WIDGET_MEDIA to config.media,
+                        0 to config.cpuCard,
+                        1 to config.gpuCard,
+                        2 to config.ramCard,
+                        3 to config.pingCard,
+                        WIDGET_CAMERA to showThumbnail,
                     )
+                    for (placed in mergedPanelWidgets(config, showThumbnail)) {
+                        val id = placed.id.toInt()
+                        if (shown[id] != true) continue
+                        val rect = panelWidgetRect(maxWidth.value, maxHeight.value, placed)
+                        val box = Modifier
+                            .align(Alignment.TopStart)
+                            .offset { IntOffset(rect[0].dp.roundToPx(), rect[1].dp.roundToPx()) }
+                            .width(rect[2].dp)
+                            .height(rect[3].dp)
+                        when (id) {
+                            WIDGET_CLOCK -> ClockBlock(device, now, weather, theme, box, freeform = true)
+                            WIDGET_MEDIA -> MediaBlock(device, core, liveState, now, theme, box)
+                            WIDGET_CAMERA -> PcCameraThumbnail(
+                                device = device,
+                                state = requireNotNull(cameraState),
+                                active = active,
+                                landscape = true,
+                                theme = theme,
+                                onOpen = onOpenCamera,
+                                videoSource = cameraVideoSource,
+                                modifier = box,
+                            )
+                            in 0..3 -> StatCard(cards[id], theme, box, compact = rect[3] < 110f)
+                        }
+                    }
                 }
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                if (config.clock) ClockBlock(device, now, weather, theme, Modifier.fillMaxWidth())
-                if (config.media) MediaBlock(device, core, liveState, now, theme, Modifier.fillMaxWidth())
-                StatCards(panel, columns = 2, config = config)
-                if (cameraState != null &&
-                    cameraThumbnailShown(config, device.has(PC_CAMERA_CAPABILITY))
+            } else if (landscape) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    PcCameraThumbnail(
-                        device = device,
-                        state = cameraState,
-                        active = active,
-                        landscape = false,
-                        theme = theme,
-                        onOpen = onOpenCamera,
-                        videoSource = cameraVideoSource,
+                    if (config.clock) {
+                        ClockBlock(
+                            device, now, weather, theme, Modifier.weight(1f),
+                            compact = showThumbnail && cardColumns == 2,
+                        )
+                    }
+                    if (config.media) MediaBlock(device, core, liveState, now, theme, Modifier.weight(1.15f))
+                }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(end = if (showThumbnail) thumbnailWidth + 12.dp else 0.dp),
+                ) {
+                    StatCards(
+                        panel,
+                        columns = cardColumns,
+                        config = config,
+                        compact = showThumbnail && cardColumns == 2,
                     )
                 }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    if (config.clock) ClockBlock(device, now, weather, theme, Modifier.fillMaxWidth())
+                    if (config.media) MediaBlock(device, core, liveState, now, theme, Modifier.fillMaxWidth())
+                    StatCards(panel, columns = 2, config = config)
+                    if (showThumbnail) {
+                        PcCameraThumbnail(
+                            device = device,
+                            state = requireNotNull(cameraState),
+                            active = active,
+                            landscape = false,
+                            theme = theme,
+                            onOpen = onOpenCamera,
+                            videoSource = cameraVideoSource,
+                        )
+                    }
+                }
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(end = if (landscape && showThumbnail && config.panelWidgets.isEmpty()) thumbnailWidth + 12.dp else 0.dp),
+            ) {
+                PanelFootnote(device, panel, theme)
             }
         }
-        PanelFootnote(device, panel, theme)
+        if (landscape && showThumbnail && config.panelWidgets.isEmpty()) {
+            val (offsetX, offsetY) = cameraThumbnailOffset(
+                panelWidth = maxWidth.value,
+                panelHeight = maxHeight.value,
+                thumbnailWidth = thumbnailWidth.value,
+                thumbnailHeight = thumbnailHeight.value,
+                centerXPermille = config.cameraThumbnailX.toInt(),
+                centerYPermille = config.cameraThumbnailY.toInt(),
+            )
+            PcCameraThumbnail(
+                device = device,
+                state = requireNotNull(cameraState),
+                active = active,
+                landscape = true,
+                theme = theme,
+                onOpen = onOpenCamera,
+                videoSource = cameraVideoSource,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset { IntOffset(offsetX.dp.roundToPx(), offsetY.dp.roundToPx()) }
+                    .width(thumbnailWidth)
+                    .height(thumbnailHeight),
+            )
+        }
     }
 }
-
 @Composable
-private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, theme: PanelTheme, modifier: Modifier) {
+private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, theme: PanelTheme, modifier: Modifier, compact: Boolean = false, freeform: Boolean = false) {
     val locale = LocalConfiguration.current.locales[0]
     val time = remember(now / 1_000) { SimpleDateFormat("HH:mm", locale).format(Date(now)) }
     val seconds = remember(now / 1_000) { SimpleDateFormat("ss", locale).format(Date(now)) }
@@ -323,7 +473,13 @@ private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, theme:
         SimpleDateFormat(pattern, locale).format(Date(now))
             .replaceFirstChar { it.lowercase(locale) }
     }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    BoxWithConstraints(modifier = modifier.clipToBounds()) {
+    val timeSize = when {
+        freeform -> minOf(76f, maxHeight.value * 0.42f, maxWidth.value * 0.20f).coerceAtLeast(28f)
+        compact -> 58f
+        else -> 76f
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(8.dp).clip(CircleShape)
@@ -343,9 +499,9 @@ private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, theme:
             Text(
                 time,
                 color = theme.text,
-                fontSize = 76.sp,
+                fontSize = timeSize.sp,
                 fontWeight = FontWeight.Light,
-                lineHeight = 80.sp,
+                lineHeight = (timeSize * 1.05f).sp,
             )
             Spacer(Modifier.width(6.dp))
             Text(
@@ -355,7 +511,7 @@ private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, theme:
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
-        Text(date, color = theme.text, fontSize = 16.sp, maxLines = 1)
+        Text(date, color = theme.text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (weather != null) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -372,6 +528,7 @@ private fun ClockBlock(device: Device, now: Long, weather: PanelWeather?, theme:
                 }
             }
         }
+    }
     }
 }
 
@@ -394,10 +551,14 @@ private fun MediaBlock(
     // its bounds either way, so it can never draw over the cards.
     BoxWithConstraints(modifier = modifier.clipToBounds()) {
     val compact = maxHeight != Dp.Infinity && maxHeight < 230.dp
+    // Two card rows plus the thumbnail leave a shorter row still; the
+    // player shrinks once more instead of clipping its controls.
+    val tight = maxHeight != Dp.Infinity && maxHeight < 170.dp
     val stackVolume = maxHeight == Dp.Infinity && maxWidth < 360.dp
+    val hideVolume = maxHeight != Dp.Infinity && maxWidth < 320.dp
     Column(
         modifier = if (maxHeight == Dp.Infinity) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (tight) 2.dp else if (compact) 4.dp else 8.dp),
     ) {
         if (entry == null) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -410,7 +571,7 @@ private fun MediaBlock(
         } else {
             val player = entry.player
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Artwork(entry.artwork, theme, Modifier.size(if (compact) 62.dp else 84.dp))
+                Artwork(entry.artwork, theme, Modifier.size(if (tight) 48.dp else if (compact) 62.dp else 84.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -465,7 +626,7 @@ private fun MediaBlock(
                         activeTrackColor = theme.text,
                         inactiveTrackColor = theme.muted.copy(alpha = 0.35f),
                     ),
-                    modifier = Modifier.fillMaxWidth().height(if (compact) 20.dp else 24.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (tight) 16.dp else if (compact) 20.dp else 24.dp),
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -482,7 +643,7 @@ private fun MediaBlock(
             ) {
                 IconButton(
                     onClick = { core.pcMedia.command(device.id, player.id, MediaAction.PREVIOUS) },
-                    modifier = Modifier.size(if (compact) 40.dp else 48.dp),
+                    modifier = Modifier.size(if (tight) 36.dp else if (compact) 40.dp else 48.dp),
                 ) {
                     Icon(
                         painter = painterResource(NectarIcons.SkipPrevious),
@@ -492,7 +653,7 @@ private fun MediaBlock(
                 }
                 Box(
                     modifier = Modifier
-                        .size(if (compact) 46.dp else 54.dp)
+                        .size(if (tight) 40.dp else if (compact) 46.dp else 54.dp)
                         .clip(CircleShape)
                         .background(theme.text)
                         .clickable {
@@ -515,7 +676,7 @@ private fun MediaBlock(
                 }
                 IconButton(
                     onClick = { core.pcMedia.command(device.id, player.id, MediaAction.NEXT) },
-                    modifier = Modifier.size(if (compact) 40.dp else 48.dp),
+                    modifier = Modifier.size(if (tight) 36.dp else if (compact) 40.dp else 48.dp),
                 ) {
                     Icon(
                         painter = painterResource(NectarIcons.SkipNext),
@@ -523,7 +684,7 @@ private fun MediaBlock(
                         tint = theme.text,
                     )
                 }
-                if (!stackVolume) {
+                if (!stackVolume && !hideVolume) {
                     VolumeControl(core, device.id, liveState, theme, Modifier.weight(1f))
                 }
             }
@@ -590,13 +751,13 @@ private fun VolumeControl(core: Core, pcId: String, liveState: DeckState, theme:
     }
 }
 
+/** The four load cards' data, by card ID, for rows and free widgets. */
 @Composable
-private fun StatCards(
+private fun panelStatCards(
     panel: PcPanelState,
-    columns: Int = 4,
-    config: DeckPanelConfig = DefaultDeckPanelConfig,
-    theme: PanelTheme = panelTheme(config.theme),
-) {
+    config: DeckPanelConfig,
+    theme: PanelTheme,
+): List<StatCardData> {
     val stats = panel.stats
     val gpu = stats?.gpu
     // Captured locally: vramUsed is a mutable property, so the compiler
@@ -610,7 +771,7 @@ private fun StatCards(
             null
         }
     }
-    val allCards = listOf(
+    return listOf(
         StatCardData(
             title = stringResource(R.string.deck_panel_cpu),
             titleColor = theme.cpu,
@@ -674,6 +835,17 @@ private fun StatCards(
             } ?: "",
         ),
     )
+}
+
+@Composable
+private fun StatCards(
+    panel: PcPanelState,
+    columns: Int = 4,
+    config: DeckPanelConfig = DefaultDeckPanelConfig,
+    theme: PanelTheme = panelTheme(config.theme),
+    compact: Boolean = false,
+) {
+    val allCards = panelStatCards(panel, config, theme)
     // Only the cards this PC chose, in the order it chose them
     // (cardOrder names card IDs; a broken order falls back to CPU first).
     val shown = listOf(config.cpuCard, config.gpuCard, config.ramCard, config.pingCard)
@@ -686,7 +858,7 @@ private fun StatCards(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            cards.forEach { card -> StatCard(card, theme, Modifier.weight(1f)) }
+            cards.forEach { card -> StatCard(card, theme, Modifier.weight(1f), compact) }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -695,7 +867,7 @@ private fun StatCards(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    row.forEach { card -> StatCard(card, theme, Modifier.weight(1f)) }
+                    row.forEach { card -> StatCard(card, theme, Modifier.weight(1f), compact) }
                 }
             }
         }
@@ -711,13 +883,13 @@ private data class StatCardData(
 )
 
 @Composable
-private fun StatCard(card: StatCardData, theme: PanelTheme, modifier: Modifier) {
+private fun StatCard(card: StatCardData, theme: PanelTheme, modifier: Modifier, compact: Boolean = false) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(theme.card)
             .border(1.dp, theme.border, RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = if (compact) 6.dp else 10.dp),
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Text(
@@ -730,9 +902,9 @@ private fun StatCard(card: StatCardData, theme: PanelTheme, modifier: Modifier) 
             Text(
                 card.value,
                 color = theme.text,
-                fontSize = 28.sp,
+                fontSize = if (compact) 23.sp else 28.sp,
                 fontWeight = FontWeight.SemiBold,
-                lineHeight = 30.sp,
+                lineHeight = if (compact) 25.sp else 30.sp,
             )
             Spacer(Modifier.width(3.dp))
             Text(
@@ -751,7 +923,7 @@ private fun StatCard(card: StatCardData, theme: PanelTheme, modifier: Modifier) 
             lineHeight = 13.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.heightIn(min = 26.dp),
+            modifier = Modifier.heightIn(min = if (compact) 20.dp else 26.dp),
         )
     }
 }

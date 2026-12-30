@@ -723,6 +723,12 @@ pub mod qobject {
         #[cxx_name = "setPanelCardColumns"]
         fn set_panel_card_columns(self: Pin<&mut DeckController>, columns: i32);
         #[qinvokable]
+        #[cxx_name = "setPanelCameraThumbnailPosition"]
+        fn set_panel_camera_thumbnail_position(self: Pin<&mut DeckController>, x: i32, y: i32);
+        #[qinvokable]
+        #[cxx_name = "setPanelWidgets"]
+        fn set_panel_widgets(self: Pin<&mut DeckController>, widgets_json: &QString);
+        #[qinvokable]
         fn set_page_active(self: &DeckController, active: bool);
         /// Saves the camera's host and access key on this PC; "" or the
         /// problem, in words.

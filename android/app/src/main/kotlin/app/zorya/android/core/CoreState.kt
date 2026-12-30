@@ -495,6 +495,8 @@ data class CoreState(
         is Event.DeckLayout -> update(event.id) { it.copy(deckLayout = event.layout) }
         // Core brings the app forward on the Deck; nothing to fold here.
         is Event.DeckShow -> this
+        // Core hands the close ask to the UI; nothing to fold here.
+        is Event.DeckHide -> this
         // Only a PC lights its Deck button from this; nothing to fold here.
         is Event.DeckOpenState -> this
         is Event.DeckState -> update(event.id) { it.copy(deckState = event.state) }
@@ -654,6 +656,7 @@ internal fun Event.affectsCoreState(): Boolean = when (this) {
     is Event.PcMirrorSecureScreen,
     is Event.ProximityAsked,
     is Event.DeckShow,
+    is Event.DeckHide,
     is Event.DeckOpenState,
     -> false
     else -> true

@@ -724,7 +724,7 @@ fn registry() -> Vec<(&'static str, Check, Typed)> {
         PhoneToggles,
         PhoneToggleValue => toggle_values,
         PhoneToggleSet => toggle_sets,
-        DeckTile, DeckPage, DeckLayout, DeckPanelConfig, DeckShow, DeckOpenState, AudioOutputDevice, DeckState,
+        DeckTile, DeckPage, DeckLayout, DeckPanelConfig, PanelWidgetLayout, DeckShow, DeckHide, DeckOpenState, AudioOutputDevice, DeckState,
         DeckImageGet, DeckImage, DeckPress, PcAudioSet, PcRadioSet, PcStatsGet, PcStats, PcProcessLoad,
         PcGpuLoad, PcCameraFrameGet, PcCameraFrame, PcCameraStreamStart, PcCameraStreamStop,
         PcCameraStreamKeyframe, PcCameraLiveConfig, StorageList, StorageEntry, StorageEntries,

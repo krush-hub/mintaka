@@ -437,7 +437,7 @@ Item {
                 { id: "phoneControls", lane: 2, size: "m", x: 8, w: 4,
                   items: ["dnd", "torch", "wifi", "bt", "hotspot", "speaker"] },
                 { id: "quickActions", lane: 0, size: "m", x: 0, w: 12,
-                  items: ["mirror", "sendFiles", "sendClipboard", "findPhone", "continuity", "webcam"] },
+                  items: ["mirror", "sendFiles", "sendClipboard", "findPhone", "securityCamera", "webcam"] },
                 { id: "notifications", lane: 0, size: "s", x: 0, w: 8 },
                 { id: "typeOnPhone", lane: 2, size: "s", x: 8, w: 4 },
                 { id: "timeline", lane: 2, size: "m", x: 8, w: 4 },

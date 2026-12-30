@@ -782,6 +782,11 @@ pub enum Event {
     DeckShow {
         id: String,
     },
+    /// A paired PC asked this phone to close the Deck it has open for that
+    /// PC (`deck.hide`; phones only).
+    DeckHide {
+        id: String,
+    },
     /// A paired phone's Deck opened, closed or changed page
     /// (`deck.open_state`; PCs only).
     DeckOpenState {
@@ -967,6 +972,25 @@ impl From<core::DeckPage> for DeckPage {
     }
 }
 
+/// One panel widget placed freely in the PC preview: top-left and size
+/// in permille of the landscape panel stage. IDs: 0-3 load cards,
+/// 4 clock, 5 now playing, 6 camera; unknown IDs are future widgets
+/// this build skips.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PanelWidgetLayout {
+    pub id: u8,
+    pub x: u16,
+    pub y: u16,
+    pub width: u16,
+    pub height: u16,
+}
+
+impl From<core::PanelWidgetLayout> for PanelWidgetLayout {
+    fn from(w: core::PanelWidgetLayout) -> Self {
+        PanelWidgetLayout { id: w.id, x: w.x, y: w.y, width: w.width, height: w.height }
+    }
+}
+
 /// How a PC wants its Deck panel pages shown on the phone, chosen on the
 /// PC (`docs/protocol/deck.md` §2.1). The page and card switches all
 /// true, the camera switches false, cards in CPU/GPU/RAM/Ping order and
@@ -979,9 +1003,13 @@ pub struct DeckPanelConfig {
     /// The optional camera page: false unless the PC turned it on (a PC
     /// with no camera configured never does).
     pub camera_page: bool,
-    /// A small camera still on the panel page; also false unless the PC
-    /// turned it on.
+    /// A small live camera thumbnail on the panel page; also false
+    /// unless the PC turned it on.
     pub camera_thumbnail: bool,
+    /// Thumbnail center on the landscape panel, permille of its inner
+    /// width/height (885/650 beside the cards until dragged on the PC).
+    pub camera_thumbnail_x: u16,
+    pub camera_thumbnail_y: u16,
     pub clock: bool,
     pub media: bool,
     pub cpu_card: bool,
@@ -996,6 +1024,9 @@ pub struct DeckPanelConfig {
     /// Load-card columns on the landscape panel: 2 for two rows, 0 or 4
     /// for one row of four.
     pub card_columns: u8,
+    /// Free widget layout from the PC preview; empty is the built-in
+    /// responsive arrangement.
+    pub panel_widgets: Vec<PanelWidgetLayout>,
 }
 
 impl From<core::DeckPanelConfig> for DeckPanelConfig {
@@ -1006,6 +1037,8 @@ impl From<core::DeckPanelConfig> for DeckPanelConfig {
             buttons_page: p.buttons_page,
             camera_page: p.camera_page,
             camera_thumbnail: p.camera_thumbnail,
+            camera_thumbnail_x: p.camera_thumbnail_x,
+            camera_thumbnail_y: p.camera_thumbnail_y,
             clock: p.clock,
             media: p.media,
             cpu_card: p.cpu_card,
@@ -1016,6 +1049,7 @@ impl From<core::DeckPanelConfig> for DeckPanelConfig {
             card_order: p.card_order.to_vec(),
             theme: p.theme,
             card_columns: p.card_columns,
+            panel_widgets: p.panel_widgets.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -3583,6 +3617,7 @@ impl Event {
                 Event::ReconnectChanged { id: device.to_string(), on }
             }
             NodeEvent::DeckShow { device } => Event::DeckShow { id: device.to_string() },
+            NodeEvent::DeckHide { device } => Event::DeckHide { id: device.to_string() },
             NodeEvent::DeckOpenState { device, open, page } => {
                 Event::DeckOpenState { id: device.to_string(), open, page }
             }

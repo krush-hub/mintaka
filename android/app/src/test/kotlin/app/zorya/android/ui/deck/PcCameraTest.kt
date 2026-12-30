@@ -37,6 +37,54 @@ class PcCameraTest {
     }
 
     @Test
+    fun statusDotIsGreenOnlyForRenderedLiveVideo() {
+        assertTrue(cameraLiveIndicatorOn(true, true, PcCameraVideoStatus.Live))
+        assertFalse(cameraLiveIndicatorOn(false, true, PcCameraVideoStatus.Live))
+        assertFalse(cameraLiveIndicatorOn(true, false, PcCameraVideoStatus.Live))
+        assertFalse(cameraLiveIndicatorOn(true, true, PcCameraVideoStatus.Failed))
+        assertFalse(cameraLiveIndicatorOn(true, true, PcCameraVideoStatus.Connecting))
+    }
+
+    @Test
+    fun thumbnailOffsetClampsInsideThePanel() {
+        // Default center beside the cards.
+        val (x, y) = cameraThumbnailOffset(764f, 340f, 176f, 99f, 885, 650)
+        assertEquals(588f, x, 0.01f)
+        assertEquals(171.5f, y, 0.01f)
+        // Dragged to a corner: the whole thumbnail stays on the panel.
+        assertEquals(0f to 0f, cameraThumbnailOffset(764f, 340f, 176f, 99f, 0, 0))
+        assertEquals(588f to 241f, cameraThumbnailOffset(764f, 340f, 176f, 99f, 1000, 1000))
+        assertEquals(588f to 241f, cameraThumbnailOffset(764f, 340f, 176f, 99f, 4000, 4000))
+    }
+
+    @Test
+    fun freeWidgetLayoutMergesOverDefaultsAndClamps() {
+        val defaults = defaultPanelWidgets(cameraShown = true)
+        assertEquals(7, defaults.size)
+        assertEquals(WIDGET_CAMERA, defaults.last().id.toInt())
+        // Camera on: cards narrow so the camera stands beside them.
+        assertEquals(175, defaults.first { it.id.toInt() == 0 }.width.toInt())
+        assertEquals(235, defaultPanelWidgets(cameraShown = false)
+            .first { it.id.toInt() == 0 }.width.toInt())
+        val moved = defaults.last().copy(x = 100u.toUShort(), y = 100u.toUShort())
+        val merged = mergedPanelWidgets(
+            DefaultDeckPanelConfig.copy(panelWidgets = listOf(moved)),
+            cameraShown = true,
+        )
+        assertEquals(100, merged.last().x.toInt())
+        assertEquals(430, merged.first { it.id.toInt() == WIDGET_CLOCK }.width.toInt())
+        // Out-of-stage geometry clamps inside.
+        val rect = panelWidgetRect(800f, 320f, moved.copy(
+            x = 950u.toUShort(), y = 950u.toUShort(),
+            width = 240u.toUShort(), height = 450u.toUShort(),
+        ))
+        assertEquals(608f, rect[0], 0.01f)
+        assertEquals(176f, rect[1], 0.01f)
+        assertEquals(192f, rect[2], 0.01f)
+        assertEquals(144f, rect[3], 0.01f)
+    }
+
+    @Test
     fun placeholderSaysConnectingNoCameraUnsupportedDeniedOrError() {
         assertEquals(
             PcCameraPlaceholder.Connecting,

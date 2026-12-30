@@ -19,15 +19,16 @@ use std::{
 };
 
 pub use zorya_protocol::messages::{
-    AudioOutputDevice, DeckImage, DeckImageGet, DeckLayout, DeckOpenState, DeckPage, DeckPanelConfig,
-    DeckPress, DeckShow, DeckState, DeckTile, KeyMod, PcAudioSet, PcCameraFrame, PcCameraFrameGet,
-    PcCameraLiveConfig, PcCameraStreamKeyframe, PcCameraStreamStart, PcCameraStreamStop, PcGpuLoad,
-    PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
+    AudioOutputDevice, DeckHide, DeckImage, DeckImageGet, DeckLayout, DeckOpenState, DeckPage,
+    DeckPanelConfig, DeckPress, DeckShow, DeckState, DeckTile, KeyMod, PanelWidgetLayout, PcAudioSet,
+    PcCameraFrame, PcCameraFrameGet, PcCameraLiveConfig, PcCameraStreamKeyframe, PcCameraStreamStart,
+    PcCameraStreamStop, PcGpuLoad, PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
     deck::{
-        ACTIONS as DECK_ACTIONS, MAX_ID_BYTES as MAX_DECK_ID_BYTES, MAX_LABEL_BYTES as MAX_DECK_LABEL_BYTES,
-        MAX_PAGES as MAX_DECK_PAGES, MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE,
-        MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE, OPEN_STATE as DECK_OPEN_STATE, PC_AUDIO, PC_CAMERA,
-        PC_CAMERA_LIVE, PC_RADIOS, PC_STATS, SHOW as DECK_SHOW,
+        ACTIONS as DECK_ACTIONS, HIDE as DECK_HIDE, MAX_ID_BYTES as MAX_DECK_ID_BYTES,
+        MAX_LABEL_BYTES as MAX_DECK_LABEL_BYTES, MAX_PAGES as MAX_DECK_PAGES, MAX_PC_CAMERA_FRAME_BYTES,
+        MAX_PC_CAMERA_FRAME_SIDE, MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE,
+        OPEN_STATE as DECK_OPEN_STATE, PC_AUDIO, PC_CAMERA, PC_CAMERA_LIVE, PC_RADIOS, PC_STATS,
+        SHOW as DECK_SHOW,
     },
     deck_colors, deck_icons, deck_image, deck_kinds, is_valid_deck_id, remote_keys,
 };
@@ -581,7 +582,10 @@ impl DeckConfig {
 
     /// Converts to the wire [`DeckLayout`] sent to paired phones.
     pub fn to_wire_layout(&self) -> DeckLayout {
-        DeckLayout { pages: self.pages.iter().map(DeckPageConfig::to_wire).collect(), panel: self.panel }
+        DeckLayout {
+            pages: self.pages.iter().map(DeckPageConfig::to_wire).collect(),
+            panel: self.panel.clone(),
+        }
     }
 
     /// Finds a tile by ID across all pages.
@@ -1054,6 +1058,21 @@ pub(crate) async fn show(shared: &Arc<Shared>, session: &Arc<Session>) -> Result
     Ok(())
 }
 
+/// Asks a paired phone to close the Deck it has open for this PC
+/// (`deck.hide`, docs/protocol/deck.md §2.9). An older phone never offered
+/// the `deck.hide` capability, so this answers unsupported instead of
+/// asking into the void — and never reuses `deck.show` with a hide flag,
+/// which an older phone would read as "open".
+pub(crate) async fn hide(shared: &Arc<Shared>, session: &Arc<Session>) -> Result<()> {
+    let peer_caps = shared.store.get_peer(&session.peer)?.map(|p| p.caps).unwrap_or_default();
+    if !peer_caps.contains(DECK_HIDE) {
+        return Err(Error::Unsupported);
+    }
+    let env = Envelope::new(types::DECK_HIDE, &DeckHide::default())?;
+    session.request(env, REQUEST_TIMEOUT).await?.expect(types::OK)?;
+    Ok(())
+}
+
 /// Tells a paired PC whether this phone's Deck is open for it, and on
 /// which page (`deck.open_state`, docs/protocol/deck.md §2.10), so the PC
 /// can light its Deck button. Fire and forget: an older PC never offered
@@ -1146,7 +1165,7 @@ pub(crate) async fn set_pc_radio(
 }
 
 /// Handles `deck.layout`, `deck.state`, `deck.press`, `deck.image`,
-/// `deck.show`, `deck.open_state`, `pc.audio.set`, `pc.radio.set`,
+/// `deck.show`, `deck.hide`, `deck.open_state`, `pc.audio.set`, `pc.radio.set`,
 /// `pc.stats`, `pc.camera.frame` and `pc.camera.stream.*`.
 pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &Envelope) -> Result<bool> {
     let peer = session.peer;
@@ -1206,6 +1225,21 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
                 Envelope::error(ErrorCode::Denied, "phone controls are turned off for this device")
             } else {
                 shared.emit(NodeEvent::DeckShow { device: peer });
+                Envelope::empty(types::OK)
+            };
+            session.send(reply.reply_to(env.id)).await?;
+        }
+        types::DECK_HIDE => {
+            // Closing a screen on the phone is changing what it shows, like
+            // opening one: the same `toggles` switch covers it.
+            let reply = if env.body::<DeckHide>().is_err() {
+                Envelope::error(ErrorCode::BadMessage, "invalid deck.hide body")
+            } else if !shared.we_offer(DECK_HIDE) {
+                Envelope::error(ErrorCode::Unsupported, "no Deck to hide here")
+            } else if !shared.toggle_on(&peer, crate::toggles::TOGGLE) {
+                Envelope::error(ErrorCode::Denied, "phone controls are turned off for this device")
+            } else {
+                shared.emit(NodeEvent::DeckHide { device: peer });
                 Envelope::empty(types::OK)
             };
             session.send(reply.reply_to(env.id)).await?;

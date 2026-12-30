@@ -3,4 +3,4 @@
 # surface on purpose (or update UniFFI), run
 #   python core/zorya-ffi/check-bindings.py --update
 # and commit this file with the change.
-3a862288beccddbf101ecb3b0217bae1b8e49a3cac019f6bcac31469bfe980a4
+afe794d9b0157bb3e806973769456a70bea145f4f01b6808e22f1f5a895d5d41

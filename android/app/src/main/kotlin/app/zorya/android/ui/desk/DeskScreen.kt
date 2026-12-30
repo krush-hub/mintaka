@@ -335,6 +335,21 @@ private fun DeskContent(
         launchPageScroll(index, durationMs = 280, toClock = target == DeskPage.Clock)
     }
 
+    // A paired PC asked to close the Deck open for it (deck.hide) while
+    // Desk shows it embedded: leave the Deck page for the clock, like
+    // Back does. On any other Desk page the Deck isn't open, so a stale
+    // ask changes nothing. Leaving disposes DeckScreen, which reports
+    // deck.open_state closed and turns the PC's Deck circle off.
+    LaunchedEffect(device.id) {
+        core.deckHideRequests.collect { pcId ->
+            if (pcId == device.id &&
+                (session.page == DeskPage.Deck || DeskPages.at(pages, pagerState.currentPage) == DeskPage.Deck)
+            ) {
+                goToPage(DeskPage.Clock)
+            }
+        }
+    }
+
     // Keep Deck and Remote alive through a short disconnect (e.g. Wi-Fi roam) before shrinking to Clock only.
     LaunchedEffect(device.id, device.online) {
         if (device.online) {

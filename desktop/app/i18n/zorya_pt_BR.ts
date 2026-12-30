@@ -4267,8 +4267,16 @@
         <translation>Grafite</translation>
     </message>
     <message>
-        <source>Live preview, as on the phone. Drag a card to move it — up for two rows, down for one — and use its switch to show or hide it.</source>
-        <translation>Prévia ao vivo, como no celular. Arraste um card para movê-lo — para cima vira duas fileiras, para baixo volta a uma — e use o interruptor para mostrar ou esconder.</translation>
+        <source>Live preview, as on the phone. Drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.</source>
+        <translation>Prévia ao vivo, como no celular. Arraste qualquer bloco para movê-lo, puxe o canto inferior direito para redimensionar e use o interruptor para mostrar ou esconder.</translation>
+    </message>
+    <message>
+        <source>Live on the panel. Drag or resize me.</source>
+        <translation>Ao vivo no painel. Arraste ou redimensione.</translation>
+    </message>
+    <message>
+        <source>Set up the camera below to show it here.</source>
+        <translation>Configure a câmera abaixo para mostrá-la aqui.</translation>
     </message>
     <message>
         <source>NOW PLAYING</source>
@@ -6666,6 +6674,11 @@
         <source>Home › Notifications</source>
         <translation type="vanished">Início › Notificações</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/FeaturesGuidePage.qml"/>
+        <source>Photos › Take photo / Scan document (Ctrl+Alt+C / Ctrl+Alt+D)</source>
+        <translation>Fotos › Tirar foto / Digitalizar documento (Ctrl+Alt+C / Ctrl+Alt+D)</translation>
+    </message>
 </context>
 <context>
     <name>FirstCloseSheet</name>
@@ -7588,7 +7601,7 @@ Triggers your phone camera from any Windows app to snap a photo or scan a docume
 
 Where to find it
 - Global hotkeys Ctrl+Alt+C (Take photo with phone) and Ctrl+Alt+D (Scan document with phone).
-- Home › Continuity Camera.
+- Photos › Take photo / Scan document.
 
 What it needs
 - Camera permission on your phone.</source>
@@ -7597,7 +7610,7 @@ Ativa a câmera do celular em qualquer app do Windows para tirar uma foto ou dig
 
 Onde encontrar
 - Atalhos globais Ctrl+Alt+C (Tirar foto com o celular) e Ctrl+Alt+D (Digitalizar documento com o celular).
-- Início › Câmera de Continuidade.
+- Fotos › Tirar foto / Digitalizar documento.
 
 O que precisa
 - Permissão da câmera no celular.</translation>
@@ -8579,12 +8592,17 @@ O que precisa
         <source>Customize Home…</source>
         <translation>Personalizar o Início…</translation>
     </message>
+    <message>
+        <location filename="../qml/components/HomeLayoutController.qml"/>
+        <source>Security camera</source>
+        <translation>Câmera de segurança</translation>
+    </message>
 </context>
 <context>
     <name>HomePage</name>
     <message>
-        <source>Deck open on phone</source>
-        <translation>Deck aberta no celular</translation>
+        <source>Close Deck on phone</source>
+        <translation>Fechar a Deck no celular</translation>
     </message>
     <message>
         <source>Deck</source>
@@ -9804,6 +9822,26 @@ O que precisa
         <location filename="../qml/pages/HomePage.qml" line="2364"/>
         <source>Can&apos;t tell if %1 is near</source>
         <translation>Não dá para saber se %1 está perto</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/HomePage.qml"/>
+        <source>Security camera</source>
+        <translation>Câmera de segurança</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/HomePage.qml"/>
+        <source>Set up in Deck</source>
+        <translation>Configurar no Deck</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/HomePage.qml"/>
+        <source>Live</source>
+        <translation>Ao vivo</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/HomePage.qml"/>
+        <source>Connecting…</source>
+        <translation>Conectando…</translation>
     </message>
 </context>
 <context>
@@ -16839,6 +16877,44 @@ O que precisa
         <location filename="../qml/setup/SadBee.qml" line="28"/>
         <source>A sad bee</source>
         <translation>Uma abelha triste</translation>
+    </message>
+</context>
+<context>
+    <name>SecurityCameraWindow</name>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Security camera · Zorya</source>
+        <translation>Câmera de segurança · Zorya</translation>
+    </message>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Live</source>
+        <translation>Ao vivo</translation>
+    </message>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Not live</source>
+        <translation>Sem imagem ao vivo</translation>
+    </message>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Don&apos;t keep on top</source>
+        <translation>Não manter acima</translation>
+    </message>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Keep on top</source>
+        <translation>Manter acima das outras janelas</translation>
+    </message>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Minimize</source>
+        <translation>Minimizar</translation>
+    </message>
+    <message>
+        <location filename="../qml/SecurityCameraWindow.qml"/>
+        <source>Close and stop the camera</source>
+        <translation>Fechar e desligar a câmera</translation>
     </message>
 </context>
 <context>

@@ -57,6 +57,8 @@ pub mod prefs;
 #[allow(unsafe_code)]
 pub mod report;
 #[allow(unsafe_code)]
+pub mod security_camera;
+#[allow(unsafe_code)]
 pub mod setup;
 #[allow(unsafe_code)]
 pub mod texts_backup;

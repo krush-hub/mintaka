@@ -256,7 +256,7 @@ QtObject {
         case "sendFiles": return qsTr("Send files")
         case "sendClipboard": return qsTr("Send clipboard")
         case "findPhone": return qsTr("Find phone")
-        case "continuity": return qsTr("Continuity Camera")
+        case "securityCamera": return qsTr("Security camera")
         case "webcam": return qsTr("Phone as webcam")
         case "openApp": return qsTr("Open an app")
         case "sendFolder": return qsTr("Send a folder")

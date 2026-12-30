@@ -205,6 +205,9 @@ pub mod types {
     /// PC → phone: open the Deck full screen now (`DeckShow`); answered `ok`
     /// once the phone has taken it (docs/protocol/deck.md §2.9).
     pub const DECK_SHOW: &str = "deck.show";
+    /// PC → phone: close the Deck it has open for this PC (`DeckHide`);
+    /// answered `ok` once the phone has taken it (docs/protocol/deck.md §2.9).
+    pub const DECK_HIDE: &str = "deck.hide";
     /// Phone → PC: its Deck opened, closed or changed page (`DeckOpenState`);
     /// not answered. Only phones offering `deck.open_state` send it.
     pub const DECK_OPEN_STATE: &str = "deck.open_state";
@@ -5183,6 +5186,11 @@ pub mod deck {
     /// asks with `deck.show` (docs/protocol/deck.md §2.9). Older phones never
     /// offer it, so a PC knows not to ask.
     pub const SHOW: &str = "deck.show";
+    /// Offered by phones that close their Deck when a paired PC asks with
+    /// `deck.hide` (docs/protocol/deck.md §2.9). Older phones never offer
+    /// it, so a PC knows not to ask — and never sends `deck.show` with a
+    /// hide flag instead.
+    pub const HIDE: &str = "deck.hide";
     /// Offered by phones that report whether their Deck is open, and on
     /// which page, with `deck.open_state` (docs/protocol/deck.md §2.10).
     /// Older phones never offer it and read as closed on the PC.
@@ -5192,6 +5200,15 @@ pub mod deck {
     pub const CARD_GPU: u8 = 1;
     pub const CARD_RAM: u8 = 2;
     pub const CARD_PING: u8 = 3;
+    /// Panel widget IDs in `DeckPanelConfig::panel_widgets`: every
+    /// block of the landscape panel is one widget, so future blocks
+    /// take the next ID and older phones simply skip what they don't
+    /// know. The load cards reuse their card IDs above.
+    pub const WIDGET_CLOCK: u8 = 4;
+    pub const WIDGET_MEDIA: u8 = 5;
+    pub const WIDGET_CAMERA: u8 = 6;
+    /// Most widgets one panel layout carries.
+    pub const MAX_PANEL_WIDGETS: usize = 16;
     /// Panel themes in `DeckPanelConfig::theme`: 0 is the Zorya palette;
     /// the rest are alternatives the PC page offers.
     pub const MAX_PANEL_THEME: u8 = 3;
@@ -5575,6 +5592,30 @@ fn default_true() -> bool {
     true
 }
 
+/// One block of the landscape panel — clock, now playing, a load card,
+/// the camera thumbnail, or a future block — placed freely in the PC
+/// preview: top-left and size in permille of the panel stage (the
+/// inner panel above its footnote), so the same layout fits any phone.
+/// Sanitized inside the stage with a usable minimum size.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PanelWidgetLayout {
+    pub id: u8,
+    pub x: u16,
+    pub y: u16,
+    pub width: u16,
+    pub height: u16,
+}
+
+impl PanelWidgetLayout {
+    pub fn sanitized(mut self) -> Self {
+        self.width = self.width.clamp(80, 1000);
+        self.height = self.height.clamp(80, 1000);
+        self.x = self.x.min(1000 - self.width);
+        self.y = self.y.min(1000 - self.height);
+        self
+    }
+}
+
 /// How the phone's Deck panel pages look, chosen on the PC
 /// (`docs/protocol/deck.md` §2.1): the PC owns every choice and the phone
 /// only shows what it is told. The page and card switches default to
@@ -5583,7 +5624,7 @@ fn default_true() -> bool {
 /// the exception: they default to off, because a camera page exists only
 /// when the PC has a camera configured (`pc.camera`, §2.11) — it is an
 /// optional page the PC turns on, never a fixed one every Deck carries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeckPanelConfig {
     /// The PC panel page (clock, media, load cards).
     #[serde(default = "default_true")]
@@ -5601,10 +5642,18 @@ pub struct DeckPanelConfig {
     /// an older phone already reads.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub camera_page: bool,
-    /// A small camera still on the panel page, beside the cards. Also
-    /// optional and off unless the PC turned it on, and left out when off.
+    /// A small live camera thumbnail on the panel page. Also optional
+    /// and off unless the PC turned it on, and left out when off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub camera_thumbnail: bool,
+    /// Thumbnail center on the landscape panel, in permille of the
+    /// panel's inner width/height, dragged freely in the PC preview.
+    /// Older PCs send neither and the thumbnail stands beside the load
+    /// cards; older phones ignore both. Sanitized to `0..=1000`.
+    #[serde(default = "default_camera_thumbnail_x")]
+    pub camera_thumbnail_x: u16,
+    #[serde(default = "default_camera_thumbnail_y")]
+    pub camera_thumbnail_y: u16,
     /// The big clock on the panel page.
     #[serde(default = "default_true")]
     pub clock: bool,
@@ -5638,6 +5687,20 @@ pub struct DeckPanelConfig {
     /// back to it. Older phones ignore it and keep the row.
     #[serde(default)]
     pub card_columns: u8,
+    /// The free panel layout from the PC preview (drag + resize every
+    /// widget). Empty — an older PC, or a panel never rearranged —
+    /// means the built-in responsive arrangement; older phones ignore
+    /// it and keep that arrangement. Left off the wire while empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub panel_widgets: Vec<PanelWidgetLayout>,
+}
+
+fn default_camera_thumbnail_x() -> u16 {
+    885
+}
+
+fn default_camera_thumbnail_y() -> u16 {
+    650
 }
 
 fn default_card_order() -> [u8; 4] {
@@ -5652,6 +5715,8 @@ impl Default for DeckPanelConfig {
             buttons_page: true,
             camera_page: false,
             camera_thumbnail: false,
+            camera_thumbnail_x: default_camera_thumbnail_x(),
+            camera_thumbnail_y: default_camera_thumbnail_y(),
             clock: true,
             media: true,
             cpu_card: true,
@@ -5662,6 +5727,7 @@ impl Default for DeckPanelConfig {
             card_order: default_card_order(),
             theme: 0,
             card_columns: 0,
+            panel_widgets: Vec::new(),
         }
     }
 }
@@ -5696,6 +5762,22 @@ impl DeckPanelConfig {
         if !matches!(self.card_columns, 0 | 2 | 4) {
             self.card_columns = 0;
         }
+        self.camera_thumbnail_x = self.camera_thumbnail_x.min(1000);
+        self.camera_thumbnail_y = self.camera_thumbnail_y.min(1000);
+        // One entry per widget, capped, each clamped inside the stage.
+        // Unknown IDs stay: a newer PC's future widget must survive a
+        // round trip through this build, and phones skip what they
+        // don't know.
+        let mut widgets: Vec<PanelWidgetLayout> = Vec::new();
+        for widget in self.panel_widgets {
+            if widgets.len() >= deck::MAX_PANEL_WIDGETS {
+                break;
+            }
+            if !widgets.iter().any(|kept| kept.id == widget.id) {
+                widgets.push(widget.sanitized());
+            }
+        }
+        self.panel_widgets = widgets;
         self
     }
 
@@ -5709,6 +5791,14 @@ impl DeckPanelConfig {
 /// doesn't know it never offered the `deck.show` capability.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeckShow {}
+
+/// Body of `deck.hide`: a paired PC asks the phone to close the Deck it
+/// has open for that PC (`docs/protocol/deck.md` §2.9) — the same desk-panel
+/// button that opened it, tapped again. Empty for now; a phone that
+/// doesn't know it never offered the `deck.hide` capability, so the PC
+/// never asks and the Deck stays open until the phone closes it itself.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeckHide {}
 
 /// Body of `deck.open_state`: the phone says whether its Deck is open for
 /// this PC, and on which page, so the PC can light its Deck button and
@@ -9940,7 +10030,7 @@ name"
         };
         let env = Envelope::new(
             types::DECK_LAYOUT,
-            &DeckLayout { pages: panel_layout.pages.clone(), panel: camera_only },
+            &DeckLayout { pages: panel_layout.pages.clone(), panel: camera_only.clone() },
         )
         .unwrap();
         let back: DeckLayout = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
@@ -9968,23 +10058,63 @@ name"
         };
         let env = Envelope::new(
             types::DECK_LAYOUT,
-            &DeckLayout { pages: panel_layout.pages.clone(), panel: styled },
+            &DeckLayout { pages: panel_layout.pages.clone(), panel: styled.clone() },
         )
         .unwrap();
         let back: DeckLayout = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
         assert_eq!(back.panel, styled);
         assert_eq!(
-            styled.sanitized().card_order,
+            styled.clone().sanitized().card_order,
             [deck::CARD_PING, deck::CARD_CPU, deck::CARD_GPU, deck::CARD_RAM]
         );
-        assert_eq!(styled.sanitized().theme, 2);
+        assert_eq!(styled.clone().sanitized().theme, 2);
         styled.theme = 99;
-        assert_eq!(styled.sanitized().theme, 0);
+        assert_eq!(styled.clone().sanitized().theme, 0);
         // Card columns: 2 and 4 stand, anything else is the row of 4.
         styled.card_columns = 2;
-        assert_eq!(styled.sanitized().card_columns, 2);
+        assert_eq!(styled.clone().sanitized().card_columns, 2);
         styled.card_columns = 3;
-        assert_eq!(styled.sanitized().card_columns, 0);
+        assert_eq!(styled.clone().sanitized().card_columns, 0);
+        // Thumbnail position: older layouts stand beside the cards, a
+        // dragged position rides the wire, and out-of-range permille
+        // clamps to the panel edge instead of stranding it off-screen.
+        assert_eq!(old.camera_thumbnail_x, 885);
+        assert_eq!(old.camera_thumbnail_y, 650);
+        styled.camera_thumbnail_x = 125;
+        styled.camera_thumbnail_y = 875;
+        let env = Envelope::new(
+            types::DECK_LAYOUT,
+            &DeckLayout { pages: panel_layout.pages.clone(), panel: styled.clone() },
+        )
+        .unwrap();
+        let back: DeckLayout = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(back.panel.camera_thumbnail_x, 125);
+        assert_eq!(back.panel.camera_thumbnail_y, 875);
+        styled.camera_thumbnail_x = 4000;
+        styled.camera_thumbnail_y = 1001;
+        assert_eq!(styled.clone().sanitized().camera_thumbnail_x, 1000);
+        assert_eq!(styled.clone().sanitized().camera_thumbnail_y, 1000);
+        // Free widget layout: empty by default (built-in arrangement),
+        // rides the wire once the preview is rearranged, duplicates
+        // drop, geometry clamps inside the stage, and a future widget
+        // ID survives for newer phones.
+        assert!(DeckPanelConfig::default().panel_widgets.is_empty());
+        styled.panel_widgets = vec![
+            PanelWidgetLayout { id: deck::WIDGET_CLOCK, x: 0, y: 0, width: 430, height: 500 },
+            PanelWidgetLayout { id: deck::WIDGET_CAMERA, x: 760, y: 540, width: 240, height: 300 },
+            PanelWidgetLayout { id: deck::WIDGET_CAMERA, x: 0, y: 0, width: 100, height: 100 },
+            PanelWidgetLayout { id: 42, x: 950, y: 950, width: 4000, height: 10 },
+        ];
+        let env = Envelope::new(
+            types::DECK_LAYOUT,
+            &DeckLayout { pages: panel_layout.pages.clone(), panel: styled.clone() },
+        )
+        .unwrap();
+        let back: DeckLayout = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+        assert_eq!(back.panel.panel_widgets, styled.panel_widgets);
+        let clean = styled.sanitized().panel_widgets;
+        assert_eq!(clean.len(), 3);
+        assert_eq!(clean[2], PanelWidgetLayout { id: 42, x: 0, y: 920, width: 1000, height: 80 });
 
         // The phone's open report: known pages survive, anything else (or
         // a page claimed while closed) sanitizes away.
@@ -9992,6 +10122,18 @@ name"
         assert_eq!(DeckOpenState { open: true, page: "camera".into() }.sanitized().page, "camera");
         assert_eq!(DeckOpenState { open: true, page: "elsewhere".into() }.sanitized().page, "");
         assert_eq!(DeckOpenState { open: false, page: "panel".into() }.sanitized().page, "");
+
+        // The open/close asks are distinct empty bodies on distinct types:
+        // closing is its own `deck.hide`, never a flag on `deck.show`, so an
+        // older phone that only knows `deck.show` is never asked to close.
+        let env = Envelope::new(types::DECK_SHOW, &DeckShow::default()).unwrap();
+        assert_eq!(Envelope::from_cbor(&env.to_cbor()).unwrap().t, types::DECK_SHOW);
+        let env = Envelope::new(types::DECK_HIDE, &DeckHide::default()).unwrap();
+        let back = Envelope::from_cbor(&env.to_cbor()).unwrap();
+        assert_eq!(back.t, types::DECK_HIDE);
+        assert_eq!(back.body::<DeckHide>().unwrap(), DeckHide {});
+        assert_eq!(deck::SHOW, types::DECK_SHOW);
+        assert_eq!(deck::HIDE, types::DECK_HIDE);
 
         // Live state round-trip and status formatting.
         let state = DeckState {

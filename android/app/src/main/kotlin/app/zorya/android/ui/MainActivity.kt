@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -684,6 +685,17 @@ private fun App(
             webcamPcId = null
             deckPcId = target
             onDeckConsumed()
+        }
+    }
+
+    // A paired PC asked to close the Deck open for it (deck.hide): close
+    // the standalone Deck for that PC. Desk's embedded Deck leaves its
+    // Deck page itself (DeskScreen). Either way DeckScreen reports
+    // deck.open_state closed as it leaves, turning the PC's circle off.
+    val currentDeckPcId by rememberUpdatedState(deckPcId)
+    LaunchedEffect(Unit) {
+        core.deckHideRequests.collect { pcId ->
+            if (currentDeckPcId == pcId) deckPcId = null
         }
     }
 

@@ -133,7 +133,7 @@ impl Place {
     }
 
     /// The same checks for a place read from disk, which may have been edited.
-    fn checked(self) -> Self {
+    pub(crate) fn checked(self) -> Self {
         Self::new(
             self.x,
             self.y,

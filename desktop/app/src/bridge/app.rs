@@ -537,10 +537,13 @@ pub mod qobject {
         /// `"bluetooth"`, `"location"`).
         #[qinvokable]
         fn set_phone_toggle(self: Pin<&mut AppController>, device: &QString, id: &QString, value: &QString);
-        /// Asks a phone to open its Deck full screen now (`deck.show`).
+        /// Toggles a phone's Deck from the state it reported
+        /// (`deck.open_state`): closed asks it to open full screen now
+        /// (`deck.show`), open asks it to close (`deck.hide`). The circle
+        /// itself only ever follows the phone's next report, never the ask.
         #[qinvokable]
-        #[cxx_name = "showDeckOnPhone"]
-        fn show_deck_on_phone(self: Pin<&mut AppController>, device: &QString);
+        #[cxx_name = "toggleDeckOnPhone"]
+        fn toggle_deck_on_phone(self: Pin<&mut AppController>, device: &QString);
         /// Whether `device`'s Deck is open for this PC right now, as the
         /// phone reported it (`deck.open_state`); older phones read closed.
         #[qinvokable]
@@ -3297,7 +3300,7 @@ impl qobject::AppController {
 
     pub fn deck_open_on_phone(&self, device: &QString) -> bool {
         let Some(id) = super::parse_device(device) else { return false };
-        core_host::host().hub.read(|s| s.deck_open.get(&id).is_some_and(|(open, _)| *open))
+        core_host::host().hub.read(|s| s.deck_is_open(&id))
     }
 
     pub fn deck_page_on_phone(&self, device: &QString) -> QString {
@@ -3308,10 +3311,17 @@ impl qobject::AppController {
         QString::from(&page)
     }
 
-    pub fn show_deck_on_phone(self: Pin<&mut Self>, device: &QString) {
+    pub fn toggle_deck_on_phone(self: Pin<&mut Self>, device: &QString) {
         let (Some(device), Some(node)) = (super::parse_device(device), core_host::node()) else { return };
+        // The phone's own word decides the direction: reported open closes,
+        // anything else (closed, or an older phone that never reports)
+        // opens. Nothing is flipped locally — the circle deactivates only
+        // when the phone reports closed, so an older phone that can't be
+        // asked to close (`deck.hide` unsupported) stays lit, truthfully.
+        let open = core_host::host().hub.read(|s| s.deck_is_open(&device));
         core_host::spawn(async move {
-            if let Err(e) = node.show_deck(device).await {
+            let result = if open { node.hide_deck(device).await } else { node.show_deck(device).await };
+            if let Err(e) = result {
                 show_message(describe_for(device, &e));
             }
         });
@@ -4445,7 +4455,7 @@ fn load_guide_doc_content(raw_key: &str) -> (String, String) {
              Triggers your phone camera from any Windows app to snap a photo or scan a document, then copies the result to the Windows clipboard and pastes it into the active window.\n\n\
              Where to find it\n\
              - Global hotkeys Ctrl+Alt+C (Take photo with phone) and Ctrl+Alt+D (Scan document with phone).\n\
-             - Home › Continuity Camera.\n\n\
+             - Photos › Take photo / Scan document.\n\n\
              What it needs\n\
              - Camera permission on your phone."
             ),

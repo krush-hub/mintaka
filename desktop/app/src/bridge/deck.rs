@@ -193,7 +193,7 @@ impl qobject::DeckController {
             .collect();
         let json = serde_json::to_string(&ui_pages).unwrap_or_else(|_| "[]".into());
         self.as_mut().set_pages_json(QString::from(&json));
-        let panel = cfg.panel;
+        let panel = cfg.panel.clone();
         let panel_json = serde_json::json!({
             "panelPage": panel.panel_page,
             "processesPage": panel.processes_page,
@@ -215,6 +215,11 @@ impl qobject::DeckController {
             "cardColumns": panel.card_columns,
             "cameraPage": panel.camera_page,
             "cameraThumbnail": panel.camera_thumbnail,
+            "cameraThumbnailX": panel.camera_thumbnail_x,
+            "cameraThumbnailY": panel.camera_thumbnail_y,
+            "panelWidgets": panel.panel_widgets.iter().map(|w| serde_json::json!({
+                "id": w.id, "x": w.x, "y": w.y, "width": w.width, "height": w.height,
+            })).collect::<Vec<_>>(),
         })
         .to_string();
         self.as_mut().set_panel_json(QString::from(&panel_json));
@@ -373,6 +378,42 @@ impl qobject::DeckController {
     pub fn set_panel_card_columns(self: Pin<&mut Self>, columns: i32) {
         if let Ok(columns) = u8::try_from(columns) {
             deck::set_panel_card_columns(columns);
+            self.refresh();
+        }
+    }
+
+    /// The preview's free widget layout, as a JSON array of
+    /// `{id,x,y,width,height}` in permille: saved and sent to phones.
+    pub fn set_panel_widgets(self: Pin<&mut Self>, widgets_json: &QString) {
+        #[derive(serde::Deserialize)]
+        struct Widget {
+            id: u8,
+            x: u16,
+            y: u16,
+            width: u16,
+            height: u16,
+        }
+        let widgets: Vec<Widget> = serde_json::from_str(&String::from(widgets_json)).unwrap_or_default();
+        deck::set_panel_widgets(
+            widgets
+                .into_iter()
+                .map(|w| zorya_core::PanelWidgetLayout {
+                    id: w.id,
+                    x: w.x,
+                    y: w.y,
+                    width: w.width,
+                    height: w.height,
+                })
+                .collect(),
+        );
+        self.refresh();
+    }
+
+    /// The camera-thumbnail center, in permille of the panel's inner
+    /// width/height: saved and sent to phones.
+    pub fn set_panel_camera_thumbnail_position(self: Pin<&mut Self>, x: i32, y: i32) {
+        if let (Ok(x), Ok(y)) = (u16::try_from(x), u16::try_from(y)) {
+            deck::set_panel_camera_thumbnail_position(x, y);
             self.refresh();
         }
     }

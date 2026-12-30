@@ -195,10 +195,18 @@ impl CardSpec {
             .unwrap_or(Size::M)
     }
 
-    /// Known items only, each once, in the given order.
+    /// Known items only, each once, in the given order. The Continuity
+    /// Camera tile left Home for the security camera: a saved layout
+    /// naming it gets the security camera in its place, so the tile
+    /// doesn't just vanish from a Home that had it.
     fn known_items<'a>(&self, wanted: impl IntoIterator<Item = &'a str>) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for item in wanted {
+            let item = if item == "continuity" && self.items.iter().any(|known| known == "securityCamera") {
+                "securityCamera"
+            } else {
+                item
+            };
             if self.items.iter().any(|known| known == item) && !out.iter().any(|seen| seen == item) {
                 out.push(item.to_owned());
             }
@@ -247,7 +255,7 @@ impl Catalog {
             "sendFiles",
             "sendClipboard",
             "findPhone",
-            "continuity",
+            "securityCamera",
             "webcam",
             "openApp",
             "sendFolder",
@@ -1595,7 +1603,7 @@ mod tests {
         let quick = catalog.default.card("quickActions").unwrap();
         assert_eq!(
             quick.items.as_deref().unwrap(),
-            ["mirror", "sendFiles", "sendClipboard", "findPhone", "continuity", "webcam"]
+            ["mirror", "sendFiles", "sendClipboard", "findPhone", "securityCamera", "webcam"]
         );
         assert!(!catalog.default.card("nowPlaying").unwrap().auto_hide);
         assert!(catalog.default.cards.iter().all(|c| !c.hidden && !c.fresh));
@@ -1630,6 +1638,23 @@ mod tests {
         assert!(!plain.contains("\"hidden\"") && !plain.contains("\"new\""));
         assert_eq!(plain.matches("\"wide\":true").count(), LIVE.len() + 1);
         assert!(!plain.contains("\"autoHide\":true"), "the player stays on the dashboard");
+    }
+
+    #[test]
+    fn a_saved_continuity_tile_becomes_the_security_camera() {
+        let catalog = Catalog::phone();
+        // A layout saved while Quick actions had the Continuity Camera
+        // tile: it reads back with the security camera in its place,
+        // once, and a SetItems naming the old tile does the same.
+        let text = to_json(&catalog.default).replace("securityCamera", "continuity");
+        let layout = from_json(&text, &catalog).unwrap();
+        assert_eq!(
+            layout.card("quickActions").unwrap().items.as_deref().unwrap(),
+            ["mirror", "sendFiles", "sendClipboard", "findPhone", "securityCamera", "webcam"]
+        );
+        let both =
+            catalog.spec("quickActions").unwrap().known_items(["continuity", "securityCamera", "mirror"]);
+        assert_eq!(both, ["securityCamera", "mirror"]);
     }
 
     /// The phone's default as it was before the grid: in columns and bands.

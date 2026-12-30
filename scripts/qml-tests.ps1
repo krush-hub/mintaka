@@ -46,6 +46,7 @@ Copy-Item (Join-Path $qml 'pages\PhotosPage.qml') $module
 Copy-Item (Join-Path $qml 'MirrorWindow.qml') $module
 Copy-Item (Join-Path $qml 'pages\AppsPage.qml') $module
 Copy-Item (Join-Path $qml 'CameraWindow.qml') $module
+Copy-Item (Join-Path $qml 'SecurityCameraWindow.qml') $module
 Copy-Item (Join-Path $qml 'pages\SettingsPage.qml') $module
 Copy-Item (Join-Path $qml 'pages\HomePage.qml') $module
 Copy-Item (Join-Path $qml 'pages\ChatPage.qml') $module

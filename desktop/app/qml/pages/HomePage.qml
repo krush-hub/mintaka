@@ -1556,7 +1556,7 @@ Item {
                 function toggleLabel(t) {
                     if (mediaHandoff.owns(t))
                         return mediaHandoff.label(t)
-                    return t === "deck" ? (phoneControls.deckOpen ? qsTr("Deck open on phone") : qsTr("Open Deck on phone"))
+                    return t === "deck" ? (phoneControls.deckOpen ? qsTr("Close Deck on phone") : qsTr("Open Deck on phone"))
                         : t === "dnd" ? qsTr("Do Not Disturb") : t === "torch" ? qsTr("Flashlight") : t === "wifi" ? qsTr("Wi‑Fi")
                         : t === "bt" ? qsTr("Bluetooth") : t === "loc" ? qsTr("Location") : qsTr("Instant Hotspot")
                 }
@@ -1567,8 +1567,10 @@ Item {
                     && AppController.deckOpenOnPhone(home.deviceId)
                 function toggleOn(t) {
                     // The Deck circle lights while the Deck is open on
-                    // the phone, like the other circles; tapping it still
-                    // asks the phone to open (or bring forward) the Deck.
+                    // the phone, like the other circles; tapping it toggles:
+                    // open asks the phone to close its Deck, closed asks it
+                    // to open. The light itself only follows the phone's
+                    // own report, so it never lies about an older phone.
                     if (t === "deck")
                         return deckOpen
                     if (mediaHandoff.owns(t))
@@ -1588,7 +1590,7 @@ Item {
                 }
                 function runToggle(t, on) {
                     if (t === "deck") {
-                        AppController.showDeckOnPhone(home.deviceId)
+                        AppController.toggleDeckOnPhone(home.deviceId)
                     } else if (mediaHandoff.owns(t)) {
                         mediaHandoff.set(t, !on)
                     } else if (t === "wifi") {
@@ -1921,7 +1923,7 @@ Item {
                 }
             }
 
-            // Mirror, send, clipboard, find phone, camera and webcam, as chosen.
+            // Mirror, send, clipboard, find phone, the security camera and webcam, as chosen.
             HomeCardFrame {
                 id: quickFrame
                 cardId: "quickActions"
@@ -1945,7 +1947,7 @@ Item {
                     case "sendFiles": return qsTr("Send files")
                     case "sendClipboard": return qsTr("Send clipboard")
                     case "findPhone": return home.ringing ? qsTr("Stop ringing") : qsTr("Find phone")
-                    case "continuity": return qsTr("Continuity Camera")
+                    case "securityCamera": return qsTr("Security camera")
                     case "webcam": return qsTr("Phone as webcam")
                     case "openApp": return qsTr("Open an app")
                     case "sendFolder": return qsTr("Send a folder")
@@ -1958,13 +1960,15 @@ Item {
                     case "sendFiles": return Icons.send
                     case "sendClipboard": return Icons.clipboard
                     case "findPhone": return Icons.ring
-                    case "continuity": return Icons.camera
+                    case "securityCamera": return Icons.camera
                     case "webcam": return Icons.video
                     case "openApp": return Icons.apps
                     case "sendFolder": return Icons.folder
                     }
                     return ""
                 }
+                // The security camera is this PC's, not the phone's: no
+                // phone feature gates its tile.
                 function tileFeature(item) {
                     switch (item) {
                     case "mirror": return home.feature("mirroring.view")
@@ -1972,15 +1976,22 @@ Item {
                     case "sendFolder": return home.feature("files.send")
                     case "sendClipboard": return home.feature("clipboard.pc_to_phone")
                     case "findPhone": return home.feature("device.find_phone")
-                    case "continuity": return home.feature("camera.continuity")
+                    case "securityCamera": return ({ state: "available" })
                     case "webcam": return home.feature("camera.webcam")
                     case "openApp": return home.feature("mirroring.app_windows")
                     }
                     return ({})
                 }
                 function tileSubtitle(item) {
-                    if (item === "continuity")
-                        return AppController.continuityCameraBusy ? AppController.continuityCameraStatus : ""
+                    if (item === "securityCamera") {
+                        if (!SecurityCamera.configured)
+                            return qsTr("Set up in Deck")
+                        if (SecurityCamera.live)
+                            return qsTr("Live")
+                        if (SecurityCamera.windowOpen)
+                            return qsTr("Connecting…")
+                        return ""
+                    }
                     if (item === "webcam")
                         return webcamHere ? (Webcam.statusText.length > 0 ? Webcam.statusText : qsTr("Streaming")) : ""
                     return ""
@@ -1996,24 +2007,23 @@ Item {
                             return false
                         }
                     case "findPhone": return home.ringing
-                    case "continuity": return AppController.continuityCameraBusy
+                    case "securityCamera": return SecurityCamera.windowOpen
                     case "webcam": return webcamHere
                     }
                     return false
                 }
                 // The ones that show something running, read out as on or off.
                 function tileCheckable(item) {
-                    return item === "mirror" || item === "findPhone" || item === "continuity" || item === "webcam"
+                    return item === "mirror" || item === "findPhone" || item === "securityCamera" || item === "webcam"
                 }
                 function queueable(item) {
-                    return item === "sendFiles" || item === "sendFolder" || item === "sendClipboard" || item === "continuity"
+                    return item === "sendFiles" || item === "sendFolder" || item === "sendClipboard"
                 }
                 function sideIcon(item) {
                     switch (item) {
                     case "mirror": return home.feature("mirroring.app_windows").state === "available" ? Icons.apps : ""
                     case "sendFiles": return Icons.folder
                     case "sendClipboard": return Preferences.clipboardHistory ? Icons.clipboardList : ""
-                    case "continuity": return AppController.continuityCameraBusy ? Icons.close : Icons.scan
                     // The camera in a window of its own (Discussion 941),
                     // started if it isn't streaming yet.
                     case "webcam": return Icons.popOut
@@ -2025,7 +2035,6 @@ Item {
                     case "mirror": return qsTr("Open an app")
                     case "sendFiles": return qsTr("Send a folder")
                     case "sendClipboard": return qsTr("Clipboard history")
-                    case "continuity": return AppController.continuityCameraBusy ? qsTr("Cancel") : qsTr("Scan document")
                     case "webcam": return qsTr("Open in a window")
                     }
                     return ""
@@ -2045,7 +2054,12 @@ Item {
                     case "sendFolder": home.pickFolder(); break
                     case "sendClipboard": AppController.sendClipboard(home.deviceId); break
                     case "findPhone": AppController.ring(home.deviceId, !home.ringing); break
-                    case "continuity": AppController.startContinuityCamera("photo"); break
+                    case "securityCamera":
+                        // Configured: the live window. Not yet: Deck >
+                        // Camera, where it's set up.
+                        if (!SecurityCamera.openWindow())
+                            AppController.triggerHighlight("deck:camera")
+                        break
                     case "webcam":
                         if (webcamHere)
                             Webcam.stop()
@@ -2062,12 +2076,6 @@ Item {
                     case "sendClipboard":
                         clipboardSearch.text = ""
                         clipboardSheet.open()
-                        break
-                    case "continuity":
-                        if (AppController.continuityCameraBusy)
-                            AppController.cancelContinuityCamera()
-                        else
-                            AppController.startContinuityCamera("scan")
                         break
                     case "webcam": Webcam.openWindow(home.deviceId); break
                     }
@@ -2091,7 +2099,7 @@ Item {
                                 deviceOnline: home.online
                                 queueableWhenOffline: quickFrame.queueable(modelData)
                                 playableWhenAddonMissing: modelData === "webcam"
-                                accented: Theme.zorya ? modelData === "mirror" : modelData === "continuity"
+                                accented: Theme.zorya ? modelData === "mirror" : modelData === "securityCamera"
                                 title: quickFrame.tileTitle(modelData)
                                 subtitle: quickFrame.tileSubtitle(modelData)
                                 iconPath: quickFrame.tileIcon(modelData)

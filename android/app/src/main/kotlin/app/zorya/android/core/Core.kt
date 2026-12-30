@@ -316,6 +316,7 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     private val _queuedNotices = MutableSharedFlow<OfflineQueuedNotice>(extraBufferCapacity = 8)
     private val _clipSuggestions = MutableSharedFlow<ClipSuggestionNotice>(extraBufferCapacity = 4)
     private val _reportLogs = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    private val _deckHideRequests = MutableSharedFlow<String>(extraBufferCapacity = 4)
     private val _timelineRevision = MutableStateFlow(0)
     private val _chatUnsupported = MutableStateFlow<Set<String>>(emptySet())
     @Volatile private var node: ZoryaNode? = null
@@ -466,6 +467,14 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
 
     /** A paired device's log for the report being made arrived, or its user said no: its ID. */
     val reportLogs: SharedFlow<String> = _reportLogs.asSharedFlow()
+
+    /**
+     * A paired PC asked to close the Deck open for it (`deck.hide`): its ID.
+     * MainActivity closes the standalone Deck, Desk leaves its Deck page;
+     * closing reports `deck.open_state` closed, which is what turns the
+     * PC's Deck circle off. Never brings the app forward.
+     */
+    val deckHideRequests: SharedFlow<String> = _deckHideRequests.asSharedFlow()
 
     data class OfflineQueuedNotice(
         val message: String,
@@ -1171,6 +1180,11 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     )
                 }.onFailure { Log.i(TAG, "deck.show couldn't bring the app forward", it) }
             }
+            // A paired PC asked to close the Deck open for it (deck.hide):
+            // hand it to the UI, which closes the standalone Deck or leaves
+            // Desk's Deck page. No activity start: the Deck being open means
+            // the app is already up, and a stale ask must not yank it forward.
+            is Event.DeckHide -> _deckHideRequests.tryEmit(event.id)
             is Event.MediaChanged -> {
                 val peer = peerOf(event.id).first
                 val pcName = _state.value.nameOf(event.id).orEmpty()
@@ -3334,8 +3348,11 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
             listOf(app.zorya.android.notifications.PermissionAsks.CAPABILITY) +
             // Play on phone: shows a PC's playback, streamed from the PC.
             listOf("media.watch") +
-            // A paired PC can ask for the Deck full screen (deck.show).
+            // A paired PC can ask for the Deck full screen (deck.show),
+            // and to close it again (deck.hide). An older PC never asks
+            // to close; a newer PC only asks a phone offering deck.hide.
             listOf("deck.show") +
+            listOf("deck.hide") +
             // Reports whether the Deck is open, so the PC lights its button.
             listOf("deck.open_state") +
             // Shows a paired phone's or tablet's notifications.

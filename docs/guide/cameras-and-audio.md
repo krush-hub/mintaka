@@ -68,7 +68,7 @@ When you need to insert a photo of a physical object, whiteboard, or multi-corne
 1. On your PC, trigger Continuity Camera in any of three ways:
    - Press the global keyboard shortcut: **`Ctrl+Alt+C`** for **Take photo** or **`Ctrl+Alt+D`** for **Scan document** (both shortcuts are customizable in **Settings › Shortcuts and rules**).
    - Open the `Command Palette` (`Ctrl+Alt+Space`) and choose **Take photo with phone** or **Scan document with phone**.
-   - Click **Take photo** or **Scan document** from the Home screen or `Shelf`.
+   - Click **Take photo** or **Scan document** on the **Photos** page or from the `Shelf`.
 2. Your phone receives a camera capture prompt (`<PC> wants to take a photo` or `<PC> wants to scan a document`). Tap the notification to open the capture screen.
 3. **In Photo mode**: Frame your shot, tap **Capture photo**, inspect the preview, and tap **Use photo** (or **Retake**).
 4. **In Scan mode**:

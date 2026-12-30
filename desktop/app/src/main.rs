@@ -111,6 +111,7 @@ mod report_requests;
 mod ring_sound;
 mod search;
 mod section_status;
+mod security_camera;
 mod send_to;
 mod settings;
 mod setup;

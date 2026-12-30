@@ -86,6 +86,8 @@ impl Changes {
     pub const WEB_SHARE: Changes = Changes(1 << 34);
     /// Texts and calls backup progress (kept by crate::texts_backup).
     pub const TEXTS_BACKUP: Changes = Changes(1 << 35);
+    /// The security camera watched on this PC (kept by crate::security_camera).
+    pub const SECURITY_CAMERA: Changes = Changes(1 << 36);
 
     pub fn is_empty(self) -> bool {
         self.0 == 0
@@ -746,8 +748,11 @@ impl AppState {
             | NodeEvent::MirrorEnded { .. }
             | NodeEvent::WakeInfoChanged { .. }
             | NodeEvent::DeckLayout { .. }
-            // Only a phone gets it (a PC asks it to show its Deck).
+            // Only a phone gets it (a PC asks it to show or hide its Deck).
+            // The circle follows the phone's own `deck.open_state` report,
+            // never the ask, so neither event folds anything here.
             | NodeEvent::DeckShow { .. }
+            | NodeEvent::DeckHide { .. }
             | NodeEvent::DeckState { .. }
             | NodeEvent::StorageRequested { .. }
             | NodeEvent::StorageChanged { .. }
@@ -1274,6 +1279,14 @@ impl AppState {
         }
     }
 
+    /// Whether `device`'s Deck is open for this PC, by the phone's own
+    /// `deck.open_state` report; absent (an older phone, or offline) reads
+    /// closed. The Home toggle's direction and its light both read this,
+    /// so an ask alone never flips either.
+    pub fn deck_is_open(&self, device: &DeviceId) -> bool {
+        self.deck_open.get(device).is_some_and(|(open, _)| *open)
+    }
+
     pub fn set_deck_open(&mut self, device: DeviceId, state: Option<(bool, String)>) -> Changes {
         let changed = match state {
             Some(s) if self.deck_open.get(&device) == Some(&s) => false,
@@ -1392,6 +1405,22 @@ mod tests {
             can_wake: false,
             reconnect: true,
         }
+    }
+
+    #[test]
+    fn the_deck_circle_follows_the_phones_report_not_the_ask() {
+        let mut s = AppState::default();
+        let id = DeviceId([1; 32]);
+        // No report yet (an older phone): reads closed, so a tap opens.
+        assert!(!s.deck_is_open(&id));
+        s.apply(&NodeEvent::DeckOpenState { device: id, open: true, page: "panel".into() });
+        assert!(s.deck_is_open(&id));
+        // Asking it to close (`deck.hide`) flips nothing here: only the
+        // phone reporting closed deactivates the circle.
+        assert_eq!(s.apply(&NodeEvent::DeckHide { device: id }), Changes::NONE);
+        assert!(s.deck_is_open(&id));
+        s.apply(&NodeEvent::DeckOpenState { device: id, open: false, page: String::new() });
+        assert!(!s.deck_is_open(&id));
     }
 
     #[test]

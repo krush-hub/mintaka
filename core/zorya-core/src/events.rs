@@ -302,6 +302,11 @@ pub enum NodeEvent {
     DeckShow {
         device: DeviceId,
     },
+    /// A paired PC asked this phone to close the Deck it has open for that
+    /// PC (`deck.hide`, docs/protocol/deck.md §2.9).
+    DeckHide {
+        device: DeviceId,
+    },
     /// A paired phone's Deck opened, closed or changed page
     /// (`deck.open_state`, docs/protocol/deck.md §2.10; PCs only). `page`
     /// is `"panel"`, `"processes"`, `"buttons"` or `""`.

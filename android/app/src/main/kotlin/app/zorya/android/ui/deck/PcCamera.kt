@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,14 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,6 +73,49 @@ internal fun cameraPageShown(config: DeckPanelConfig, hasCapability: Boolean): B
  */
 internal fun cameraThumbnailShown(config: DeckPanelConfig, hasCapability: Boolean): Boolean =
     config.cameraThumbnail && cameraPageShown(config, hasCapability)
+
+/** Green only for a rendered live frame; every other state is red. */
+internal fun cameraLiveIndicatorOn(
+    online: Boolean,
+    hasFrame: Boolean,
+    status: PcCameraVideoStatus,
+): Boolean = online && hasFrame && status == PcCameraVideoStatus.Live
+
+/**
+ * Top-left offset for a thumbnail whose center is stored in permille
+ * of the panel's inner size, clamped so the whole thumbnail stays on
+ * the panel wherever the PC preview dragged it.
+ */
+internal fun cameraThumbnailOffset(
+    panelWidth: Float,
+    panelHeight: Float,
+    thumbnailWidth: Float,
+    thumbnailHeight: Float,
+    centerXPermille: Int,
+    centerYPermille: Int,
+): Pair<Float, Float> {
+    val centerX = panelWidth * centerXPermille.coerceIn(0, 1000) / 1000f
+    val centerY = panelHeight * centerYPermille.coerceIn(0, 1000) / 1000f
+    return (centerX - thumbnailWidth / 2f).coerceIn(0f, maxOf(0f, panelWidth - thumbnailWidth)) to
+        (centerY - thumbnailHeight / 2f).coerceIn(0f, maxOf(0f, panelHeight - thumbnailHeight))
+}
+
+/** The whole status over live video: one small dot, no text. */
+@Composable
+private fun PcCameraStatusDot(live: Boolean, modifier: Modifier = Modifier) {
+    val label = stringResource(
+        if (live) R.string.deck_camera_live else R.string.deck_camera_error,
+    )
+    Box(
+        modifier = modifier
+            .padding(8.dp)
+            .size(10.dp)
+            .clip(CircleShape)
+            .background(if (live) Color(0xFF3FB950) else Color(0xFFF85149))
+            .border(1.dp, Color.Black.copy(alpha = 0.45f), CircleShape)
+            .semantics { contentDescription = label },
+    )
+}
 
 /** What the camera page or thumbnail says while it has no picture to show. */
 internal enum class PcCameraPlaceholder {
@@ -168,8 +208,8 @@ private fun PcCameraPlaceholderContent(
 
 /**
  * The camera page: the live video full screen, fitted without
- * cropping or stretching, with the camera's name over it and the
- * status line only while there is something to say.
+ * cropping or stretching. One small status dot in the corner is the
+ * only thing over the picture: green live, red disconnected.
  */
 @Composable
 internal fun PcCameraPage(
@@ -225,65 +265,7 @@ internal fun PcCameraPage(
                     .padding(24.dp),
             )
         }
-        // Which camera this is, over the picture's corner.
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(14.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Color.Black.copy(alpha = 0.55f))
-                .padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(if (live) theme.accent else theme.muted),
-            )
-            Spacer(Modifier.width(7.dp))
-            Text(
-                stringResource(R.string.deck_camera_page),
-                color = Color.White,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                device.name.uppercase(LocalConfiguration.current.locales[0]),
-                color = Color.White.copy(alpha = 0.75f),
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (live) {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    stringResource(R.string.deck_camera_live),
-                    color = Color.White.copy(alpha = 0.75f),
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                )
-            }
-        }
-        // A picture on screen with a failed stream behind it keeps the
-        // last frame and says why it stopped moving.
-        if (state.hasFrame && state.status != PcCameraVideoStatus.Live) {
-            Text(
-                cameraStatusText(device, state.status),
-                color = Color.White,
-                fontSize = 12.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(14.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-            )
-        }
+        PcCameraStatusDot(live, Modifier.align(Alignment.TopEnd))
     }
 }
 
@@ -301,13 +283,16 @@ internal fun PcCameraThumbnail(
     theme: PanelTheme,
     onOpen: () -> Unit,
     videoSource: PcCameraVideoSource = UnavailablePcCameraVideoSource,
+    modifier: Modifier = Modifier,
 ) {
     val openLabel = stringResource(R.string.deck_camera_open)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .then(
                 if (landscape) {
-                    Modifier.height(104.dp).aspectRatio(16f / 9f)
+                    // The caller sizes it (free widget or reserved
+                    // slot); the video crop-fills whatever box it gets.
+                    Modifier
                 } else {
                     Modifier.fillMaxWidth().aspectRatio(16f / 9f)
                 },
@@ -336,40 +321,9 @@ internal fun PcCameraThumbnail(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(8.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Color.Black.copy(alpha = 0.55f))
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painter = painterResource(NectarIcons.Videocam),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(14.dp),
-            )
-            Spacer(Modifier.width(5.dp))
-            Text(
-                stringResource(R.string.deck_camera_page),
-                color = Color.White,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-            if (device.online && state.hasFrame &&
-                state.status == PcCameraVideoStatus.Live
-            ) {
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    stringResource(R.string.deck_camera_live),
-                    color = Color.White.copy(alpha = 0.75f),
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                )
-            }
-        }
+        PcCameraStatusDot(
+            cameraLiveIndicatorOn(device.online, state.hasFrame, state.status),
+            Modifier.align(Alignment.TopEnd),
+        )
     }
 }

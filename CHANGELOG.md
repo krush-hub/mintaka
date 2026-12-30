@@ -4,7 +4,34 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.14 (unreleased)
+## 0.1.15 (unreleased)
+
+### Novo
+
+- **Câmera de segurança na Home do Windows.** O bloco Câmera de Continuidade
+  da Home virou **Câmera de segurança**: clicar abre o vídeo ao vivo da câmera
+  configurada em Deck › Câmera numa janela própria no PC, só com o pontinho
+  verde (ao vivo) ou vermelho (sem imagem) sobre o vídeo. Sem câmera
+  configurada, o clique leva direto à configuração. A Câmera de Continuidade
+  continua na página Fotos e nos atalhos Ctrl+Alt+C / Ctrl+Alt+D.
+
+- **Painel do celular todo editável na prévia.** Relógio/data, Tocando agora,
+  CPU, GPU, RAM, Ping e a câmera são blocos livres na prévia da página Deck
+  do Windows: arrastar move, o canto inferior direito redimensiona e cada um
+  tem seu interruptor — a câmera inclusive, no Painel principal. O celular
+  obedece ao layout salvo, sem cortar data nem player.
+- **Círculo Deck alterna.** Com a Deck aberta no celular, clicar de novo no
+  círculo Deck da Home fecha a Deck lá e apaga o botão; clicar com ela
+  fechada abre, como antes.
+
+### Corrigido
+
+- **Miniatura da câmera não corta mais o Painel.** Ela fica ao lado dos
+  cards (ou onde você arrastar na prévia), sem roubar altura do relógio e do
+  player. Sobre o vídeo, na miniatura e na tela cheia, só um pontinho verde
+  (ao vivo) ou vermelho (desconectado), sem texto.
+
+## 0.1.14
 
 ### Corrigido
 

@@ -93,15 +93,16 @@ pub use clipboard_history::{
 };
 pub use config::{Congestion, NodeConfig, NoopPlatform, Platform, TransportTuning};
 pub use deck::{
-    COMMANDS_TOGGLE as DECK_COMMANDS_TOGGLE, DECK_ACTIONS, DECK_OPEN_STATE, DECK_SHOW, DeckAction,
+    COMMANDS_TOGGLE as DECK_COMMANDS_TOGGLE, DECK_ACTIONS, DECK_HIDE, DECK_OPEN_STATE, DECK_SHOW, DeckAction,
     DeckConfig, DeckLayout, DeckOpenState, DeckPage, DeckPageConfig, DeckPanelConfig, DeckPress, DeckState,
     DeckTile, DeckTileConfig, INPUT_TOGGLE as DECK_INPUT_TOGGLE, MAX_DECK_ID_BYTES, MAX_DECK_LABEL_BYTES,
     MAX_DECK_PAGES, MAX_DECK_TILES_PER_PAGE, MAX_MACRO_DELAY_MS, MAX_MACRO_STEPS, MAX_MACRO_TOTAL_DELAY_MS,
     MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE, MacroStep, PC_AUDIO, PC_CAMERA, PC_CAMERA_LIVE,
-    PC_RADIOS, PC_STATS, PcCameraFrame, PcCameraFrameGet, PcCameraLiveConfig, PcCameraSource,
-    PcCameraStreamKeyframe, PcCameraStreamStart, PcCameraStreamStop, PcGpuLoad, PcProcessLoad, PcStats,
-    PcStatsSource, deck_colors, deck_icons, deck_kinds, format_shortcut, is_valid_app_path, is_valid_command,
-    is_valid_deck_id, is_valid_http_url, is_valid_shortcut, is_valid_snippet,
+    PC_RADIOS, PC_STATS, PanelWidgetLayout, PcCameraFrame, PcCameraFrameGet, PcCameraLiveConfig,
+    PcCameraSource, PcCameraStreamKeyframe, PcCameraStreamStart, PcCameraStreamStop, PcGpuLoad,
+    PcProcessLoad, PcStats, PcStatsSource, deck_colors, deck_icons, deck_kinds, format_shortcut,
+    is_valid_app_path, is_valid_command, is_valid_deck_id, is_valid_http_url, is_valid_shortcut,
+    is_valid_snippet,
 };
 pub use diag_ask::{PeerLog, PeerPart};
 pub use error::{Error, Result, Side};

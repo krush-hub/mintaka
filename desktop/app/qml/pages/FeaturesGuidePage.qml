@@ -273,9 +273,9 @@ Item {
             capKey: "webcam",
             toggleKey: "",
             summary: qsTr("Capture a photo or scan a document with your phone and paste it into the active PC window."),
-            whereLabel: qsTr("Home › Continuity Camera (Ctrl+Alt+C / Ctrl+Alt+D)"),
+            whereLabel: qsTr("Photos › Take photo / Scan document (Ctrl+Alt+C / Ctrl+Alt+D)"),
             needsLabel: qsTr("Camera permission on phone"),
-            targetId: "home:continuity",
+            targetId: "photos:main",
             docKey: "continuity-camera"
         },
         {

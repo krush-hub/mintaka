@@ -1558,6 +1558,7 @@ mod tests {
             types::DECK_STATE,
             types::DECK_PRESS,
             types::DECK_SHOW,
+            types::DECK_HIDE,
             types::DECK_OPEN_STATE,
             types::DECK_IMAGE,
             types::PC_AUDIO_SET,
