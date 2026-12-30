@@ -135,7 +135,7 @@ pub struct CameraConfig {
     /// unrelated Deck edit writes back the same sealed bytes instead of
     /// re-sealing (or, if sealing ever failed, dropping the key).
     #[serde(skip)]
-    sealed_key: Option<String>,
+    pub(crate) sealed_key: Option<String>,
 }
 
 impl fmt::Debug for CameraConfig {
