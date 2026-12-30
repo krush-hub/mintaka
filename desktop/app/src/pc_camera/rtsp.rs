@@ -367,7 +367,7 @@ pub fn start_with_options(
     // Checked now so a mistyped host fails at the call, not in a state
     // callback on another thread.
     let host = super::normalize_host(&config.host)?;
-    let config = CameraConfig { host, access_key: config.access_key.clone(), sealed_key: None };
+    let config = CameraConfig { host, access_key: config.access_key.trim().to_owned(), sealed_key: None };
     let stop = Arc::new(AtomicBool::new(false));
     let thread_stop = stop.clone();
     let thread = std::thread::Builder::new()
@@ -375,6 +375,52 @@ pub fn start_with_options(
         .spawn(move || run(config, kind, options, Box::new(sink), &thread_stop))
         .map_err(|_| StreamError::Camera(CameraError::Io))?;
     Ok(StreamHandle { stop, thread: Some(thread) })
+}
+
+/// One live handshake for the Deck page's Test button: connect,
+/// DESCRIBE the main stream with the access key, and read the SDP.
+/// This is the authoritative test — the snapshot endpoint some Mibo
+/// firmwares answer (or refuse) is a different door than the RTSP
+/// stream the phone actually watches, so a snapshot refusal must not
+/// read as a refused key here. Blocking, with the handshake timeout.
+pub fn probe(config: &CameraConfig) -> Result<(), StreamError> {
+    probe_with_options(config, StreamOptions::default())
+}
+
+/// [`probe`] with explicit [`StreamOptions`] (tests point it at a mock).
+pub fn probe_with_options(config: &CameraConfig, options: StreamOptions) -> Result<(), StreamError> {
+    if !config.is_configured() {
+        return Err(CameraError::NotConfigured.into());
+    }
+    let host = super::normalize_host(&config.host)?;
+    let (_, name, _) = super::parse_authority(&host)?;
+    let port = options.rtsp_port.unwrap_or(RTSP_PORT);
+    let stream = connect(&name, port, options.connect_timeout)?;
+    let authority = if name.contains(':') { format!("[{name}]:{port}") } else { format!("{name}:{port}") };
+    let base_url = format!("rtsp://{authority}{MAIN_STREAM_PATH}");
+    let mut client = Client {
+        connection: Connection { stream, buffered: Vec::new() },
+        cseq: 0,
+        auth: None,
+        access_key: config.access_key.trim().to_owned(),
+        pending: VecDeque::new(),
+    };
+    let stop = AtomicBool::new(false);
+    let deadline = Instant::now() + options.handshake_timeout;
+    let describe = client.request(
+        "DESCRIBE",
+        &base_url,
+        &[("Accept", "application/sdp".to_owned())],
+        deadline,
+        &stop,
+    )?;
+    let Some(describe) = describe else { return Err(CameraError::Io.into()) };
+    expect_ok(&describe)?;
+    let sdp = String::from_utf8_lossy(&describe.body);
+    let content_base = describe.header("content-base").unwrap_or(&base_url).to_owned();
+    parse_sdp(&sdp, &content_base)?;
+    client.teardown(&base_url, None);
+    Ok(())
 }
 
 /// The stream thread: attempt, and while the handle lives and the
@@ -674,7 +720,7 @@ impl Client {
         deadline: Instant,
         stop: &AtomicBool,
     ) -> Result<Option<Response>, StreamError> {
-        let mut retried_auth = false;
+        let mut auth_retries = 0;
         loop {
             self.cseq += 1;
             let mut text = format!("{method} {uri} RTSP/1.0\r\nCSeq: {}\r\n", self.cseq);
@@ -702,12 +748,17 @@ impl Client {
             if response.status != 401 {
                 return Ok(Some(response));
             }
-            if retried_auth {
-                return Err(CameraError::Unauthorized.into());
-            }
-            retried_auth = true;
             let challenges: Vec<String> =
                 response.headers_all("www-authenticate").map(str::to_owned).collect();
+            // One retry for the challenge itself, and one more when
+            // the camera says the nonce went stale (the key may be
+            // right); a plain second 401 is a refused key.
+            auth_retries += 1;
+            if auth_retries > 2
+                || (auth_retries == 2 && !super::challenge_is_stale(challenges.iter().map(String::as_str)))
+            {
+                return Err(CameraError::Unauthorized.into());
+            }
             if challenges.is_empty() {
                 return Err(CameraError::Unauthorized.into());
             }
@@ -2158,6 +2209,25 @@ mod tests {
         fn on_state(&mut self, state: &StreamState) {
             let _ = self.0.send(state.clone());
         }
+    }
+
+    #[test]
+    fn the_live_probe_authenticates_by_describe() {
+        let (port, requests) = mock_camera();
+        let config =
+            CameraConfig { host: "127.0.0.1".into(), access_key: " segredo ".into(), sealed_key: None };
+        let options = StreamOptions { rtsp_port: Some(port), ..Default::default() };
+        probe_with_options(&config, options).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while requests.lock().unwrap().len() < 3 && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let requests = requests.lock().unwrap();
+        let methods: Vec<&str> = requests.iter().map(|r| r.split_whitespace().next().unwrap()).collect();
+        assert_eq!(methods, ["DESCRIBE", "DESCRIBE", "TEARDOWN"]);
+        assert!(requests[0].contains("channel=1&subtype=0"), "{}", requests[0]);
+        assert!(requests[1].contains("username=\"admin\""), "{}", requests[1]);
+        assert!(!requests[1].contains("segredo"), "the key itself is never sent");
     }
 
     #[test]

@@ -400,18 +400,27 @@ impl qobject::DeckController {
         self.refresh();
     }
 
-    /// Fetches one snapshot now, off the UI thread; `camera_tested`
+    /// Probes the live stream now, off the UI thread; `camera_tested`
     /// follows with whether the camera answered, a message for the page,
-    /// and the picture as a data URL when it did.
+    /// and a preview picture as a data URL when one came back.
     pub fn test_camera(self: Pin<&mut Self>) {
         let qt = self.qt_thread();
         let work = move || {
             let (ok, message, picture) = match deck::test_camera() {
-                Ok(jpeg) => {
-                    let message = tr!("Deck", "Camera answered: a %1 KB picture.", jpeg.len() / 1024);
+                Ok(Some(jpeg)) => {
+                    let message =
+                        tr!("Deck", "Live camera answered. Preview: a %1 KB picture.", jpeg.len() / 1024);
                     let picture = format!("data:image/jpeg;base64,{}", data_encoding::BASE64.encode(&jpeg));
                     (true, message, picture)
                 }
+                Ok(None) => (
+                    true,
+                    tr!(
+                        "Deck",
+                        "Live camera answered. No preview picture from this camera, but the live stream works."
+                    ),
+                    String::new(),
+                ),
                 Err(error) => (false, camera_error_text(&error), String::new()),
             };
             let _ = qt.queue(move |object| {
@@ -464,7 +473,7 @@ fn camera_error_text(error: &crate::pc_camera::CameraError) -> String {
         }
         CameraError::HttpsNotSupported => tr!(
             "Deck",
-            "Use the camera's IP address without https:// — snapshots use plain HTTP on your network."
+            "Use the camera's IP address without https:// — the live stream uses your local network."
         ),
         CameraError::Resolve => {
             tr!("Deck", "That host name didn't resolve. Check the camera's IP address.")
@@ -475,20 +484,26 @@ fn camera_error_text(error: &crate::pc_camera::CameraError) -> String {
         CameraError::Timeout => tr!("Deck", "The camera took too long to answer."),
         CameraError::Io => tr!("Deck", "The connection to the camera broke."),
         CameraError::Unauthorized => {
-            tr!("Deck", "The camera refused the access key. Check the key in the Mibo app.")
+            tr!(
+                "Deck",
+                "The camera refused the access key. Check the access key from the camera label in the Mibo app (it is case-sensitive, and it is not your account password)."
+            )
         }
         CameraError::NotFound => {
-            tr!("Deck", "That address answered, but it has no camera snapshot. Check the IP is the camera's.")
+            tr!(
+                "Deck",
+                "That address answered, but it has no live camera stream. Check the IP is the camera's."
+            )
         }
         CameraError::HttpStatus(status) => {
             tr!("Deck", "The camera answered with an error (HTTP %1).", status)
         }
         CameraError::NotImage => {
-            tr!("Deck", "That address didn't return a camera picture. Check the IP is the camera's.")
+            tr!("Deck", "That address didn't return a live camera stream. Check the IP is the camera's.")
         }
         CameraError::TooLarge => tr!(
             "Deck",
-            "The camera's picture is too large for the phone. Lower the sub-stream resolution in the Mibo app."
+            "The camera's stream is too large for the phone. Lower the sub-stream resolution in the Mibo app."
         ),
         CameraError::UnsupportedAuth => {
             tr!("Deck", "The camera asks for a sign-in this app doesn't speak.")

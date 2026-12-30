@@ -41,7 +41,7 @@ Item {
     }
     // The Mibo camera configured on this PC: host and whether a key is
     // saved. The key itself never comes back to this page, let alone to
-    // a phone; the phone only receives still pictures.
+    // a phone; the phone only receives the live stream.
     readonly property var cameraOptions: {
         try {
             return JSON.parse(DeckController.cameraJson)
@@ -983,7 +983,7 @@ Item {
                 }
             }
 
-            // ---- Camera: configured here, stills on the phone ----
+            // ---- Camera: configured here, live on the phone ----
             Card {
                 width: parent.width
                 Column {
@@ -995,7 +995,7 @@ Item {
                         wrapMode: Text.WordWrap
                         role: "bodySmall"
                         muted: true
-                        text: qsTr("An Intelbras Mibo camera on this PC's network. The phone sees a still picture, fetched by this PC when it asks; the camera's address and access key stay on this PC.")
+                        text: qsTr("An Intelbras Mibo camera on this PC's network. The phone watches it live through this PC; the camera's address and access key stay on this PC.")
                     }
                     Row {
                         width: parent.width

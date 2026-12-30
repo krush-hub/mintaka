@@ -4180,8 +4180,12 @@
         <translation>A imagem sumiu. Escolha de novo.</translation>
     </message>
     <message>
-        <source>Camera answered: a %1 KB picture.</source>
-        <translation>A câmera respondeu: uma foto de %1 KB.</translation>
+        <source>Live camera answered. Preview: a %1 KB picture.</source>
+        <translation>Câmera ao vivo respondeu. Prévia: uma foto de %1 KB.</translation>
+    </message>
+    <message>
+        <source>Live camera answered. No preview picture from this camera, but the live stream works.</source>
+        <translation>Câmera ao vivo respondeu. Sem foto de prévia desta câmera, mas o vídeo ao vivo funciona.</translation>
     </message>
     <message>
         <source>Enter the camera's IP address and access key first.</source>
@@ -4192,8 +4196,8 @@
         <translation>Informe o IP ou o nome da câmera na rede, como 192.168.1.10.</translation>
     </message>
     <message>
-        <source>Use the camera's IP address without https:// — snapshots use plain HTTP on your network.</source>
-        <translation>Use o IP da câmera sem https:// — a foto vem por HTTP simples na sua rede.</translation>
+        <source>Use the camera's IP address without https:// — the live stream uses your local network.</source>
+        <translation>Use o IP da câmera sem https:// — o vídeo ao vivo vem pela sua rede local.</translation>
     </message>
     <message>
         <source>That host name didn't resolve. Check the camera's IP address.</source>
@@ -4212,24 +4216,24 @@
         <translation>A conexão com a câmera caiu.</translation>
     </message>
     <message>
-        <source>The camera refused the access key. Check the key in the Mibo app.</source>
-        <translation>A câmera recusou a chave de acesso. Confira a chave no app Mibo.</translation>
+        <source>The camera refused the access key. Check the access key from the camera label in the Mibo app (it is case-sensitive, and it is not your account password).</source>
+        <translation>A câmera recusou a chave de acesso. Confira a chave de acesso da etiqueta da câmera no app Mibo (diferencia maiúsculas de minúsculas e não é a senha da sua conta).</translation>
     </message>
     <message>
-        <source>That address answered, but it has no camera snapshot. Check the IP is the camera's.</source>
-        <translation>Esse endereço respondeu, mas não tem foto de câmera. Confira se o IP é o da câmera.</translation>
+        <source>That address answered, but it has no live camera stream. Check the IP is the camera's.</source>
+        <translation>Esse endereço respondeu, mas não tem vídeo ao vivo de câmera. Confira se o IP é o da câmera.</translation>
     </message>
     <message>
         <source>The camera answered with an error (HTTP %1).</source>
         <translation>A câmera respondeu com um erro (HTTP %1).</translation>
     </message>
     <message>
-        <source>That address didn't return a camera picture. Check the IP is the camera's.</source>
-        <translation>Esse endereço não devolveu uma foto de câmera. Confira se o IP é o da câmera.</translation>
+        <source>That address didn't return a live camera stream. Check the IP is the camera's.</source>
+        <translation>Esse endereço não devolveu vídeo ao vivo de câmera. Confira se o IP é o da câmera.</translation>
     </message>
     <message>
-        <source>The camera's picture is too large for the phone. Lower the sub-stream resolution in the Mibo app.</source>
-        <translation>A foto da câmera é grande demais para o celular. Diminua a resolução do sub-stream no app Mibo.</translation>
+        <source>The camera's stream is too large for the phone. Lower the sub-stream resolution in the Mibo app.</source>
+        <translation>O vídeo da câmera é grande demais para o celular. Diminua a resolução do sub-stream no app Mibo.</translation>
     </message>
     <message>
         <source>The camera asks for a sign-in this app doesn't speak.</source>
@@ -4957,8 +4961,8 @@
         <translation>Câmera</translation>
     </message>
     <message>
-        <source>An Intelbras Mibo camera on this PC's network. The phone sees a still picture, fetched by this PC when it asks; the camera's address and access key stay on this PC.</source>
-        <translation>Uma câmera Intelbras Mibo na rede deste PC. O celular vê uma foto, buscada por este PC quando ele pede; o endereço da câmera e a chave de acesso ficam neste PC.</translation>
+        <source>An Intelbras Mibo camera on this PC's network. The phone watches it live through this PC; the camera's address and access key stay on this PC.</source>
+        <translation>Uma câmera Intelbras Mibo na rede deste PC. O celular assiste ao vivo através deste PC; o endereço da câmera e a chave de acesso ficam neste PC.</translation>
     </message>
     <message>
         <source>Camera IP address</source>

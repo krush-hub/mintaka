@@ -188,6 +188,9 @@ impl CameraConfig {
     /// The toggles ride along untouched.
     pub fn validated(mut self) -> Result<Self, CameraError> {
         self.host = normalize_host(&self.host)?;
+        // Pasted keys often carry a stray space or newline; the key
+        // itself is case-sensitive and kept exactly, only the edges go.
+        self.access_key = self.access_key.trim().to_owned();
         if self.access_key.is_empty() {
             return Err(CameraError::NotConfigured);
         }
@@ -704,16 +707,32 @@ pub fn fetch_snapshot(config: &CameraConfig) -> Result<Vec<u8>, CameraError> {
     }
 }
 
+/// Whether a 401 challenge says the nonce went stale (`stale=true`):
+/// the key may be right and only the nonce old, so one more try with
+/// the fresh nonce is owed before calling the key refused. Dahua
+/// firmwares do this when their nonce clock rolls.
+pub(crate) fn challenge_is_stale<'a>(challenges: impl Iterator<Item = &'a str>) -> bool {
+    challenges.flat_map(parse_challenges).any(|(scheme, params)| {
+        scheme.eq_ignore_ascii_case("digest")
+            && params.iter().any(|(key, value)| key == "stale" && value.eq_ignore_ascii_case("true"))
+    })
+}
+
 /// One snapshot path fetched and authenticated.
 fn fetch_path(host: &str, path: &str, access_key: &str, deadline: Instant) -> Result<Vec<u8>, CameraError> {
-    let first = http_get(host, path, None, deadline)?;
-    let response = match first.status {
-        401 => {
-            let authorization = authorization_for(&first, access_key, path)?;
-            http_get(host, path, Some(&authorization), deadline)?
+    let mut response = http_get(host, path, None, deadline)?;
+    // The first 401 is the challenge; a second one marked stale earns
+    // one retry with its fresh nonce, and no more.
+    for attempt in 0..2 {
+        if response.status != 401 {
+            break;
         }
-        _ => first,
-    };
+        if attempt == 1 && !challenge_is_stale(response.headers_all("www-authenticate")) {
+            break;
+        }
+        let authorization = authorization_for(&response, access_key, path)?;
+        response = http_get(host, path, Some(&authorization), deadline)?;
+    }
     match response.status {
         200 => jpeg_body(response),
         401 | 403 => Err(CameraError::Unauthorized),
@@ -1405,6 +1424,83 @@ mod tests {
         assert_eq!(param("algorithm"), Some("MD5"));
         assert_eq!(param("opaque"), Some("xyz"));
         assert_eq!(challenges[1].0, "Basic");
+    }
+
+    #[test]
+    fn dahua_digest_variants_and_stale_nonces() {
+        // The shape Dahua/Mibo firmware sends: no spaces after commas,
+        // realm naming the serial, qop and opaque quoted, no algorithm.
+        let header = "Digest realm=\"Login to 7K0EXAMPLE\",qop=\"auth\",nonce=\"2109503158\",opaque=\"c030d02c0c128144ebfd5edcf11b54ffad75c010\"";
+        let authorization =
+            authorization_from_headers([header].into_iter(), "GET", "ChAvE123", SNAPSHOT_PATH, 1, "0a1b2c3d")
+                .unwrap();
+        let ha1 = md5_hex(b"admin:Login to 7K0EXAMPLE:ChAvE123");
+        let ha2 = md5_hex(format!("GET:{SNAPSHOT_PATH}").as_bytes());
+        let response = md5_hex(format!("{ha1}:2109503158:00000001:0a1b2c3d:auth:{ha2}").as_bytes());
+        assert!(authorization.contains(&format!("response=\"{response}\"")), "{authorization}");
+        assert!(authorization.contains("opaque=\"c030d02c0c128144ebfd5edcf11b54ffad75c010\""));
+        assert!(!authorization.contains("ChAvE123"), "the key itself is never sent");
+        // Case matters: a lower-cased key answers differently.
+        let other =
+            authorization_from_headers([header].into_iter(), "GET", "chave123", SNAPSHOT_PATH, 1, "0a1b2c3d")
+                .unwrap();
+        assert_ne!(authorization, other);
+        // stale=true is read in its Dahua spellings, and only then.
+        assert!(challenge_is_stale(
+            ["Digest realm=\"camera\", nonce=\"n2\", qop=\"auth\", stale=true"].into_iter()
+        ));
+        assert!(challenge_is_stale(["Digest stale=\"TRUE\", nonce=\"n2\""].into_iter()));
+        assert!(!challenge_is_stale(["Digest nonce=\"n2\", qop=\"auth\""].into_iter()));
+        assert!(!challenge_is_stale(["Basic realm=\"camera\""].into_iter()));
+    }
+
+    #[test]
+    fn a_pasted_key_is_trimmed_but_never_case_folded() {
+        let config =
+            CameraConfig { host: "192.168.1.10".into(), access_key: "  ChAvE123\n".into(), sealed_key: None }
+                .validated()
+                .unwrap();
+        assert_eq!(config.access_key, "ChAvE123");
+    }
+
+    #[test]
+    fn a_stale_nonce_earns_one_more_snapshot_try() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let host = listener.local_addr().unwrap().to_string();
+        let requests = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counted = requests.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { break };
+                let seen = counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let mut request = Vec::new();
+                let mut buf = [0u8; 4096];
+                loop {
+                    match stream.read(&mut buf) {
+                        Ok(0) => break,
+                        Ok(read) => {
+                            request.extend_from_slice(&buf[..read]);
+                            if header_end(&request).is_some() {
+                                break;
+                            }
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let answer: &[u8] = match seen {
+                    0 => b"HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Digest realm=\"Login to 7K0EXAMPLE\",qop=\"auth\",nonce=\"old\",opaque=\"op\"\r\nContent-Length: 0\r\n\r\n",
+                    1 => b"HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Digest realm=\"Login to 7K0EXAMPLE\",qop=\"auth\",nonce=\"fresh\",opaque=\"op\",stale=true\r\nContent-Length: 0\r\n\r\n",
+                    _ => b"HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: 4\r\n\r\n\xff\xd8\xff\xd9",
+                };
+                let _ = stream.write_all(answer);
+            }
+        });
+        let config = CameraConfig { host, access_key: "segredo".into(), sealed_key: None };
+        // Too small to carry dimensions, so the sub-stream fallback
+        // asks again and also fails the frame check: what matters is
+        // the stale retry got past authentication at all.
+        let _ = fetch_snapshot(&config);
+        assert!(requests.load(std::sync::atomic::Ordering::SeqCst) >= 3);
     }
 
     #[test]

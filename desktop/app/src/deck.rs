@@ -593,11 +593,22 @@ pub fn camera_snapshot() -> Option<zorya_core::PcCameraFrame> {
     Some(zorya_core::PcCameraFrame { jpeg: (*picture.jpeg).clone(), timestamp_ms: picture.fetched_at_ms })
 }
 
-/// One snapshot fetched now for the Deck page's Test button, toggles or
-/// not: the user is standing at this PC proving the camera answers.
-pub fn test_camera() -> Result<Vec<u8>, pc_camera::CameraError> {
+/// The Deck page's Test button, toggles or not: the user is standing
+/// at this PC proving the camera answers. The live RTSP handshake is
+/// the test (that is what the phone watches); a snapshot for the
+/// preview picture is best-effort after it, because some Mibo
+/// firmwares refuse the snapshot door while streaming fine — that
+/// refusal must not read as a refused key. `Ok(None)` is a live
+/// camera with no preview picture.
+pub fn test_camera() -> Result<Option<Vec<u8>>, pc_camera::CameraError> {
     let config = camera_config();
-    pc_camera::collector().snapshot_fresh(&config).map(|picture| (*picture.jpeg).clone())
+    pc_camera::rtsp::probe(&config).map_err(|error| match error {
+        pc_camera::rtsp::StreamError::Camera(error) => error,
+        // A stream we can't depacketize, or an RTSP status we can't
+        // proceed past: the camera answered, just not usefully.
+        _ => pc_camera::CameraError::BadResponse,
+    })?;
+    Ok(pc_camera::collector().snapshot_fresh(&config).ok().map(|picture| (*picture.jpeg).clone()))
 }
 
 /// The one live camera source, registered with the core while a camera

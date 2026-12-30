@@ -33,13 +33,13 @@ direto e com a sua cara.
 
 ## Download
 
-Baixe a **versão 0.1.13**:
+Baixe a **versão 0.1.14**:
 
-- **Windows (x64):** [Zorya-0.1.13-x64-setup.exe](https://github.com/krush-hub/zorya/releases/download/v0.1.13/Zorya-0.1.13-x64-setup.exe)
-- **Android:** [Zorya-0.1.13-android.apk](https://github.com/krush-hub/zorya/releases/download/v0.1.13/Zorya-0.1.13-android.apk)
+- **Windows (x64):** [Zorya-0.1.14-x64-setup.exe](https://github.com/krush-hub/zorya/releases/download/v0.1.14/Zorya-0.1.14-x64-setup.exe)
+- **Android:** [Zorya-0.1.14-android.apk](https://github.com/krush-hub/zorya/releases/download/v0.1.14/Zorya-0.1.14-android.apk)
 
 Os demais pacotes estão na
-[página da release v0.1.13](https://github.com/krush-hub/zorya/releases/tag/v0.1.13).
+[página da release v0.1.14](https://github.com/krush-hub/zorya/releases/tag/v0.1.14).
 
 | | Requisitos |
 |---|---|
@@ -55,7 +55,7 @@ conferindo cada download contra as somas SHA-256.
 ### No Linux
 
 Veja os pacotes na
-[página da release v0.1.13](https://github.com/krush-hub/zorya/releases/tag/v0.1.13)
+[página da release v0.1.14](https://github.com/krush-hub/zorya/releases/tag/v0.1.14)
 ou compile a partir do código-fonte — veja
 [Compilando a partir do código-fonte](#compilando-a-partir-do-código-fonte) e
 [Instalando no Linux](docs/guide/getting-started.md#on-linux).

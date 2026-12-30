@@ -4,7 +4,17 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.13 (unreleased)
+## 0.1.14 (unreleased)
+
+### Corrigido
+
+- **Teste da câmera confere a porta certa.** O botão Testar câmera agora
+  pergunta direto ao vídeo ao vivo da câmera Intelbras Mibo, em vez de uma
+  foto de teste que alguns modelos recusam mesmo com a chave certa. Espaços
+  colados no começo ou no fim da chave também não atrapalham mais, e o texto
+  da seção Câmera não fala mais em foto: é vídeo ao vivo.
+
+## 0.1.13
 
 ### Novo
 
