@@ -25,11 +25,6 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("App", "Hide from Island"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "Installing. Zorya reopens by itself."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "Island settings"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Zorya · %1"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Zorya · %1 devices connected"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Zorya · 1 device connected"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Zorya · no devices paired"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("App", "Zorya · not connected"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "My phone's colors"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "My phone's colors (%1)"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "No paired phone is connected."), // desktop/app/src/bridge/app.rs
@@ -56,6 +51,11 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("App", "Undo"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "Wi-Fi %1/4"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "Your phone"), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("App", "Zorya · %1"), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("App", "Zorya · %1 devices connected"), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("App", "Zorya · 1 device connected"), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("App", "Zorya · no devices paired"), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("App", "Zorya · not connected"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("App", "your phone"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Apps", "Added %1 to your app menu."), // desktop/app/src/bridge/mirror.rs
     QT_TRANSLATE_NOOP("Apps", "Added %1 to your desktop."), // desktop/app/src/bridge/mirror.rs
@@ -414,10 +414,6 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Doctor", "It hasn't connected yet."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Keep %1 reachable in the background (%2)"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Last seen %1."), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Zorya can't show its icon in the top bar"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Zorya is in the top bar"), // desktop/app/src/linux/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Zorya isn't allowed through Windows Firewall"), // desktop/app/src/doctor.rs
-    QT_TRANSLATE_NOOP("Doctor", "Zorya isn't allowed through the firewall"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "No answer. The connection may have just dropped."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "No phone is connected"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Not connected right now."), // desktop/app/src/doctor.rs
@@ -473,6 +469,10 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Doctor", "Your phone can't control this PC yet"), // desktop/app/src/linux/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Your phone can't play this PC's sound yet"), // desktop/app/src/linux/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "Your phone may not be able to connect. Allow it once here."), // desktop/app/src/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Zorya can't show its icon in the top bar"), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Zorya is in the top bar"), // desktop/app/src/linux/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Zorya isn't allowed through Windows Firewall"), // desktop/app/src/doctor.rs
+    QT_TRANSLATE_NOOP("Doctor", "Zorya isn't allowed through the firewall"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "a minute ago"), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "adb is running, so a phone with USB debugging on connects over a cable."), // desktop/app/src/doctor.rs
     QT_TRANSLATE_NOOP("Doctor", "adb isn't running"), // desktop/app/src/doctor.rs
@@ -514,9 +514,6 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Guide", "Local by default\nYour phone and PC talk directly over your local network or USB cable. When Connect over mobile data is on, encrypted traffic can use a relay when away from home. Automatic update checks contact GitHub Releases and can be turned off in Settings › Updates › Check for updates.\n\nEnd-to-end encrypted\nEvery connection uses QUIC with TLS 1.3 and Ed25519 device certificates verified during pairing. Device keys are protected by Windows DPAPI and the Android Keystore.\n\nPer-device sharing controls\nSensitive capabilities such as Share PC folders, Remote input, and Reverse PC screen mirroring are turned off by default for each paired device until you turn them on."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "LocalSend"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "Messages"), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Zorya links your Android phone and your PC directly on your local network or over a USB cable.\n\nHow it works\n- Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).\n- Every connection is mutually authenticated using Ed25519 device keys generated on each device.\n- There is no user account, no cloud database, and no telemetry.\n\nCapability tiers on Android\n- Standard mode: Works right after installation with standard Android permissions.\n- Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.\n- Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Zorya never asks for every permission up front. Each feature works independently:\n\n- Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.\n- SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.\n- Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.\n- Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.\n- Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note."), // desktop/app/src/bridge/app.rs
-    QT_TRANSLATE_NOOP("Guide", "Zorya overview"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "Most Zorya features work in Standard mode with regular Android permissions. Two optional modes unlock deeper system integration:\n\nElevated mode (Wireless debugging or root)\n- Captures the phone screen without showing the Android cast confirmation prompt every time.\n- Streams individual phone apps in separate desktop windows (virtual displays).\n- Controls additional system quick toggles.\n\nAssist mode (Android Accessibility Service)\n- Injects mouse clicks, scrolling, and touch gestures when you control your phone from your PC.\n- Zorya never reads screen text or logs keystrokes through the Accessibility service."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "Nectar Island"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "Notifications"), // desktop/app/src/bridge/app.rs
@@ -563,6 +560,9 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Guide", "What it does\nStreams your phone screen into a low-latency desktop window with hardware-accelerated decoding, or opens individual Android apps in their own windows on your PC.\n\nWhere to find it\n- Left navigation rail › Apps.\n- Home › Mirror screen quick action.\n\nWhat it needs\n- Standard mode mirrors the full phone screen after you tap Start now on Android's screen capture prompt.\n- Elevated mode (Wireless debugging or root) skips the prompt and unlocks individual app windows.\n- Assist mode or Elevated mode lets you click, scroll, and type inside the mirrored window."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "What it does\nSyncs media playback between your phone and PC, switches Windows audio output and microphone devices, and turns your phone into a customizable grid of shortcut tiles, macros, and volume sliders.\n\nWhere to find it\n- Left navigation rail › Deck.\n\nWhat it needs\n- Paired phone over any active connection."), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Guide", "What it does\nTriggers your phone camera from any Windows app to snap a photo or scan a document, then copies the result to the Windows clipboard and pastes it into the active window.\n\nWhere to find it\n- Global hotkeys Ctrl+Alt+C (Take photo with phone) and Ctrl+Alt+D (Scan document with phone).\n- Home › Continuity Camera.\n\nWhat it needs\n- Camera permission on your phone."), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("Guide", "Zorya links your Android phone and your PC directly on your local network or over a USB cable.\n\nHow it works\n- Devices discover each other over local Wi-Fi (mDNS) or USB (ADB reverse tunnel) and connect over QUIC (TLS 1.3).\n- Every connection is mutually authenticated using Ed25519 device keys generated on each device.\n- There is no user account, no cloud database, and no telemetry.\n\nCapability tiers on Android\n- Standard mode: Works right after installation with standard Android permissions.\n- Elevated mode (optional): Uses Wireless debugging (set up once in the phone app) or root for phone apps in their own windows, mirroring without the screen capture prompt, and more phone controls.\n- Assist mode (optional): Uses the Android Accessibility service only when you enable Remote input so your PC mouse and keyboard can control the phone."), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("Guide", "Zorya never asks for every permission up front. Each feature works independently:\n\n- Notification Access: Required only if you want phone notifications, inline replies, and notification-backed chat threads on your PC.\n- SMS and Contacts: Required only if you want to read and send SMS/MMS messages or look up contact names on your PC.\n- Phone and Call Log: Required only if you want incoming call alerts, call history, or dialing from your PC.\n- Media and Photos: Required only if you want the Photos gallery, Shelf latest photo, or folder sync.\n- Camera and Microphone: Required only while streaming your phone as a webcam, taking a Continuity Camera shot, or recording a voice note."), // desktop/app/src/bridge/app.rs
+    QT_TRANSLATE_NOOP("Guide", "Zorya overview"), // desktop/app/src/bridge/app.rs
     QT_TRANSLATE_NOOP("Hdc", "Choose the phone first."), // desktop/app/src/hdc.rs
     QT_TRANSLATE_NOOP("Hdc", "Couldn't find that program. Pick the hdc program again."), // desktop/app/src/hdc.rs
     QT_TRANSLATE_NOOP("Hdc", "Couldn't run the hdc program."), // desktop/app/src/hdc.rs
@@ -799,7 +799,6 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("PhoneInstall", "It didn't match its checksum, so it wasn't installed. Try again."), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "It was signed differently (a test build, or one from another store), so Android won't update it. Replacing it removes it with its data, including the PCs it's paired with, then installs this one."), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "Keep it plugged in and unlocked until the install is done, then try again."), // desktop/app/src/bridge/phone_install.rs
-    QT_TRANSLATE_NOOP("PhoneInstall", "Zorya needs Android 8.0 or newer."), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "The download was damaged"), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "The install was stopped on the phone"), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "The phone already has a newer version"), // desktop/app/src/bridge/phone_install.rs
@@ -810,6 +809,7 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("PhoneInstall", "The phone stopped answering"), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "There's nothing to install. Open Zorya on the phone to pair it."), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneInstall", "This phone's Android is too old"), // desktop/app/src/bridge/phone_install.rs
+    QT_TRANSLATE_NOOP("PhoneInstall", "Zorya needs Android 8.0 or newer."), // desktop/app/src/bridge/phone_install.rs
     QT_TRANSLATE_NOOP("PhoneMic", "Tap Start on %1 to use its microphone."), // desktop/app/src/phone_mic.rs
     QT_TRANSLATE_NOOP("PhoneMic", "The microphone is turned off for this PC on %1."), // desktop/app/src/phone_mic.rs
     QT_TRANSLATE_NOOP("PhoneMic", "Update Zorya on %1 to use its microphone."), // desktop/app/src/phone_mic.rs
@@ -1033,11 +1033,6 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Unlock", "Set up unlocking with %1 again"), // desktop/app/src/win/unlock.rs
     QT_TRANSLATE_NOOP("Unlock", "Windows didn't accept the password saved for it, so it was probably changed. Set it up again under Unlock this PC with the phone."), // desktop/app/src/win/unlock.rs
     QT_TRANSLATE_NOOP("Updater", "Couldn't check for updates. Check your internet connection."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "Zorya %1 is available"), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "Zorya %1 is available."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "Zorya is still on the version you had. Try again from Settings."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "Zorya is up to date."), // desktop/app/src/updater.rs
-    QT_TRANSLATE_NOOP("Updater", "Zorya is updated to %1"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Nightly %1"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Nightly %1 (%2)"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "The download was damaged, so it wasn't installed. Try again."), // desktop/app/src/updater.rs
@@ -1051,6 +1046,11 @@ static const char *const zorya_rust_strings[] = {
     QT_TRANSLATE_NOOP("Updater", "Update now, or later from Settings."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Updates for this copy come from your package manager."), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("Updater", "Your phone reconnects on its own."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "Zorya %1 is available"), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "Zorya %1 is available."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "Zorya is still on the version you had. Try again from Settings."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "Zorya is up to date."), // desktop/app/src/updater.rs
+    QT_TRANSLATE_NOOP("Updater", "Zorya is updated to %1"), // desktop/app/src/updater.rs
     QT_TRANSLATE_NOOP("WebShare", "Choose files"), // desktop/app/src/web_share.rs
     QT_TRANSLATE_NOOP("WebShare", "Didn't go through"), // desktop/app/src/web_share.rs
     QT_TRANSLATE_NOOP("WebShare", "Download"), // desktop/app/src/web_share.rs
