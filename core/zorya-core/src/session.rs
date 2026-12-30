@@ -1048,6 +1048,9 @@ fn is_deck_message(t: &str) -> bool {
         || t == types::PC_RADIO_SET
         || t == types::PC_STATS
         || t == types::PC_CAMERA_FRAME
+        || t == types::PC_CAMERA_STREAM_START
+        || t == types::PC_CAMERA_STREAM_STOP
+        || t == types::PC_CAMERA_STREAM_KEYFRAME
 }
 
 /// Handles one incoming message that isn't a reply.

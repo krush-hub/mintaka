@@ -653,6 +653,9 @@
     <string name="deck_panel_denied">Turn on Deck access for this phone in Zorya on %1$s to see its panel.</string>
     <string name="deck_camera_page">Camera</string>
     <string name="deck_camera_loading">Loading camera…</string>
+    <string name="deck_camera_connecting">Connecting to the camera…</string>
+    <string name="deck_camera_live">Live</string>
+    <string name="deck_camera_unsupported">Camera video is not available on %1$s yet. Update Zorya on the PC.</string>
     <string name="deck_camera_none">No camera available on %1$s. Set up the camera in Zorya on the PC.</string>
     <string name="deck_camera_denied">Turn on Deck access for this phone in Zorya on %1$s to see its camera.</string>
     <string name="deck_camera_error">Couldn\'t load the camera. Trying again…</string>

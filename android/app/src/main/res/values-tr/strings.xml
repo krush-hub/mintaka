@@ -642,6 +642,9 @@
     <string name="deck_panel_denied">Panelini görmek için %1$s üzerindeki Zorya\'da bu telefon için Deck erişimini açın.</string>
     <string name="deck_camera_page">Kamera</string>
     <string name="deck_camera_loading">Kamera yükleniyor…</string>
+    <string name="deck_camera_connecting">Kameraya bağlanılıyor…</string>
+    <string name="deck_camera_live">Canlı</string>
+    <string name="deck_camera_unsupported">Kamera videosu %1$s üzerinde henüz kullanılamıyor. PC\'deki Zorya\'yı güncelleyin.</string>
     <string name="deck_camera_none">%1$s üzerinde kullanılabilir kamera yok. Kamerayı PC\'deki Zorya\'da kurun.</string>
     <string name="deck_camera_denied">Kamerasını görmek için %1$s üzerindeki Zorya\'da bu telefon için Deck erişimini açın.</string>
     <string name="deck_camera_error">Kamera yüklenemedi. Yeniden deneniyor…</string>

@@ -643,6 +643,9 @@
     <string name="deck_panel_denied">Ative o acesso ao Deck para este celular no Zorya em %1$s para ver o painel.</string>
     <string name="deck_camera_page">Câmera</string>
     <string name="deck_camera_loading">Carregando a câmera…</string>
+    <string name="deck_camera_connecting">Conectando à câmera…</string>
+    <string name="deck_camera_live">Ao vivo</string>
+    <string name="deck_camera_unsupported">O vídeo da câmera ainda não está disponível em %1$s. Atualize o Zorya no PC.</string>
     <string name="deck_camera_none">Nenhuma câmera disponível em %1$s. Configure a câmera no Zorya do PC.</string>
     <string name="deck_camera_denied">Ative o acesso ao Deck para este celular no Zorya em %1$s para ver a câmera dele.</string>
     <string name="deck_camera_error">Não foi possível carregar a câmera. Tentando de novo…</string>

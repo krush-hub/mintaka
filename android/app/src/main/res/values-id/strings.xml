@@ -884,6 +884,9 @@
     <string name="deck_panel_denied">Aktifkan akses Deck untuk ponsel ini di Zorya di %1$s untuk melihat panelnya.</string>
     <string name="deck_camera_page">Kamera</string>
     <string name="deck_camera_loading">Memuat kamera…</string>
+    <string name="deck_camera_connecting">Menghubungkan ke kamera…</string>
+    <string name="deck_camera_live">Langsung</string>
+    <string name="deck_camera_unsupported">Video kamera belum tersedia di %1$s. Perbarui Zorya di PC.</string>
     <string name="deck_camera_none">Tidak ada kamera yang tersedia di %1$s. Siapkan kamera di Zorya di PC.</string>
     <string name="deck_camera_denied">Aktifkan akses Deck untuk ponsel ini di Zorya di %1$s untuk melihat kameranya.</string>
     <string name="deck_camera_error">Tidak dapat memuat kamera. Mencoba lagi…</string>

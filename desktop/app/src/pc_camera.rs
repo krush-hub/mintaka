@@ -14,25 +14,40 @@
 //! until someone asks for a snapshot, and asks inside [`CACHE_TTL`] share
 //! the last picture, so a phone showing the camera page at a few frames a
 //! second costs the camera at most one snapshot per [`CACHE_TTL`]. A
-//! snapshot is a still JPEG, not a video stream: no RTSP, no audio, and
-//! the frame rate is whatever repeated snapshots give (a few fps at best,
-//! with the camera's own snapshot latency on top).
+//! snapshot is a still JPEG, not a video stream, and the frame rate is
+//! whatever repeated snapshots give (a few fps at best, with the camera's
+//! own snapshot latency on top). Live video is [`rtsp`]: a minimal RTSP
+//! client pulling the camera's H.264 sub-stream (thumbnail) or main
+//! stream (page) as Annex-B access units, only while a stream handle is
+//! alive, never re-encoded and never carrying the key to the phone.
 //!
 //! No new dependencies: the HTTP client is a hand-rolled TCP request (the
 //! camera speaks plain HTTP on the LAN; there is no TLS to negotiate),
 //! and MD5 for Digest authentication is implemented here because the app
 //! links no MD5 crate. SHA-256 Digest is used when the camera offers it.
+//! The RTSP client shares this Digest code, method by method.
 
 use std::{
+    collections::HashMap,
     fmt,
     io::{Read, Write},
     net::{TcpStream, ToSocketAddrs},
-    sync::{Arc, Mutex, OnceLock},
+    ops::ControlFlow,
+    sync::{
+        Arc, Mutex, OnceLock,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant},
 };
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use zorya_core::{
+    DeviceId, MirrorSend, PcCameraLiveConfig, PcCameraLiveSource, PcCameraLiveStream, PcCameraStreamStart,
+};
+
+/// The live-stream client, driven by [`LiveSource`] below.
+pub mod rtsp;
 
 /// The Dahua/Mibo snapshot endpoint, channel 1 (the camera's main stream).
 pub const SNAPSHOT_PATH: &str = "/cgi-bin/snapshot.cgi?channel=1";
@@ -405,6 +420,266 @@ pub fn collector() -> &'static Collector {
     COLLECTOR.get_or_init(Collector::default)
 }
 
+/// Which of the camera's streams a phone's ceilings ask for: a
+/// thumbnail-sized ask (at most 640×360) gets the sub-stream the camera
+/// scales down itself, anything bigger the main stream for the camera
+/// page. The ceilings are the whole signal — the phone sends no
+/// "thumbnail" flag — so a small page ask is served the sub-stream too,
+/// which is the picture it said it can show.
+pub fn live_stream_kind(options: &PcCameraStreamStart) -> rtsp::StreamKind {
+    if options.max_width <= 640 && options.max_height <= 360 {
+        rtsp::StreamKind::Thumbnail
+    } else {
+        rtsp::StreamKind::Page
+    }
+}
+
+/// Where [`LiveSource`] gets the camera to stream: the configuration as
+/// it stands when a phone asks, or `None` when no camera is configured
+/// or the Deck surface that stream belongs to is off — the same gate
+/// the stills answer `None` behind, so turning the camera page or
+/// thumbnail off on this PC stops new streams of that kind too. The
+/// deck module owns the configuration and the toggles; this is its one
+/// hand-off, and the access key inside never leaves this PC.
+pub type LiveCameraConfig = Arc<dyn Fn(rtsp::StreamKind) -> Option<CameraConfig> + Send + Sync>;
+
+/// The core's live camera source (`pc.camera.live`), registered only
+/// while a camera is configured here, alongside the stills: a phone
+/// asking to watch starts one RTSP pull of the sub- or main stream (by
+/// its ceilings, see [`live_stream_kind`]) and its access units are
+/// handed to the core stream as they arrive — config first, then units
+/// starting from an IDR. One pull per phone; a phone leaving, the
+/// camera being removed, or the configuration changing ends it, so the
+/// camera streams only while someone is watching it.
+pub struct LiveSource {
+    config: LiveCameraConfig,
+    peers: Mutex<HashMap<DeviceId, LivePeer>>,
+}
+
+/// One phone's running pull: the RTSP handle (dropping it stops the
+/// camera session), the core stream it feeds, and the IDR gate a
+/// keyframe request raises.
+struct LivePeer {
+    handle: rtsp::StreamHandle,
+    stream: PcCameraLiveStream,
+    awaiting_idr: Arc<AtomicBool>,
+}
+
+impl LiveSource {
+    pub fn new(config: LiveCameraConfig) -> Self {
+        LiveSource { config, peers: Mutex::new(HashMap::new()) }
+    }
+
+    /// Ends every running pull and closes its core stream, so each
+    /// watching phone hears the stream ended and asks again — against
+    /// the configuration as it now stands. For a camera change under a
+    /// source that stays registered; removing the camera goes through
+    /// the core's clear, which stops each peer itself.
+    pub fn stop_all(&self) {
+        let peers: Vec<LivePeer> = self.lock_peers().drain().map(|(_, peer)| peer).collect();
+        for peer in peers {
+            peer.stream.close();
+            drop(peer.handle);
+        }
+    }
+
+    fn lock_peers(&self) -> std::sync::MutexGuard<'_, HashMap<DeviceId, LivePeer>> {
+        self.peers.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl fmt::Debug for LiveSource {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LiveSource").field("watching", &self.lock_peers().len()).finish_non_exhaustive()
+    }
+}
+
+impl PcCameraLiveSource for LiveSource {
+    fn start(
+        &self,
+        peer: DeviceId,
+        options: PcCameraStreamStart,
+        stream: PcCameraLiveStream,
+    ) -> Result<(), String> {
+        let kind = live_stream_kind(&options);
+        let config = (self.config)(kind)
+            .ok_or_else(|| "no camera configured, or its Deck surface is off".to_owned())?;
+        let awaiting_idr = Arc::new(AtomicBool::new(true));
+        let sink = LiveSink {
+            stream: stream.clone(),
+            options,
+            awaiting_idr: awaiting_idr.clone(),
+            have_config: false,
+            clock: PtsClock::default(),
+        };
+        // Only configuration failures come back here; everything the
+        // camera does after that is the sink's state callbacks, with
+        // reconnects while the handle lives.
+        let handle = rtsp::start(&config, kind, sink).map_err(|error| error.to_string())?;
+        // The core stops a replaced stream before this start, so an
+        // entry already here is a race with our own stop: the new pull
+        // wins and the old one ends.
+        if let Some(old) = self.lock_peers().insert(peer, LivePeer { handle, stream, awaiting_idr }) {
+            old.stream.close();
+            drop(old.handle);
+        }
+        Ok(())
+    }
+
+    fn stop(&self, peer: DeviceId) {
+        if let Some(old) = self.lock_peers().remove(&peer) {
+            old.stream.close();
+            drop(old.handle);
+        }
+    }
+
+    fn keyframe(&self, peer: DeviceId) {
+        // The camera can't be asked for an IDR over RTSP; the next one
+        // it sends is the resync point, and everything before it is
+        // dropped rather than fed to a decoder that lost its chain.
+        if let Some(watching) = self.lock_peers().get(&peer) {
+            watching.awaiting_idr.store(true, Ordering::SeqCst);
+        }
+    }
+}
+
+/// One pull's sink: RTSP access units in, core stream packets out, on
+/// the RTSP thread. A config goes out first (and again whenever the
+/// format changes or the session reconnects), and units only follow it
+/// from an IDR — at the start, after a config, after the phone asks
+/// for a keyframe, and after the link drops frames and the core says
+/// [`MirrorSend::NeedKeyframe`].
+struct LiveSink {
+    stream: PcCameraLiveStream,
+    options: PcCameraStreamStart,
+    awaiting_idr: Arc<AtomicBool>,
+    have_config: bool,
+    clock: PtsClock,
+}
+
+/// The core config for one announced RTSP format. The frame rate is the
+/// camera's own when the SPS declares one — the units are never
+/// re-encoded or thinned, so that is the rate actually sent — else the
+/// phone's ceiling, which is all that is known.
+fn live_config(format: &rtsp::StreamFormat, options: &PcCameraStreamStart) -> PcCameraLiveConfig {
+    PcCameraLiveConfig {
+        codec: "h264".into(),
+        width: format.width,
+        height: format.height,
+        fps: format.fps.unwrap_or(options.fps).clamp(1, 60),
+        sps: format.sps.clone(),
+        pps: format.pps.clone(),
+    }
+}
+
+impl rtsp::AccessUnitSink for LiveSink {
+    fn on_access_unit(&mut self, unit: rtsp::AccessUnit) -> ControlFlow<()> {
+        if self.stream.is_closed() {
+            return ControlFlow::Break(());
+        }
+        if !self.have_config {
+            return ControlFlow::Continue(());
+        }
+        if self.awaiting_idr.load(Ordering::SeqCst) && !unit.keyframe {
+            return ControlFlow::Continue(());
+        }
+        let pts_us = self.clock.pts_us(unit.rtp_timestamp);
+        match self.stream.send_access_unit(unit.keyframe, pts_us, unit.annex_b) {
+            MirrorSend::Queued => {
+                if unit.keyframe {
+                    self.awaiting_idr.store(false, Ordering::SeqCst);
+                }
+                ControlFlow::Continue(())
+            }
+            // The link fell behind, or the unit wasn't what it claimed:
+            // either way the chain has a hole, and only the next IDR
+            // starts it clean.
+            MirrorSend::NeedKeyframe | MirrorSend::Dropped => {
+                self.awaiting_idr.store(true, Ordering::SeqCst);
+                ControlFlow::Continue(())
+            }
+            MirrorSend::Closed => ControlFlow::Break(()),
+        }
+    }
+
+    fn on_format(&mut self, format: &rtsp::StreamFormat) {
+        match self.stream.send_config(&live_config(format, &self.options)) {
+            MirrorSend::Queued | MirrorSend::NeedKeyframe => {
+                self.have_config = true;
+                // A keyframe must follow a config: hold everything
+                // until the next IDR, as at the start.
+                self.awaiting_idr.store(true, Ordering::SeqCst);
+            }
+            MirrorSend::Dropped => {
+                // A format the phone can't be offered (no real
+                // parameter sets, a size outside the limits): ending
+                // the stream tells the phone at once instead of
+                // leaving it connecting to a picture that can't come.
+                tracing::warn!("the camera's live format can't be offered to the phone");
+                self.have_config = false;
+                self.stream.close();
+            }
+            MirrorSend::Closed => {}
+        }
+    }
+
+    fn on_state(&mut self, state: &rtsp::StreamState) {
+        match state {
+            // A fresh session announces its format again before units
+            // flow; until then nothing is sent, and its RTP clock
+            // starts over, so the presentation clock re-bases.
+            rtsp::StreamState::Connecting | rtsp::StreamState::Reconnecting { .. } => {
+                self.have_config = false;
+                self.awaiting_idr.store(true, Ordering::SeqCst);
+                self.clock.reset_session();
+            }
+            rtsp::StreamState::Playing => {}
+            rtsp::StreamState::Ended { error: Some(error) } => {
+                // Fatal (a refused key, a non-H.264 stream): the pull
+                // is over, so close the core stream and the phone
+                // hears it ended and shows why, instead of connecting
+                // forever.
+                tracing::warn!(%error, "the camera's live stream ended");
+                self.stream.close();
+            }
+            // Ended because the handle dropped or the sink broke: the
+            // core stream is already closed by whoever stopped it.
+            rtsp::StreamState::Ended { error: None } => {}
+        }
+    }
+}
+
+/// RTP timestamps (90 kHz, wrapping) as presentation microseconds that
+/// only move forward: differences accumulate across the wrap, and a
+/// reconnected session — whose RTP clock restarts wherever the camera
+/// likes — continues from the last timestamp sent instead of jumping.
+#[derive(Debug, Default)]
+struct PtsClock {
+    last_rtp: Option<u32>,
+    ticks: i64,
+    base_us: u64,
+    last_us: u64,
+}
+
+impl PtsClock {
+    fn pts_us(&mut self, rtp_timestamp: u32) -> u64 {
+        if let Some(last) = self.last_rtp {
+            self.ticks += i64::from(rtp_timestamp.wrapping_sub(last) as i32);
+        }
+        self.last_rtp = Some(rtp_timestamp);
+        let us = self.base_us + (self.ticks.max(0) as u64) * 1_000_000 / 90_000;
+        self.last_us = us.max(self.last_us);
+        self.last_us
+    }
+
+    /// The next session's first unit lands where the last one left off.
+    fn reset_session(&mut self) {
+        self.base_us = self.last_us;
+        self.ticks = 0;
+        self.last_rtp = None;
+    }
+}
+
 /// Fetches one snapshot JPEG from the camera, authenticating as
 /// [`USERNAME`] with the access key when the camera asks (Digest first,
 /// Basic only when that is all it offers). Blocking, with short timeouts:
@@ -721,15 +996,44 @@ fn decode_chunked(raw: &[u8]) -> Option<Vec<u8>> {
     }
 }
 
-/// The `Authorization` header answering a 401: Digest when offered (MD5,
-/// MD5-sess, SHA-256 and SHA-256-sess), Basic only when that is all the
-/// camera speaks. The key itself is never sent under Digest.
+/// The `Authorization` header answering a snapshot 401.
 fn authorization_for(challenge: &HttpResponse, access_key: &str, uri: &str) -> Result<String, CameraError> {
+    authorization_from_headers(
+        challenge.headers_all("www-authenticate"),
+        "GET",
+        access_key,
+        uri,
+        1,
+        &new_cnonce(),
+    )
+}
+
+/// A fresh Digest client nonce, hex.
+fn new_cnonce() -> String {
+    data_encoding::HEXLOWER.encode(&rand::random::<[u8; 8]>())
+}
+
+/// The `Authorization` header answering a 401 challenge for one request:
+/// Digest when offered (MD5, MD5-sess, SHA-256 and SHA-256-sess), Basic
+/// only when that is all the camera speaks. The key itself is never sent
+/// under Digest. Shared by the snapshot GET and the RTSP client's
+/// DESCRIBE/SETUP/PLAY, which keep one cnonce per challenge and count
+/// `nc` up per request as the RFC wants.
+fn authorization_from_headers<'a>(
+    challenges: impl Iterator<Item = &'a str>,
+    method: &str,
+    access_key: &str,
+    uri: &str,
+    nc: u32,
+    cnonce: &str,
+) -> Result<String, CameraError> {
     let mut basic = false;
-    for header in challenge.headers_all("www-authenticate") {
+    for header in challenges {
         for (scheme, params) in parse_challenges(header) {
             match scheme.to_ascii_lowercase().as_str() {
-                "digest" => return digest_authorization(&params, USERNAME, access_key, uri),
+                "digest" => {
+                    return digest_authorization(&params, USERNAME, access_key, method, uri, nc, cnonce);
+                }
                 "basic" => basic = true,
                 _ => {}
             }
@@ -863,12 +1167,17 @@ impl DigestAlgorithm {
     }
 }
 
-/// Builds the Digest `Authorization` header for one challenge.
+/// Builds the Digest `Authorization` header for one challenge and one
+/// request (`method` and `uri` are hashed into the answer, `nc` counts
+/// the requests made under this challenge with this `cnonce`).
 fn digest_authorization(
     params: &[(String, String)],
     username: &str,
     access_key: &str,
+    method: &str,
     uri: &str,
+    nc: u32,
+    cnonce: &str,
 ) -> Result<String, CameraError> {
     let param = |name: &str| params.iter().find(|(key, _)| key == name).map(|(_, value)| value.as_str());
     let realm = param("realm").unwrap_or_default();
@@ -880,13 +1189,12 @@ fn digest_authorization(
         Some(offered) if offered.split(',').any(|q| q.trim() == "auth") => Some("auth"),
         Some(_) => return Err(CameraError::UnsupportedAuth),
     };
-    let cnonce = data_encoding::HEXLOWER.encode(&rand::random::<[u8; 8]>());
-    let nc = "00000001";
+    let nc = format!("{nc:08x}");
     let mut ha1 = algorithm.hash(&format!("{username}:{realm}:{access_key}"));
     if algorithm.is_sess() {
         ha1 = algorithm.hash(&format!("{ha1}:{nonce}:{cnonce}"));
     }
-    let ha2 = algorithm.hash(&format!("GET:{uri}"));
+    let ha2 = algorithm.hash(&format!("{method}:{uri}"));
     let response = match qop {
         Some(qop) => algorithm.hash(&format!("{ha1}:{nonce}:{nc}:{cnonce}:{qop}:{ha2}")),
         None => algorithm.hash(&format!("{ha1}:{nonce}:{ha2}")),
@@ -1002,6 +1310,58 @@ mod tests {
             .as_bytes(),
         );
         assert_eq!(response, "8ca523f5e9506fed4657c9700eebdbec");
+    }
+
+    fn ceilings(max_width: u32, max_height: u32) -> PcCameraStreamStart {
+        PcCameraStreamStart { max_width, max_height, fps: 30, bitrate: 2_500_000 }
+    }
+
+    #[test]
+    fn thumbnail_ceilings_pull_the_sub_stream_and_page_ceilings_the_main() {
+        assert_eq!(live_stream_kind(&ceilings(640, 360)), rtsp::StreamKind::Thumbnail);
+        assert_eq!(live_stream_kind(&ceilings(320, 240)), rtsp::StreamKind::Thumbnail);
+        assert_eq!(live_stream_kind(&ceilings(1280, 720)), rtsp::StreamKind::Page);
+        assert_eq!(live_stream_kind(&ceilings(1920, 1080)), rtsp::StreamKind::Page);
+        // One side over the thumbnail box is a page ask.
+        assert_eq!(live_stream_kind(&ceilings(641, 360)), rtsp::StreamKind::Page);
+        assert_eq!(live_stream_kind(&ceilings(640, 361)), rtsp::StreamKind::Page);
+        assert_eq!(rtsp::StreamKind::Thumbnail.subtype(), 1);
+        assert_eq!(rtsp::StreamKind::Page.subtype(), 0);
+    }
+
+    #[test]
+    fn the_presentation_clock_survives_the_rtp_wrap_and_a_reconnect() {
+        let mut clock = PtsClock::default();
+        assert_eq!(clock.pts_us(90_000), 0);
+        assert_eq!(clock.pts_us(93_600), 40_000); // 25 fps
+        // Across the u32 wrap the difference is still one frame.
+        let mut clock = PtsClock::default();
+        assert_eq!(clock.pts_us(u32::MAX - 1_799), 0);
+        assert_eq!(clock.pts_us(1_800), 40_000);
+        // A reconnected session's clock restarts anywhere; the
+        // presentation time continues from the last unit sent.
+        clock.reset_session();
+        assert_eq!(clock.pts_us(7_777_777), 40_000);
+        assert_eq!(clock.pts_us(7_777_777 + 3_600), 80_000);
+    }
+
+    #[test]
+    fn the_live_config_carries_the_camera_format() {
+        let format = rtsp::StreamFormat {
+            width: 1920,
+            height: 1080,
+            fps: Some(25),
+            sps: vec![0x67, 0x64, 0x00, 0x28],
+            pps: vec![0x68, 0xEE, 0x3C, 0x80],
+        };
+        let config = live_config(&format, &ceilings(1920, 1080));
+        assert_eq!(config.codec, "h264");
+        assert_eq!((config.width, config.height, config.fps), (1920, 1080, 25));
+        assert_eq!(config.sps, format.sps);
+        assert_eq!(config.pps, format.pps);
+        // No declared rate: the phone's ceiling is what is said.
+        let undeclared = rtsp::StreamFormat { fps: None, ..format };
+        assert_eq!(live_config(&undeclared, &ceilings(640, 360)).fps, 30);
     }
 
     #[test]

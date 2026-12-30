@@ -642,6 +642,9 @@
     <string name="deck_panel_denied">Aktiviere den Deck-Zugriff für dieses Gerät in Zorya auf %1$s, um seine Übersicht zu sehen.</string>
     <string name="deck_camera_page">Kamera</string>
     <string name="deck_camera_loading">Kamera wird geladen…</string>
+    <string name="deck_camera_connecting">Verbindung zur Kamera wird hergestellt…</string>
+    <string name="deck_camera_live">Live</string>
+    <string name="deck_camera_unsupported">Kameravideo ist auf %1$s noch nicht verfügbar. Aktualisiere Zorya auf dem PC.</string>
     <string name="deck_camera_none">Keine Kamera auf %1$s verfügbar. Richte die Kamera in Zorya auf dem PC ein.</string>
     <string name="deck_camera_denied">Aktiviere den Deck-Zugriff für dieses Telefon in Zorya auf %1$s, um seine Kamera zu sehen.</string>
     <string name="deck_camera_error">Kamera konnte nicht geladen werden. Neuer Versuch…</string>

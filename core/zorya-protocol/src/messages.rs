@@ -224,6 +224,20 @@ pub mod types {
     /// fetches a frame on request and never streams in the background.
     pub const PC_CAMERA_FRAME: &str = "pc.camera.frame";
     pub const PC_CAMERA_FRAME_DATA: &str = "pc.camera.frame.data";
+    /// Asks a PC to start streaming its camera live (`PcCameraStreamStart`);
+    /// answered `ok`, then the PC opens a `pc-camera`/`video` data stream
+    /// carrying H.264 access units (§2.12). A phone sends it only while its
+    /// camera page is on screen, and only to a PC offering
+    /// [`super::pc_camera_live::LIVE`]; an older PC never offers it and the
+    /// phone keeps asking for stills instead.
+    pub const PC_CAMERA_STREAM_START: &str = "pc.camera.stream.start";
+    /// A phone stopped watching the live camera (`PcCameraStreamStop`);
+    /// answered `ok` when it carries an id. Always allowed, even with no
+    /// stream running: leaving the page must never fail to stop one.
+    pub const PC_CAMERA_STREAM_STOP: &str = "pc.camera.stream.stop";
+    /// A phone's decoder needs a fresh keyframe (`PcCameraStreamKeyframe`);
+    /// not answered. The next access unit on the data stream is a keyframe.
+    pub const PC_CAMERA_STREAM_KEYFRAME: &str = "pc.camera.stream.keyframe";
     pub const STORAGE_LIST: &str = "storage.list";
     pub const STORAGE_ENTRIES: &str = "storage.entries";
     pub const STORAGE_READ: &str = "storage.read";
@@ -5147,6 +5161,17 @@ pub mod deck {
     /// for it. Registering or clearing the source is what turns the
     /// capability on or off; it is never a fixed, always-on claim.
     pub const PC_CAMERA: &str = "pc.camera";
+    /// Offered by a PC only while it has a camera configured *and* a live
+    /// source registered for it ([`super::pc_camera_live::LIVE`], the same
+    /// string): it answers `pc.camera.stream.start` by opening a data
+    /// stream of H.264 access units. Like [`PC_CAMERA`] it is settled by
+    /// the registration alone — a PC with no camera configured never
+    /// offers it, removing the camera withdraws it (and ends any stream),
+    /// and an older PC never offers it, so a new phone falls back to
+    /// stills. A PC may offer [`PC_CAMERA`] without this (stills only);
+    /// offering this without [`PC_CAMERA`] is allowed but a phone's camera
+    /// page is gated on [`PC_CAMERA`], so register both together.
+    pub const PC_CAMERA_LIVE: &str = "pc.camera.live";
     /// Most bytes in one `PcCameraFrame` JPEG: a bigger frame is dropped,
     /// never truncated (a cut JPEG is not a picture).
     pub const MAX_PC_CAMERA_FRAME_BYTES: usize = 512 * 1024;
@@ -6148,6 +6173,242 @@ impl PcCameraFrame {
     pub fn sanitized(self) -> Option<Self> {
         self.is_valid().then_some(self)
     }
+}
+
+/// The PC's camera, live (`docs/protocol/deck.md` §2.12): the data-stream
+/// service a PC opens to a phone that asked with `pc.camera.stream.start`.
+/// The stream carries the same video packets as mirroring and the webcam
+/// (`u32 length || u8 kind || u64 pts µs || data`, `crate::video`): a
+/// `Config` packet first (and again when the format changes) whose data is
+/// a CBOR [`PcCameraLiveConfig`] — codec, size, frame rate and the H.264
+/// SPS/PPS — then one packet per access unit, Annex B, `Keyframe` when it
+/// holds an IDR slice (with SPS/PPS in band, so a decoder can start from
+/// any keyframe) and `Frame` otherwise. The packet header is the whole
+/// per-frame header: its kind is the keyframe flag and its time is the
+/// access unit's presentation timestamp in microseconds on the PC's clock
+/// (only differences mean anything).
+pub mod pc_camera_live {
+    /// Offered by a PC only while a camera is configured there and a live
+    /// source is registered for it (see [`super::deck::PC_CAMERA_LIVE`]).
+    pub const LIVE: &str = "pc.camera.live";
+    /// The `stream` header's `svc` for the live camera data stream.
+    pub const SERVICE: &str = "pc-camera";
+    /// The `stream` header's `op`: the H.264 access units, PC → phone.
+    pub const OP_VIDEO: &str = "video";
+    pub const VERSION: u32 = 1;
+    /// Stream reset code: the live camera stopped.
+    pub const STOPPED: u32 = 16;
+    /// The only codec a live stream carries.
+    pub const H264: &str = "h264";
+    /// Most bytes in one access unit. A 1080p keyframe at a camera's
+    /// bitrate is far under this; a bigger unit is dropped, never split
+    /// (half an access unit decodes as nothing).
+    pub const MAX_ACCESS_UNIT_BYTES: usize = 4 * 1024 * 1024;
+    /// Longest side of a live stream, in pixels, and most pixels in all:
+    /// compressed size alone does not bound what a decoder allocates.
+    pub const MAX_SIDE: u32 = 4096;
+    pub const MAX_PIXELS: u64 = 3840 * 2160;
+    /// Most bytes in the SPS or the PPS of a [`super::PcCameraLiveConfig`].
+    pub const MAX_PARAMETER_SET_BYTES: usize = 4096;
+}
+
+fn default_pc_camera_max_width() -> u32 {
+    1280
+}
+
+fn default_pc_camera_max_height() -> u32 {
+    720
+}
+
+fn default_pc_camera_fps() -> u32 {
+    30
+}
+
+fn default_pc_camera_bitrate() -> u32 {
+    2_500_000
+}
+
+/// Body of `pc.camera.stream.start`: a phone asks a PC to stream its
+/// camera live, while the phone's camera page or thumbnail is on
+/// screen. Every field is a ceiling the phone can show, not a demand:
+/// the ceilings pick the camera's sub-stream (thumbnail-sized) or main
+/// stream, the picture is sent as the camera made it, and the stream's
+/// [`PcCameraLiveConfig`] says what is actually sent. An empty body
+/// asks for the defaults, so a
+/// phone that wants nothing special sends `{}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcCameraStreamStart {
+    /// Widest picture the phone wants, in pixels.
+    #[serde(default = "default_pc_camera_max_width")]
+    pub max_width: u32,
+    /// Tallest picture the phone wants, in pixels.
+    #[serde(default = "default_pc_camera_max_height")]
+    pub max_height: u32,
+    /// Most frames per second the phone wants (`1..=60`).
+    #[serde(default = "default_pc_camera_fps")]
+    pub fps: u32,
+    /// Most bits per second the phone wants (`100_000..=20_000_000`).
+    #[serde(default = "default_pc_camera_bitrate")]
+    pub bitrate: u32,
+}
+
+impl Default for PcCameraStreamStart {
+    fn default() -> Self {
+        Self {
+            max_width: default_pc_camera_max_width(),
+            max_height: default_pc_camera_max_height(),
+            fps: default_pc_camera_fps(),
+            bitrate: default_pc_camera_bitrate(),
+        }
+    }
+}
+
+impl PcCameraStreamStart {
+    pub fn is_valid(&self) -> bool {
+        (160..=pc_camera_live::MAX_SIDE).contains(&self.max_width)
+            && (120..=pc_camera_live::MAX_SIDE).contains(&self.max_height)
+            && u64::from(self.max_width) * u64::from(self.max_height) <= pc_camera_live::MAX_PIXELS
+            && (1..=60).contains(&self.fps)
+            && (100_000..=20_000_000).contains(&self.bitrate)
+    }
+}
+
+/// Body of `pc.camera.stream.stop`: the phone left the camera page (or
+/// the app left the foreground). Empty for now; fields may be added
+/// later, and a PC that doesn't know one ignores the whole message.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcCameraStreamStop {}
+
+/// Body of `pc.camera.stream.keyframe`: the phone's decoder lost sync
+/// (a dropped access unit, a decoder reset) and needs the next access
+/// unit to be a keyframe. Empty for now, like the stop.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcCameraStreamKeyframe {}
+
+/// The format of a live camera stream (a `PacketKind::Config` packet's
+/// payload, in CBOR): first on the stream, and again whenever the
+/// camera's picture changes size or rate. A keyframe access unit follows
+/// every config, so a decoder can (re)start from the pair.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcCameraLiveConfig {
+    /// Always [`pc_camera_live::H264`] in this version.
+    pub codec: String,
+    pub width: u32,
+    pub height: u32,
+    /// Frames per second the PC is sending at most.
+    pub fps: u32,
+    /// The H.264 sequence parameter set: one NAL unit, raw (no Annex B
+    /// start code), header byte included (type 7).
+    #[serde(with = "serde_bytes")]
+    pub sps: Vec<u8>,
+    /// The H.264 picture parameter set, the same way (type 8).
+    #[serde(with = "serde_bytes")]
+    pub pps: Vec<u8>,
+}
+
+/// Never prints the parameter sets.
+impl std::fmt::Debug for PcCameraLiveConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PcCameraLiveConfig")
+            .field("codec", &self.codec)
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .field("fps", &self.fps)
+            .field("sps_bytes", &self.sps.len())
+            .field("pps_bytes", &self.pps.len())
+            .finish()
+    }
+}
+
+/// Whether `nal` is one raw H.264 NAL unit of type `nal_type`: header
+/// byte present, forbidden-zero bit clear, within the parameter-set cap.
+fn is_parameter_set(nal: &[u8], nal_type: u8) -> bool {
+    (2..=pc_camera_live::MAX_PARAMETER_SET_BYTES).contains(&nal.len())
+        && nal[0] & 0x80 == 0
+        && nal[0] & 0x1F == nal_type
+}
+
+impl PcCameraLiveConfig {
+    pub fn to_cbor(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let _ = ciborium::into_writer(self, &mut out);
+        out
+    }
+
+    pub fn from_cbor(bytes: &[u8]) -> Result<PcCameraLiveConfig, crate::ProtocolError> {
+        ciborium::from_reader(bytes).map_err(|e| crate::ProtocolError::BadMessage(e.to_string()))
+    }
+
+    /// A format this version can show: H.264 within the side and pixel
+    /// limits, a sane frame rate, and a real SPS and PPS to start the
+    /// decoder with.
+    pub fn is_valid(&self) -> bool {
+        self.codec == pc_camera_live::H264
+            && (16..=pc_camera_live::MAX_SIDE).contains(&self.width)
+            && (16..=pc_camera_live::MAX_SIDE).contains(&self.height)
+            && u64::from(self.width) * u64::from(self.height) <= pc_camera_live::MAX_PIXELS
+            && (1..=60).contains(&self.fps)
+            && is_parameter_set(&self.sps, 7)
+            && is_parameter_set(&self.pps, 8)
+    }
+}
+
+/// The NAL unit types in one Annex B access unit, or `None` when it
+/// isn't Annex B at all (no start code first, or a start code with no
+/// NAL header behind it). Only headers are read, never slice data, and
+/// emulation-prevention bytes mean a start code inside slice data is
+/// escaped, so every `00 00 01` here really starts a NAL unit.
+fn annex_b_nal_types(data: &[u8]) -> Option<Vec<u8>> {
+    let mut types = Vec::new();
+    let mut at = 0usize;
+    while at < data.len() {
+        // One start code: 00 00 01, or 00 00 00 01.
+        let header = if data[at..].starts_with(&[0, 0, 0, 1]) {
+            at + 4
+        } else if data[at..].starts_with(&[0, 0, 1]) {
+            at + 3
+        } else if types.is_empty() {
+            return None;
+        } else {
+            // Trailing bytes after the last NAL unit that start no new
+            // one are part of it; the scan below already consumed them.
+            break;
+        };
+        let byte = *data.get(header)?;
+        if byte & 0x80 != 0 {
+            return None;
+        }
+        types.push(byte & 0x1F);
+        // The next start code, if any; the rest is this NAL unit's data.
+        let mut next = header + 1;
+        at = data.len();
+        while next + 3 <= data.len() {
+            if data[next..].starts_with(&[0, 0, 1]) {
+                // A 00 before it belongs to a four-byte start code.
+                at = if next > header + 1 && data[next - 1] == 0 { next - 1 } else { next };
+                break;
+            }
+            next += 1;
+        }
+    }
+    (!types.is_empty()).then_some(types)
+}
+
+/// Whether `data` is one H.264 access unit a phone may hand its decoder
+/// as the packet kind says: Annex B, within the size cap, holding a
+/// coded slice, and a keyframe exactly when it holds an IDR slice (type
+/// 5) — with the SPS and PPS in band, so the decoder can start from it
+/// alone. A `Frame` holding an IDR (or a `Keyframe` without one) is a
+/// sender that lost track of its own stream; the phone asks for a
+/// keyframe instead of feeding it on.
+pub fn is_valid_pc_camera_access_unit(data: &[u8], keyframe: bool) -> bool {
+    if data.is_empty() || data.len() > pc_camera_live::MAX_ACCESS_UNIT_BYTES {
+        return false;
+    }
+    let Some(types) = annex_b_nal_types(data) else { return false };
+    let idr = types.contains(&5);
+    let slice = idr || types.contains(&1);
+    slice && idr == keyframe && (!keyframe || (types.contains(&7) && types.contains(&8)))
 }
 
 /// Deck tile pictures (#490, `docs/protocol/deck.md` §2.7).
@@ -9872,6 +10133,107 @@ name"
         ] {
             assert!(!bad.is_valid(), "{} bytes", bad.jpeg.len());
             assert_eq!(bad.sanitized(), None);
+        }
+
+        // The live camera (§2.12): defaults from an empty ask, ceilings
+        // that round-trip, and only ceilings a phone may ask for.
+        let start = PcCameraStreamStart::default();
+        assert!(start.is_valid());
+        assert_eq!((start.max_width, start.max_height, start.fps), (1280, 720, 30));
+        let env = Envelope::new(types::PC_CAMERA_STREAM_START, &PcCameraStreamStop::default()).unwrap();
+        assert_eq!(
+            Envelope::from_cbor(&env.to_cbor()).unwrap().body::<PcCameraStreamStart>().unwrap(),
+            start
+        );
+        let start = PcCameraStreamStart { max_width: 1920, max_height: 1080, fps: 15, bitrate: 4_000_000 };
+        assert!(start.is_valid());
+        let env = Envelope::new(types::PC_CAMERA_STREAM_START, &start).unwrap();
+        assert_eq!(
+            Envelope::from_cbor(&env.to_cbor()).unwrap().body::<PcCameraStreamStart>().unwrap(),
+            start
+        );
+        for bad in [
+            PcCameraStreamStart { max_width: 0, ..start.clone() },
+            PcCameraStreamStart { max_height: pc_camera_live::MAX_SIDE + 1, ..start.clone() },
+            // Each side fits, together they are more pixels than a phone decodes.
+            PcCameraStreamStart { max_width: 4096, max_height: 4096, ..start.clone() },
+            PcCameraStreamStart { fps: 0, ..start.clone() },
+            PcCameraStreamStart { fps: 61, ..start.clone() },
+            PcCameraStreamStart { bitrate: 99_999, ..start.clone() },
+            PcCameraStreamStart { bitrate: 20_000_001, ..start.clone() },
+        ] {
+            assert!(!bad.is_valid(), "{bad:?}");
+        }
+        for (t, body) in [
+            (types::PC_CAMERA_STREAM_STOP, PcCameraStreamStop::default()),
+            (types::PC_CAMERA_STREAM_KEYFRAME, PcCameraStreamStop::default()),
+        ] {
+            let env = Envelope::new(t, &body).unwrap();
+            assert!(Envelope::from_cbor(&env.to_cbor()).unwrap().body::<PcCameraStreamStop>().is_ok());
+            assert!(Envelope::from_cbor(&env.to_cbor()).unwrap().body::<PcCameraStreamKeyframe>().is_ok());
+        }
+        assert_eq!(deck::PC_CAMERA_LIVE, pc_camera_live::LIVE);
+        assert_eq!(pc_camera_live::LIVE, "pc.camera.live");
+
+        // The stream's config: H.264 with its SPS/PPS, round-tripping as
+        // a config packet's payload, and nothing else is a format.
+        let sps = vec![0x67, 0x64, 0x00, 0x1F, 0xAC, 0xD9];
+        let pps = vec![0x68, 0xEB, 0xE3, 0xCB];
+        let config = PcCameraLiveConfig {
+            codec: pc_camera_live::H264.into(),
+            width: 1280,
+            height: 720,
+            fps: 30,
+            sps: sps.clone(),
+            pps: pps.clone(),
+        };
+        assert!(config.is_valid());
+        assert_eq!(PcCameraLiveConfig::from_cbor(&config.to_cbor()).unwrap(), config);
+        assert!(!format!("{config:?}").contains("103"), "parameter sets stay out of logs");
+        for bad in [
+            PcCameraLiveConfig { codec: "h265".into(), ..config.clone() },
+            PcCameraLiveConfig { width: 0, ..config.clone() },
+            PcCameraLiveConfig { width: 4096, height: 4096, ..config.clone() },
+            PcCameraLiveConfig { fps: 0, ..config.clone() },
+            // Swapped, missing, truncated and start-coded parameter sets.
+            PcCameraLiveConfig { sps: pps.clone(), ..config.clone() },
+            PcCameraLiveConfig { pps: sps.clone(), ..config.clone() },
+            PcCameraLiveConfig { sps: Vec::new(), ..config.clone() },
+            PcCameraLiveConfig { sps: vec![0x67], ..config.clone() },
+            PcCameraLiveConfig { sps: vec![0, 0, 0, 1, 0x67, 0x64], ..config.clone() },
+            PcCameraLiveConfig { sps: vec![0xE7, 0x64, 0x00], ..config.clone() },
+        ] {
+            assert!(!bad.is_valid(), "{bad:?}");
+        }
+
+        // Access units: Annex B, a slice in each, IDR exactly when the
+        // packet says keyframe, and SPS/PPS in band on a keyframe.
+        let nal = |header: u8, body: &[u8]| {
+            let mut out = vec![0, 0, 0, 1, header];
+            out.extend_from_slice(body);
+            out
+        };
+        let mut keyframe = nal(0x67, &[0x64, 0x00, 0x1F]);
+        keyframe.extend(nal(0x68, &[0xEB]));
+        keyframe.extend(nal(0x65, &[0x88, 0x84, 0x00, 0x00, 0x03, 0x00]));
+        assert!(is_valid_pc_camera_access_unit(&keyframe, true));
+        assert!(!is_valid_pc_camera_access_unit(&keyframe, false));
+        // Three-byte start codes and an AUD/SEI beside the slice are fine.
+        let mut frame = vec![0, 0, 1, 0x09, 0x10];
+        frame.extend(nal(0x41, &[0x9A, 0x22]));
+        assert!(is_valid_pc_camera_access_unit(&frame, false));
+        assert!(!is_valid_pc_camera_access_unit(&frame, true));
+        for bad in [
+            Vec::new(),
+            b"not annex b".to_vec(),
+            nal(0x65, &[0x88]),           // IDR without SPS/PPS in band
+            nal(0x67, &[0x64]),           // no slice at all
+            vec![0, 0, 0, 1],             // start code, no NAL header
+            vec![0, 0, 0, 1, 0xE5, 0x88], // forbidden-zero bit set
+            vec![0; pc_camera_live::MAX_ACCESS_UNIT_BYTES + 1],
+        ] {
+            assert!(!is_valid_pc_camera_access_unit(&bad, true), "{} bytes", bad.len());
+            assert!(!is_valid_pc_camera_access_unit(&bad, false), "{} bytes", bad.len());
         }
 
         // PC audio set validation and round-trip.

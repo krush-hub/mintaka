@@ -243,9 +243,12 @@ internal fun PcPanelPage(
     weather: PanelWeather? = null,
     // What this PC chose to show here, in its Deck page (deck.layout).
     config: DeckPanelConfig = DefaultDeckPanelConfig,
-    // The shared camera frame, for the optional thumbnail; tapping it
+    // The shared camera stream state, for the optional thumbnail; tapping it
     // opens the camera page. Null (no camera page in the pager) hides it.
     cameraState: PcCameraState? = null,
+    // Where the thumbnail's live video comes from; the Deck screen
+    // passes the core-backed source it shares with the camera page.
+    cameraVideoSource: PcCameraVideoSource = UnavailablePcCameraVideoSource,
     onOpenCamera: () -> Unit = {},
 ) {
     val now = rememberNow(active)
@@ -274,12 +277,12 @@ internal fun PcPanelPage(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     PcCameraThumbnail(
                         device = device,
-                        core = core,
                         state = cameraState,
                         active = active,
                         landscape = true,
                         theme = theme,
                         onOpen = onOpenCamera,
+                        videoSource = cameraVideoSource,
                     )
                 }
             }
@@ -296,12 +299,12 @@ internal fun PcPanelPage(
                 ) {
                     PcCameraThumbnail(
                         device = device,
-                        core = core,
                         state = cameraState,
                         active = active,
                         landscape = false,
                         theme = theme,
                         onOpen = onOpenCamera,
+                        videoSource = cameraVideoSource,
                     )
                 }
             }

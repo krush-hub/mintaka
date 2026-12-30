@@ -1186,6 +1186,119 @@ impl From<core::PcCameraFrame> for PcCameraFrame {
     }
 }
 
+/// Ceilings for a PC's live camera stream (`pc.camera.stream.start`,
+/// `docs/protocol/deck.md` §2.12): the widest, tallest, fastest and
+/// heaviest picture this phone wants. The ceilings pick the camera's
+/// sub-stream (thumbnail-sized) or main stream; the config says what
+/// the PC actually sends in
+/// [`PcCameraLiveConfig`]. The defaults are a 720p page at 30 fps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct PcCameraStreamOptions {
+    #[uniffi(default = 1280)]
+    pub max_width: u32,
+    #[uniffi(default = 720)]
+    pub max_height: u32,
+    #[uniffi(default = 30)]
+    pub fps: u32,
+    #[uniffi(default = 2_500_000)]
+    pub bitrate: u32,
+}
+
+impl From<PcCameraStreamOptions> for core::PcCameraStreamStart {
+    fn from(options: PcCameraStreamOptions) -> Self {
+        core::PcCameraStreamStart {
+            max_width: options.max_width,
+            max_height: options.max_height,
+            fps: options.fps,
+            bitrate: options.bitrate,
+        }
+    }
+}
+
+/// The format of a PC's live camera stream: first, and again when it
+/// changes, with a keyframe access unit right behind it.
+#[derive(Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcCameraLiveConfig {
+    /// Always `"h264"` in this version.
+    pub codec: String,
+    pub width: u32,
+    pub height: u32,
+    /// Frames per second the PC is sending at most.
+    pub fps: u32,
+    /// The H.264 sequence parameter set: one raw NAL unit (no start
+    /// code), for the decoder's codec-specific data.
+    pub sps: Vec<u8>,
+    /// The H.264 picture parameter set, the same way.
+    pub pps: Vec<u8>,
+}
+
+/// Never prints the parameter sets.
+impl std::fmt::Debug for PcCameraLiveConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PcCameraLiveConfig")
+            .field("codec", &self.codec)
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .field("fps", &self.fps)
+            .field("sps_bytes", &self.sps.len())
+            .field("pps_bytes", &self.pps.len())
+            .finish()
+    }
+}
+
+impl From<core::PcCameraLiveConfig> for PcCameraLiveConfig {
+    fn from(config: core::PcCameraLiveConfig) -> Self {
+        PcCameraLiveConfig {
+            codec: config.codec,
+            width: config.width,
+            height: config.height,
+            fps: config.fps,
+            sps: config.sps,
+            pps: config.pps,
+        }
+    }
+}
+
+/// Receives a PC's live camera stream (`Node::pc_camera_live_start`) on
+/// a core thread. Hand packets to the decoder and return quickly; never
+/// block. One listener serves one stream: starting again replaces it.
+#[uniffi::export(with_foreign)]
+pub trait PcCameraLiveListener: Send + Sync {
+    /// The stream's format: first, and again when it changes. A keyframe
+    /// access unit follows every config.
+    fn on_config(&self, config: PcCameraLiveConfig);
+    /// One H.264 access unit, Annex B. `keyframe` when it holds an IDR
+    /// slice with SPS/PPS in band; `pts_us` is its presentation timestamp
+    /// in microseconds on the PC's clock (only differences mean anything).
+    fn on_access_unit(&self, keyframe: bool, pts_us: u64, data: Vec<u8>);
+    /// The stream ended without this phone asking (the PC stopped, the
+    /// camera went away, the connection dropped). Not called for a local
+    /// `pc_camera_live_stop` or a replacing start.
+    fn on_ended(&self);
+}
+
+struct FfiPcCameraLiveSink(Arc<dyn PcCameraLiveListener>);
+
+impl std::fmt::Debug for FfiPcCameraLiveSink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("FfiPcCameraLiveSink")
+    }
+}
+
+impl core::PcCameraLiveSink for FfiPcCameraLiveSink {
+    fn config(&self, config: core::PcCameraLiveConfig) {
+        self.0.on_config(config.into());
+    }
+
+    fn packet(&self, keyframe: bool, pts_us: u64, data: Vec<u8>) {
+        self.0.on_access_unit(keyframe, pts_us, data);
+    }
+
+    fn ended(&self) {
+        self.0.on_ended();
+    }
+}
+
 impl From<core::DeckState> for DeckState {
     fn from(s: core::DeckState) -> Self {
         DeckState {
@@ -6109,6 +6222,53 @@ impl ZoryaNode {
         let id = parse_id(&id)?;
         let node = self.node.clone();
         self.run(async move { Ok(node.pc_camera_frame(id).await?.into()) }).await
+    }
+
+    /// Asks a paired PC to stream its camera live
+    /// (`pc.camera.stream.start`), delivering the format and H.264
+    /// access units to `listener`. Call only while the camera page is
+    /// on screen, and `pc_camera_live_stop` when it leaves. Check
+    /// `peer_offers(id, "pc.camera.live")` first: a PC that never
+    /// offered it (older, or no camera configured) answers
+    /// `Unsupported` and nothing is sent, so the page falls back to
+    /// `pc_camera_frame` stills. The first `on_config` may arrive
+    /// before this returns.
+    pub async fn pc_camera_live_start(
+        &self,
+        id: String,
+        options: PcCameraStreamOptions,
+        listener: Arc<dyn PcCameraLiveListener>,
+    ) -> Result<()> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        let sink: Arc<dyn core::PcCameraLiveSink> = Arc::new(FfiPcCameraLiveSink(listener));
+        self.run(async move { Ok(node.pc_camera_live_start(id, options.into(), sink).await?) }).await
+    }
+
+    /// Stops watching a paired PC's live camera: nothing more reaches
+    /// the listener, and the PC is told to stop. Best effort — leaving
+    /// the page never fails, even offline.
+    pub async fn pc_camera_live_stop(&self, id: String) -> Result<()> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        self.run(async move {
+            node.pc_camera_live_stop(id).await;
+            Ok(())
+        })
+        .await
+    }
+
+    /// Asks a paired PC for a fresh keyframe on its live camera stream
+    /// (`pc.camera.stream.keyframe`), when the decoder loses sync. A
+    /// no-op when not watching it.
+    pub async fn pc_camera_live_keyframe(&self, id: String) -> Result<()> {
+        let id = parse_id(&id)?;
+        let node = self.node.clone();
+        self.run(async move {
+            node.pc_camera_live_keyframe(id).await;
+            Ok(())
+        })
+        .await
     }
 
     /// Asks a paired PC to run the action bound to `tile` (`deck.press`).

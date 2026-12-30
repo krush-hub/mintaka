@@ -623,6 +623,9 @@
     <string name="deck_panel_denied">在 %1$s 上的 Zorya 中為本手機開啟 Deck 存取，即可查看其面板。</string>
     <string name="deck_camera_page">攝影機</string>
     <string name="deck_camera_loading">正在載入攝影機…</string>
+    <string name="deck_camera_connecting">正在連接攝影機…</string>
+    <string name="deck_camera_live">直播</string>
+    <string name="deck_camera_unsupported">%1$s 上尚不支援攝影機視訊。請更新電腦上的 Zorya。</string>
     <string name="deck_camera_none">%1$s 上沒有可用的攝影機。請在電腦上的 Zorya 中設定攝影機。</string>
     <string name="deck_camera_denied">在 %1$s 上的 Zorya 中為此手機開啟 Deck 存取權限，即可查看其攝影機。</string>
     <string name="deck_camera_error">無法載入攝影機。正在重試…</string>

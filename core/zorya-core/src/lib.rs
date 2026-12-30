@@ -41,6 +41,7 @@ mod notifications;
 pub mod otp;
 mod pairing;
 pub mod palette;
+pub mod pc_camera_live;
 mod pen;
 mod photos;
 mod pkarr;
@@ -96,9 +97,10 @@ pub use deck::{
     DeckConfig, DeckLayout, DeckOpenState, DeckPage, DeckPageConfig, DeckPanelConfig, DeckPress, DeckState,
     DeckTile, DeckTileConfig, INPUT_TOGGLE as DECK_INPUT_TOGGLE, MAX_DECK_ID_BYTES, MAX_DECK_LABEL_BYTES,
     MAX_DECK_PAGES, MAX_DECK_TILES_PER_PAGE, MAX_MACRO_DELAY_MS, MAX_MACRO_STEPS, MAX_MACRO_TOTAL_DELAY_MS,
-    MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE, MacroStep, PC_AUDIO, PC_CAMERA, PC_RADIOS, PC_STATS,
-    PcCameraFrame, PcCameraFrameGet, PcCameraSource, PcGpuLoad, PcProcessLoad, PcStats, PcStatsSource,
-    deck_colors, deck_icons, deck_kinds, format_shortcut, is_valid_app_path, is_valid_command,
+    MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE, MacroStep, PC_AUDIO, PC_CAMERA, PC_CAMERA_LIVE,
+    PC_RADIOS, PC_STATS, PcCameraFrame, PcCameraFrameGet, PcCameraLiveConfig, PcCameraSource,
+    PcCameraStreamKeyframe, PcCameraStreamStart, PcCameraStreamStop, PcGpuLoad, PcProcessLoad, PcStats,
+    PcStatsSource, deck_colors, deck_icons, deck_kinds, format_shortcut, is_valid_app_path, is_valid_command,
     is_valid_deck_id, is_valid_http_url, is_valid_shortcut, is_valid_snippet,
 };
 pub use diag_ask::{PeerLog, PeerPart};
@@ -130,6 +132,7 @@ pub use palette::{
     achromatic_scheme, downsample_rgb, downsample_rgba, extract_artwork_scheme_rgb,
     extract_artwork_scheme_rgba, scheme_from_seed_rgb, scheme_json, seed_from_grid, seed_from_pixels,
 };
+pub use pc_camera_live::{PcCameraLiveSink, PcCameraLiveSource, PcCameraLiveStream};
 pub use pen::{PenContact, PenSample, PenTool};
 pub use play_on_phone::PlayOnPhone;
 pub use proximity::{

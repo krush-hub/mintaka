@@ -1408,6 +1408,14 @@ pub const FEATURES: &[FeatureDef] = &[
         requires: &[desktop("pc.camera", UPDATE)],
         partial: None,
     },
+    // The same camera, live: only while one is configured on the PC and
+    // its live source is registered. Without it the phone polls stills.
+    FeatureDef {
+        id: "pc.camera.live",
+        group: FeatureGroup::Camera,
+        requires: &[desktop("pc.camera.live", UPDATE)],
+        partial: None,
+    },
     // A phone's stylus drawing on the PC's screen it is viewing.
     FeatureDef {
         id: "input.pen",

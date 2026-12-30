@@ -60,6 +60,8 @@ import app.zorya.core.ZoryaNode
 import app.zorya.core.NodeOptions
 import app.zorya.core.Notification
 import app.zorya.core.PairingFailure
+import app.zorya.core.PcCameraLiveListener
+import app.zorya.core.PcCameraStreamOptions
 import app.zorya.core.PcUnlockRefusal
 import app.zorya.core.PowerLevel
 import app.zorya.core.RecordingMarker
@@ -4242,6 +4244,63 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                 else -> PcCameraResult.Failed
             }
             result to null
+        }
+    }
+
+    /**
+     * Asks PC `id` to stream its camera live (`pc.camera.stream.start`)
+     * within [options]' ceilings, delivering the format and H.264 access
+     * units to [listener] on a core thread. Call only while the camera
+     * page or its thumbnail is on screen, and [pcCameraLiveStop] when it
+     * leaves. A PC that never offered `pc.camera.live` (older, or no
+     * camera configured) answers [PcCameraResult.Unsupported] and
+     * nothing is sent; the first config may reach [listener] before this
+     * returns.
+     */
+    suspend fun pcCameraLiveStart(
+        id: String,
+        options: PcCameraStreamOptions,
+        listener: PcCameraLiveListener,
+    ): PcCameraResult {
+        startJob?.join()
+        val node = node ?: return PcCameraResult.Offline
+        return try {
+            node.pcCameraLiveStart(id, options, listener)
+            PcCameraResult.Ok
+        } catch (e: ZoryaException) {
+            when (e) {
+                is ZoryaException.Unsupported -> PcCameraResult.Unsupported
+                is ZoryaException.Denied -> PcCameraResult.Denied
+                is ZoryaException.Offline -> PcCameraResult.Offline
+                is ZoryaException.NotFound -> PcCameraResult.NoCamera
+                else -> PcCameraResult.Failed
+            }
+        }
+    }
+
+    /**
+     * Stops watching PC `id`'s live camera: nothing more reaches the
+     * listener, and the PC is told to stop sending. Best effort — a PC
+     * that never hears it sees its stream refused or closed anyway —
+     * but awaited, so a stop issued before the next start cannot land
+     * after it and kill the new stream.
+     */
+    suspend fun pcCameraLiveStop(id: String) {
+        runCatching {
+            startJob?.join()
+            node?.pcCameraLiveStop(id)
+        }
+    }
+
+    /**
+     * Asks PC `id` for a fresh keyframe on its live camera stream, when
+     * the decoder loses sync. A no-op in the core when this phone is
+     * not watching it.
+     */
+    suspend fun pcCameraLiveKeyframe(id: String) {
+        runCatching {
+            startJob?.join()
+            node?.pcCameraLiveKeyframe(id)
         }
     }
 

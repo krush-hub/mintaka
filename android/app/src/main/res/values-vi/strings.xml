@@ -634,6 +634,9 @@
 <string name="deck_panel_denied">Bật quyền truy cập Deck cho điện thoại này trong Zorya trên %1$s để xem bảng điều khiển của nó.</string>
     <string name="deck_camera_page">Máy ảnh</string>
     <string name="deck_camera_loading">Đang tải máy ảnh…</string>
+    <string name="deck_camera_connecting">Đang kết nối tới máy ảnh…</string>
+    <string name="deck_camera_live">Trực tiếp</string>
+    <string name="deck_camera_unsupported">Video máy ảnh chưa khả dụng trên %1$s. Hãy cập nhật Zorya trên PC.</string>
     <string name="deck_camera_none">Không có máy ảnh nào khả dụng trên %1$s. Hãy thiết lập máy ảnh trong Zorya trên PC.</string>
     <string name="deck_camera_denied">Bật quyền truy cập Deck cho điện thoại này trong Zorya trên %1$s để xem máy ảnh của nó.</string>
     <string name="deck_camera_error">Không tải được máy ảnh. Đang thử lại…</string>

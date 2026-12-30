@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.zorya.android.ui.deck
 
-import app.zorya.android.core.Core
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,7 +17,8 @@ class PcCameraTest {
         assertFalse(cameraPageShown(on, hasCapability = false))
         assertFalse(cameraPageShown(off, hasCapability = true))
         assertFalse(cameraPageShown(off, hasCapability = false))
-        // Both camera switches default to off.
+        // Both camera switches default to off: no page, and the
+        // thumbnail never appears unasked.
         assertFalse(DefaultDeckPanelConfig.cameraPage)
         assertFalse(DefaultDeckPanelConfig.cameraThumbnail)
     }
@@ -35,72 +37,166 @@ class PcCameraTest {
     }
 
     @Test
-    fun pollingPacesThePageAndThumbnailAndRetriesSlowly() {
-        assertEquals(500L, CAMERA_PAGE_INTERVAL_MS)
-        assertEquals(2_000L, CAMERA_THUMBNAIL_INTERVAL_MS)
+    fun placeholderSaysConnectingNoCameraUnsupportedDeniedOrError() {
         assertEquals(
-            CAMERA_PAGE_INTERVAL_MS,
-            cameraPollDelayMs(Core.PcCameraResult.Ok, CAMERA_PAGE_INTERVAL_MS),
-        )
-        assertEquals(
-            CAMERA_THUMBNAIL_INTERVAL_MS,
-            cameraPollDelayMs(Core.PcCameraResult.Ok, CAMERA_THUMBNAIL_INTERVAL_MS),
-        )
-        // No camera, no access or an older PC: slow retry, so fixing it
-        // on the PC brings the page to life without leaving it.
-        for (result in listOf(
-            Core.PcCameraResult.NoCamera,
-            Core.PcCameraResult.Unsupported,
-            Core.PcCameraResult.Denied,
-        )) {
-            assertEquals(5_000L, cameraPollDelayMs(result, CAMERA_PAGE_INTERVAL_MS))
-        }
-        assertEquals(2_000L, cameraPollDelayMs(Core.PcCameraResult.Failed, CAMERA_PAGE_INTERVAL_MS))
-        assertEquals(2_000L, cameraPollDelayMs(Core.PcCameraResult.Offline, CAMERA_PAGE_INTERVAL_MS))
-    }
-
-    @Test
-    fun placeholderSaysLoadingNoCameraDeniedOrError() {
-        assertEquals(PcCameraPlaceholder.Loading, cameraPlaceholder(null, online = true))
-        assertEquals(
-            PcCameraPlaceholder.NoCamera,
-            cameraPlaceholder(Core.PcCameraResult.NoCamera, online = true),
+            PcCameraPlaceholder.Connecting,
+            cameraPlaceholder(PcCameraVideoStatus.Connecting, online = true),
         )
         assertEquals(
             PcCameraPlaceholder.NoCamera,
-            cameraPlaceholder(Core.PcCameraResult.Unsupported, online = true),
+            cameraPlaceholder(PcCameraVideoStatus.NoCamera, online = true),
+        )
+        assertEquals(
+            PcCameraPlaceholder.Unsupported,
+            cameraPlaceholder(PcCameraVideoStatus.Unsupported, online = true),
         )
         assertEquals(
             PcCameraPlaceholder.Denied,
-            cameraPlaceholder(Core.PcCameraResult.Denied, online = true),
+            cameraPlaceholder(PcCameraVideoStatus.Denied, online = true),
         )
         assertEquals(
             PcCameraPlaceholder.Error,
-            cameraPlaceholder(Core.PcCameraResult.Failed, online = true),
+            cameraPlaceholder(PcCameraVideoStatus.Failed, online = true),
         )
         assertEquals(
             PcCameraPlaceholder.Offline,
-            cameraPlaceholder(Core.PcCameraResult.Failed, online = false),
+            cameraPlaceholder(PcCameraVideoStatus.Failed, online = false),
         )
-        assertEquals(PcCameraPlaceholder.Offline, cameraPlaceholder(null, online = false))
+        assertEquals(
+            PcCameraPlaceholder.Offline,
+            cameraPlaceholder(PcCameraVideoStatus.Connecting, online = false),
+        )
     }
 
     @Test
-    fun frameAgeIsHonestOrAbsent() {
-        assertEquals(5L, cameraFrameAgeSeconds(frameAtMs = 10_000, nowMs = 15_400))
-        assertEquals(0L, cameraFrameAgeSeconds(frameAtMs = 10_000, nowMs = 10_900))
-        // No timestamp, a frame from the future, or clocks an hour apart:
-        // nothing honest to show.
-        assertEquals(null, cameraFrameAgeSeconds(frameAtMs = 0, nowMs = 15_000))
-        assertEquals(null, cameraFrameAgeSeconds(frameAtMs = 20_000, nowMs = 15_000))
-        assertEquals(null, cameraFrameAgeSeconds(frameAtMs = 10_000, nowMs = 10_000 + 3_601_000))
+    fun endedStreamsRetrySlowlyWhenThePcCannotAnswer() {
+        // No camera, no access or no video yet: slow retry, so fixing
+        // it on the PC brings the page to life without leaving it.
+        for (status in listOf(
+            PcCameraVideoStatus.NoCamera,
+            PcCameraVideoStatus.Unsupported,
+            PcCameraVideoStatus.Denied,
+        )) {
+            assertEquals(5_000L, cameraVideoRetryDelayMs(status))
+        }
+        assertEquals(2_000L, cameraVideoRetryDelayMs(PcCameraVideoStatus.Failed))
+        assertEquals(2_000L, cameraVideoRetryDelayMs(PcCameraVideoStatus.Offline))
+    }
+
+    private fun unit(
+        keyFrame: Boolean,
+        size: Int = 16,
+        width: Int = 1280,
+        height: Int = 720,
+    ) = PcCameraAccessUnit(ByteArray(size), ptsUs = 0, keyFrame, width, height)
+
+    @Test
+    fun decodingStartsAndResyncsOnlyFromAKeyframe() {
+        val gate = PcCameraAuGate()
+        // Inter frames before the first keyframe are dropped.
+        assertFalse(gate.accept(unit(keyFrame = false)))
+        assertTrue(gate.accept(unit(keyFrame = true)))
+        assertTrue(gate.accept(unit(keyFrame = false)))
+        // After an overflow the gate waits for a keyframe again.
+        gate.awaitKeyframe()
+        assertFalse(gate.accept(unit(keyFrame = false)))
+        assertTrue(gate.accept(unit(keyFrame = true)))
     }
 
     @Test
-    fun framesOutsideTheProtocolCapAreNotDecoded() {
-        assertFalse(cameraFrameAcceptable(0))
-        assertTrue(cameraFrameAcceptable(1))
-        assertTrue(cameraFrameAcceptable(CAMERA_FRAME_MAX_BYTES))
-        assertFalse(cameraFrameAcceptable(CAMERA_FRAME_MAX_BYTES + 1))
+    fun oversizedOrImpossibleUnitsNeverReachTheDecoder() {
+        val gate = PcCameraAuGate(maxBytes = 1024)
+        assertFalse(gate.accept(unit(keyFrame = true, size = 0)))
+        assertFalse(gate.accept(unit(keyFrame = true, size = 1025)))
+        assertFalse(gate.accept(unit(keyFrame = true, width = CAMERA_VIDEO_MAX_SIDE + 1)))
+        assertFalse(gate.accept(unit(keyFrame = true, height = -1)))
+        // Refused units do not open the gate for inter frames.
+        assertFalse(gate.accept(unit(keyFrame = false)))
+        assertTrue(gate.accept(unit(keyFrame = true, size = 1024)))
+    }
+
+    @Test
+    fun codecConfigSplitsOffAKeyframe() {
+        val sps = byteArrayOf(0, 0, 0, 1, 0x67, 0x42, 0x00)
+        val pps = byteArrayOf(0, 0, 1, 0x68, 0xCE.toByte())
+        val idr = byteArrayOf(0, 0, 0, 1, 0x65, 0x88.toByte(), 0x84.toByte())
+        val split = splitH264CodecConfig(sps + pps + idr)
+        assertArrayEquals(sps + pps, split!!.first)
+        assertArrayEquals(idr, split.second)
+        // No parameter sets, or only one of them: fed as it arrived.
+        assertNull(splitH264CodecConfig(idr))
+        assertNull(splitH264CodecConfig(sps + idr))
+        assertNull(splitH264CodecConfig(ByteArray(0)))
+    }
+
+    @Test
+    fun pageFitsWithoutCroppingAndThumbnailCropFills() {
+        // 16:9 video in a tall page: full width, letterboxed height.
+        val (fitWidth, fitHeight) = cameraFitSize(1080f, 2400f, 1280, 720)
+        assertEquals(1080f, fitWidth, 0.01f)
+        assertEquals(607.5f, fitHeight, 0.01f)
+        // Unknown size fills the page until the first unit says more.
+        assertEquals(1080f to 2400f, cameraFitSize(1080f, 2400f, 0, 0))
+        // 4:3 video in a 16:9 thumbnail: scale height past the view.
+        val (scaleX, scaleY) = cameraCropScales(640, 360, 640, 480)
+        assertEquals(1f, scaleX, 0.001f)
+        assertEquals(4f / 3f, scaleY, 0.001f)
+        assertEquals(1f to 1f, cameraCropScales(640, 360, 0, 0))
+    }
+
+    @Test
+    fun thumbnailAsksForTheSubStreamAndPageForTheMain() {
+        // The PC picks its camera's stream by these ceilings: a
+        // thumbnail-sized ask gets the sub-stream, the page the main.
+        val thumbnail = cameraVideoOptions(PcCameraVideoQuality.Thumbnail)
+        assertEquals(640u, thumbnail.maxWidth)
+        assertEquals(360u, thumbnail.maxHeight)
+        val page = cameraVideoOptions(PcCameraVideoQuality.Page)
+        assertEquals(1920u, page.maxWidth)
+        assertEquals(1080u, page.maxHeight)
+    }
+
+    @Test
+    fun aFailedLiveStartSaysWhyAndAnAcceptedOneStaysConnecting() {
+        assertNull(cameraVideoStatus(app.zorya.android.core.Core.PcCameraResult.Ok))
+        assertEquals(
+            PcCameraVideoStatus.Unsupported,
+            cameraVideoStatus(app.zorya.android.core.Core.PcCameraResult.Unsupported),
+        )
+        assertEquals(
+            PcCameraVideoStatus.NoCamera,
+            cameraVideoStatus(app.zorya.android.core.Core.PcCameraResult.NoCamera),
+        )
+        assertEquals(
+            PcCameraVideoStatus.Denied,
+            cameraVideoStatus(app.zorya.android.core.Core.PcCameraResult.Denied),
+        )
+        assertEquals(
+            PcCameraVideoStatus.Offline,
+            cameraVideoStatus(app.zorya.android.core.Core.PcCameraResult.Offline),
+        )
+        assertEquals(
+            PcCameraVideoStatus.Failed,
+            cameraVideoStatus(app.zorya.android.core.Core.PcCameraResult.Failed),
+        )
+    }
+
+    @Test
+    fun unavailableSourceSaysUnsupportedInsteadOfLoadingForever() {
+        var recorded: PcCameraVideoStatus? = null
+        val session = UnavailablePcCameraVideoSource.start(
+            deviceId = "pc-1",
+            quality = PcCameraVideoQuality.Page,
+            sink = object : PcCameraVideoSink {
+                override fun onAccessUnit(unit: PcCameraAccessUnit) = Unit
+                override fun onStatus(status: PcCameraVideoStatus) {
+                    recorded = status
+                }
+            },
+        )
+        assertEquals(PcCameraVideoStatus.Unsupported, recorded)
+        // Stopping is idempotent.
+        session.stop()
+        session.stop()
     }
 }

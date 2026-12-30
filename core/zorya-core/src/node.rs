@@ -351,6 +351,9 @@ pub(crate) struct Shared {
     pub(crate) tasks: crate::actions::ActiveTasks,
     /// This PC's Deck layout and live state, and connected PCs' Decks (docs/protocol/deck.md).
     pub(crate) deck: crate::deck::Current,
+    /// The PC's live camera source and streams, and this phone's
+    /// subscriptions to a PC's (`pc.camera.live`).
+    pub(crate) pc_camera_live: crate::pc_camera_live::State,
     /// Stop signals for phone screens shown here, by phone.
     pub(crate) mirror_stops: Mutex<HashMap<MirrorStop, Arc<tokio::sync::Notify>>>,
     /// Active outgoing mirror session IDs requested by peers (`(peer, session)`).
@@ -999,26 +1002,34 @@ impl Shared {
             .unwrap_or(false)
     }
 
-    /// The capabilities this device offers right now. `pc.camera` is
-    /// settled here, not by the app's list: it is present exactly while
-    /// a camera source is registered (`deck::PcCameraSource`), added
+    /// The capabilities this device offers right now. `pc.camera` and
+    /// `pc.camera.live` are settled here, not by the app's list: each is
+    /// present exactly while its source is registered
+    /// (`deck::PcCameraSource`, [`crate::PcCameraLiveSource`]), added
     /// when one is and stripped from the app's list when none is, so a
-    /// PC never announces a camera it can't answer for.
+    /// PC never announces a camera it can't answer for — and a PC with
+    /// stills only never claims the live stream.
     pub fn local_capabilities(&self) -> Vec<String> {
         let mut caps = self.local.read().unwrap_or_else(|e| e.into_inner()).capabilities();
-        caps.retain(|cap| cap != crate::deck::PC_CAMERA);
+        caps.retain(|cap| cap != crate::deck::PC_CAMERA && cap != crate::deck::PC_CAMERA_LIVE);
         if self.deck.has_pc_camera_source() {
             caps.push(crate::deck::PC_CAMERA.to_owned());
+        }
+        if self.pc_camera_live.has_source() {
+            caps.push(crate::deck::PC_CAMERA_LIVE.to_owned());
         }
         caps
     }
 
     /// Whether this device offers `cap` right now (checked per message, so it
-    /// doesn't build the list). `pc.camera` follows the registered
-    /// source, as in [`Self::local_capabilities`].
+    /// doesn't build the list). `pc.camera` and `pc.camera.live` follow
+    /// the registered sources, as in [`Self::local_capabilities`].
     pub fn we_offer(&self, cap: &str) -> bool {
         if cap == crate::deck::PC_CAMERA {
             return self.deck.has_pc_camera_source();
+        }
+        if cap == crate::deck::PC_CAMERA_LIVE {
+            return self.pc_camera_live.has_source();
         }
         self.local.read().unwrap_or_else(|e| e.into_inner()).offers(cap)
     }
@@ -1942,6 +1953,7 @@ impl Shared {
         let peer_id = *peer;
         self.stop_local_ring_if(move |ring| ring.peer == peer_id).await;
         self.notifications.clear_peer(peer);
+        self.pc_camera_live.peer_gone(peer);
         self.stop_webcam(peer);
         // The session was removed above, so `on_session_end` won't clear these:
         // a one-time "show my screen" must not outlive the pairing.
@@ -2178,6 +2190,7 @@ impl Shared {
             }
             drop(sessions);
             self.stop_showing_all(&ended.peer);
+            self.pc_camera_live.peer_gone(&ended.peer);
             self.stop_webcam(&ended.peer);
             self.stop_mic(&ended.peer);
             // A PC gone while its mouse was here can't send it back.
@@ -2883,6 +2896,7 @@ impl Node {
             proximity: Default::default(),
             tasks: Default::default(),
             deck: Default::default(),
+            pc_camera_live: Default::default(),
             mirror_stops: Mutex::new(HashMap::new()),
             outgoing_mirror_sessions: Mutex::new(std::collections::HashSet::new()),
             pc_mirror_sessions: Mutex::new(std::collections::HashSet::new()),
@@ -3820,6 +3834,14 @@ impl Node {
                     let _ = crate::webcam::stop(&session).await;
                 });
             }
+        }
+        // The Deck went away for this phone: its live camera goes too,
+        // unless the other Deck toggle still lets the layout through.
+        if (toggle == crate::deck::INPUT_TOGGLE || toggle == crate::actions::POWER_TOGGLE)
+            && !enabled
+            && !self.shared.deck_allowed(&peer)
+        {
+            self.shared.pc_camera_live.stop_outgoing(&peer);
         }
         Ok(())
     }
@@ -6156,6 +6178,62 @@ impl Node {
     pub async fn pc_camera_frame(&self, peer: DeviceId) -> Result<crate::PcCameraFrame> {
         let session = self.connected(&peer)?;
         crate::deck::pc_camera_frame(&self.shared, &session).await
+    }
+
+    /// Registers this PC's live camera source, answering phones'
+    /// `pc.camera.stream.start` requests for the camera page.
+    /// Registering it is what offers the `pc.camera.live` capability —
+    /// the app does not add it to its capability list — and connected
+    /// phones are told at once. Register only while a camera is
+    /// configured here, alongside [`Self::set_pc_camera_source`], and
+    /// clear both when it is removed: a PC with no camera configured
+    /// registers nothing and never offers either capability, and a PC
+    /// with stills only registers just the stills, so phones keep
+    /// polling them. Replacing the source ends its streams.
+    pub fn set_pc_camera_live_source(&self, source: std::sync::Arc<dyn crate::PcCameraLiveSource>) {
+        if !self.shared.pc_camera_live.set_source(source) {
+            self.announce_capabilities();
+        }
+    }
+
+    /// Drops this PC's live camera source, withdrawing
+    /// `pc.camera.live`: every live stream ends, connected phones are
+    /// told at once, and their camera page falls back to stills.
+    pub fn clear_pc_camera_live_source(&self) {
+        if self.shared.pc_camera_live.clear_source() {
+            self.announce_capabilities();
+        }
+    }
+
+    /// Asks a paired PC to stream its camera live
+    /// (`pc.camera.stream.start`), delivering the format and H.264
+    /// access units to `sink`. Call only while the camera page is on
+    /// screen, and [`Self::pc_camera_live_stop`] when it leaves. A PC
+    /// that never offered `pc.camera.live` (older, or no camera
+    /// configured) answers [`Error::Unsupported`] and nothing is sent:
+    /// fall back to [`Self::pc_camera_frame`] stills. The first config
+    /// may reach `sink` before this returns.
+    pub async fn pc_camera_live_start(
+        &self,
+        peer: DeviceId,
+        options: crate::PcCameraStreamStart,
+        sink: std::sync::Arc<dyn crate::PcCameraLiveSink>,
+    ) -> Result<()> {
+        let session = self.connected(&peer)?;
+        crate::pc_camera_live::start(&self.shared, &session, options, sink).await
+    }
+
+    /// Stops watching a paired PC's live camera: nothing more reaches
+    /// the sink, and the PC is told to stop. Best effort — leaving the
+    /// page never fails, even offline.
+    pub async fn pc_camera_live_stop(&self, peer: DeviceId) {
+        crate::pc_camera_live::stop(&self.shared, peer).await;
+    }
+
+    /// Asks a paired PC for a fresh keyframe on its live camera stream
+    /// (`pc.camera.stream.keyframe`). A no-op when not watching it.
+    pub async fn pc_camera_live_keyframe(&self, peer: DeviceId) {
+        crate::pc_camera_live::keyframe(&self.shared, peer).await;
     }
 
     /// Asks a paired PC to run the action bound to `tile` (`deck.press`).

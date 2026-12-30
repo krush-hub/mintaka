@@ -1688,6 +1688,13 @@ pub(crate) async fn accept_stream(
             crate::webcam::receive(shared, session.peer, send, recv).await;
         }
         Some(h)
+            if h.svc == zorya_protocol::messages::pc_camera_live::SERVICE
+                && h.op == zorya_protocol::messages::pc_camera_live::OP_VIDEO
+                && h.v == zorya_protocol::messages::pc_camera_live::VERSION =>
+        {
+            crate::pc_camera_live::receive(shared, session.peer, send, recv).await;
+        }
+        Some(h)
             if h.svc == zorya_protocol::messages::continuity_camera::SERVICE
                 && h.op == zorya_protocol::messages::continuity_camera::OP_RESULT
                 && h.v == zorya_protocol::messages::continuity_camera::VERSION =>

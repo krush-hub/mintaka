@@ -20,13 +20,14 @@ use std::{
 
 pub use zorya_protocol::messages::{
     AudioOutputDevice, DeckImage, DeckImageGet, DeckLayout, DeckOpenState, DeckPage, DeckPanelConfig,
-    DeckPress, DeckShow, DeckState, DeckTile, KeyMod, PcAudioSet, PcCameraFrame, PcCameraFrameGet, PcGpuLoad,
+    DeckPress, DeckShow, DeckState, DeckTile, KeyMod, PcAudioSet, PcCameraFrame, PcCameraFrameGet,
+    PcCameraLiveConfig, PcCameraStreamKeyframe, PcCameraStreamStart, PcCameraStreamStop, PcGpuLoad,
     PcProcessLoad, PcRadioSet, PcStats, PcStatsGet,
     deck::{
         ACTIONS as DECK_ACTIONS, MAX_ID_BYTES as MAX_DECK_ID_BYTES, MAX_LABEL_BYTES as MAX_DECK_LABEL_BYTES,
         MAX_PAGES as MAX_DECK_PAGES, MAX_PC_CAMERA_FRAME_BYTES, MAX_PC_CAMERA_FRAME_SIDE,
         MAX_TILES_PER_PAGE as MAX_DECK_TILES_PER_PAGE, OPEN_STATE as DECK_OPEN_STATE, PC_AUDIO, PC_CAMERA,
-        PC_RADIOS, PC_STATS, SHOW as DECK_SHOW,
+        PC_CAMERA_LIVE, PC_RADIOS, PC_STATS, SHOW as DECK_SHOW,
     },
     deck_colors, deck_icons, deck_image, deck_kinds, is_valid_deck_id, remote_keys,
 };
@@ -846,7 +847,7 @@ impl Shared {
         self.deck.has_pc_camera_source()
     }
 
-    fn deck_allowed(&self, peer: &DeviceId) -> bool {
+    pub(crate) fn deck_allowed(&self, peer: &DeviceId) -> bool {
         self.toggle_on(peer, INPUT_TOGGLE) || self.toggle_on(peer, crate::actions::POWER_TOGGLE)
     }
 
@@ -1146,7 +1147,7 @@ pub(crate) async fn set_pc_radio(
 
 /// Handles `deck.layout`, `deck.state`, `deck.press`, `deck.image`,
 /// `deck.show`, `deck.open_state`, `pc.audio.set`, `pc.radio.set`,
-/// `pc.stats` and `pc.camera.frame`.
+/// `pc.stats`, `pc.camera.frame` and `pc.camera.stream.*`.
 pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &Envelope) -> Result<bool> {
     let peer = session.peer;
     match env.t.as_str() {
@@ -1237,6 +1238,9 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
                     .unwrap_or_else(|_| Envelope::error(ErrorCode::Internal, "can't fetch the frame"))
             };
             session.send(reply.reply_to(env.id)).await?;
+        }
+        types::PC_CAMERA_STREAM_START | types::PC_CAMERA_STREAM_STOP | types::PC_CAMERA_STREAM_KEYFRAME => {
+            return crate::pc_camera_live::handle(shared, session, env).await;
         }
         _ => return Ok(false),
     }

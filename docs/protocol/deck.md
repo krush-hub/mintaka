@@ -22,6 +22,7 @@ never sends commands, file paths, or URLs.
 | `pc.radios` | desktop | Reports its Wi-Fi and Bluetooth in `deck.state` and accepts `pc.radio.set` requests (#636) |
 | `pc.stats` | desktop | Answers `pc.stats` with one reading of its load (CPU, memory, network, GPU, busiest processes) for the phone's panel page |
 | `pc.camera` | desktop | Answers `pc.camera.frame` with one JPEG still from a camera the PC can see (§2.11). Offered only while a camera source is registered on the PC — a PC with no camera configured never offers it, and removing the camera withdraws it |
+| `pc.camera.live` | desktop | Streams that camera live as H.264 when a phone asks with `pc.camera.stream.start` (§2.12). Offered only while a camera is configured on the PC *and* a live source is registered for it — a PC with no camera configured, or stills only, never offers it, and removing the camera withdraws it and ends any stream |
 | `deck.show` | phone | Opens its Deck full screen when a paired PC sends `deck.show` (§2.9) |
 | `deck.open_state` | phone | Reports whether its Deck is open, and on which page, with `deck.open_state` (§2.10) |
 
@@ -42,6 +43,9 @@ t = "deck.press"    id = n  b = { tile: text }                  // phone → PC
 t = "deck.image"    id = n  b = { id: text }                    // phone → PC, answered with deck.image.data
 t = "pc.stats"      id = n  b = {}                              // phone → PC, answered with pc.stats.data
 t = "pc.camera.frame" id = n  b = {}                            // phone → PC, answered with pc.camera.frame.data (§2.11)
+t = "pc.camera.stream.start"    id = n  b = PcCameraStreamStart    // phone → PC, answered ok, then a pc-camera/video data stream (§2.12)
+t = "pc.camera.stream.stop"     id = n? b = {}                     // phone → PC, answered ok when it carries an id (§2.12)
+t = "pc.camera.stream.keyframe"        b = {}                     // phone → PC, never answered (§2.12)
 t = "deck.show"     id = n  b = {}                              // PC → phone, answered ok (§2.9)
 t = "pc.audio.set"  id = n  b = { volume?: uint, muted?: bool } // phone → PC
 t = "audio.pcm"     b = AudioPcmFrame                           // PC → phone, no reply
@@ -420,3 +424,116 @@ rather than saying "update the PC". Fetching happens on a side thread
 with the usual request timeout; a camera source bounds its own wait
 well inside that. The ask never goes over Bluetooth: half a megabyte
 coming back is not a light message.
+
+A PC that also offers `pc.camera.live` (§2.12) can stream the same
+camera to the page and the panel thumbnail; the stills stay as the
+fallback for older PCs and whenever the live stream can't run.
+
+### 2.12 `pc.camera.stream.start` / `.stop` / `.keyframe` (live camera)
+
+A PC with a camera configured can stream it live to the phone's camera
+page (and its panel thumbnail) instead of answering stills one at a
+time. The phone asks only while that surface is on screen and in the
+foreground — never in the background — and stops the moment it
+leaves. Nothing about the camera itself crosses: its address and any
+credentials for it stay on the PC, exactly as with stills.
+
+```
+PcCameraStreamStart = {     // the ask, t = "pc.camera.stream.start"
+  max_width?:  uint,        // widest picture the phone wants; absent = 1280
+  max_height?: uint,        // tallest; absent = 720
+  fps?:        uint,        // most frames per second, 1..=60; absent = 30
+  bitrate?:    uint,        // most bits per second, 100000..=20000000; absent = 2500000
+}
+
+PcCameraStreamStop = {}     // t = "pc.camera.stream.stop"
+PcCameraStreamKeyframe = {} // t = "pc.camera.stream.keyframe"
+```
+
+Every field of the ask is a ceiling, not a demand, and the ceilings
+are how the phone says which surface is asking: a thumbnail-sized ask
+(at most 640×360) gets the camera's sub-stream, a bigger ask its main
+stream. The picture is the camera's own, never re-encoded, so its
+actual size and rate are the camera's and may sit either side of the
+ceilings; the stream's config says what is actually sent. An empty
+ask takes the defaults. A second `start` from the same phone
+replaces its stream (new ceilings, new data stream; the old one ends).
+
+The PC answers `ok`, then opens a data stream to the phone — the
+mirror/webcam pattern turned around — with stream header
+`svc = "pc-camera"`, `op = "video"`, `v = 1`. The stream carries the
+same video packets as mirroring (`u32 length || u8 kind || u64 pts ||
+data`, length counting kind, pts and data, all big-endian):
+
+- a **config packet** (`kind = 0`) first, and again whenever the
+  format changes, whose data is a CBOR `PcCameraLiveConfig` (below);
+- then one packet per **access unit**, Annex B H.264: `kind = 2`
+  (keyframe) when it holds an IDR slice with SPS/PPS in band, so a
+  decoder can start from any keyframe, and `kind = 1` otherwise. The
+  header's `pts` is the access unit's presentation timestamp in
+  microseconds on the PC's clock; only differences mean anything. A
+  keyframe follows every config packet.
+
+```
+PcCameraLiveConfig = {      // a config packet's data, in CBOR
+  codec:  text,             // "h264", the only codec in this version
+  width:  uint,             // 16..=4096, and width*height <= 3840*2160
+  height: uint,
+  fps:    uint,             // 1..=60, the rate the PC is sending at most
+  sps:    bytes,            // H.264 SPS, one raw NAL unit (no start code), <= 4096 bytes
+  pps:    bytes,            // H.264 PPS, the same way
+}
+```
+
+An access unit is at most **4 MiB**; a bigger one is dropped whole,
+never split. The phone checks what arrives the same way it checks a
+still: a config that isn't H.264 within the limits, or without a real
+SPS (NAL type 7) and PPS (type 8), ends the stream; an access unit
+that isn't Annex B, holds no coded slice, or whose keyframe flag
+disagrees with its slices (IDR present exactly on keyframes, SPS/PPS
+in band on them) is dropped, and the decoder asks for a keyframe when
+it notices the gap. When the link falls behind, the PC drops frames
+rather than delaying them — the next access unit it sends after a drop
+is a keyframe — so the picture stays live instead of drifting behind.
+
+`pc.camera.stream.keyframe` asks for that keyframe directly: the
+phone's decoder lost sync (a dropped unit, a decoder reset) and the
+next access unit must start fresh. It is never answered, and a PC with
+no stream running for that phone ignores it.
+
+`pc.camera.stream.stop` ends the stream: the PC stops feeding it and
+closes the data stream, and the phone stops accepting it. Stopping is
+always allowed — no stream running, Deck toggles off, it still answers
+`ok` — because leaving the page must never fail to stop a camera. The
+phone also ends its side when the page leaves the foreground, when the
+session drops, and when the PC closes the stream; a stream that
+arrives without a preceding `start` from this phone is refused, so the
+camera can only ever run for a page that asked. Turning the Deck off
+for a phone on the PC (`remote_input` and `pc_actions` both off) ends
+its stream too.
+
+The capability is the registration, as with stills: a PC offers
+`pc.camera.live` **only while a camera is configured there and a live
+source is registered for it**. Configuring one while a phone is
+connected announces it (`hello.update`); removing the camera withdraws
+it the same way and ends any stream. A PC with no camera configured
+never offers it, an older PC never offers it, and an older phone never
+asks and ignores it — in every one of those cases the camera page
+keeps polling stills (§2.11), which is the whole fallback. A PC may
+offer `pc.camera` without `pc.camera.live` (stills only); the live
+source is registered alongside the stills source, never instead of it,
+because the page and the thumbnail are gated on `pc.camera`.
+
+Errors for `pc.camera.stream.start`:
+- `BAD_MESSAGE` for a body that isn't the ask, or ceilings outside the
+  ranges above.
+- `UNSUPPORTED` when no live source is registered (no camera
+  configured, or stills only) — the phone falls back to stills rather
+  than retrying — and over Bluetooth, which carries no data streams.
+- `DENIED` when both `remote_input` and `pc_actions` are off for the
+  phone, the same permission as a still.
+- `INTERNAL` when the camera didn't answer: the capability was
+  offered, so the phone may retry the stream or fall back to stills.
+
+Start and stop are handled in control-stream order, so a stop sent
+after a start always lands after it.

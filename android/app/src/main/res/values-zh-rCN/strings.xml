@@ -623,6 +623,9 @@
     <string name="deck_panel_denied">在 %1$s 上的 Zorya 中为本手机开启 Deck 访问，即可查看其面板。</string>
     <string name="deck_camera_page">摄像头</string>
     <string name="deck_camera_loading">正在加载摄像头…</string>
+    <string name="deck_camera_connecting">正在连接摄像头…</string>
+    <string name="deck_camera_live">直播</string>
+    <string name="deck_camera_unsupported">%1$s 上尚不支持摄像头视频。请更新电脑上的 Zorya。</string>
     <string name="deck_camera_none">%1$s 上没有可用的摄像头。请在电脑上的 Zorya 中设置摄像头。</string>
     <string name="deck_camera_denied">在 %1$s 上的 Zorya 中为此手机开启 Deck 访问权限，即可查看其摄像头。</string>
     <string name="deck_camera_error">无法加载摄像头。正在重试…</string>

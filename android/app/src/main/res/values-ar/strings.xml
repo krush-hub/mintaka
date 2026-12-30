@@ -647,6 +647,9 @@
     <string name="deck_panel_denied">فعّل وصول Deck لهذا الهاتف في Zorya على %1$s لرؤية لوحته.</string>
     <string name="deck_camera_page">الكاميرا</string>
     <string name="deck_camera_loading">جارٍ تحميل الكاميرا…</string>
+    <string name="deck_camera_connecting">جارٍ الاتصال بالكاميرا…</string>
+    <string name="deck_camera_live">مباشر</string>
+    <string name="deck_camera_unsupported">فيديو الكاميرا غير متاح بعد على %1$s. حدّث Zorya على الكمبيوتر.</string>
     <string name="deck_camera_none">لا توجد كاميرا متاحة على %1$s. قم بإعداد الكاميرا في Zorya على الكمبيوتر.</string>
     <string name="deck_camera_denied">فعّل وصول Deck لهذا الهاتف في Zorya على %1$s لرؤية كاميرته.</string>
     <string name="deck_camera_error">تعذّر تحميل الكاميرا. جارٍ إعادة المحاولة…</string>

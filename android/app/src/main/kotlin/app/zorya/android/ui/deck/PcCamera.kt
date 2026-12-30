@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.zorya.android.ui.deck
 
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,18 +23,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,49 +43,27 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import app.zorya.android.R
-import app.zorya.android.core.Core
 import app.zorya.android.core.Device
 import app.zorya.android.ui.icons.NectarIcons
 import app.zorya.core.DeckPanelConfig
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 /**
- * The Deck's camera page and its optional panel thumbnail
- * (`docs/protocol/deck.md` §2.11): one JPEG still at a time from a camera
- * the PC can see, asked for only while the page or the thumbnail is the
- * Deck's current page and the app is in the foreground. Nothing is
- * fetched, sampled or streamed otherwise.
+ * The Deck's camera page and its optional panel thumbnail: live H.264
+ * video from a camera the PC can see (see [PcCameraVideoSource]),
+ * streamed and hardware-decoded only while the page or the thumbnail
+ * is the Deck's current page and the app is in the foreground.
+ * Nothing is streamed, decoded or sampled otherwise.
  *
  * Both are opt-in twice over, chosen on the PC: the page exists only
  * when `panel.cameraPage` is on and the PC offers the `pc.camera`
- * capability (it only does while a camera is configured there), and the
- * thumbnail only when `panel.cameraThumbnail` is also on. Both switches
- * default to off.
+ * capability (it only does while a camera is configured there), and
+ * the thumbnail only when `panel.cameraThumbnail` is also on. Both
+ * switches default to off, so the thumbnail never appears unasked.
  */
 
 /** The capability a PC offers only while it has a camera configured. */
 internal const val PC_CAMERA_CAPABILITY = "pc.camera"
-
-/** Delay between frame asks on the full camera page: about 2 fps. */
-internal const val CAMERA_PAGE_INTERVAL_MS = 500L
-
-/** Delay between frame asks for the panel thumbnail: about 0.5 fps. */
-internal const val CAMERA_THUMBNAIL_INTERVAL_MS = 2_000L
-
-/** The longest side a page frame is decoded at; the PC scales bigger down. */
-internal const val CAMERA_PAGE_MAX_SIDE = 1600
-
-/** The longest side a thumbnail frame is decoded at. */
-internal const val CAMERA_THUMBNAIL_MAX_SIDE = 640
-
-/** Most bytes in one frame JPEG (`deck::MAX_PC_CAMERA_FRAME_BYTES`). */
-internal const val CAMERA_FRAME_MAX_BYTES = 512 * 1024
 
 /** Whether the camera page stands in the Deck pager for this PC. */
 internal fun cameraPageShown(config: DeckPanelConfig, hasCapability: Boolean): Boolean =
@@ -102,203 +77,153 @@ internal fun cameraPageShown(config: DeckPanelConfig, hasCapability: Boolean): B
 internal fun cameraThumbnailShown(config: DeckPanelConfig, hasCapability: Boolean): Boolean =
     config.cameraThumbnail && cameraPageShown(config, hasCapability)
 
-/** A frame worth decoding: present, and inside the protocol's size cap. */
-internal fun cameraFrameAcceptable(sizeBytes: Int): Boolean =
-    sizeBytes in 1..CAMERA_FRAME_MAX_BYTES
+/** What the camera page or thumbnail says while it has no picture to show. */
+internal enum class PcCameraPlaceholder {
+    Connecting,
+    NoCamera,
+    Unsupported,
+    Denied,
+    Offline,
+    Error,
+}
 
-/**
- * How long to wait before asking for the next frame. A PC that answered
- * is asked again at the page's own pace; one that cannot answer (no
- * camera, no access, an older build) is retried slowly, so configuring
- * the camera or flipping its switch on the PC brings the page to life
- * without leaving it.
- */
-internal fun cameraPollDelayMs(result: Core.PcCameraResult?, intervalMs: Long): Long =
-    when (result) {
-        Core.PcCameraResult.Ok -> intervalMs
-        Core.PcCameraResult.Unsupported,
-        Core.PcCameraResult.Denied,
-        Core.PcCameraResult.NoCamera,
-        -> 5_000L
-        else -> 2_000L
-    }
-
-/** What the camera page or thumbnail says while it has no frame to show. */
-internal enum class PcCameraPlaceholder { Loading, NoCamera, Denied, Offline, Error }
-
-/** The placeholder for a frame ask that has not produced a picture. */
+/** The placeholder for a session that has not produced a picture. */
 internal fun cameraPlaceholder(
-    result: Core.PcCameraResult?,
+    status: PcCameraVideoStatus,
     online: Boolean,
 ): PcCameraPlaceholder = when {
-    !online || result == Core.PcCameraResult.Offline -> PcCameraPlaceholder.Offline
-    result == null -> PcCameraPlaceholder.Loading
-    result == Core.PcCameraResult.Unsupported ||
-        result == Core.PcCameraResult.NoCamera -> PcCameraPlaceholder.NoCamera
-    result == Core.PcCameraResult.Denied -> PcCameraPlaceholder.Denied
+    !online || status == PcCameraVideoStatus.Offline -> PcCameraPlaceholder.Offline
+    status == PcCameraVideoStatus.Connecting ||
+        status == PcCameraVideoStatus.Live -> PcCameraPlaceholder.Connecting
+    status == PcCameraVideoStatus.NoCamera -> PcCameraPlaceholder.NoCamera
+    status == PcCameraVideoStatus.Unsupported -> PcCameraPlaceholder.Unsupported
+    status == PcCameraVideoStatus.Denied -> PcCameraPlaceholder.Denied
     else -> PcCameraPlaceholder.Error
 }
 
 /**
- * The last frame this PC sent and how the last ask went. Held by the
- * Deck screen and shared by the thumbnail and the page, so tapping the
- * thumbnail opens the page on the frame already on screen instead of
- * starting from a spinner.
+ * Where the camera stream stands, held by the Deck screen and shared
+ * by the thumbnail and the page: tapping the thumbnail opens the page
+ * knowing the video's size and last status, even though the stream
+ * itself restarts on the page's own surface.
  */
 internal class PcCameraState {
-    var bitmap by mutableStateOf<ImageBitmap?>(null)
-    var result by mutableStateOf<Core.PcCameraResult?>(null)
+    var status by mutableStateOf(PcCameraVideoStatus.Connecting)
 
-    /** When the PC fetched [bitmap], epoch milliseconds; 0 when unknown. */
-    var frameAtMs by mutableStateOf(0L)
+    /** A frame has actually been rendered on the current surface. */
+    var hasFrame by mutableStateOf(false)
+
+    /** Coded video size; 0 until the first access unit or format. */
+    var width by mutableIntStateOf(0)
+    var height by mutableIntStateOf(0)
 }
 
-/**
- * How old the frame on screen is, in whole seconds, or null when there
- * is nothing honest to say: no timestamp, or the two clocks disagree by
- * more than an hour and the age would be fiction.
- */
-internal fun cameraFrameAgeSeconds(frameAtMs: Long, nowMs: Long): Long? {
-    if (frameAtMs <= 0L) return null
-    val ageSeconds = (nowMs - frameAtMs) / 1_000
-    return if (ageSeconds in 0..3_600) ageSeconds else null
-}
-
-/**
- * Asks for frames while [active] (the page or thumbnail is the Deck's
- * current page) and the app is in the foreground, at most one ask every
- * [intervalMs] plus however long the PC takes to answer. A failed ask
- * keeps the last good frame on screen; the status line says what
- * happened instead of the picture vanishing.
- */
+/** The line under (or instead of) the video: connecting, no camera, denied… */
 @Composable
-internal fun PcCameraPolling(
-    core: Core,
-    device: Device,
-    state: PcCameraState,
-    active: Boolean,
-    intervalMs: Long,
-    maxSide: Int,
-) {
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(device.id, device.online, active, intervalMs, maxSide, lifecycle) {
-        if (!active || !device.online) return@LaunchedEffect
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                val (result, frame) = core.pcCameraFrame(device.id)
-                state.result = result
-                if (result == Core.PcCameraResult.Ok && frame != null) {
-                    val decoded = if (cameraFrameAcceptable(frame.jpeg.size)) {
-                        decodeCameraFrame(frame.jpeg, maxSide)
-                    } else {
-                        null
-                    }
-                    if (decoded != null) {
-                        state.bitmap = decoded
-                        state.frameAtMs = frame.timestampMs.toLong()
-                    } else {
-                        // Bytes that are not a picture are an error, never
-                        // a blank frame replacing the last good one.
-                        state.result = Core.PcCameraResult.Failed
-                    }
-                }
-                delay(cameraPollDelayMs(state.result, intervalMs))
-            }
-        }
-    }
-}
-
-/** Decodes one frame JPEG at most [maxSide] on its longest side, off the main thread. */
-private suspend fun decodeCameraFrame(jpeg: ByteArray, maxSide: Int): ImageBitmap? =
-    withContext(Dispatchers.Default) {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, bounds)
-        val sample = deckPictureSampleSize(bounds.outWidth, bounds.outHeight, maxSide)
-        if (sample == 0) {
-            null
-        } else {
-            val options = BitmapFactory.Options().apply { inSampleSize = sample }
-            BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options)?.asImageBitmap()
-        }
-    }
-
-/** The line under (or instead of) the frame: loading, no camera, denied, error. */
-@Composable
-private fun cameraStatusText(device: Device, result: Core.PcCameraResult?): String =
-    when (cameraPlaceholder(result, device.online)) {
-        PcCameraPlaceholder.Loading -> stringResource(R.string.deck_camera_loading)
+private fun cameraStatusText(device: Device, status: PcCameraVideoStatus): String =
+    when (cameraPlaceholder(status, device.online)) {
+        PcCameraPlaceholder.Connecting -> stringResource(R.string.deck_camera_connecting)
         PcCameraPlaceholder.NoCamera -> stringResource(R.string.deck_camera_none, device.name)
+        PcCameraPlaceholder.Unsupported ->
+            stringResource(R.string.deck_camera_unsupported, device.name)
         PcCameraPlaceholder.Denied -> stringResource(R.string.deck_camera_denied, device.name)
         PcCameraPlaceholder.Offline -> stringResource(R.string.remote_offline_text, device.name)
         PcCameraPlaceholder.Error -> stringResource(R.string.deck_camera_error)
     }
 
+/** Spinner while connecting, camera icon otherwise, over the status line. */
+@Composable
+private fun PcCameraPlaceholderContent(
+    device: Device,
+    state: PcCameraState,
+    theme: PanelTheme,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (cameraPlaceholder(state.status, device.online) == PcCameraPlaceholder.Connecting) {
+            CircularProgressIndicator(color = theme.accent, modifier = Modifier.size(28.dp))
+        } else {
+            Icon(
+                painter = painterResource(NectarIcons.Videocam),
+                contentDescription = null,
+                tint = theme.muted,
+                modifier = Modifier.size(36.dp),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            cameraStatusText(device, state.status),
+            color = theme.text,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /**
- * The camera page: the frame full screen, fitted without cropping or
- * stretching, with the camera's name over it and the status line only
- * while there is something to say.
+ * The camera page: the live video full screen, fitted without
+ * cropping or stretching, with the camera's name over it and the
+ * status line only while there is something to say.
  */
 @Composable
 internal fun PcCameraPage(
     device: Device,
-    core: Core,
     state: PcCameraState,
     active: Boolean,
     config: DeckPanelConfig = DefaultDeckPanelConfig,
+    videoSource: PcCameraVideoSource = UnavailablePcCameraVideoSource,
 ) {
-    PcCameraPolling(
-        core = core,
-        device = device,
-        state = state,
-        active = active,
-        intervalMs = CAMERA_PAGE_INTERVAL_MS,
-        maxSide = CAMERA_PAGE_MAX_SIDE,
-    )
     val theme = panelTheme(config.theme)
-    val bitmap = state.bitmap
-    val now = rememberNow(active)
-    // A still is not a live feed: when the picture is seconds old, the
-    // header says so instead of pretending otherwise.
-    val ageSeconds = cameraFrameAgeSeconds(state.frameAtMs, now)?.takeIf { it >= 2 }
+    val live = device.online && state.hasFrame &&
+        state.status == PcCameraVideoStatus.Live
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = stringResource(R.string.deck_camera_page),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
+        // The surface is always composed so the session can start the
+        // moment the page becomes current; it streams only while
+        // active (see PcCameraVideoSurface).
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val density = LocalDensity.current
+            val (fittedWidth, fittedHeight) = with(density) {
+                cameraFitSize(
+                    maxWidth.toPx(),
+                    maxHeight.toPx(),
+                    state.width,
+                    state.height,
+                )
+            }
+            PcCameraVideoSurface(
+                device = device,
+                state = state,
+                active = active,
+                quality = PcCameraVideoQuality.Page,
+                source = videoSource,
+                crop = false,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(
+                        width = with(density) { fittedWidth.toDp() },
+                        height = with(density) { fittedHeight.toDp() },
+                    ),
             )
-        } else {
-            Column(
+        }
+        if (!state.hasFrame) {
+            PcCameraPlaceholderContent(
+                device = device,
+                state = state,
+                theme = theme,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (cameraPlaceholder(state.result, device.online) == PcCameraPlaceholder.Loading) {
-                    CircularProgressIndicator(color = theme.accent)
-                    Spacer(Modifier.height(16.dp))
-                } else {
-                    Icon(
-                        painter = painterResource(NectarIcons.Videocam),
-                        contentDescription = null,
-                        tint = theme.muted,
-                        modifier = Modifier.size(44.dp),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                }
-                Text(
-                    cameraStatusText(device, state.result),
-                    color = theme.text,
-                    fontSize = 15.sp,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            )
         }
         // Which camera this is, over the picture's corner.
         Row(
@@ -314,7 +239,7 @@ internal fun PcCameraPage(
                 Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(if (device.online && bitmap != null) theme.accent else theme.muted),
+                    .background(if (live) theme.accent else theme.muted),
             )
             Spacer(Modifier.width(7.dp))
             Text(
@@ -332,21 +257,21 @@ internal fun PcCameraPage(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (bitmap != null && ageSeconds != null) {
+            if (live) {
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    stringResource(R.string.deck_camera_age, ageSeconds.toInt()),
+                    stringResource(R.string.deck_camera_live),
                     color = Color.White.copy(alpha = 0.75f),
                     fontSize = 12.sp,
                     maxLines = 1,
                 )
             }
         }
-        // A frame on screen with a failed ask behind it keeps the picture
-        // and says why it stopped moving.
-        if (bitmap != null && state.result != null && state.result != Core.PcCameraResult.Ok) {
+        // A picture on screen with a failed stream behind it keeps the
+        // last frame and says why it stopped moving.
+        if (state.hasFrame && state.status != PcCameraVideoStatus.Live) {
             Text(
-                cameraStatusText(device, state.result),
+                cameraStatusText(device, state.status),
                 color = Color.White,
                 fontSize = 12.sp,
                 maxLines = 2,
@@ -363,29 +288,20 @@ internal fun PcCameraPage(
 }
 
 /**
- * The optional camera still on the panel page. Tapping it opens the
- * camera page; it polls slowly (about 0.5 fps) and only while the panel
- * page itself is current.
+ * The optional live camera thumbnail on the panel page (off unless
+ * the PC turned it on). Tapping it opens the camera page; it streams
+ * only while the panel page itself is current.
  */
 @Composable
 internal fun PcCameraThumbnail(
     device: Device,
-    core: Core,
     state: PcCameraState,
     active: Boolean,
     landscape: Boolean,
     theme: PanelTheme,
     onOpen: () -> Unit,
+    videoSource: PcCameraVideoSource = UnavailablePcCameraVideoSource,
 ) {
-    PcCameraPolling(
-        core = core,
-        device = device,
-        state = state,
-        active = active,
-        intervalMs = CAMERA_THUMBNAIL_INTERVAL_MS,
-        maxSide = CAMERA_THUMBNAIL_MAX_SIDE,
-    )
-    val bitmap = state.bitmap
     val openLabel = stringResource(R.string.deck_camera_open)
     Box(
         modifier = Modifier
@@ -403,38 +319,22 @@ internal fun PcCameraThumbnail(
             .clickable(role = Role.Button, onClickLabel = openLabel) { onOpen() },
         contentAlignment = Alignment.Center,
     ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+        PcCameraVideoSurface(
+            device = device,
+            state = state,
+            active = active,
+            quality = PcCameraVideoQuality.Thumbnail,
+            source = videoSource,
+            crop = true,
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (!state.hasFrame) {
+            PcCameraPlaceholderContent(
+                device = device,
+                state = state,
+                theme = theme,
                 modifier = Modifier.fillMaxSize(),
             )
-        } else {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (cameraPlaceholder(state.result, device.online) == PcCameraPlaceholder.Loading) {
-                    CircularProgressIndicator(color = theme.accent, modifier = Modifier.size(22.dp))
-                } else {
-                    Icon(
-                        painter = painterResource(NectarIcons.Videocam),
-                        contentDescription = null,
-                        tint = theme.muted,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-                Text(
-                    cameraStatusText(device, state.result),
-                    color = theme.muted,
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
         Row(
             modifier = Modifier
@@ -459,6 +359,17 @@ internal fun PcCameraThumbnail(
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
+            if (device.online && state.hasFrame &&
+                state.status == PcCameraVideoStatus.Live
+            ) {
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    stringResource(R.string.deck_camera_live),
+                    color = Color.White.copy(alpha = 0.75f),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

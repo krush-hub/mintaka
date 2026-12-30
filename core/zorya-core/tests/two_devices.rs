@@ -7132,6 +7132,146 @@ async fn a_deck_tiles_picture_reaches_the_phone_checked_against_its_id() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_pcs_camera_streams_live_only_while_the_phone_asks() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use zorya_core::{
+        DECK_ACTIONS, MirrorSend, PC_CAMERA_LIVE, PcCameraLiveConfig, PcCameraLiveSink, PcCameraLiveSource,
+        PcCameraLiveStream, PcCameraStreamStart,
+    };
+
+    #[derive(Default)]
+    struct Sink {
+        configs: Mutex<Vec<PcCameraLiveConfig>>,
+        packets: Mutex<Vec<(bool, u64, Vec<u8>)>>,
+        ended: AtomicUsize,
+    }
+    impl PcCameraLiveSink for Sink {
+        fn config(&self, config: PcCameraLiveConfig) {
+            self.configs.lock().unwrap().push(config);
+        }
+        fn packet(&self, keyframe: bool, pts_us: u64, data: Vec<u8>) {
+            self.packets.lock().unwrap().push((keyframe, pts_us, data));
+        }
+        fn ended(&self) {
+            self.ended.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    #[derive(Default)]
+    struct Source {
+        starts: AtomicUsize,
+        stops: AtomicUsize,
+        keyframes: AtomicUsize,
+        stream: Mutex<Option<PcCameraLiveStream>>,
+    }
+    impl PcCameraLiveSource for Source {
+        fn start(
+            &self,
+            _peer: zorya_core::DeviceId,
+            options: PcCameraStreamStart,
+            stream: PcCameraLiveStream,
+        ) -> Result<(), String> {
+            self.starts.fetch_add(1, Ordering::Relaxed);
+            assert_eq!((options.max_width, options.max_height), (1280, 720));
+            let config = PcCameraLiveConfig {
+                codec: "h264".into(),
+                width: 1280,
+                height: 720,
+                fps: 30,
+                sps: vec![0x67, 0x64, 0x00, 0x1F],
+                pps: vec![0x68, 0xEB, 0xE3],
+            };
+            assert_eq!(stream.send_config(&config), MirrorSend::Queued);
+            let mut keyframe = vec![0, 0, 0, 1, 0x67, 0x64, 0, 0, 0, 1, 0x68, 0xEB];
+            keyframe.extend_from_slice(&[0, 0, 0, 1, 0x65, 0x88]);
+            assert_eq!(stream.send_access_unit(true, 33_000, keyframe), MirrorSend::Queued);
+            assert_eq!(stream.send_access_unit(false, 66_000, vec![0, 0, 1, 0x41, 0x9A]), MirrorSend::Queued);
+            *self.stream.lock().unwrap() = Some(stream);
+            Ok(())
+        }
+        fn stop(&self, _peer: zorya_core::DeviceId) {
+            self.stops.fetch_add(1, Ordering::Relaxed);
+        }
+        fn keyframe(&self, _peer: zorya_core::DeviceId) {
+            self.keyframes.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    async fn until(what: &str, mut done: impl FnMut() -> bool) {
+        let deadline = tokio::time::Instant::now() + WAIT;
+        while !done() {
+            assert!(tokio::time::Instant::now() < deadline, "timed out: {what}");
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+    }
+
+    let mut pc = device_with("Desktop", DeviceKind::Desktop, &[DECK_ACTIONS]).await;
+    let mut phone = device("Pixel", DeviceKind::Phone).await;
+    pair_qr(&mut pc, &mut phone).await;
+    let (pc_id, phone_id) = (pc.node.device_id(), phone.node.device_id());
+
+    // No camera configured on the PC: no capability, and the phone's ask
+    // is refused here without anything being sent — stills are the way.
+    let sink = Arc::new(Sink::default());
+    assert!(!phone.node.peer_offers(pc_id, PC_CAMERA_LIVE));
+    let refused = phone.node.pc_camera_live_start(pc_id, PcCameraStreamStart::default(), sink.clone()).await;
+    assert!(matches!(refused, Err(Error::Unsupported)), "got {refused:?}");
+
+    // A camera is configured: the source registers, the capability is
+    // announced, and the stream the phone asks for carries config and
+    // access units with their keyframe flags and timestamps.
+    let source = Arc::new(Source::default());
+    pc.node.set_pc_camera_live_source(source.clone());
+    until("pc.camera.live announced", || phone.node.peer_offers(pc_id, PC_CAMERA_LIVE)).await;
+    with_timeout(
+        "live start",
+        phone.node.pc_camera_live_start(pc_id, PcCameraStreamStart::default(), sink.clone()),
+    )
+    .await
+    .unwrap();
+    until("config and access units", || {
+        sink.configs.lock().unwrap().len() == 1 && sink.packets.lock().unwrap().len() == 2
+    })
+    .await;
+    assert_eq!(sink.configs.lock().unwrap()[0].width, 1280);
+    assert_eq!(sink.configs.lock().unwrap()[0].sps, vec![0x67, 0x64, 0x00, 0x1F]);
+    let packets = sink.packets.lock().unwrap().clone();
+    assert_eq!((packets[0].0, packets[0].1), (true, 33_000));
+    assert_eq!((packets[1].0, packets[1].1), (false, 66_000));
+    assert_eq!(source.starts.load(Ordering::Relaxed), 1);
+
+    // The decoder asks for a keyframe; the source hears it.
+    phone.node.pc_camera_live_keyframe(pc_id).await;
+    until("keyframe asked", || source.keyframes.load(Ordering::Relaxed) == 1).await;
+
+    // Leaving the page stops it on both sides, silently on the phone.
+    phone.node.pc_camera_live_stop(pc_id).await;
+    until("source stopped", || source.stops.load(Ordering::Relaxed) == 1).await;
+    assert_eq!(sink.ended.load(Ordering::Relaxed), 0, "a local stop is not an ended");
+
+    // With the Deck turned off for this phone, a new ask is denied.
+    pc.node.set_device_toggle(phone_id, "pc_actions", false).unwrap();
+    pc.node.set_device_toggle(phone_id, "remote_input", false).unwrap();
+    let denied = phone.node.pc_camera_live_start(pc_id, PcCameraStreamStart::default(), sink.clone()).await;
+    assert!(matches!(denied, Err(Error::Denied)), "got {denied:?}");
+    pc.node.set_device_toggle(phone_id, "pc_actions", true).unwrap();
+
+    // Watching again, then the camera is removed on the PC: the stream
+    // ends, the sink hears it, and the capability is withdrawn.
+    with_timeout(
+        "live restart",
+        phone.node.pc_camera_live_start(pc_id, PcCameraStreamStart::default(), sink.clone()),
+    )
+    .await
+    .unwrap();
+    until("second stream", || sink.packets.lock().unwrap().len() == 4).await;
+    pc.node.clear_pc_camera_live_source();
+    until("stream ended", || sink.ended.load(Ordering::Relaxed) == 1).await;
+    until("capability withdrawn", || !phone.node.peer_offers(pc_id, PC_CAMERA_LIVE)).await;
+    assert_eq!(source.starts.load(Ordering::Relaxed), 2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn deck_layout_and_state_arrive_press_runs_action_and_respects_toggles_and_unknown_tile() {
     use zorya_core::{
         DECK_ACTIONS, DeckAction, DeckConfig, DeckLayout, DeckState, DeckTileConfig, deck_colors, deck_icons,

@@ -293,9 +293,11 @@ fun DeckScreen(
         device,
         active = currentPanelKind == "panel" || currentPanelKind == "processes",
     )
-    // The last camera frame, shared by the panel thumbnail and the
-    // camera page so tapping the thumbnail opens on the same picture.
+    // The camera stream's status and size, shared by the panel
+    // thumbnail and the camera page, and the one live source both
+    // surfaces stream through.
     val cameraState = remember(device.id) { PcCameraState() }
+    val cameraVideoSource = remember(core) { CorePcCameraVideoSource(core) }
     val cameraPageIndex = panelKinds.indexOf("camera")
     val onOpenCamera: () -> Unit = {
         if (cameraPageIndex >= 0) {
@@ -490,14 +492,15 @@ fun DeckScreen(
                         landscape = isLandscape,
                         config = panelConfig,
                         cameraState = cameraState,
+                        cameraVideoSource = cameraVideoSource,
                         onOpenCamera = onOpenCamera,
                     )
                     "camera" -> PcCameraPage(
                         device = device,
-                        core = core,
                         state = cameraState,
                         active = pagerState.currentPage == pageIndex,
                         config = panelConfig,
+                        videoSource = cameraVideoSource,
                     )
                     else -> PcProcessesPage(
                         device = device,

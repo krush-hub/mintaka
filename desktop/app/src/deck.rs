@@ -254,8 +254,8 @@ pub fn init(data_dir: &Path) {
             // asks, about once a second while its panel page is visible.
             node.set_pc_stats_source(std::sync::Arc::new(pc_stats_reading));
             // The Mibo camera, when one is configured on this PC: the
-            // phone asks, the PC fetches a snapshot, the key stays here.
-            register_camera_source();
+            // phone asks for a still or the live stream, the key stays here.
+            register_camera_source(false);
             node.set_deck_images(images_for(&wire_layout).await);
             let _ = node.set_deck_layout(wire_layout).await;
             let _ = node.set_deck_state(sampled).await;
@@ -377,7 +377,7 @@ fn reload_from_disk_if_modified() {
     if let Some((wire, camera_changed)) = updated {
         if camera_changed {
             pc_camera::collector().clear_cache();
-            register_camera_source();
+            register_camera_source(true);
         }
         core_host::host().hub.update(|_| Changes::DECK);
         publish(wire);
@@ -600,16 +600,61 @@ pub fn test_camera() -> Result<Vec<u8>, pc_camera::CameraError> {
     pc_camera::collector().snapshot_fresh(&config).map(|picture| (*picture.jpeg).clone())
 }
 
-/// Keeps the core's camera source in step with the configuration:
-/// registered (offering `pc.camera` to phones) while a camera is
-/// configured here, withdrawn when it is removed. The source itself
-/// answers `None` while both panel surfaces are off.
-fn register_camera_source() {
+/// The one live camera source, registered with the core while a camera
+/// is configured here. It reads the configuration and the panel
+/// toggles as they stand when a phone asks, behind the same gate as
+/// the stills: the page stream needs the camera page on, the thumbnail
+/// stream the thumbnail (and the page it opens) on, and either needs a
+/// configured camera — so a surface turned off here starts no new
+/// stream of its kind.
+fn camera_live_source() -> std::sync::Arc<pc_camera::LiveSource> {
+    static SOURCE: std::sync::OnceLock<std::sync::Arc<pc_camera::LiveSource>> = std::sync::OnceLock::new();
+    SOURCE
+        .get_or_init(|| {
+            std::sync::Arc::new(pc_camera::LiveSource::new(std::sync::Arc::new(|kind| {
+                let panel = config().panel;
+                let surface_on = match kind {
+                    pc_camera::rtsp::StreamKind::Page => panel.camera_page,
+                    pc_camera::rtsp::StreamKind::Thumbnail => panel.camera_thumbnail && panel.camera_page,
+                };
+                if !surface_on {
+                    return None;
+                }
+                let camera = camera_config();
+                camera.is_configured().then_some(camera)
+            })))
+        })
+        .clone()
+}
+
+/// Whether the live source stands registered with the core. Registering
+/// again would replace it there and end every running stream, so an
+/// unchanged configuration must not re-register; only the transitions
+/// — a camera appearing, being removed — touch the core.
+static CAMERA_LIVE_REGISTERED: AtomicBool = AtomicBool::new(false);
+
+/// Keeps the core's camera sources in step with the configuration:
+/// registered (offering `pc.camera` and `pc.camera.live` to phones)
+/// while a camera is configured here, withdrawn when it is removed.
+/// The stills answer `None` while both panel surfaces are off, and the
+/// live source refuses a stream whose surface is off. When the camera
+/// itself changed (`camera_changed`) under a source that stays
+/// registered, running streams end so phones ask again against the
+/// new camera instead of watching the old one.
+fn register_camera_source(camera_changed: bool) {
     let Some(node) = core_host::node() else { return };
     if camera_config().is_configured() {
         node.set_pc_camera_source(std::sync::Arc::new(camera_snapshot));
+        if !CAMERA_LIVE_REGISTERED.swap(true, Ordering::SeqCst) {
+            node.set_pc_camera_live_source(camera_live_source());
+        } else if camera_changed {
+            camera_live_source().stop_all();
+        }
     } else {
         node.clear_pc_camera_source();
+        if CAMERA_LIVE_REGISTERED.swap(false, Ordering::SeqCst) {
+            node.clear_pc_camera_live_source();
+        }
     }
 }
 
@@ -618,7 +663,7 @@ fn register_camera_source() {
 /// The wire layout doesn't change (it never carries the camera), so
 /// phones are not republished to.
 fn commit_camera(mutate: impl FnOnce(&mut CameraConfig)) {
-    {
+    let camera_changed = {
         let mut guard = lock(&DECK);
         let rt = guard.get_or_insert_with(|| {
             let path = core_host::host().data_dir.join(FILE_NAME);
@@ -630,6 +675,7 @@ fn commit_camera(mutate: impl FnOnce(&mut CameraConfig)) {
                 last_mtime: None,
             }
         });
+        let before = rt.camera.clone();
         mutate(&mut rt.camera);
         if let Some(path) = &rt.path {
             if let Err(e) = save_deck_file(path, &rt.config, &rt.camera) {
@@ -637,9 +683,10 @@ fn commit_camera(mutate: impl FnOnce(&mut CameraConfig)) {
             }
             rt.last_mtime = file_mtime(path);
         }
-    }
+        rt.camera != before
+    };
     pc_camera::collector().clear_cache();
-    register_camera_source();
+    register_camera_source(camera_changed);
     core_host::host().hub.update(|_| Changes::DECK);
 }
 

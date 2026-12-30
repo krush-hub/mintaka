@@ -636,6 +636,9 @@
     <string name="deck_panel_denied">Включите доступ к Deck для этого телефона в Zorya на %1$s, чтобы видеть его панель.</string>
     <string name="deck_camera_page">Камера</string>
     <string name="deck_camera_loading">Загрузка камеры…</string>
+    <string name="deck_camera_connecting">Подключение к камере…</string>
+    <string name="deck_camera_live">В эфире</string>
+    <string name="deck_camera_unsupported">Видео с камеры пока недоступно на %1$s. Обновите Zorya на ПК.</string>
     <string name="deck_camera_none">На %1$s нет доступной камеры. Настройте камеру в Zorya на ПК.</string>
     <string name="deck_camera_denied">Включите доступ к Deck для этого телефона в Zorya на %1$s, чтобы видеть его камеру.</string>
     <string name="deck_camera_error">Не удалось загрузить камеру. Повторная попытка…</string>
