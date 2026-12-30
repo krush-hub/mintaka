@@ -126,6 +126,18 @@ fn message_with(context: &[u8], key: &str, feed: &str) -> Vec<u8> {
     message
 }
 
+/// Bridge: the stored signing secret still names the key
+/// `2026-12-mintaka` (backup `2026-12-mintaka-backup`), while PINNED uses
+/// the Zorya names. Either name opens against the same pinned key; the
+/// signed message keeps the envelope's own name, so old clients verify too.
+fn canonical_key_id(id: &str) -> &str {
+    match id {
+        "2026-12-mintaka" => "2026-12-zorya",
+        "2026-12-mintaka-backup" => "2026-12-zorya-backup",
+        other => other,
+    }
+}
+
 fn is_key_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 32 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
@@ -145,9 +157,10 @@ pub fn open_with(envelope: &[u8], keys: &[PublicKeys<'_>]) -> Result<String, Err
     if envelope.v != FORMAT {
         return Err(Error::Malformed("an unknown format"));
     }
-    let key = keys.iter().find(|k| k.id == envelope.key).ok_or_else(|| {
-        Error::UnknownKey(envelope.key.chars().filter(|c| !c.is_control()).take(32).collect())
-    })?;
+    let key =
+        keys.iter().find(|k| canonical_key_id(k.id) == canonical_key_id(&envelope.key)).ok_or_else(|| {
+            Error::UnknownKey(envelope.key.chars().filter(|c| !c.is_control()).take(32).collect())
+        })?;
     let ed25519 =
         BASE64.decode(envelope.ed25519.as_bytes()).map_err(|_| Error::Malformed("Ed25519 signature"))?;
     let ml_dsa_65 =
@@ -429,6 +442,19 @@ mod tests {
         // The name is signed too: relabelling the envelope breaks it.
         let relabelled = rewrite(&envelope, "key", "new".into());
         assert_eq!(open_with(&relabelled, &both), Err(Error::BadSignature));
+    }
+
+    #[test]
+    fn bridge_key_names_open_against_the_same_pinned_key() {
+        // Secret still named mintaka, PINNED named zorya (and the reverse).
+        let (signing, ed, ml) = key("2026-12-mintaka");
+        let envelope = signing.seal(FEED).unwrap();
+        let pinned = [PublicKeys { id: "2026-12-zorya", ed25519: &ed, ml_dsa_65: &ml }];
+        assert_eq!(open_with(envelope.as_bytes(), &pinned).unwrap(), FEED);
+        let (backup, ed, ml) = key("2026-12-zorya-backup");
+        let envelope = backup.seal(FEED).unwrap();
+        let pinned = [PublicKeys { id: "2026-12-mintaka-backup", ed25519: &ed, ml_dsa_65: &ml }];
+        assert_eq!(open_with(envelope.as_bytes(), &pinned).unwrap(), FEED);
     }
 
     #[test]

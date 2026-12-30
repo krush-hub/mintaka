@@ -118,7 +118,7 @@ android {
             create("release") {
                 storeFile = keystore
                 storePassword = System.getenv("ZORYA_KEYSTORE_PASSWORD")
-                keyAlias = "zorya"
+                keyAlias = "nectarlink" // alias inside the existing keystore; renaming it would need a new key
                 keyPassword = System.getenv("ZORYA_KEYSTORE_PASSWORD")
             }
         }

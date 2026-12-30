@@ -159,7 +159,7 @@ next nightly or release updates it as usual.
 
 **Android.** Release builds are signed with the key in the
 `ANDROID_KEYSTORE` (base64 of the `.jks`) and `ANDROID_KEYSTORE_PASSWORD`
-repository secrets; the key's alias is `zorya`. Android only installs an
+repository secrets; the key's alias is `nectarlink` (inside the existing keystore). Android only installs an
 update signed with the same key as the installed app, so:
 
 - Keep an offline backup of the keystore and its password. If the key is
