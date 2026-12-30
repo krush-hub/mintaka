@@ -85,6 +85,7 @@ pub enum StreamKind {
 
 impl StreamKind {
     /// The Dahua `subtype` this kind asks for.
+    #[cfg(test)]
     pub fn subtype(self) -> u8 {
         match self {
             StreamKind::Thumbnail => 1,
@@ -300,24 +301,27 @@ impl Default for StreamOptions {
 
 /// A running stream: the camera is contacted only while this is alive.
 /// Dropping it stops the stream (the session is torn down on the
-/// stream's thread, which then ends); [`StreamHandle::stop`] also waits
-/// for that thread. Do not call `stop` from inside the sink: it would
-/// wait for the thread it is running on. Answer `Break` there instead.
+/// stream's thread, which then ends).
 #[derive(Debug)]
 pub struct StreamHandle {
     stop: Arc<AtomicBool>,
+    // Read by `stop`/`is_running` in tests; in production the handle is
+    // dropped, which signals the thread without joining it.
+    #[cfg_attr(not(test), allow(dead_code))]
     thread: Option<JoinHandle<()>>,
 }
 
 impl StreamHandle {
     /// Whether the stream's thread is still running (it ends on its own
     /// after a fatal failure or a sink `Break`).
+    #[cfg(test)]
     pub fn is_running(&self) -> bool {
         self.thread.as_ref().is_some_and(|thread| !thread.is_finished())
     }
 
     /// Stops the stream and waits for its thread to tear the session
     /// down and end.
+    #[cfg(test)]
     pub fn stop(mut self) {
         self.stop.store(true, Ordering::SeqCst);
         if let Some(thread) = self.thread.take() {
