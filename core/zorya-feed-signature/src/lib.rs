@@ -39,7 +39,12 @@ pub const FORMAT: u32 = 1;
 pub const MAX_ENVELOPE: usize = 64 * 1024;
 /// Keeps these signatures from meaning anything anywhere else.
 const CONTEXT: &[u8] = b"zorya-update-feed-v1";
+/// Bridge: pre-rename clients verify against this context and the stored
+/// signing secret carries the old prefix. Signing stays on the legacy
+/// context until no pre-rename install remains; opening accepts both.
+const LEGACY_CONTEXT: &[u8] = b"nectarlink-update-feed-v1";
 const SECRET_PREFIX: &str = "zorya-feed-key-v1";
+const LEGACY_SECRET_PREFIX: &str = "nectarlink-feed-key-v1";
 const SEED: usize = 32;
 
 /// A signing key's public halves, base64.
@@ -108,8 +113,12 @@ struct Envelope {
 
 /// What both signatures cover: the context, the key's name and the feed.
 fn message(key: &str, feed: &str) -> Vec<u8> {
-    let mut message = Vec::with_capacity(CONTEXT.len() + key.len() + feed.len() + 2);
-    message.extend_from_slice(CONTEXT);
+    message_with(LEGACY_CONTEXT, key, feed)
+}
+
+fn message_with(context: &[u8], key: &str, feed: &str) -> Vec<u8> {
+    let mut message = Vec::with_capacity(context.len() + key.len() + feed.len() + 2);
+    message.extend_from_slice(context);
     message.push(0);
     message.extend_from_slice(key.as_bytes());
     message.push(0);
@@ -146,13 +155,16 @@ pub fn open_with(envelope: &[u8], keys: &[PublicKeys<'_>]) -> Result<String, Err
     let ed25519_key = BASE64.decode(key.ed25519.as_bytes()).map_err(|_| Error::Key("Ed25519 public key"))?;
     let ml_dsa_65_key =
         BASE64.decode(key.ml_dsa_65.as_bytes()).map_err(|_| Error::Key("ML-DSA-65 public key"))?;
-    let message = message(&envelope.key, &envelope.feed);
-    UnparsedPublicKey::new(&signature::ED25519, &ed25519_key)
-        .verify(&message, &ed25519)
-        .map_err(|_| Error::BadSignature)?;
-    UnparsedPublicKey::new(&signature::ML_DSA_65, &ml_dsa_65_key)
-        .verify(&message, &ml_dsa_65)
-        .map_err(|_| Error::BadSignature)?;
+    let verified = [LEGACY_CONTEXT, CONTEXT].iter().any(|context| {
+        let message = message_with(context, &envelope.key, &envelope.feed);
+        UnparsedPublicKey::new(&signature::ED25519, &ed25519_key).verify(&message, &ed25519).is_ok()
+            && UnparsedPublicKey::new(&signature::ML_DSA_65, &ml_dsa_65_key)
+                .verify(&message, &ml_dsa_65)
+                .is_ok()
+    });
+    if !verified {
+        return Err(Error::BadSignature);
+    }
     Ok(envelope.feed)
 }
 
@@ -266,7 +278,10 @@ impl SigningKey {
     /// The key in a secret line.
     pub fn parse(line: &str) -> Result<Self, Error> {
         let mut parts = line.trim().splitn(3, ':');
-        let (Some(SECRET_PREFIX), Some(id), Some(seeds)) = (parts.next(), parts.next(), parts.next()) else {
+        let (Some(prefix), Some(id), Some(seeds)) = (parts.next(), parts.next(), parts.next()) else {
+            return Err(Error::Key("not a Zorya feed key"));
+        };
+        if prefix != SECRET_PREFIX && prefix != LEGACY_SECRET_PREFIX {
             return Err(Error::Key("not a Zorya feed key"));
         };
         if !is_key_id(id) {
