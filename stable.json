@@ -1,174 +1,24 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "name": "Pollen",
-  "published": "2026-12-30T01:18:08Z",
-  "notes": "https://github.com/krush-hub/mintaka/releases/tag/v0.1.12",
+  "published": "2026-12-30T13:56:53Z",
+  "notes": "https://github.com/krush-hub/zorya/releases/tag/v0.1.13",
   "files": [
     {
-      "name": "Mintaka-0.1.12-aarch64.AppImage",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-aarch64.AppImage",
-      "sha256": "363568f0ee7c1de1219361597a3eb5b690c34f3e668a1c62a71b1b2a543e76a1",
-      "size": 66066952
+      "name": "Mintaka-0.1.13-x64-setup.exe",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.13/Mintaka-0.1.13-x64-setup.exe",
+      "sha256": "e1d9667419d1c010e8809c00fe6fe45b4da3ac2a30d0ea800b66e53c1e600fc9",
+      "size": 34354789
     },
     {
-      "name": "Mintaka-0.1.12-android.apk",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-android.apk",
-      "sha256": "ac2880284768917dda78f5b38247169b87dedfc389f8278aa07ca21cc43670c1",
-      "size": 66661613
-    },
-    {
-      "name": "Mintaka-0.1.12-arm64-setup.exe",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-arm64-setup.exe",
-      "sha256": "5be371c149b435ac330eb2e9d5cfd7ffc8a7f41a79ee5d1407ea85123b55c6e7",
-      "size": 29370333
-    },
-    {
-      "name": "Mintaka-0.1.12-linux-aarch64.tar.gz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-linux-aarch64.tar.gz",
-      "sha256": "75878b9e369d3bca6313011d5865480e40b40995657e413ea00d6643cd24414b",
-      "size": 73329195
-    },
-    {
-      "name": "Mintaka-0.1.12-linux-x86_64.tar.gz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-linux-x86_64.tar.gz",
-      "sha256": "985373df20cd59ffb5fd567f524a6209e08d16a2c4dd49b420a09e56e381e092",
-      "size": 75911601
-    },
-    {
-      "name": "Mintaka-0.1.12-x64-setup.exe",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-x64-setup.exe",
-      "sha256": "f047d830aeceaa206619d1e9b958587387ac7841fbc9e847e18234b11d1f646d",
-      "size": 34327811
-    },
-    {
-      "name": "Mintaka-0.1.12-x86_64.AppImage",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Mintaka-0.1.12-x86_64.AppImage",
-      "sha256": "9317f5179a1cdc57151525e40dea9b1c9de8dcb836c1c2cc4521ffa7238ec57d",
-      "size": 68377080
-    },
-    {
-      "name": "Zorya-0.1.12-aarch64.AppImage",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-aarch64.AppImage",
-      "sha256": "363568f0ee7c1de1219361597a3eb5b690c34f3e668a1c62a71b1b2a543e76a1",
-      "size": 66066952
-    },
-    {
-      "name": "Zorya-0.1.12-aarch64.AppImage.zsync",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-aarch64.AppImage.zsync",
-      "sha256": "92b1beb899eae216b3eba6bbfa8dc15a22eadda9847a64434ffa31012fd34a23",
-      "size": 226049
-    },
-    {
-      "name": "Zorya-0.1.12-android.apk",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-android.apk",
-      "sha256": "ac2880284768917dda78f5b38247169b87dedfc389f8278aa07ca21cc43670c1",
-      "size": 66661613
-    },
-    {
-      "name": "Zorya-0.1.12-arm64-setup.exe",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-arm64-setup.exe",
-      "sha256": "5be371c149b435ac330eb2e9d5cfd7ffc8a7f41a79ee5d1407ea85123b55c6e7",
-      "size": 29370333
-    },
-    {
-      "name": "Zorya-0.1.12-linux-aarch64-cli.tar.xz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-linux-aarch64-cli.tar.xz",
-      "sha256": "9eb0b90263d3a625a81bb7fd694fc14d7661328e24288d3b27d9a0089defc435",
-      "size": 9024980
-    },
-    {
-      "name": "Zorya-0.1.12-linux-aarch64.tar.gz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-linux-aarch64.tar.gz",
-      "sha256": "12a9295a4cd6bc3d6ff6ca7789ef54875cec9cfaa573a31dad84831be4690c21",
-      "size": 73021130
-    },
-    {
-      "name": "Zorya-0.1.12-linux-x86_64-cli.tar.xz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-linux-x86_64-cli.tar.xz",
-      "sha256": "00fa45d0cfc372aca016e888cca55d91e5b5178c5dd83c9b1542afc5103002ca",
-      "size": 10298652
-    },
-    {
-      "name": "Zorya-0.1.12-linux-x86_64.tar.gz",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-linux-x86_64.tar.gz",
-      "sha256": "31e1ed197fbbe43372b8b076da29bcd90fe11d3479806e9884b7595945d12554",
-      "size": 75445027
-    },
-    {
-      "name": "Zorya-0.1.12-x64-setup.exe",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x64-setup.exe",
-      "sha256": "f047d830aeceaa206619d1e9b958587387ac7841fbc9e847e18234b11d1f646d",
-      "size": 34327811
-    },
-    {
-      "name": "Zorya-0.1.12-x86_64.AppImage",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x86_64.AppImage",
-      "sha256": "9317f5179a1cdc57151525e40dea9b1c9de8dcb836c1c2cc4521ffa7238ec57d",
-      "size": 68377080
-    },
-    {
-      "name": "Zorya-0.1.12-x86_64.AppImage.zsync",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/Zorya-0.1.12-x86_64.AppImage.zsync",
-      "sha256": "f9c7c647237a1267676a6754a4fa32ca1b5e2cc983c837a68fb09637783bb73d",
-      "size": 233943
-    },
-    {
-      "name": "install.sh",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/install.sh",
-      "sha256": "c946ec23fe942cce14c0466499b926dd189c6af65f6c65e4b93b3ccbc30bb902",
-      "size": 24255
-    },
-    {
-      "name": "nectarlink-0.1.12-1.aarch64.rpm",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/nectarlink-0.1.12-1.aarch64.rpm",
-      "sha256": "d639a1e6078961190d2f3458c9b84cf6910a36f8414cff8e2b7caf2959384646",
-      "size": 53680497
-    },
-    {
-      "name": "nectarlink-0.1.12-1.x86_64.rpm",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/nectarlink-0.1.12-1.x86_64.rpm",
-      "sha256": "23575008d4ecb1c53443d10473419d8fb0bbd21750c80b50f90f42048481fc4c",
-      "size": 58559345
-    },
-    {
-      "name": "nectarlink_0.1.12_amd64.deb",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/nectarlink_0.1.12_amd64.deb",
-      "sha256": "d6a9fb4f2368a4be75689c9d06acb27ad0c4119bcf855eb7a84e38ffac4ed2e5",
-      "size": 58660980
-    },
-    {
-      "name": "nectarlink_0.1.12_arm64.deb",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/nectarlink_0.1.12_arm64.deb",
-      "sha256": "709135c503cf91bfcd97c753a1cc388a2f8b02924ee8457293e1c7d591cd3f72",
-      "size": 53992948
-    },
-    {
-      "name": "zorya-0.1.12-1.aarch64.rpm",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/zorya-0.1.12-1.aarch64.rpm",
-      "sha256": "d639a1e6078961190d2f3458c9b84cf6910a36f8414cff8e2b7caf2959384646",
-      "size": 53680497
-    },
-    {
-      "name": "zorya-0.1.12-1.x86_64.rpm",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/zorya-0.1.12-1.x86_64.rpm",
-      "sha256": "23575008d4ecb1c53443d10473419d8fb0bbd21750c80b50f90f42048481fc4c",
-      "size": 58559345
-    },
-    {
-      "name": "zorya_0.1.12_amd64.deb",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/zorya_0.1.12_amd64.deb",
-      "sha256": "d6a9fb4f2368a4be75689c9d06acb27ad0c4119bcf855eb7a84e38ffac4ed2e5",
-      "size": 58660980
-    },
-    {
-      "name": "zorya_0.1.12_arm64.deb",
-      "url": "https://github.com/krush-hub/mintaka/releases/download/v0.1.12/zorya_0.1.12_arm64.deb",
-      "sha256": "709135c503cf91bfcd97c753a1cc388a2f8b02924ee8457293e1c7d591cd3f72",
-      "size": 53992948
+      "name": "Zorya-0.1.13-x64-setup.exe",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.13/Zorya-0.1.13-x64-setup.exe",
+      "sha256": "e1d9667419d1c010e8809c00fe6fe45b4da3ac2a30d0ea800b66e53c1e600fc9",
+      "size": 34354789
     }
   ],
-  "seq": 1798599357,
-  "signed_at": 1798599357
+  "seq": 1798639090,
+  "signed_at": 1798639090
 }
