@@ -28,7 +28,7 @@ use std::{
     process::ExitCode,
 };
 
-use zorya_feed_signature::{PINNED, PublicKeys, SigningKey, Stamp, open, open_with};
+use zorya_feed_signature::{PINNED, PublicKeys, SigningKey, Stamp, canonical_key_id, open, open_with};
 
 const KEY_VARIABLE: &str = "FEED_SIGNING_KEY";
 
@@ -94,7 +94,14 @@ fn seal(feed: &Path, out: &Path) -> Result<(), String> {
     let key = SigningKey::parse(&line).map_err(|e| format!("{KEY_VARIABLE}: {e}"))?;
     let (ed25519, ml_dsa_65) = key.public_keys();
     let own = PublicKeys { id: key.id(), ed25519: &ed25519, ml_dsa_65: &ml_dsa_65 };
-    if !PINNED.contains(&own) {
+    // Bridge names (mintaka/zorya) count as the same pinned key, as in
+    // open_with; the public halves must still match exactly.
+    let pinned = PINNED.iter().any(|p| {
+        canonical_key_id(p.id) == canonical_key_id(own.id)
+            && p.ed25519 == own.ed25519
+            && p.ml_dsa_65 == own.ml_dsa_65
+    });
+    if !pinned {
         return Err(format!("the key \"{}\" isn't pinned, so the apps would refuse what it signs", key.id()));
     }
     let text = fs::read_to_string(feed).map_err(|e| format!("{}: {e}", feed.display()))?;

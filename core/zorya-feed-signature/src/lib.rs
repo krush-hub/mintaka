@@ -130,7 +130,7 @@ fn message_with(context: &[u8], key: &str, feed: &str) -> Vec<u8> {
 /// `2026-12-mintaka` (backup `2026-12-mintaka-backup`), while PINNED uses
 /// the Zorya names. Either name opens against the same pinned key; the
 /// signed message keeps the envelope's own name, so old clients verify too.
-fn canonical_key_id(id: &str) -> &str {
+pub fn canonical_key_id(id: &str) -> &str {
     match id {
         "2026-12-mintaka" => "2026-12-zorya",
         "2026-12-mintaka-backup" => "2026-12-zorya-backup",
