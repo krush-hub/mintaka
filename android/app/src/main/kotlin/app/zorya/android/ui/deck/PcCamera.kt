@@ -4,8 +4,6 @@ package app.zorya.android.ui.deck
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.changedToUp
-import androidx.compose.foundation.gestures.changedToUpOrCanceled
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,6 +37,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.changedToUpOrCanceled
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -316,8 +316,11 @@ private fun Modifier.pcCameraZoom(
                 }
             }
             if (pressed.isEmpty() && released.isNotEmpty()) {
-                if (engaged) event.changes.forEach { it.consume() }
+                // Read the up before consuming it: changedToUp() is
+                // false for a consumed change, and an engaged (zoomed)
+                // tap is exactly the one the double-tap reset needs.
                 val up = released.firstOrNull { it.changedToUp() }
+                if (engaged) event.changes.forEach { it.consume() }
                 val wasTap = up != null && maxPointers == 1 &&
                     up.uptimeMillis - downTime <= CAMERA_TAP_MAX_MS &&
                     (up.position - downPosition).getDistance() <= viewConfiguration.touchSlop
