@@ -5608,8 +5608,8 @@ pub struct PanelWidgetLayout {
 
 impl PanelWidgetLayout {
     pub fn sanitized(mut self) -> Self {
-        self.width = self.width.clamp(80, 1000);
-        self.height = self.height.clamp(80, 1000);
+        self.width = self.width.clamp(60, 1000);
+        self.height = self.height.clamp(60, 1000);
         self.x = self.x.min(1000 - self.width);
         self.y = self.y.min(1000 - self.height);
         self
@@ -10114,7 +10114,7 @@ name"
         assert_eq!(back.panel.panel_widgets, styled.panel_widgets);
         let clean = styled.sanitized().panel_widgets;
         assert_eq!(clean.len(), 3);
-        assert_eq!(clean[2], PanelWidgetLayout { id: 42, x: 0, y: 920, width: 1000, height: 80 });
+        assert_eq!(clean[2], PanelWidgetLayout { id: 42, x: 0, y: 940, width: 1000, height: 60 });
 
         // The phone's open report: known pages survive, anything else (or
         // a page claimed while closed) sanitizes away.

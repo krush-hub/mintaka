@@ -230,6 +230,107 @@ class PcCameraTest {
     }
 
     @Test
+    fun pinchZoomClampsBetweenOneAndSix() {
+        // A huge pinch stops at 6x, a huge pinch-out at exactly 1x,
+        // recentered: the fitted picture the pager swipe expects.
+        val zoomedIn = cameraZoomTransformed(
+            PcCameraZoom(), 0f, 0f, 0f, 0f, zoomChange = 100f,
+            contentWidth = 1000f, contentHeight = 500f,
+            viewportWidth = 1000f, viewportHeight = 500f,
+        )
+        assertEquals(6f, zoomedIn.scale, 0.001f)
+        assertFalse(PcCameraZoom().isZoomed)
+        assertTrue(zoomedIn.isZoomed)
+        val zoomedOut = cameraZoomTransformed(
+            PcCameraZoom(scale = 3f, offsetX = 200f, offsetY = 100f),
+            0f, 0f, 0f, 0f, zoomChange = 0.01f,
+            contentWidth = 1000f, contentHeight = 500f,
+            viewportWidth = 1000f, viewportHeight = 500f,
+        )
+        assertEquals(PcCameraZoom(), zoomedOut)
+        // A broken factor or scale never poisons the picture.
+        assertEquals(
+            PcCameraZoom(),
+            cameraZoomClamped(PcCameraZoom(scale = Float.NaN), 1000f, 500f, 1000f, 500f),
+        )
+        val nanStep = cameraZoomTransformed(
+            PcCameraZoom(scale = 2f), 0f, 0f, Float.NaN, 0f, zoomChange = Float.NaN,
+            contentWidth = 1000f, contentHeight = 500f,
+            viewportWidth = 1000f, viewportHeight = 500f,
+        )
+        assertEquals(2f, nanStep.scale, 0.001f)
+        assertEquals(0f, nanStep.offsetX, 0.001f)
+    }
+
+    @Test
+    fun pinchKeepsThePointUnderTheFingers() {
+        // Pinching 2x around a point right of center: that point
+        // stays put, so the picture shifts left by the same amount.
+        val zoomed = cameraZoomTransformed(
+            PcCameraZoom(), centroidX = 250f, centroidY = 0f, 0f, 0f,
+            zoomChange = 2f,
+            contentWidth = 1000f, contentHeight = 1000f,
+            viewportWidth = 1000f, viewportHeight = 1000f,
+        )
+        assertEquals(2f, zoomed.scale, 0.001f)
+        assertEquals(-250f, zoomed.offsetX, 0.001f)
+        assertEquals(0f, zoomed.offsetY, 0.001f)
+        // The centroid also dragging adds its movement on top.
+        val dragged = cameraZoomTransformed(
+            PcCameraZoom(), centroidX = 250f, centroidY = 0f, panX = 40f, panY = -30f,
+            zoomChange = 2f,
+            contentWidth = 1000f, contentHeight = 1000f,
+            viewportWidth = 1000f, viewportHeight = 1000f,
+        )
+        assertEquals(-210f, dragged.offsetX, 0.001f)
+        assertEquals(-30f, dragged.offsetY, 0.001f)
+    }
+
+    @Test
+    fun panClampsAtThePictureEdges() {
+        // 2x in a box the picture exactly fills: half the box of
+        // travel each way, and no gap ever shows at an edge.
+        val panned = cameraZoomTransformed(
+            PcCameraZoom(scale = 2f), 0f, 0f, panX = 900f, panY = -900f,
+            zoomChange = 1f,
+            contentWidth = 1000f, contentHeight = 500f,
+            viewportWidth = 1000f, viewportHeight = 500f,
+        )
+        assertEquals(500f, panned.offsetX, 0.001f)
+        assertEquals(-250f, panned.offsetY, 0.001f)
+        // A drag at 1x goes nowhere: one finger belongs to the pager
+        // swipe or the thumbnail tap until a pinch zooms in.
+        val fitted = cameraZoomTransformed(
+            PcCameraZoom(), 0f, 0f, panX = 300f, panY = 300f,
+            zoomChange = 1f,
+            contentWidth = 1000f, contentHeight = 500f,
+            viewportWidth = 1000f, viewportHeight = 500f,
+        )
+        assertEquals(PcCameraZoom(), fitted)
+    }
+
+    @Test
+    fun letterboxedPicturePansOnlyWhereItOverflows() {
+        // The page letterboxes 16:9 in a taller box; at 1.5x the
+        // width overflows (pan travel) but the height still fits, so
+        // that axis stays centered instead of showing a gap.
+        val clamped = cameraZoomClamped(
+            PcCameraZoom(scale = 1.5f, offsetX = 900f, offsetY = 900f),
+            contentWidth = 1000f, contentHeight = 500f,
+            viewportWidth = 1000f, viewportHeight = 1000f,
+        )
+        assertEquals(250f, clamped.offsetX, 0.001f)
+        assertEquals(0f, clamped.offsetY, 0.001f)
+        // Unknown sizes (no frame yet) keep the scale, drop the pan.
+        val unknown = cameraZoomClamped(
+            PcCameraZoom(scale = 3f, offsetX = 100f, offsetY = 100f),
+            contentWidth = 0f, contentHeight = 0f,
+            viewportWidth = 1000f, viewportHeight = 1000f,
+        )
+        assertEquals(PcCameraZoom(scale = 3f), unknown)
+    }
+
+    @Test
     fun unavailableSourceSaysUnsupportedInsteadOfLoadingForever() {
         var recorded: PcCameraVideoStatus? = null
         val session = UnavailablePcCameraVideoSource.start(

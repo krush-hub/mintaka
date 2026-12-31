@@ -287,9 +287,9 @@ internal fun panelWidgetRect(
     stageHeight: Float,
     widget: PanelWidgetLayout,
 ): FloatArray {
-    val width = (stageWidth * widget.width.toInt().coerceIn(80, 1000) / 1000f)
+    val width = (stageWidth * widget.width.toInt().coerceIn(60, 1000) / 1000f)
         .coerceAtMost(stageWidth)
-    val height = (stageHeight * widget.height.toInt().coerceIn(80, 1000) / 1000f)
+    val height = (stageHeight * widget.height.toInt().coerceIn(60, 1000) / 1000f)
         .coerceAtMost(stageHeight)
     val x = (stageWidth * widget.x.toInt().coerceIn(0, 1000) / 1000f)
         .coerceIn(0f, maxOf(0f, stageWidth - width))

@@ -4,7 +4,27 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.15 (unreleased)
+## 0.1.16 (unreleased)
+
+### Novo
+
+- **Zoom no vídeo ao vivo da câmera de segurança.** Na janela do PC, a roda
+  do mouse (ou pinçar) aproxima no ponto do cursor, arrastar move a imagem
+  ampliada e o clique duplo volta ao tamanho normal. No celular, pinçar
+  aproxima até 6x na página da câmera e na miniatura, arrastar move e
+  pinçar de volta recentraliza.
+
+### Corrigido
+
+- **Editor do Painel sem bagunça ao arrastar.** Enquanto nada é arrastado, os
+  blocos se arranjam sozinhos: ligar ou desligar a câmera (ou qualquer card)
+  faz os outros voltarem ao tamanho e à posição certos automaticamente.
+  Arrastar ou redimensionar torna o arranjo manual, com guias de alinhamento
+  que grudam nas bordas e nos outros blocos, e o botão **Restaurar arranjo**
+  volta ao automático. Redimensionar também ganhou mais margem: os blocos
+  podem ficar menores que antes.
+
+## 0.1.15
 
 ### Novo
 

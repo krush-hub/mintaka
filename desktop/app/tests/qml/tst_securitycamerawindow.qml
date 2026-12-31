@@ -109,6 +109,25 @@ Item {
             verify(SecurityCamera.lastPlace.onTop)
         }
 
+        function test_zoom_pan_and_reset() {
+            const content = find(win.contentItem, (i) => i.zoom !== undefined
+                                                      && i.zoomAt !== undefined)
+            verify(content)
+            compare(content.zoom, 1)
+            content.zoomAt(4, content.width / 2, content.height / 2)
+            compare(content.zoom, 4)
+            // Panning is clamped to the zoomed picture.
+            content.panX = 100000
+            content.clampPan()
+            verify(content.panX <= content.width * 1.5 + 1)
+            content.zoomAt(100, 0, 0)
+            compare(content.zoom, 8)
+            content.resetZoom()
+            compare(content.zoom, 1)
+            compare(content.panX, 0)
+            compare(content.panY, 0)
+        }
+
         function test_close_stops_the_camera() {
             const close = button(win, "Close and stop the camera")
             verify(close)

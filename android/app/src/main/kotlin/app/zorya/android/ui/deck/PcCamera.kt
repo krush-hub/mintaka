@@ -4,6 +4,8 @@ package app.zorya.android.ui.deck
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.changedToUp
+import androidx.compose.foundation.gestures.changedToUpOrCanceled
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,14 +24,23 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,12 +49,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.zorya.android.R
 import app.zorya.android.core.Device
 import app.zorya.android.ui.icons.NectarIcons
 import app.zorya.core.DeckPanelConfig
+import kotlin.math.hypot
 
 /**
  * The Deck's camera page and its optional panel thumbnail: live H.264
@@ -98,6 +111,237 @@ internal fun cameraThumbnailOffset(
     val centerY = panelHeight * centerYPermille.coerceIn(0, 1000) / 1000f
     return (centerX - thumbnailWidth / 2f).coerceIn(0f, maxOf(0f, panelWidth - thumbnailWidth)) to
         (centerY - thumbnailHeight / 2f).coerceIn(0f, maxOf(0f, panelHeight - thumbnailHeight))
+}
+
+/** Pinch zoom limits for the live video, page and thumbnail alike. */
+internal const val CAMERA_ZOOM_MIN = 1f
+internal const val CAMERA_ZOOM_MAX = 6f
+
+/**
+ * How far the live video is zoomed and panned. The offsets are the
+ * translation applied after scaling about the content's center, so a
+ * content point `q` (relative to the viewport center) lands at
+ * `scale * q + offset` on screen. The default is the fitted picture.
+ */
+internal data class PcCameraZoom(
+    val scale: Float = CAMERA_ZOOM_MIN,
+    val offsetX: Float = 0f,
+    val offsetY: Float = 0f,
+) {
+    val isZoomed: Boolean get() = scale > CAMERA_ZOOM_MIN
+}
+
+/**
+ * [zoom] brought inside its limits for a [contentWidth] x
+ * [contentHeight] picture shown in a [viewportWidth] x
+ * [viewportHeight] box: the scale clamps to 1x-6x, and the pan
+ * clamps so the scaled picture never leaves a gap at an edge it
+ * could cover (an axis the scaled picture still fits inside stays
+ * centered). At 1x the offsets are always zero: the fitted picture.
+ */
+internal fun cameraZoomClamped(
+    zoom: PcCameraZoom,
+    contentWidth: Float,
+    contentHeight: Float,
+    viewportWidth: Float,
+    viewportHeight: Float,
+): PcCameraZoom {
+    val scale = if (zoom.scale.isFinite()) {
+        zoom.scale.coerceIn(CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX)
+    } else {
+        CAMERA_ZOOM_MIN
+    }
+    if (scale <= CAMERA_ZOOM_MIN || contentWidth <= 0f || contentHeight <= 0f ||
+        viewportWidth <= 0f || viewportHeight <= 0f
+    ) {
+        return PcCameraZoom(scale)
+    }
+    val maxOffsetX = maxOf(0f, (contentWidth * scale - viewportWidth) / 2f)
+    val maxOffsetY = maxOf(0f, (contentHeight * scale - viewportHeight) / 2f)
+    return PcCameraZoom(
+        scale = scale,
+        offsetX = if (zoom.offsetX.isFinite()) {
+            zoom.offsetX.coerceIn(-maxOffsetX, maxOffsetX)
+        } else {
+            0f
+        },
+        offsetY = if (zoom.offsetY.isFinite()) {
+            zoom.offsetY.coerceIn(-maxOffsetY, maxOffsetY)
+        } else {
+            0f
+        },
+    )
+}
+
+/**
+ * One pinch/pan step from [current]: the scale multiplies by
+ * [zoomChange] (1 for a plain drag) and the content point under the
+ * fingers' centroid stays under it as it moves by ([panX], [panY]).
+ * [centroidX]/[centroidY] are relative to the viewport center.
+ * Pinching back to 1x recenters exactly.
+ */
+internal fun cameraZoomTransformed(
+    current: PcCameraZoom,
+    centroidX: Float,
+    centroidY: Float,
+    panX: Float,
+    panY: Float,
+    zoomChange: Float,
+    contentWidth: Float,
+    contentHeight: Float,
+    viewportWidth: Float,
+    viewportHeight: Float,
+): PcCameraZoom {
+    val base = cameraZoomClamped(
+        current, contentWidth, contentHeight, viewportWidth, viewportHeight,
+    )
+    val factor = if (zoomChange.isFinite() && zoomChange > 0f) zoomChange else 1f
+    val scale = (base.scale * factor).coerceIn(CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX)
+    if (scale <= CAMERA_ZOOM_MIN) return PcCameraZoom()
+    val safePanX = if (panX.isFinite()) panX else 0f
+    val safePanY = if (panY.isFinite()) panY else 0f
+    val safeCentroidX = if (centroidX.isFinite()) centroidX else 0f
+    val safeCentroidY = if (centroidY.isFinite()) centroidY else 0f
+    // The content point under the centroid, before this step.
+    val pointX = (safeCentroidX - base.offsetX) / base.scale
+    val pointY = (safeCentroidY - base.offsetY) / base.scale
+    return cameraZoomClamped(
+        PcCameraZoom(
+            scale = scale,
+            offsetX = safeCentroidX + safePanX - scale * pointX,
+            offsetY = safeCentroidY + safePanY - scale * pointY,
+        ),
+        contentWidth, contentHeight, viewportWidth, viewportHeight,
+    )
+}
+
+/** A double tap this quick, while zoomed, resets to the fitted picture. */
+private const val CAMERA_DOUBLE_TAP_MS = 350L
+private const val CAMERA_TAP_MAX_MS = 300L
+
+/**
+ * Pinch to zoom the live video (1x-6x), drag to pan while zoomed,
+ * double tap while zoomed to reset. Only a pinch, or a finger on an
+ * already zoomed picture, is consumed: at 1x a single finger is left
+ * untouched, so the Deck pager still swipes and a tap on the
+ * thumbnail still opens the camera page without waiting out a
+ * double-tap window. A gesture that engaged stays consumed until
+ * every finger lifts, even if it pinches back to 1x, so its release
+ * never lands as a tap or a page swipe. [content] is the fitted
+ * picture size (the page) or the box itself (the thumbnail, whose
+ * video crop-fills it); [viewport] is the box the picture shows in.
+ */
+private fun Modifier.pcCameraZoom(
+    zoom: MutableState<PcCameraZoom>,
+    viewport: State<IntSize>,
+    content: State<IntSize>,
+    key: Any,
+): Modifier = pointerInput(key) {
+    awaitPointerEventScope {
+        var engaged = false
+        var maxPointers = 0
+        var previousPressed = 0
+        var lastCentroid: Offset? = null
+        var lastSpan = 0f
+        var downTime = 0L
+        var downPosition = Offset.Zero
+        var lastTapTime = 0L
+        var lastTapPosition: Offset? = null
+
+        fun apply(centroid: Offset, pan: Offset, zoomChange: Float) {
+            val box = viewport.value
+            val picture = content.value
+            zoom.value = cameraZoomTransformed(
+                current = zoom.value,
+                centroidX = centroid.x - box.width / 2f,
+                centroidY = centroid.y - box.height / 2f,
+                panX = pan.x,
+                panY = pan.y,
+                zoomChange = zoomChange,
+                contentWidth = picture.width.toFloat(),
+                contentHeight = picture.height.toFloat(),
+                viewportWidth = box.width.toFloat(),
+                viewportHeight = box.height.toFloat(),
+            )
+        }
+
+        while (true) {
+            // Initial pass: an engaged gesture is consumed before the
+            // pager or the thumbnail's click can act on it in Main.
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val pressed = event.changes.filter { it.pressed }
+            val released = event.changes.filter { it.changedToUpOrCanceled() }
+            if (pressed.isNotEmpty() && maxPointers == 0) {
+                downTime = pressed.first().uptimeMillis
+                downPosition = pressed.first().position
+            }
+            maxPointers = maxOf(maxPointers, pressed.size)
+            // A finger landing or lifting re-anchors instead of
+            // transforming, so the picture never jumps on the change.
+            val fingerCountChanged = pressed.size != previousPressed
+            when {
+                pressed.size >= 2 -> {
+                    engaged = true
+                    val centroid = Offset(
+                        pressed.sumOf { it.position.x.toDouble() }.toFloat() / pressed.size,
+                        pressed.sumOf { it.position.y.toDouble() }.toFloat() / pressed.size,
+                    )
+                    val span = pressed.map {
+                        hypot(it.position.x - centroid.x, it.position.y - centroid.y)
+                    }.average().toFloat()
+                    val previousCentroid = lastCentroid
+                    if (!fingerCountChanged && previousCentroid != null && lastSpan > 0f) {
+                        apply(centroid, centroid - previousCentroid, span / lastSpan)
+                    }
+                    lastCentroid = centroid
+                    lastSpan = span
+                    event.changes.forEach { it.consume() }
+                }
+                pressed.size == 1 && (engaged || zoom.value.isZoomed) -> {
+                    engaged = true
+                    val change = pressed.single()
+                    val pan = change.position - change.previousPosition
+                    if (!fingerCountChanged && pan != Offset.Zero) {
+                        apply(change.position, pan, zoomChange = 1f)
+                    }
+                    lastCentroid = change.position
+                    lastSpan = 0f
+                    event.changes.forEach { it.consume() }
+                }
+                pressed.size == 1 -> {
+                    // Fitted picture, one finger: the pager's swipe or
+                    // the thumbnail's tap, not ours to consume.
+                    lastCentroid = pressed.single().position
+                    lastSpan = 0f
+                }
+            }
+            if (pressed.isEmpty() && released.isNotEmpty()) {
+                if (engaged) event.changes.forEach { it.consume() }
+                val up = released.firstOrNull { it.changedToUp() }
+                val wasTap = up != null && maxPointers == 1 &&
+                    up.uptimeMillis - downTime <= CAMERA_TAP_MAX_MS &&
+                    (up.position - downPosition).getDistance() <= viewConfiguration.touchSlop
+                if (wasTap && zoom.value.isZoomed) {
+                    val lastTap = lastTapPosition
+                    if (lastTap != null &&
+                        up.uptimeMillis - lastTapTime <= CAMERA_DOUBLE_TAP_MS &&
+                        (up.position - lastTap).getDistance() <= viewConfiguration.touchSlop * 2f
+                    ) {
+                        zoom.value = PcCameraZoom()
+                        lastTapPosition = null
+                    } else {
+                        lastTapTime = up.uptimeMillis
+                        lastTapPosition = up.position
+                    }
+                }
+                engaged = false
+                maxPointers = 0
+                lastCentroid = null
+                lastSpan = 0f
+            }
+            previousPressed = pressed.size
+        }
+    }
 }
 
 /** The whole status over live video: one small dot, no text. */
@@ -208,8 +452,10 @@ private fun PcCameraPlaceholderContent(
 
 /**
  * The camera page: the live video full screen, fitted without
- * cropping or stretching. One small status dot in the corner is the
- * only thing over the picture: green live, red disconnected.
+ * cropping or stretching. Pinch zooms it (1x-6x), a drag pans while
+ * zoomed and a double tap resets; at 1x one finger still swipes the
+ * Deck pager. One small status dot in the corner is the only thing
+ * over the picture: green live, red disconnected.
  */
 @Composable
 internal fun PcCameraPage(
@@ -222,10 +468,23 @@ internal fun PcCameraPage(
     val theme = panelTheme(config.theme)
     val live = device.online && state.hasFrame &&
         state.status == PcCameraVideoStatus.Live
+    val zoom = remember(device.id) { mutableStateOf(PcCameraZoom()) }
+    val viewportSize = remember { mutableStateOf(IntSize.Zero) }
+    val pictureSize = remember { mutableStateOf(IntSize.Zero) }
+    val shownZoom = cameraZoomClamped(
+        zoom.value,
+        pictureSize.value.width.toFloat(),
+        pictureSize.value.height.toFloat(),
+        viewportSize.value.width.toFloat(),
+        viewportSize.value.height.toFloat(),
+    )
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .clipToBounds()
+            .onSizeChanged { viewportSize.value = it }
+            .pcCameraZoom(zoom, viewportSize, pictureSize, device.id),
     ) {
         // The surface is always composed so the session can start the
         // moment the page becomes current; it streams only while
@@ -252,7 +511,14 @@ internal fun PcCameraPage(
                     .size(
                         width = with(density) { fittedWidth.toDp() },
                         height = with(density) { fittedHeight.toDp() },
-                    ),
+                    )
+                    .onSizeChanged { pictureSize.value = it }
+                    .graphicsLayer {
+                        scaleX = shownZoom.scale
+                        scaleY = shownZoom.scale
+                        translationX = shownZoom.offsetX
+                        translationY = shownZoom.offsetY
+                    },
             )
         }
         if (!state.hasFrame) {
@@ -271,8 +537,10 @@ internal fun PcCameraPage(
 
 /**
  * The optional live camera thumbnail on the panel page (off unless
- * the PC turned it on). Tapping it opens the camera page; it streams
- * only while the panel page itself is current.
+ * the PC turned it on). Tapping it opens the camera page; pinch
+ * zooms it in place (1x-6x), a drag pans while zoomed and a double
+ * tap resets, and only a tap at 1x opens the page. It streams only
+ * while the panel page itself is current.
  */
 @Composable
 internal fun PcCameraThumbnail(
@@ -286,6 +554,16 @@ internal fun PcCameraThumbnail(
     modifier: Modifier = Modifier,
 ) {
     val openLabel = stringResource(R.string.deck_camera_open)
+    val zoom = remember(device.id) { mutableStateOf(PcCameraZoom()) }
+    val boxSize = remember { mutableStateOf(IntSize.Zero) }
+    // The video crop-fills the box, so picture and viewport are one.
+    val shownZoom = cameraZoomClamped(
+        zoom.value,
+        boxSize.value.width.toFloat(),
+        boxSize.value.height.toFloat(),
+        boxSize.value.width.toFloat(),
+        boxSize.value.height.toFloat(),
+    )
     Box(
         modifier = modifier
             .then(
@@ -300,8 +578,14 @@ internal fun PcCameraThumbnail(
             .clip(RoundedCornerShape(16.dp))
             .background(theme.card)
             .border(1.dp, theme.border, RoundedCornerShape(16.dp))
+            .onSizeChanged { boxSize.value = it }
+            .pcCameraZoom(zoom, boxSize, boxSize, device.id)
             .semantics { contentDescription = openLabel }
-            .clickable(role = Role.Button, onClickLabel = openLabel) { onOpen() },
+            .clickable(role = Role.Button, onClickLabel = openLabel) {
+                // A tap opens the page only at 1x; while zoomed the
+                // finger pans, and a double tap resets instead.
+                if (!zoom.value.isZoomed) onOpen()
+            },
         contentAlignment = Alignment.Center,
     ) {
         PcCameraVideoSurface(
@@ -311,7 +595,14 @@ internal fun PcCameraThumbnail(
             quality = PcCameraVideoQuality.Thumbnail,
             source = videoSource,
             crop = true,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = shownZoom.scale
+                    scaleY = shownZoom.scale
+                    translationX = shownZoom.offsetX
+                    translationY = shownZoom.offsetY
+                },
         )
         if (!state.hasFrame) {
             PcCameraPlaceholderContent(

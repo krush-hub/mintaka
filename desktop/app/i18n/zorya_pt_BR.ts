@@ -4267,8 +4267,16 @@
         <translation>Grafite</translation>
     </message>
     <message>
-        <source>Live preview, as on the phone. Drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.</source>
-        <translation>Prévia ao vivo, como no celular. Arraste qualquer bloco para movê-lo, puxe o canto inferior direito para redimensionar e use o interruptor para mostrar ou esconder.</translation>
+        <source>Live preview, as on the phone. Blocks arrange themselves; drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.</source>
+        <translation>Prévia ao vivo, como no celular. Os blocos se arranjam sozinhos; arraste qualquer bloco para movê-lo, puxe o canto inferior direito para redimensionar e use o interruptor para mostrar ou esconder.</translation>
+    </message>
+    <message>
+        <source>Live preview, as on the phone, in your arrangement. Drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.</source>
+        <translation>Prévia ao vivo, como no celular, no seu arranjo. Arraste qualquer bloco para movê-lo, puxe o canto inferior direito para redimensionar e use o interruptor para mostrar ou esconder.</translation>
+    </message>
+    <message>
+        <source>Restore arrangement</source>
+        <translation>Restaurar arranjo</translation>
     </message>
     <message>
         <source>Live on the panel. Drag or resize me.</source>

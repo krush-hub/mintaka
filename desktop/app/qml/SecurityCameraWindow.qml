@@ -213,24 +213,106 @@ Window {
             id: windowHover
         }
 
-        VideoView {
-            id: video
+        // Zoom into the live picture: wheel or pinch zooms around the
+        // pointer, dragging pans while zoomed, double click resets.
+        // At 1x dragging moves the window, as before.
+        property real zoom: 1
+        property real panX: 0
+        property real panY: 0
+        function clampPan() {
+            const mx = Math.max(0, (content.width * zoom - content.width) / 2)
+            const my = Math.max(0, (content.height * zoom - content.height) / 2)
+            panX = Math.max(-mx, Math.min(mx, panX))
+            panY = Math.max(-my, Math.min(my, panY))
+        }
+        function zoomAt(next, x, y) {
+            const z = Math.max(1, Math.min(8, next))
+            const cx = content.width / 2
+            const cy = content.height / 2
+            panX = x - cx - (x - cx - panX) * (z / zoom)
+            panY = y - cy - (y - cy - panY) * (z / zoom)
+            zoom = z
+            if (zoom <= 1) { panX = 0; panY = 0 } else clampPan()
+        }
+        function resetZoom() { zoom = 1; panX = 0; panY = 0 }
+        onWidthChanged: clampPan()
+        onHeightChanged: clampPan()
+
+        Item {
             anchors.fill: parent
-            stream: "security-camera"
-            keepShape: true
+            clip: true
+            VideoView {
+                id: video
+                anchors.fill: parent
+                stream: "security-camera"
+                keepShape: true
+                transform: [
+                    Scale {
+                        origin.x: video.width / 2
+                        origin.y: video.height / 2
+                        xScale: content.zoom
+                        yScale: content.zoom
+                    },
+                    Translate { x: content.panX; y: content.panY }
+                ]
+            }
         }
 
-        // Dragging the picture moves the window. Where the system can't
-        // take over, the point that was pressed stays under the pointer.
+        WheelHandler {
+            target: null
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: (event) => {
+                const steps = event.angleDelta.y / 120
+                if (steps !== 0)
+                    content.zoomAt(content.zoom * Math.pow(1.25, steps), event.x, event.y)
+            }
+        }
+        PinchHandler {
+            target: null
+            property real startZoom: 1
+            onActiveChanged: if (active) startZoom = content.zoom
+            onScaleChanged: content.zoomAt(startZoom * scale,
+                centroid.position.x, centroid.position.y)
+        }
+        TapHandler {
+            onDoubleTapped: (eventPoint) => content.zoom > 1
+                ? content.resetZoom()
+                : content.zoomAt(2.5, eventPoint.position.x, eventPoint.position.y)
+        }
+
+        // Dragging pans a zoomed picture; at 1x it moves the window.
+        // Where the system can't take over, the point that was pressed
+        // stays under the pointer.
         DragHandler {
             target: null
             property bool manual: false
-            onActiveChanged: manual = active && !win.startSystemMove()
+            property point lastScene: Qt.point(0, 0)
+            property real fromPanX: 0
+            property real fromPanY: 0
+            onActiveChanged: {
+                if (active) {
+                    lastScene = centroid.scenePosition
+                    fromPanX = content.panX
+                    fromPanY = content.panY
+                    manual = content.zoom <= 1 && !win.startSystemMove()
+                } else {
+                    manual = false
+                }
+            }
             onCentroidChanged: {
-                if (!manual || !active)
+                if (!active)
                     return
-                win.x += centroid.scenePosition.x - centroid.scenePressPosition.x
-                win.y += centroid.scenePosition.y - centroid.scenePressPosition.y
+                if (content.zoom > 1) {
+                    content.panX = fromPanX
+                        + centroid.scenePosition.x - centroid.scenePressPosition.x
+                    content.panY = fromPanY
+                        + centroid.scenePosition.y - centroid.scenePressPosition.y
+                    content.clampPan()
+                } else if (manual) {
+                    win.x += centroid.scenePosition.x - lastScene.x
+                    win.y += centroid.scenePosition.y - lastScene.y
+                    lastScene = centroid.scenePosition
+                }
             }
         }
 

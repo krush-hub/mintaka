@@ -142,17 +142,56 @@ Item {
     // the four load cards and the camera — dragged and resized freely
     // (bottom-right handle). Geometry is permille of the preview
     // stage, saved in deck.layout; the phone obeys the same numbers.
-    // Until something is dragged, the built-in arrangement below is
-    // what both sides show (camera beside the cards, cards narrowed).
+    // Until something is dragged, the arrangement is automatic: the
+    // shown widgets share the stage proportionally, so turning the
+    // camera or a card on or off reflows everything back to a tidy
+    // size by itself. Dragging or resizing makes it manual (toggles
+    // then leave the geometry alone); "Restore arrangement" returns
+    // to the automatic layout.
     readonly property var previewWidgetDefs: [
-        { id: 4, key: "clock", option: "clock", x: 0, y: 0, width: 430, height: 520 },
-        { id: 5, key: "media", option: "media", x: 455, y: 0, width: 545, height: 520 },
-        { id: 0, key: "cpu", option: "cpuCard", x: 0, y: 550, width: 175, height: 450 },
-        { id: 1, key: "gpu", option: "gpuCard", x: 190, y: 550, width: 175, height: 450 },
-        { id: 2, key: "ram", option: "ramCard", x: 380, y: 550, width: 175, height: 450 },
-        { id: 3, key: "ping", option: "pingCard", x: 570, y: 550, width: 175, height: 450 },
-        { id: 6, key: "camera", option: "cameraThumbnail", x: 760, y: 550, width: 240, height: 450 }
+        { id: 4, key: "clock", option: "clock", row: 0, weight: 43 },
+        { id: 5, key: "media", option: "media", row: 0, weight: 57 },
+        { id: 0, key: "cpu", option: "cpuCard", row: 1, weight: 20 },
+        { id: 1, key: "gpu", option: "gpuCard", row: 1, weight: 20 },
+        { id: 2, key: "ram", option: "ramCard", row: 1, weight: 20 },
+        { id: 3, key: "ping", option: "pingCard", row: 1, weight: 20 },
+        { id: 6, key: "camera", option: "cameraThumbnail", row: 1, weight: 27 }
     ]
+    function previewWidgetShown(widget, overrideKey, overrideValue) {
+        if (overrideKey !== undefined && widget.key === overrideKey)
+            return overrideValue === true
+        return widget.key === "camera"
+            ? panelOptions.cameraThumbnail === true
+            : panelOptions[widget.option] !== false
+    }
+    // The automatic arrangement for a shown set: clock/media share
+    // the top row, cards/camera the bottom, widths proportional to
+    // each widget's weight (the camera wider, so it stays readable).
+    // A row with nothing shown gives its height to the other.
+    function autoPreviewLayout(overrideKey, overrideValue) {
+        const gapX = 15, gapY = 30
+        const rows = [[], []]
+        for (const def of previewWidgetDefs)
+            if (previewWidgetShown(def, overrideKey, overrideValue))
+                rows[def.row].push(def)
+        const bothRows = rows[0].length > 0 && rows[1].length > 0
+        const heights = bothRows ? [520, 450] : [1000, 1000]
+        const out = {}
+        rows.forEach((row, r) => {
+            if (row.length === 0) return
+            const totalWeight = row.reduce((sum, d) => sum + d.weight, 0)
+            const usable = 1000 - gapX * (row.length - 1)
+            let x = 0
+            row.forEach((def, i) => {
+                const w = i === row.length - 1 ? 1000 - x
+                    : Math.round(usable * def.weight / totalWeight)
+                out[def.id] = { id: def.id, x: x, y: r === 1 && bothRows ? 550 : 0,
+                                width: w, height: heights[r] }
+                x += w + gapX
+            })
+        })
+        return out
+    }
     readonly property var previewWidgets: {
         const saved = {}
         const raw = panelOptions.panelWidgets
@@ -161,29 +200,104 @@ Item {
                 if (w && typeof w.id === "number")
                     saved[w.id] = w
         }
+        const auto = autoPreviewLayout()
         return previewWidgetDefs.map(def => {
-            const w = saved[def.id]
-            return w ? { id: def.id, key: def.key, option: def.option,
-                         x: w.x, y: w.y, width: w.width, height: w.height }
-                     : def
+            const w = saved[def.id] || auto[def.id]
+                || { x: 760, y: 550, width: 240, height: 450 }
+            return { id: def.id, key: def.key, option: def.option,
+                     x: w.x, y: w.y, width: w.width, height: w.height }
         })
     }
-    function previewWidgetShown(widget) {
-        return widget.key === "camera"
-            ? panelOptions.cameraThumbnail === true
-            : panelOptions[widget.option] !== false
+    // Automatic while nothing was dragged: no saved layout, or the
+    // saved geometry is exactly the automatic one for what is shown.
+    readonly property bool previewLayoutAuto: {
+        const raw = panelOptions.panelWidgets
+        if (!Array.isArray(raw) || raw.length === 0)
+            return true
+        const auto = autoPreviewLayout()
+        for (const w of previewWidgets) {
+            if (!previewWidgetShown(w))
+                continue
+            const a = auto[w.id]
+            if (!a || Math.abs(w.x - a.x) > 2 || Math.abs(w.y - a.y) > 2
+                    || Math.abs(w.width - a.width) > 2
+                    || Math.abs(w.height - a.height) > 2)
+                return false
+        }
+        return true
     }
-    function savePreviewWidget(widget, x, y, width, height) {
+    function savePreviewLayout(geometryById) {
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)))
-        const list = previewWidgets.map(w => w.id === widget.id
-            ? { id: w.id,
-                x: clamp(x, 0, 1000 - clamp(width, 80, 1000)),
-                y: clamp(y, 0, 1000 - clamp(height, 80, 1000)),
-                width: clamp(width, 80, 1000),
-                height: clamp(height, 80, 1000) }
-            : { id: w.id, x: w.x, y: w.y, width: w.width, height: w.height })
+        const list = previewWidgets.map(w => {
+            const g = geometryById[w.id] || w
+            const width = clamp(g.width, 60, 1000)
+            const height = clamp(g.height, 60, 1000)
+            return { id: w.id, x: clamp(g.x, 0, 1000 - width),
+                     y: clamp(g.y, 0, 1000 - height), width: width, height: height }
+        })
         DeckController.setPanelWidgets(JSON.stringify(list))
     }
+    function savePreviewWidget(widget, x, y, width, height) {
+        const geometry = {}
+        geometry[widget.id] = { x: x, y: y, width: width, height: height }
+        savePreviewLayout(geometry)
+    }
+    // Toggling a widget in the automatic layout reflows the rest
+    // proportionally; a manual layout is left exactly as arranged.
+    function togglePreviewWidget(widget, next) {
+        const wasAuto = previewLayoutAuto
+        DeckController.setPanelOption(widget.option, next)
+        if (wasAuto)
+            savePreviewLayout(autoPreviewLayout(widget.key, next))
+    }
+    function restorePreviewLayout() {
+        savePreviewLayout(autoPreviewLayout())
+    }
+    // Snap a dragged edge (permille) to the stage edges/center and to
+    // the other shown widgets' edges/centers within reach; returns
+    // the snapped value and the guide line to draw, or -1.
+    function snapPreviewEdge(value, size, others, horizontal) {
+        const reach = 14
+        const mine = [value, value + size / 2, value + size]
+        let best = null
+        const targets = [0, 500, 1000]
+        for (const o of others) {
+            const start = horizontal ? o.x : o.y
+            const span = horizontal ? o.width : o.height
+            targets.push(start, start + span / 2, start + span)
+        }
+        for (const target of targets)
+            for (let i = 0; i < 3; i++) {
+                const delta = target - mine[i]
+                if (Math.abs(delta) <= reach
+                        && (best === null || Math.abs(delta) < Math.abs(best.delta)))
+                    best = { delta: delta, guide: target }
+            }
+        return best
+    }
+    // Where a dropped widget may stand without covering a shown
+    // neighbour: itself when free, else the nearest free grid spot,
+    // else null (the drop is refused and it stays where it was).
+    function freePreviewSpot(widget, x, y) {
+        const overlaps = (ax, ay) => previewWidgets.some(o =>
+            o.id !== widget.id && previewWidgetShown(o)
+            && ax < o.x + o.width - 10 && ax + widget.width > o.x + 10
+            && ay < o.y + o.height - 10 && ay + widget.height > o.y + 10)
+        if (!overlaps(x, y))
+            return { x: x, y: y }
+        let best = null
+        for (let gy = 0; gy + widget.height <= 1000; gy += 25)
+            for (let gx = 0; gx + widget.width <= 1000; gx += 25) {
+                if (overlaps(gx, gy)) continue
+                const d = (gx - x) * (gx - x) + (gy - y) * (gy - y)
+                if (best === null || d < best.d)
+                    best = { x: gx, y: gy, d: d }
+            }
+        return best
+    }
+    // Alignment guides while dragging, permille of the stage; -1 hides.
+    property real previewGuideX: -1
+    property real previewGuideY: -1
     readonly property var previewProcesses: {
         const list = Array.isArray(previewStats.processes) ? previewStats.processes : []
         const byName = ({})
@@ -624,12 +738,29 @@ Item {
                             }
                         }
                     }
-                    Txt {
+                    Row {
                         width: parent.width
-                        wrapMode: Text.WordWrap
-                        role: "bodySmall"
-                        muted: true
-                        text: qsTr("Live preview, as on the phone. Drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.")
+                        spacing: 10
+                        Txt {
+                            width: parent.width - restoreLayoutBtn.width - 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            wrapMode: Text.WordWrap
+                            role: "bodySmall"
+                            muted: true
+                            text: page.previewLayoutAuto
+                                ? qsTr("Live preview, as on the phone. Blocks arrange themselves; drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.")
+                                : qsTr("Live preview, as on the phone, in your arrangement. Drag any block to move it, pull its bottom-right corner to resize it, and use its switch to show or hide it.")
+                        }
+                        Button {
+                            id: restoreLayoutBtn
+                            anchors.verticalCenter: parent.verticalCenter
+                            variant: "outline"
+                            size: "sm"
+                            iconPath: Icons.refresh
+                            text: qsTr("Restore arrangement")
+                            enabled: !page.previewLayoutAuto
+                            onClicked: page.restorePreviewLayout()
+                        }
                     }
                     // The phone, landscape: what the Deck shows there.
                     Rectangle {
@@ -648,6 +779,24 @@ Item {
                             anchors.margins: 18
                             anchors.bottomMargin: 34
                             visible: page.previewPage === "panel"
+
+                            // Alignment guides while a block is dragged.
+                            Rectangle {
+                                visible: page.previewGuideX >= 0
+                                x: previewStage.width * page.previewGuideX / 1000
+                                width: 1; height: previewStage.height
+                                color: page.previewTheme.accent
+                                opacity: 0.8
+                                z: 20
+                            }
+                            Rectangle {
+                                visible: page.previewGuideY >= 0
+                                y: previewStage.height * page.previewGuideY / 1000
+                                width: previewStage.width; height: 1
+                                color: page.previewTheme.accent
+                                opacity: 0.8
+                                z: 20
+                            }
 
                             Repeater {
                                 model: page.previewWidgets
@@ -674,55 +823,74 @@ Item {
                                     border.width: editing ? 2 : 1
                                     border.color: editing ? page.previewTheme.accent : page.previewTheme.border
                                     opacity: shown ? 1 : 0.45
-                                    z: editing ? 10 : 1
+                                    z: editing ? 10 : (shown ? 2 : 1)
                                     clip: true
 
                                     MouseArea {
                                         anchors.fill: parent
                                         acceptedButtons: Qt.LeftButton
                                         cursorShape: widgetBox.editing ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                        property point pressAt: Qt.point(0, 0)
+                                        // Global coordinates: measuring from
+                                        // the moving box itself fed the
+                                        // drag back into itself and the
+                                        // block oscillated under the pointer.
+                                        property point pressGlobal: Qt.point(0, 0)
                                         property bool dragging: false
                                         onPressed: (mouse) => {
-                                            pressAt = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
+                                            pressGlobal = mapToGlobal(mouse.x, mouse.y)
                                             dragging = false
                                         }
                                         onPositionChanged: (mouse) => {
                                             if (!pressed) return
-                                            const here = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
-                                            let dx = here.x - pressAt.x
-                                            let dy = here.y - pressAt.y
-                                            if (!dragging && dx * dx + dy * dy > 64) {
+                                            const here = mapToGlobal(mouse.x, mouse.y)
+                                            let dx = here.x - pressGlobal.x
+                                            let dy = here.y - pressGlobal.y
+                                            if (!dragging && dx * dx + dy * dy > 16) {
                                                 dragging = true
                                                 widgetBox.editing = true
                                             }
                                             if (!dragging) return
-                                            const baseX = previewStage.width * widgetBox.modelData.x / 1000
-                                            const baseY = previewStage.height * widgetBox.modelData.y / 1000
-                                            widgetBox.draftX = Math.max(-baseX,
-                                                Math.min(previewStage.width - baseX - widgetBox.width, dx))
-                                            widgetBox.draftY = Math.max(-baseY,
-                                                Math.min(previewStage.height - baseY - widgetBox.height, dy))
+                                            const m = widgetBox.modelData
+                                            const others = page.previewWidgets.filter(o =>
+                                                o.id !== m.id && page.previewWidgetShown(o))
+                                            let nx = m.x + dx * 1000 / previewStage.width
+                                            let ny = m.y + dy * 1000 / previewStage.height
+                                            const snapX = page.snapPreviewEdge(nx, m.width, others, true)
+                                            const snapY = page.snapPreviewEdge(ny, m.height, others, false)
+                                            if (snapX) nx += snapX.delta
+                                            if (snapY) ny += snapY.delta
+                                            page.previewGuideX = snapX ? snapX.guide : -1
+                                            page.previewGuideY = snapY ? snapY.guide : -1
+                                            nx = Math.max(0, Math.min(1000 - m.width, nx))
+                                            ny = Math.max(0, Math.min(1000 - m.height, ny))
+                                            widgetBox.draftX = (nx - m.x) * previewStage.width / 1000
+                                            widgetBox.draftY = (ny - m.y) * previewStage.height / 1000
                                         }
                                         onReleased: {
                                             const wasDragging = dragging
-                                            const dx = widgetBox.draftX
-                                            const dy = widgetBox.draftY
+                                            const m = widgetBox.modelData
+                                            const nx = m.x + widgetBox.draftX * 1000 / previewStage.width
+                                            const ny = m.y + widgetBox.draftY * 1000 / previewStage.height
                                             dragging = false
                                             widgetBox.editing = false
                                             widgetBox.draftX = 0
                                             widgetBox.draftY = 0
-                                            if (wasDragging)
-                                                page.savePreviewWidget(widgetBox.modelData,
-                                                    widgetBox.modelData.x + dx * 1000 / previewStage.width,
-                                                    widgetBox.modelData.y + dy * 1000 / previewStage.height,
-                                                    widgetBox.modelData.width, widgetBox.modelData.height)
+                                            page.previewGuideX = -1
+                                            page.previewGuideY = -1
+                                            if (wasDragging) {
+                                                const spot = page.freePreviewSpot(m, nx, ny)
+                                                if (spot)
+                                                    page.savePreviewWidget(m, spot.x, spot.y,
+                                                        m.width, m.height)
+                                            }
                                         }
                                         onCanceled: {
                                             dragging = false
                                             widgetBox.editing = false
                                             widgetBox.draftX = 0
                                             widgetBox.draftY = 0
+                                            page.previewGuideX = -1
+                                            page.previewGuideY = -1
                                         }
                                     }
 
@@ -757,7 +925,7 @@ Item {
                                                     compact: true
                                                     label: widgetBox.modelData.key
                                                     checked: widgetBox.shown
-                                                    onToggled: (next) => DeckController.setPanelOption(widgetBox.modelData.option, next)
+                                                    onToggled: (next) => page.togglePreviewWidget(widgetBox.modelData, next)
                                                 }
                                             }
                                         }
@@ -855,7 +1023,7 @@ Item {
                                             }
                                             Icon {
                                                 anchors.verticalCenter: parent.verticalCenter
-                                                size: 30
+                                                size: 40
                                                 name: Icons.camera
                                                 color: page.previewTheme.muted
                                             }
@@ -878,63 +1046,78 @@ Item {
                                     Rectangle {
                                         anchors.right: parent.right
                                         anchors.bottom: parent.bottom
-                                        width: 24; height: 24
-                                        radius: 8
-                                        color: "transparent"
+                                        width: 34; height: 34
+                                        radius: 10
+                                        color: widgetBox.editing ? page.previewTheme.accent
+                                            : Qt.rgba(0, 0, 0, 0.25)
                                         Txt {
                                             anchors.centerIn: parent
-                                            role: "bodySmall"
-                                            color: page.previewTheme.muted
+                                            role: "body"
+                                            color: widgetBox.editing ? "#06231f"
+                                                : page.previewTheme.muted
                                             text: "◢"
                                         }
                                         MouseArea {
                                             anchors.fill: parent
                                             acceptedButtons: Qt.LeftButton
                                             cursorShape: Qt.SizeFDiagCursor
-                                            property point pressAt: Qt.point(0, 0)
+                                            property point pressGlobal: Qt.point(0, 0)
                                             property bool resizing: false
                                             onPressed: (mouse) => {
-                                                pressAt = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
+                                                pressGlobal = mapToGlobal(mouse.x, mouse.y)
                                                 resizing = false
                                             }
                                             onPositionChanged: (mouse) => {
                                                 if (!pressed) return
-                                                const here = widgetBox.mapToItem(previewStage, mouse.x, mouse.y)
-                                                let dw = here.x - pressAt.x
-                                                let dh = here.y - pressAt.y
-                                                if (!resizing && dw * dw + dh * dh > 16) {
+                                                const here = mapToGlobal(mouse.x, mouse.y)
+                                                const dw = here.x - pressGlobal.x
+                                                const dh = here.y - pressGlobal.y
+                                                if (!resizing && dw * dw + dh * dh > 9) {
                                                     resizing = true
                                                     widgetBox.editing = true
                                                 }
                                                 if (!resizing) return
-                                                const baseW = previewStage.width * widgetBox.modelData.width / 1000
-                                                const baseH = previewStage.height * widgetBox.modelData.height / 1000
-                                                const baseX = previewStage.width * widgetBox.modelData.x / 1000
-                                                const baseY = previewStage.height * widgetBox.modelData.y / 1000
-                                                widgetBox.draftW = Math.max(64 - baseW,
-                                                    Math.min(previewStage.width - baseX - baseW, dw))
-                                                widgetBox.draftH = Math.max(52 - baseH,
-                                                    Math.min(previewStage.height - baseY - baseH, dh))
+                                                const m = widgetBox.modelData
+                                                // Wide useful range: from a
+                                                // small chip to the whole
+                                                // stage, snapped to the
+                                                // neighbours' edges.
+                                                let nw = m.width + dw * 1000 / previewStage.width
+                                                let nh = m.height + dh * 1000 / previewStage.height
+                                                const others = page.previewWidgets.filter(o =>
+                                                    o.id !== m.id && page.previewWidgetShown(o))
+                                                const snapX = page.snapPreviewEdge(m.x, nw, others, true)
+                                                const snapY = page.snapPreviewEdge(m.y, nh, others, false)
+                                                if (snapX) nw += snapX.delta
+                                                if (snapY) nh += snapY.delta
+                                                page.previewGuideX = snapX ? snapX.guide : -1
+                                                page.previewGuideY = snapY ? snapY.guide : -1
+                                                nw = Math.max(60, Math.min(1000 - m.x, nw))
+                                                nh = Math.max(60, Math.min(1000 - m.y, nh))
+                                                widgetBox.draftW = (nw - m.width) * previewStage.width / 1000
+                                                widgetBox.draftH = (nh - m.height) * previewStage.height / 1000
                                             }
                                             onReleased: {
                                                 const wasResizing = resizing
-                                                const dw = widgetBox.draftW
-                                                const dh = widgetBox.draftH
+                                                const m = widgetBox.modelData
+                                                const nw = m.width + widgetBox.draftW * 1000 / previewStage.width
+                                                const nh = m.height + widgetBox.draftH * 1000 / previewStage.height
                                                 resizing = false
                                                 widgetBox.editing = false
                                                 widgetBox.draftW = 0
                                                 widgetBox.draftH = 0
+                                                page.previewGuideX = -1
+                                                page.previewGuideY = -1
                                                 if (wasResizing)
-                                                    page.savePreviewWidget(widgetBox.modelData,
-                                                        widgetBox.modelData.x, widgetBox.modelData.y,
-                                                        widgetBox.modelData.width + dw * 1000 / previewStage.width,
-                                                        widgetBox.modelData.height + dh * 1000 / previewStage.height)
+                                                    page.savePreviewWidget(m, m.x, m.y, nw, nh)
                                             }
                                             onCanceled: {
                                                 resizing = false
                                                 widgetBox.editing = false
                                                 widgetBox.draftW = 0
                                                 widgetBox.draftH = 0
+                                                page.previewGuideX = -1
+                                                page.previewGuideY = -1
                                             }
                                         }
                                     }
