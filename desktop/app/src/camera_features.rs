@@ -38,6 +38,8 @@
 mod dahua;
 mod g711;
 
+#[cfg(any(windows, target_os = "macos"))]
+use std::net::TcpStream;
 use std::{
     collections::{BTreeMap, VecDeque},
     io::{BufWriter, Read, Write},
@@ -50,8 +52,6 @@ use std::{
     },
     time::{Duration, Instant, SystemTime},
 };
-#[cfg(any(windows, target_os = "macos"))]
-use std::net::TcpStream;
 
 use serde::{Deserialize, Serialize};
 
