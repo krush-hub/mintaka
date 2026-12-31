@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUp
-import androidx.compose.ui.input.pointer.changedToUpOrCanceled
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -270,7 +269,8 @@ private fun Modifier.pcCameraZoom(
             // pager or the thumbnail's click can act on it in Main.
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val pressed = event.changes.filter { it.pressed }
-            val released = event.changes.filter { it.changedToUpOrCanceled() }
+            // Up or canceled: there is no public changedToUpOrCanceled.
+            val released = event.changes.filter { it.previousPressed && !it.pressed }
             if (pressed.isNotEmpty() && maxPointers == 0) {
                 downTime = pressed.first().uptimeMillis
                 downPosition = pressed.first().position
