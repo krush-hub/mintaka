@@ -41,7 +41,6 @@ mod g711;
 use std::{
     collections::{BTreeMap, VecDeque},
     io::{BufWriter, Read, Write},
-    net::TcpStream,
     ops::ControlFlow,
     path::{Path, PathBuf},
     sync::{
@@ -51,6 +50,8 @@ use std::{
     },
     time::{Duration, Instant, SystemTime},
 };
+#[cfg(any(windows, target_os = "macos"))]
+use std::net::TcpStream;
 
 use serde::{Deserialize, Serialize};
 
