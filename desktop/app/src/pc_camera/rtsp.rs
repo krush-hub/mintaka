@@ -140,17 +140,6 @@ pub enum AudioCodec {
     Aac,
 }
 
-impl AudioCodec {
-    /// The SDP `rtpmap` name, for messages.
-    pub fn name(self) -> &'static str {
-        match self {
-            AudioCodec::Pcma => "PCMA",
-            AudioCodec::Pcmu => "PCMU",
-            AudioCodec::Aac => "AAC",
-        }
-    }
-}
-
 /// One packet of camera sound: the RTP payload with its headers (and,
 /// for AAC, its AU headers) stripped, still encoded.
 #[derive(Debug, Clone, PartialEq, Eq)]

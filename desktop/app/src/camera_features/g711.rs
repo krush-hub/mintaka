@@ -33,6 +33,7 @@ pub fn ulaw_decode(byte: u8) -> i16 {
 }
 
 /// One 16-bit sample as an A-law byte.
+#[cfg(any(windows, target_os = "macos", test))]
 pub fn alaw_encode(sample: i16) -> u8 {
     // Segment end points, the standard table.
     const SEG_ENDS: [i32; 8] = [0xFF, 0x1FF, 0x3FF, 0x7FF, 0xFFF, 0x1FFF, 0x3FFF, 0x7FFF];
@@ -61,6 +62,7 @@ pub fn ulaw_to_pcm(bytes: &[u8]) -> Vec<u8> {
 
 /// Little-endian 16-bit PCM (the microphone's shape) as A-law bytes.
 /// A trailing odd byte is dropped: half a sample is no sample.
+#[cfg(any(windows, target_os = "macos", test))]
 pub fn pcm_to_alaw(pcm: &[u8]) -> Vec<u8> {
     pcm.as_chunks::<2>().0.iter().map(|pair| alaw_encode(i16::from_le_bytes(*pair))).collect()
 }

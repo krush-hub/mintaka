@@ -940,6 +940,7 @@ pub(crate) fn cgi_open_stream(
 /// URI, since a body already flowing can't be replayed after a 401.
 /// Whether the camera accepted is the caller's to learn: it may answer
 /// at once (an error head) or only when the body ends.
+#[cfg(any(windows, target_os = "macos"))]
 pub(crate) fn cgi_open_post_stream(
     config: &CameraConfig,
     path: &str,

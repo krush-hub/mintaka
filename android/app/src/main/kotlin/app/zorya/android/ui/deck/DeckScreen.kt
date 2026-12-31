@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -607,7 +606,7 @@ fun DeckScreen(
             // A motion alert's banner, over the camera page's own live
             // picture for a few seconds; it never covers the status dot
             // and leaves on its own.
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = motionBannerSeq != null && currentPanelKind == "camera",
                 enter = fadeIn(),
                 exit = fadeOut(),

@@ -65,6 +65,7 @@ use dahua::EventKind;
 /// so a dead stream is noticed instead of waited on forever.
 const EVENT_PATH: &str = "/cgi-bin/eventManager.cgi?action=attach&codes=[VideoMotion,SmartMotionHuman,CrossRegionDetection,CrossLineDetection]&heartbeat=5";
 /// The talk endpoint: G.711 A-law in, single-part.
+#[cfg(any(windows, target_os = "macos"))]
 const TALK_PATH: &str = "/cgi-bin/audio.cgi?action=postAudio&httptype=singlepart&channel=1";
 /// Repeated starts of the same kind inside this window are one event.
 const DEBOUNCE: Duration = Duration::from_secs(10);
@@ -462,12 +463,6 @@ pub fn init(data_dir: &Path) {
 /// The toggles as they stand.
 pub fn features() -> CameraFeatures {
     lock().features.clone()
-}
-
-/// The toggles as JSON, camelCase (the same shape
-/// `serde_json::to_value(features())` gives).
-pub fn features_json() -> serde_json::Value {
-    serde_json::to_value(features()).unwrap_or(serde_json::Value::Null)
 }
 
 /// Whether privacy is in force right now, by toggle or by schedule:
@@ -1968,15 +1963,15 @@ fn talk_thread(config: CameraConfig, stop: &AtomicBool) {
             }
             // An early answer is an error (success answers at the
             // end, if at all): a refused key must not look like talk.
-            if let Some(status) = early_response_status(&mut stream) {
-                if status >= 400 {
-                    failure = Some(match status {
-                        401 | 403 => "a câmera recusou a chave de acesso para falar".into(),
-                        404 => "esta câmera não oferece o canal de fala (audio.cgi)".into(),
-                        other => format!("a câmera respondeu HTTP {other} ao falar"),
-                    });
-                    break;
-                }
+            if let Some(status) = early_response_status(&mut stream)
+                && status >= 400
+            {
+                failure = Some(match status {
+                    401 | 403 => "a câmera recusou a chave de acesso para falar".into(),
+                    404 => "esta câmera não oferece o canal de fala (audio.cgi)".into(),
+                    other => format!("a câmera respondeu HTTP {other} ao falar"),
+                });
+                break;
             }
         }
         let _ = stream.write_all(b"0\r\n\r\n");
@@ -1993,6 +1988,7 @@ fn talk_thread(config: CameraConfig, stop: &AtomicBool) {
 }
 
 /// One chunked-transfer frame.
+#[cfg(any(windows, target_os = "macos"))]
 fn write_chunk(stream: &mut TcpStream, bytes: &[u8]) -> std::io::Result<()> {
     write!(stream, "{:x}\r\n", bytes.len())?;
     stream.write_all(bytes)?;
@@ -2001,6 +1997,7 @@ fn write_chunk(stream: &mut TcpStream, bytes: &[u8]) -> std::io::Result<()> {
 
 /// The status of a response head that already arrived, if any. The
 /// socket's short read timeout makes this a poll, not a wait.
+#[cfg(any(windows, target_os = "macos"))]
 fn early_response_status(stream: &mut TcpStream) -> Option<u16> {
     let mut buf = [0u8; 512];
     match stream.read(&mut buf) {
