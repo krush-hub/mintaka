@@ -79,9 +79,11 @@ Item {
 
         function test_only_the_dot_over_the_video() {
             // No visible text anywhere in the window: the dot says live
-            // or not, the controls are icons.
+            // or not, the controls are icons. (An icon's glyph is a
+            // private-use Text, Accessible.ignored — not words.)
             const texts = findAll(win.contentItem,
-                                  (i) => i.text !== undefined && i.text.length > 0 && i.visible, [])
+                                  (i) => i.text !== undefined && i.text.length > 0 && i.visible
+                                         && !(i.Accessible && i.Accessible.ignored), [])
             compare(texts.length, 0)
             verify(dot(win))
             compare(dot(win).Accessible.name, "Live")
