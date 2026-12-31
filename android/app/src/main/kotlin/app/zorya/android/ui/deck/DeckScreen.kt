@@ -5,7 +5,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -108,6 +111,11 @@ fun DeckScreen(
     embeddedInDesk: Boolean = false,
     onBusyChange: (Boolean) -> Unit = {},
     onSwipeLockChange: (Boolean) -> Unit = {},
+    // The deck.show ask this opening answers, when a PC asked for the
+    // Deck on a named page ("camera" for a motion alert). Observable
+    // state, not just an initial page: a newer ask while the Deck is
+    // already open jumps the pager to its page right away.
+    showRequest: Core.DeckShowRequest? = null,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -259,8 +267,14 @@ fun DeckScreen(
         bluetooth = null,
         locked = null,
     )
+    // The page a deck.show ask named for this PC, if any. An explicit
+    // destination wins over the page-visibility switches for this
+    // opening: a motion alert asking for the camera lands on the camera
+    // even when its page is normally out of the swipe rotation (the
+    // camera page itself still says honestly when no camera answers).
+    val requestedPage = showRequest?.takeIf { it.pcId == device.id }?.page
     // Embedded in Desk the tiles always stay: Desk is the clock already.
-    val pages = if (panelConfig.buttonsPage || embeddedInDesk) {
+    val pages = if (panelConfig.buttonsPage || embeddedInDesk || requestedPage == "buttons") {
         layout.pages.ifEmpty { fallbackDefaultLayout(context).pages }
     } else {
         emptyList()
@@ -276,9 +290,11 @@ fun DeckScreen(
         emptyList()
     } else {
         buildList {
-            if (panelConfig.panelPage) add("panel")
-            if (panelConfig.processesPage) add("processes")
-            if (cameraPageShown(panelConfig, hasCameraCapability)) add("camera")
+            if (panelConfig.panelPage || requestedPage == "panel") add("panel")
+            if (panelConfig.processesPage || requestedPage == "processes") add("processes")
+            if (cameraPageShown(panelConfig, hasCameraCapability) || requestedPage == "camera") {
+                add("camera")
+            }
         }
     }
     val panelPages = panelKinds.size
@@ -310,6 +326,42 @@ fun DeckScreen(
             }
         }
     }
+    // A deck.show ask naming a page: jump the pager there as soon as the
+    // ask lands, even when the Deck is already open on another page (a
+    // motion alert arriving while the panel shows). Each ask is taken
+    // once, by its seq; if its page isn't in the pager yet (the layout
+    // or the camera capability still arriving), the ask waits for it
+    // instead of being dropped. A camera ask also raises the temporary
+    // motion banner over the live picture — the picture is the camera
+    // page's own stream/snapshot, nothing is invented for the alert.
+    var handledShowSeq by remember(device.id) { mutableStateOf<Long?>(null) }
+    var motionBannerSeq by remember(device.id) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(showRequest, panelKinds, pages.size) {
+        val request = showRequest ?: return@LaunchedEffect
+        if (request.pcId != device.id || request.seq == handledShowSeq) return@LaunchedEffect
+        val index = deckShowPageIndex(request.page, panelKinds, pages.size)
+        if (index == null) {
+            // No destination (or an unknown one) is taken as-is; a named
+            // page missing from the pager stays pending for it to appear.
+            if (request.page !in DECK_SHOW_PAGES) handledShowSeq = request.seq
+            return@LaunchedEffect
+        }
+        handledShowSeq = request.seq
+        if (request.page == "camera") motionBannerSeq = request.seq
+        if (pagerState.currentPage != index) {
+            if (reducedMotion) {
+                pagerState.scrollToPage(index)
+            } else {
+                pagerState.animateScrollToPage(index)
+            }
+        }
+    }
+    LaunchedEffect(motionBannerSeq) {
+        val seq = motionBannerSeq ?: return@LaunchedEffect
+        delay(MOTION_BANNER_MS)
+        if (motionBannerSeq == seq) motionBannerSeq = null
+    }
+
     // Tell the PC the Deck is open here, and on which page, so its Deck
     // circle in the phone controls stays lit while this screen is up
     // (deck.open_state). Closing, leaving the foreground or disconnecting
@@ -474,83 +526,130 @@ fun DeckScreen(
             }
         }
 
-        // Swipable pages: PC panel, its processes, its camera, then tiles
-        HorizontalPager(
-            state = pagerState,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-        ) { pageIndex ->
-            if (pageIndex < panelPages) {
-                when (panelKinds[pageIndex]) {
-                    "panel" -> PcPanelPage(
-                        device = device,
-                        core = core,
-                        liveState = liveState,
-                        panel = panelState,
-                        active = pagerState.currentPage == pageIndex,
-                        landscape = isLandscape,
-                        config = panelConfig,
-                        cameraState = cameraState,
-                        cameraVideoSource = cameraVideoSource,
-                        onOpenCamera = onOpenCamera,
-                    )
-                    "camera" -> PcCameraPage(
-                        device = device,
-                        state = cameraState,
-                        active = pagerState.currentPage == pageIndex,
-                        config = panelConfig,
-                        videoSource = cameraVideoSource,
-                    )
-                    else -> PcProcessesPage(
-                        device = device,
-                        panel = panelState,
-                        landscape = isLandscape,
-                        config = panelConfig,
-                    )
-                }
-                return@HorizontalPager
-            }
-            val page = pages.getOrNull(pageIndex - panelPages) ?: pages.first()
-            if (page.tiles.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.deck_empty_page, device.name),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialResource.onSurfaceVariant(),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(24.dp),
-                    )
-                }
-            } else {
-                val largeFont = LocalConfiguration.current.fontScale >= 1.2f
-                val columns = when {
-                    isLandscape -> if (largeFont) 3 else 4
-                    largeFont -> 2
-                    else -> 3
-                }
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = if (isFullScreen) 16.dp else 0.dp, vertical = if (isFullScreen) 16.dp else 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(page.tiles, key = { it.id }) { tile ->
-                        DeckTileButton(
-                            tile = tile,
-                            picture = rememberDeckPicture(core, device.id, tile.image, device.deckLayout),
+        ) {
+            // Swipable pages: PC panel, its processes, its camera, then tiles
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+            ) { pageIndex ->
+                if (pageIndex < panelPages) {
+                    when (panelKinds[pageIndex]) {
+                        "panel" -> PcPanelPage(
+                            device = device,
+                            core = core,
                             liveState = liveState,
-                            compact = isLandscape,
-                            enabled = device.online,
-                            onPress = { onTilePress(tile) },
+                            panel = panelState,
+                            active = pagerState.currentPage == pageIndex,
+                            landscape = isLandscape,
+                            config = panelConfig,
+                            cameraState = cameraState,
+                            cameraVideoSource = cameraVideoSource,
+                            onOpenCamera = onOpenCamera,
+                        )
+                        "camera" -> PcCameraPage(
+                            device = device,
+                            state = cameraState,
+                            active = pagerState.currentPage == pageIndex,
+                            config = panelConfig,
+                            videoSource = cameraVideoSource,
+                        )
+                        else -> PcProcessesPage(
+                            device = device,
+                            panel = panelState,
+                            landscape = isLandscape,
+                            config = panelConfig,
                         )
                     }
+                    return@HorizontalPager
+                }
+                val page = pages.getOrNull(pageIndex - panelPages) ?: pages.first()
+                if (page.tiles.isEmpty()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            stringResource(R.string.deck_empty_page, device.name),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialResource.onSurfaceVariant(),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(24.dp),
+                        )
+                    }
+                } else {
+                    val largeFont = LocalConfiguration.current.fontScale >= 1.2f
+                    val columns = when {
+                        isLandscape -> if (largeFont) 3 else 4
+                        largeFont -> 2
+                        else -> 3
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(columns),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = if (isFullScreen) 16.dp else 0.dp, vertical = if (isFullScreen) 16.dp else 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(page.tiles, key = { it.id }) { tile ->
+                            DeckTileButton(
+                                tile = tile,
+                                picture = rememberDeckPicture(core, device.id, tile.image, device.deckLayout),
+                                liveState = liveState,
+                                compact = isLandscape,
+                                enabled = device.online,
+                                onPress = { onTilePress(tile) },
+                            )
+                        }
+                    }
+                }
+            }
+            // A motion alert's banner, over the camera page's own live
+            // picture for a few seconds; it never covers the status dot
+            // and leaves on its own.
+            AnimatedVisibility(
+                visible = motionBannerSeq != null && currentPanelKind == "camera",
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 16.dp),
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ) {
+                    Text(
+                        stringResource(R.string.deck_camera_motion_detected),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    )
                 }
             }
         }
     }
 }
+
+/** The pages a `deck.show` ask may name as its destination. */
+internal val DECK_SHOW_PAGES = setOf("panel", "processes", "buttons", "camera")
+
+/** How long a motion alert's banner stays over the camera picture. */
+private const val MOTION_BANNER_MS = 8_000L
+
+/**
+ * Where a `deck.show` destination sits in the pager: panel kinds lead,
+ * then the tile pages ("buttons" is the first of them). Null when the
+ * ask names no destination, an unknown one, or a page the pager
+ * doesn't currently hold.
+ */
+internal fun deckShowPageIndex(page: String, panelKinds: List<String>, tilePageCount: Int): Int? =
+    when (page) {
+        "panel", "processes", "camera" -> panelKinds.indexOf(page).takeIf { it >= 0 }
+        "buttons" -> panelKinds.size.takeIf { tilePageCount > 0 }
+        else -> null
+    }
 
 private const val KIND_RESTART = "restart_pc"
 private const val KIND_SHUT_DOWN = "shut_down_pc"

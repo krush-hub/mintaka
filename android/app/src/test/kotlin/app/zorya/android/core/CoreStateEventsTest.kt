@@ -146,7 +146,7 @@ class CoreStateEventsTest {
         Event.PcMirrorSecureScreen(PC, true, false),
         Event.ProximityAsked(PC),
         // Core brings the app forward on that PC's Deck; the state is left alone.
-        Event.DeckShow(PC),
+        Event.DeckShow(PC, "camera"),
         // Core hands the close ask to the UI; the state is left alone.
         Event.DeckHide(PC),
         // A phone's Deck report: only a PC shows it; the state is left alone.

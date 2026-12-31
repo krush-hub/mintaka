@@ -5025,6 +5025,178 @@
         <translation>Página da câmera no celular</translation>
     </message>
     <message>
+        <source>Camera functions</source>
+        <translation>Funções da câmera</translation>
+    </message>
+    <message>
+        <source>Each function turns on and off here. Alerts and recording start off; nothing records or alerts until you turn it on.</source>
+        <translation>Cada função liga e desliga aqui. Alertas e gravação começam desligados; nada grava nem alerta até você ligar.</translation>
+    </message>
+    <message>
+        <source>Motion detection alert</source>
+        <translation>Alerta de detecção de movimento</translation>
+    </message>
+    <message>
+        <source>Person detection alert</source>
+        <translation>Alerta de detecção de pessoa</translation>
+    </message>
+    <message>
+        <source>Watched zone alert</source>
+        <translation>Alerta da zona vigiada</translation>
+    </message>
+    <message>
+        <source>On motion, Deck jumps straight to the camera</source>
+        <translation>Ao detectar movimento, a Deck vai direto para a câmera</translation>
+    </message>
+    <message>
+        <source>Alert photo in the history</source>
+        <translation>Foto do alerta no histórico</translation>
+    </message>
+    <message>
+        <source>Record continuously on this PC</source>
+        <translation>Gravar continuamente neste PC</translation>
+    </message>
+    <message>
+        <source>Record when motion is detected</source>
+        <translation>Gravar ao detectar movimento</translation>
+    </message>
+    <message>
+        <source>Quick snapshot button</source>
+        <translation>Botão de foto rápida</translation>
+    </message>
+    <message>
+        <source>Recording timeline (DVR)</source>
+        <translation>Linha do tempo das gravações (DVR)</translation>
+    </message>
+    <message>
+        <source>Listen to the camera audio</source>
+        <translation>Ouvir o áudio da câmera</translation>
+    </message>
+    <message>
+        <source>Talk through the camera</source>
+        <translation>Falar pela câmera</translation>
+    </message>
+    <message>
+        <source>Privacy mode</source>
+        <translation>Modo privacidade</translation>
+    </message>
+    <message>
+        <source>Manual night vision</source>
+        <translation>Visão noturna manual</translation>
+    </message>
+    <message>
+        <source>Event history</source>
+        <translation>Histórico de eventos</translation>
+    </message>
+    <message>
+        <source>Second camera</source>
+        <translation>Segunda câmera</translation>
+    </message>
+    <message>
+        <source>This camera did not confirm person detection; motion alerts still work.</source>
+        <translation>Esta câmera não confirmou detecção de pessoa; o alerta de movimento continua funcionando.</translation>
+    </message>
+    <message>
+        <source>No watched-zone rule was found on this camera yet; create the zone in the Mibo app and this switch will use it.</source>
+        <translation>Nenhuma regra de zona vigiada foi encontrada nesta câmera ainda; crie a zona no app Mibo e este botão vai usá-la.</translation>
+    </message>
+    <message>
+        <source>Watched zone (percent of the picture: left, top, width, height)</source>
+        <translation>Zona vigiada (porcentagem da imagem: esquerda, topo, largura, altura)</translation>
+    </message>
+    <message>
+        <source>Apply zone</source>
+        <translation>Aplicar zona</translation>
+    </message>
+    <message>
+        <source>Keep recordings and history for</source>
+        <translation>Guardar gravações e histórico por</translation>
+    </message>
+    <message>
+        <source>%1 days</source>
+        <translation>%1 dias</translation>
+    </message>
+    <message>
+        <source>Night vision</source>
+        <translation>Visão noturna</translation>
+    </message>
+    <message>
+        <source>Always color</source>
+        <translation>Sempre colorida</translation>
+    </message>
+    <message>
+        <source>Always infrared</source>
+        <translation>Sempre infravermelho</translation>
+    </message>
+    <message>
+        <source>Privacy every day from hour</source>
+        <translation>Privacidade todo dia da hora</translation>
+    </message>
+    <message>
+        <source>Apply hours</source>
+        <translation>Aplicar horários</translation>
+    </message>
+    <message>
+        <source>Take photo now</source>
+        <translation>Tirar foto agora</translation>
+    </message>
+    <message>
+        <source>Talking… release to stop</source>
+        <translation>Falando… solte para parar</translation>
+    </message>
+    <message>
+        <source>Hold to talk</source>
+        <translation>Segure para falar</translation>
+    </message>
+    <message>
+        <source>Photo saved on this PC.</source>
+        <translation>Foto salva neste PC.</translation>
+    </message>
+    <message>
+        <source>Second camera IP address</source>
+        <translation>Endereço IP da segunda câmera</translation>
+    </message>
+    <message>
+        <source>Second camera access key</source>
+        <translation>Chave de acesso da segunda câmera</translation>
+    </message>
+    <message>
+        <source>Save second camera</source>
+        <translation>Salvar segunda câmera</translation>
+    </message>
+    <message>
+        <source>Second camera saved on this PC.</source>
+        <translation>Segunda câmera salva neste PC.</translation>
+    </message>
+    <message>
+        <source>Remove second camera</source>
+        <translation>Remover segunda câmera</translation>
+    </message>
+    <message>
+        <source>Watch camera 1</source>
+        <translation>Assistir câmera 1</translation>
+    </message>
+    <message>
+        <source>Watch camera 2</source>
+        <translation>Assistir câmera 2</translation>
+    </message>
+    <message>
+        <source>Person detected</source>
+        <translation>Pessoa detectada</translation>
+    </message>
+    <message>
+        <source>Movement in the watched zone</source>
+        <translation>Movimento na zona vigiada</translation>
+    </message>
+    <message>
+        <source>Motion detected</source>
+        <translation>Movimento detectado</translation>
+    </message>
+    <message>
+        <source>Recording timeline</source>
+        <translation>Linha do tempo das gravações</translation>
+    </message>
+    <message>
         <source>Camera thumbnail on the panel</source>
         <translation>Miniatura da câmera no painel</translation>
     </message>

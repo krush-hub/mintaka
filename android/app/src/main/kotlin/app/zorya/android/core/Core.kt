@@ -317,6 +317,8 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
     private val _clipSuggestions = MutableSharedFlow<ClipSuggestionNotice>(extraBufferCapacity = 4)
     private val _reportLogs = MutableSharedFlow<String>(extraBufferCapacity = 4)
     private val _deckHideRequests = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    private val _deckShowRequests = MutableSharedFlow<DeckShowRequest>(extraBufferCapacity = 4)
+    private val deckShowSeq = AtomicLong(0)
     private val _timelineRevision = MutableStateFlow(0)
     private val _chatUnsupported = MutableStateFlow<Set<String>>(emptySet())
     @Volatile private var node: ZoryaNode? = null
@@ -475,6 +477,24 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
      * PC's Deck circle off. Never brings the app forward.
      */
     val deckHideRequests: SharedFlow<String> = _deckHideRequests.asSharedFlow()
+
+    /**
+     * A paired PC asked to open the Deck full screen (`deck.show`), on
+     * [DeckShowRequest.page] when it names one. MainActivity collects this
+     * so an already-open Deck still jumps to the asked page (a motion
+     * alert lands on the camera even from the panel); the same ask also
+     * rides the activity intent's `deck_pc`/`deck_page`/`deck_show_seq`
+     * extras for a cold or background start, and the shared [seq] lets
+     * the UI take each ask once whichever path delivers it first.
+     */
+    val deckShowRequests: SharedFlow<DeckShowRequest> = _deckShowRequests.asSharedFlow()
+
+    /** One `deck.show` ask: which PC, which page (`""` = no destination), and its order. */
+    data class DeckShowRequest(
+        val pcId: String,
+        val page: String,
+        val seq: Long,
+    )
 
     data class OfflineQueuedNotice(
         val message: String,
@@ -1167,16 +1187,24 @@ class Core(context: Context, private val scope: CoroutineScope) : EventListener 
                     app.zorya.android.elevated.DeviceControlRequest.show(context, asking.id, asking.name)
                 }
             }
-            // A paired PC asked for the Deck full screen (deck.show): bring
-            // the app forward on that PC's Deck. Android may refuse a
-            // background start on newer versions; then the Deck still opens
-            // next time the app is opened from its notification.
+            // A paired PC asked for the Deck full screen (deck.show), maybe
+            // on a named page (a motion alert asks for the camera): hand it
+            // to the UI as a flow, so an already-open Deck jumps to that
+            // page, and bring the app forward on that PC's Deck with the
+            // same ask in the intent for a cold or background start.
+            // Android may refuse a background start on newer versions; then
+            // the Deck still opens next time the app is opened from its
+            // notification.
             is Event.DeckShow -> {
+                val request = DeckShowRequest(event.id, event.page, deckShowSeq.incrementAndGet())
+                _deckShowRequests.tryEmit(request)
                 runCatching {
                     context.startActivity(
                         Intent(context, app.zorya.android.ui.MainActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                            .putExtra("deck_pc", event.id),
+                            .putExtra("deck_pc", request.pcId)
+                            .putExtra("deck_page", request.page)
+                            .putExtra("deck_show_seq", request.seq),
                     )
                 }.onFailure { Log.i(TAG, "deck.show couldn't bring the app forward", it) }
             }

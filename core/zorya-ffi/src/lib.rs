@@ -778,9 +778,12 @@ pub enum Event {
         layout: DeckLayout,
     },
     /// A paired PC asked this phone to open its Deck full screen now
-    /// (`deck.show`; phones only).
+    /// (`deck.show`; phones only). `page` is `"panel"`, `"processes"`,
+    /// `"buttons"` or `"camera"` to land on that page, or `""` for no
+    /// destination.
     DeckShow {
         id: String,
+        page: String,
     },
     /// A paired PC asked this phone to close the Deck it has open for that
     /// PC (`deck.hide`; phones only).
@@ -3616,7 +3619,9 @@ impl Event {
             NodeEvent::ReconnectChanged { device, on } => {
                 Event::ReconnectChanged { id: device.to_string(), on }
             }
-            NodeEvent::DeckShow { device } => Event::DeckShow { id: device.to_string() },
+            NodeEvent::DeckShow { device, page } => {
+                Event::DeckShow { id: device.to_string(), page }
+            }
             NodeEvent::DeckHide { device } => Event::DeckHide { id: device.to_string() },
             NodeEvent::DeckOpenState { device, open, page } => {
                 Event::DeckOpenState { id: device.to_string(), open, page }

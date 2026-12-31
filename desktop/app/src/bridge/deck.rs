@@ -19,6 +19,7 @@ pub struct DeckControllerRust {
     pub(super) pages_json: QString,
     pub(super) panel_json: QString,
     pub(super) camera_json: QString,
+    pub(super) camera_features_json: QString,
     pub(super) volume: i32,
     pub(super) muted: bool,
     pub(super) mic_state: i32,
@@ -233,6 +234,18 @@ impl qobject::DeckController {
         })
         .to_string();
         self.as_mut().set_camera_json(QString::from(&camera_json));
+        // Features, live status, event history and recordings for the
+        // Camera section: toggles and file URLs only, never a key.
+        let features_json = serde_json::json!({
+            "features": serde_json::to_value(crate::camera_features::features())
+                .unwrap_or_else(|_| serde_json::json!({})),
+            "status": crate::camera_features::status_json(),
+            "events": crate::camera_features::events_json(30),
+            "recordings": crate::camera_features::recordings_json(30),
+            "second": crate::camera_features::second_camera_json(),
+        })
+        .to_string();
+        self.as_mut().set_camera_features_json(QString::from(&features_json));
         self.as_mut().set_volume(i32::from(st.volume));
         self.as_mut().set_muted(st.muted);
         self.as_mut().set_mic_state(match st.mic_muted {
@@ -498,6 +511,109 @@ impl qobject::DeckController {
     /// A `file:` URL for the tile picture `id`, or "" when it's not on disk.
     pub fn image_url(&self, id: &QString) -> QString {
         QString::from(&deck::image_url(&String::from(id)))
+    }
+
+    /// One camera feature toggle from the Deck page. Jumping to the
+    /// camera on motion needs the phone's camera page to exist, so
+    /// turning it on brings that page with it (like the thumbnail does).
+    pub fn set_camera_feature(self: Pin<&mut Self>, key: &QString, on: bool) {
+        let key = String::from(key);
+        crate::camera_features::set_feature(&key, on);
+        if on && key == "jumpToCamera" {
+            deck::set_panel_option("cameraPage", true);
+        }
+        // Listening starts/stops with its toggle; talking is press-and-hold
+        // in the page, so turning the feature off ends any talk at once.
+        if key == "listenAudio" {
+            crate::camera_features::set_listen(on);
+        }
+        if key == "talkAudio" && !on {
+            crate::camera_features::set_talk(false);
+        }
+        self.refresh();
+    }
+
+    pub fn set_camera_retention_days(self: Pin<&mut Self>, days: i32) {
+        if let Ok(days) = u32::try_from(days) {
+            crate::camera_features::set_retention_days(days);
+        }
+        self.refresh();
+    }
+
+    pub fn set_camera_zone(self: Pin<&mut Self>, x: i32, y: i32, width: i32, height: i32) {
+        let clamp = |v: i32| u16::try_from(v.clamp(0, 1000)).unwrap_or(0);
+        crate::camera_features::set_zone(clamp(x), clamp(y), clamp(width), clamp(height));
+        self.refresh();
+    }
+
+    pub fn set_camera_night_mode(self: Pin<&mut Self>, mode: &QString) {
+        crate::camera_features::set_night_mode(&String::from(mode));
+        self.refresh();
+    }
+
+    pub fn set_camera_privacy_hours(self: Pin<&mut Self>, start: i32, end: i32) {
+        let hour = |v: i32| u8::try_from(v).ok().filter(|h| *h < 24);
+        crate::camera_features::set_privacy_hours(hour(start), hour(end));
+        self.refresh();
+    }
+
+    pub fn save_second_camera(self: Pin<&mut Self>, host: &QString, access_key: &QString) -> QString {
+        match crate::camera_features::save_second_camera(&String::from(host), &String::from(access_key)) {
+            Ok(()) => {
+                self.refresh();
+                QString::from("")
+            }
+            Err(error) => QString::from(&camera_error_text(&error)),
+        }
+    }
+
+    pub fn clear_second_camera(self: Pin<&mut Self>) {
+        crate::camera_features::clear_second_camera();
+        self.refresh();
+    }
+
+    pub fn set_active_camera(self: Pin<&mut Self>, which: i32) {
+        if let Ok(which) = u8::try_from(which) {
+            crate::camera_features::set_active_camera(which);
+            // Streams follow the newly active camera.
+            deck::camera_switched();
+        }
+        self.refresh();
+    }
+
+    /// Quick snapshot saved on this PC, off the UI thread;
+    /// `camera_snapshot_done` follows with its `file:` URL or the problem.
+    pub fn camera_snapshot(self: Pin<&mut Self>) {
+        let qt = self.qt_thread();
+        let work = move || {
+            let (ok, url, error) = match crate::camera_features::take_snapshot() {
+                Ok(url) => (true, url, String::new()),
+                Err(e) => (false, String::new(), e),
+            };
+            let _ = qt.queue(move |object| {
+                object.camera_snapshot_done(ok, QString::from(&url), QString::from(&error))
+            });
+        };
+        if let Err(e) = std::thread::Builder::new().name("camera-snapshot".into()).spawn(work) {
+            tracing::warn!(error = %e, "couldn't start the camera snapshot");
+        }
+    }
+
+    pub fn set_camera_talk(self: Pin<&mut Self>, on: bool) {
+        crate::camera_features::set_talk(on);
+        self.refresh();
+    }
+
+    pub fn set_camera_listen(self: Pin<&mut Self>, on: bool) {
+        crate::camera_features::set_listen(on);
+        self.refresh();
+    }
+
+    pub fn open_camera_file(&self, url: &QString) {
+        let url = String::from(url);
+        if url.starts_with("file:") {
+            let _ = crate::links::open_here(&url);
+        }
     }
 }
 

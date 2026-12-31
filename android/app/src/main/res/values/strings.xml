@@ -661,6 +661,7 @@
     <string name="deck_camera_error">Couldn\'t load the camera. Trying again…</string>
     <string name="deck_camera_open">Open camera</string>
     <string name="deck_camera_age">%1$ds ago</string>
+    <string name="deck_camera_motion_detected">Motion detected</string>
     <string name="deck_processes_header">PROCESSES</string>
     <string name="deck_processes_summary">CPU total %1$s · %2$d processes</string>
     <string name="deck_processes_cpu">CPU</string>

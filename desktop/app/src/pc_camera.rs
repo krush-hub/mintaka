@@ -262,14 +262,14 @@ impl CameraConfig {
 
 /// Seals the access key for `deck.json` (DPAPI on Windows, as the OBS
 /// password is sealed), base64. `None` when the platform protector refuses.
-fn seal_key(key: &str) -> Option<String> {
+pub(crate) fn seal_key(key: &str) -> Option<String> {
     let sealed = zorya_core::default_protector().protect(key.as_bytes()).ok()?;
     Some(data_encoding::BASE64.encode(&sealed))
 }
 
 /// The clear key behind a sealed `deck.json` value, when it still unseals
 /// on this PC (a file copied from another PC or user won't).
-fn unseal_key(sealed: &str) -> Option<String> {
+pub(crate) fn unseal_key(sealed: &str) -> Option<String> {
     let bytes = data_encoding::BASE64.decode(sealed.as_bytes()).ok()?;
     let plain = zorya_core::default_protector().unprotect(&bytes).ok()?;
     String::from_utf8(plain).ok()
@@ -299,7 +299,7 @@ pub fn normalize_host(input: &str) -> Result<String, CameraError> {
 /// Splits a normalized host into (authority for the `Host` header, host to
 /// resolve, port). Accepts `192.168.1.10`, `camera.local:8080`, a bare
 /// IPv6 address, and `[::1]:8080`.
-fn parse_authority(host: &str) -> Result<(String, String, u16), CameraError> {
+pub(crate) fn parse_authority(host: &str) -> Result<(String, String, u16), CameraError> {
     let invalid = || CameraError::InvalidHost;
     if host.is_empty() || host.chars().any(|c| c.is_whitespace() || matches!(c, '/' | '?' | '#' | '@' | '\\'))
     {
@@ -707,6 +707,19 @@ pub fn fetch_snapshot(config: &CameraConfig) -> Result<Vec<u8>, CameraError> {
     }
 }
 
+/// One snapshot JPEG at the camera's main-stream size, for saving to
+/// disk (`crate::camera_features`): unlike [`fetch_snapshot`] it does
+/// not shrink to a phone frame's limits, because a saved photo should
+/// be the picture the camera took. Blocking, same timeouts.
+pub(crate) fn fetch_snapshot_jpeg(config: &CameraConfig) -> Result<Vec<u8>, CameraError> {
+    if !config.is_configured() {
+        return Err(CameraError::NotConfigured);
+    }
+    let host = normalize_host(&config.host)?;
+    let deadline = Instant::now() + FETCH_DEADLINE;
+    fetch_path(&host, SNAPSHOT_PATH, &config.access_key, deadline)
+}
+
 /// Whether a 401 challenge says the nonce went stale (`stale=true`):
 /// the key may be right and only the nonce old, so one more try with
 /// the fresh nonce is owed before calling the key refused. Dahua
@@ -739,6 +752,225 @@ fn fetch_path(host: &str, path: &str, access_key: &str, deadline: Instant) -> Re
         404 => Err(CameraError::NotFound),
         status => Err(CameraError::HttpStatus(status)),
     }
+}
+
+/// One authenticated CGI request against the camera (`configManager.cgi`
+/// and friends, for `crate::camera_features`): the same Digest dance as
+/// the snapshot fetch, any method, the whole answer returned whatever
+/// its status — the caller decides what a 404 or a refused setting
+/// means. Blocking; `timeout` bounds the whole exchange.
+pub(crate) fn cgi_request(
+    config: &CameraConfig,
+    method: &str,
+    path: &str,
+    content_type: Option<&str>,
+    body: &[u8],
+    timeout: Duration,
+) -> Result<HttpResponse, CameraError> {
+    if !config.is_configured() {
+        return Err(CameraError::NotConfigured);
+    }
+    let host = normalize_host(&config.host)?;
+    let deadline = Instant::now() + timeout;
+    let mut response = http_request(&host, method, path, None, content_type, body, deadline)?;
+    for attempt in 0..2 {
+        if response.status != 401 {
+            break;
+        }
+        if attempt == 1 && !challenge_is_stale(response.headers_all("www-authenticate")) {
+            break;
+        }
+        let authorization = authorization_for_method(&response, method, &config.access_key, path)?;
+        response = http_request(&host, method, path, Some(&authorization), content_type, body, deadline)?;
+    }
+    Ok(response)
+}
+
+/// A streaming CGI answer left open for the caller (the event attach):
+/// the socket positioned just past the response headers, whatever body
+/// bytes arrived with them, and whether the body is chunked (the caller
+/// undoes the framing; these cameras send the event stream both ways).
+#[derive(Debug)]
+pub(crate) struct CgiStream {
+    pub(crate) stream: TcpStream,
+    pub(crate) buffered: Vec<u8>,
+    pub(crate) chunked: bool,
+    pub(crate) content_type: String,
+}
+
+/// Connects to the camera's HTTP port, trying each resolved address.
+/// Returns the socket and the `Host` authority to send.
+fn connect_http(host: &str, deadline: Instant) -> Result<(TcpStream, String), CameraError> {
+    let (authority, name, port) = parse_authority(host)?;
+    let addresses: Vec<_> =
+        (name.as_str(), port).to_socket_addrs().map_err(|_| CameraError::Resolve)?.collect();
+    if addresses.is_empty() {
+        return Err(CameraError::Resolve);
+    }
+    let mut last_error = CameraError::Connect;
+    for address in addresses {
+        let timeout = CONNECT_TIMEOUT.min(deadline.saturating_duration_since(Instant::now()));
+        if timeout.is_zero() {
+            return Err(CameraError::Timeout);
+        }
+        match TcpStream::connect_timeout(&address, timeout) {
+            Ok(stream) => {
+                let _ = stream.set_nodelay(true);
+                return Ok((stream, authority));
+            }
+            Err(error) => {
+                last_error = if error.kind() == std::io::ErrorKind::TimedOut {
+                    CameraError::Timeout
+                } else {
+                    CameraError::Connect
+                };
+            }
+        }
+    }
+    Err(last_error)
+}
+
+/// Reads one response head (status and headers) off `stream`, leaving
+/// any body bytes that arrived with it in `buffered`.
+fn read_response_head(
+    stream: &mut TcpStream,
+    buffered: &mut Vec<u8>,
+    deadline: Instant,
+) -> Result<HttpResponse, CameraError> {
+    let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
+    loop {
+        if let Some(end) = header_end(buffered) {
+            if end > MAX_HEADER_BYTES {
+                return Err(CameraError::BadResponse);
+            }
+            // Parse the head alone (parse_response would want the body,
+            // and a chunked head has none yet).
+            let text = std::str::from_utf8(&buffered[..end]).map_err(|_| CameraError::BadResponse)?;
+            let mut lines = text.lines();
+            let status = lines
+                .next()
+                .and_then(|line| line.split_whitespace().nth(1))
+                .and_then(|code| code.parse::<u16>().ok())
+                .ok_or(CameraError::BadResponse)?;
+            let headers = lines
+                .filter_map(|line| line.split_once(':'))
+                .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_owned()))
+                .collect();
+            buffered.drain(..end);
+            return Ok(HttpResponse { status, headers, body: Vec::new() });
+        }
+        if buffered.len() > MAX_HEADER_BYTES {
+            return Err(CameraError::BadResponse);
+        }
+        if Instant::now() >= deadline {
+            return Err(CameraError::Timeout);
+        }
+        let mut chunk = [0u8; 4096];
+        match stream.read(&mut chunk) {
+            Ok(0) => return Err(CameraError::Io),
+            Ok(read) => buffered.extend_from_slice(&chunk[..read]),
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(error) => return Err(io_error(&error)),
+        }
+    }
+}
+
+/// Opens a long-lived authenticated GET stream (the Dahua event attach).
+/// The first ask goes without credentials; a 401 is answered on a fresh
+/// connection (the challenged one is simply dropped — `Connection:
+/// close` was asked for, and its body is of no interest). A stale-nonce
+/// second 401 earns one more try, as everywhere else here. The returned
+/// socket has a one-second read timeout so the caller can tick.
+pub(crate) fn cgi_open_stream(
+    config: &CameraConfig,
+    path: &str,
+    timeout: Duration,
+) -> Result<CgiStream, CameraError> {
+    if !config.is_configured() {
+        return Err(CameraError::NotConfigured);
+    }
+    let host = normalize_host(&config.host)?;
+    let deadline = Instant::now() + timeout;
+    let mut authorization: Option<String> = None;
+    for attempt in 0..3 {
+        let (mut stream, authority) = connect_http(&host, deadline)?;
+        let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
+        let mut request =
+            format!("GET {path} HTTP/1.1\r\nHost: {authority}\r\nAccept: */*\r\nConnection: close\r\n");
+        if let Some(authorization) = &authorization {
+            request.push_str(&format!("Authorization: {authorization}\r\n"));
+        }
+        request.push_str("\r\n");
+        stream.write_all(request.as_bytes()).map_err(|error| io_error(&error))?;
+        let mut buffered = Vec::new();
+        let head = read_response_head(&mut stream, &mut buffered, deadline)?;
+        match head.status {
+            200 => {
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
+                return Ok(CgiStream {
+                    chunked: head
+                        .header("transfer-encoding")
+                        .is_some_and(|value| value.to_ascii_lowercase().contains("chunked")),
+                    content_type: head.header("content-type").unwrap_or_default().to_owned(),
+                    stream,
+                    buffered,
+                });
+            }
+            401 => {
+                if attempt == 2 || (attempt == 1 && !challenge_is_stale(head.headers_all("www-authenticate")))
+                {
+                    return Err(CameraError::Unauthorized);
+                }
+                authorization = Some(authorization_for(&head, &config.access_key, path)?);
+            }
+            403 => return Err(CameraError::Unauthorized),
+            404 => return Err(CameraError::NotFound),
+            status => return Err(CameraError::HttpStatus(status)),
+        }
+    }
+    Err(CameraError::Unauthorized)
+}
+
+/// Opens a long-lived authenticated POST whose body the caller streams
+/// chunked (the Dahua talk path, `audio.cgi?action=postAudio`): the
+/// headers go out here, the caller writes `Transfer-Encoding: chunked`
+/// frames and the closing `0` chunk. Credentials are sorted out before
+/// the body starts — a cheap unauthenticated GET asks the camera for
+/// its Digest challenge, and the answer is computed for this POST's
+/// URI, since a body already flowing can't be replayed after a 401.
+/// Whether the camera accepted is the caller's to learn: it may answer
+/// at once (an error head) or only when the body ends.
+pub(crate) fn cgi_open_post_stream(
+    config: &CameraConfig,
+    path: &str,
+    content_type: &str,
+    timeout: Duration,
+) -> Result<TcpStream, CameraError> {
+    if !config.is_configured() {
+        return Err(CameraError::NotConfigured);
+    }
+    let host = normalize_host(&config.host)?;
+    let deadline = Instant::now() + timeout;
+    // Ask for the challenge with a harmless read-only CGI.
+    let probe =
+        http_request(&host, "GET", "/cgi-bin/magicBox.cgi?action=getDeviceType", None, None, &[], deadline)?;
+    let authorization = if probe.status == 401 {
+        Some(authorization_for_method(&probe, "POST", &config.access_key, path)?)
+    } else {
+        None
+    };
+    let (mut stream, authority) = connect_http(&host, deadline)?;
+    let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(50)));
+    let mut request = format!(
+        "POST {path} HTTP/1.1\r\nHost: {authority}\r\nContent-Type: {content_type}\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n"
+    );
+    if let Some(authorization) = &authorization {
+        request.push_str(&format!("Authorization: {authorization}\r\n"));
+    }
+    request.push_str("\r\n");
+    stream.write_all(request.as_bytes()).map_err(|error| io_error(&error))?;
+    Ok(stream)
 }
 
 /// Whether a picture fits the frame a phone accepts
@@ -805,18 +1037,18 @@ fn jpeg_body(response: HttpResponse) -> Result<Vec<u8>, CameraError> {
 /// One HTTP answer: status, headers (lower-cased names), and the body with
 /// chunked encoding already undone.
 #[derive(Debug)]
-struct HttpResponse {
-    status: u16,
-    headers: Vec<(String, String)>,
-    body: Vec<u8>,
+pub(crate) struct HttpResponse {
+    pub(crate) status: u16,
+    pub(crate) headers: Vec<(String, String)>,
+    pub(crate) body: Vec<u8>,
 }
 
 impl HttpResponse {
-    fn header(&self, name: &str) -> Option<&str> {
+    pub(crate) fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|(key, _)| key == name).map(|(_, value)| value.as_str())
     }
 
-    fn headers_all(&self, name: &str) -> impl Iterator<Item = &str> {
+    pub(crate) fn headers_all(&self, name: &str) -> impl Iterator<Item = &str> {
         self.headers.iter().filter(move |(key, _)| key == name).map(|(_, value)| value.as_str())
     }
 }
@@ -828,6 +1060,23 @@ fn http_get(
     host: &str,
     path: &str,
     authorization: Option<&str>,
+    deadline: Instant,
+) -> Result<HttpResponse, CameraError> {
+    http_request(host, "GET", path, authorization, None, &[], deadline)
+}
+
+/// One request of any method over a fresh TCP connection, reading the
+/// whole answer (the streaming endpoints use [`cgi_open_stream`] and
+/// [`cgi_open_post_stream`] instead). `body` is sent with a
+/// `Content-Length`; an empty body sends neither length nor type.
+#[allow(clippy::too_many_arguments)]
+fn http_request(
+    host: &str,
+    method: &str,
+    path: &str,
+    authorization: Option<&str>,
+    content_type: Option<&str>,
+    body: &[u8],
     deadline: Instant,
 ) -> Result<HttpResponse, CameraError> {
     let (authority, name, port) = parse_authority(host)?;
@@ -861,13 +1110,23 @@ fn http_get(
     let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
     let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
     let _ = stream.set_nodelay(true);
+    let accept = if method == "GET" && path.starts_with(SNAPSHOT_PATH) { "image/jpeg" } else { "*/*" };
     let mut request =
-        format!("GET {path} HTTP/1.1\r\nHost: {authority}\r\nAccept: image/jpeg\r\nConnection: close\r\n");
+        format!("{method} {path} HTTP/1.1\r\nHost: {authority}\r\nAccept: {accept}\r\nConnection: close\r\n");
     if let Some(authorization) = authorization {
         request.push_str(&format!("Authorization: {authorization}\r\n"));
     }
+    if !body.is_empty() {
+        if let Some(content_type) = content_type {
+            request.push_str(&format!("Content-Type: {content_type}\r\n"));
+        }
+        request.push_str(&format!("Content-Length: {}\r\n", body.len()));
+    }
     request.push_str("\r\n");
     stream.write_all(request.as_bytes()).map_err(|error| io_error(&error))?;
+    if !body.is_empty() {
+        stream.write_all(body).map_err(|error| io_error(&error))?;
+    }
 
     let mut raw = Vec::new();
     let mut chunk = [0u8; 16 * 1024];
@@ -1017,9 +1276,20 @@ fn decode_chunked(raw: &[u8]) -> Option<Vec<u8>> {
 
 /// The `Authorization` header answering a snapshot 401.
 fn authorization_for(challenge: &HttpResponse, access_key: &str, uri: &str) -> Result<String, CameraError> {
+    authorization_for_method(challenge, "GET", access_key, uri)
+}
+
+/// The `Authorization` header answering a 401 for `method` on `uri`: the
+/// Digest answer is method-bound, so a POST (the talk path) needs its own.
+pub(crate) fn authorization_for_method(
+    challenge: &HttpResponse,
+    method: &str,
+    access_key: &str,
+    uri: &str,
+) -> Result<String, CameraError> {
     authorization_from_headers(
         challenge.headers_all("www-authenticate"),
-        "GET",
+        method,
         access_key,
         uri,
         1,
@@ -1028,7 +1298,7 @@ fn authorization_for(challenge: &HttpResponse, access_key: &str, uri: &str) -> R
 }
 
 /// A fresh Digest client nonce, hex.
-fn new_cnonce() -> String {
+pub(crate) fn new_cnonce() -> String {
     data_encoding::HEXLOWER.encode(&rand::random::<[u8; 8]>())
 }
 
@@ -1038,7 +1308,7 @@ fn new_cnonce() -> String {
 /// under Digest. Shared by the snapshot GET and the RTSP client's
 /// DESCRIBE/SETUP/PLAY, which keep one cnonce per challenge and count
 /// `nc` up per request as the RFC wants.
-fn authorization_from_headers<'a>(
+pub(crate) fn authorization_from_headers<'a>(
     challenges: impl Iterator<Item = &'a str>,
     method: &str,
     access_key: &str,

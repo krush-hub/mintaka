@@ -2159,4 +2159,5 @@
     <string name="settings_device_backup">النسخ الاحتياطي</string>
     <string name="backup_pc_toggle">نسخ الرسائل والمكالمات احتياطيًا على هذا الكمبيوتر</string>
     <string name="backup_pc_toggle_hint">متوقف افتراضيًا. يتيح لهذا الكمبيوتر الاحتفاظ بنسخة مشفّرة من رسائلك النصية ورسائل الوسائط وسجل المكالمات. يقرأها فقط: لا يتغير شيء على هذا الهاتف.</string>
+    <string name="deck_camera_motion_detected">تم اكتشاف حركة</string>
 </resources>

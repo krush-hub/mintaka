@@ -665,6 +665,9 @@ pub mod qobject {
         /// The Mibo camera on this PC as JSON (`host`, `configured`,
         /// `hasKey`): never the access key.
         #[qproperty(QString, camera_json)]
+        /// Camera features/status/events/recordings as JSON (toggles chosen
+        /// here; never a host key). See `crate::camera_features`.
+        #[qproperty(QString, camera_features_json)]
         #[qproperty(i32, volume)]
         #[qproperty(bool, muted)]
         /// `-1`: no mic, `0`: live, `1`: muted.
@@ -745,6 +748,55 @@ pub mod qobject {
         fn choose_image(self: Pin<&mut DeckController>, url: &QString);
         #[qinvokable]
         fn image_url(self: &DeckController, id: &QString) -> QString;
+        /// One camera feature toggle (`motionAlert`, `recordMotion`, …),
+        /// chosen here and persisted on this PC only.
+        #[qinvokable]
+        #[cxx_name = "setCameraFeature"]
+        fn set_camera_feature(self: Pin<&mut DeckController>, key: &QString, on: bool);
+        #[qinvokable]
+        #[cxx_name = "setCameraRetentionDays"]
+        fn set_camera_retention_days(self: Pin<&mut DeckController>, days: i32);
+        /// Watched zone rectangle, permille of the picture.
+        #[qinvokable]
+        #[cxx_name = "setCameraZone"]
+        fn set_camera_zone(self: Pin<&mut DeckController>, x: i32, y: i32, width: i32, height: i32);
+        #[qinvokable]
+        #[cxx_name = "setCameraNightMode"]
+        fn set_camera_night_mode(self: Pin<&mut DeckController>, mode: &QString);
+        /// Privacy hours; -1 means no schedule on that side.
+        #[qinvokable]
+        #[cxx_name = "setCameraPrivacyHours"]
+        fn set_camera_privacy_hours(self: Pin<&mut DeckController>, start: i32, end: i32);
+        #[qinvokable]
+        #[cxx_name = "saveSecondCamera"]
+        fn save_second_camera(
+            self: Pin<&mut DeckController>,
+            host: &QString,
+            access_key: &QString,
+        ) -> QString;
+        #[qinvokable]
+        #[cxx_name = "clearSecondCamera"]
+        fn clear_second_camera(self: Pin<&mut DeckController>);
+        #[qinvokable]
+        #[cxx_name = "setActiveCamera"]
+        fn set_active_camera(self: Pin<&mut DeckController>, which: i32);
+        /// Quick snapshot to this PC; `camera_snapshot_done` follows.
+        #[qinvokable]
+        #[cxx_name = "cameraSnapshot"]
+        fn camera_snapshot(self: Pin<&mut DeckController>);
+        #[qinvokable]
+        #[cxx_name = "setCameraTalk"]
+        fn set_camera_talk(self: Pin<&mut DeckController>, on: bool);
+        #[qinvokable]
+        #[cxx_name = "setCameraListen"]
+        fn set_camera_listen(self: Pin<&mut DeckController>, on: bool);
+        /// Opens a saved photo/recording file on this PC.
+        #[qinvokable]
+        #[cxx_name = "openCameraFile"]
+        fn open_camera_file(self: &DeckController, url: &QString);
+        #[qsignal]
+        #[cxx_name = "cameraSnapshotDone"]
+        fn camera_snapshot_done(self: Pin<&mut DeckController>, ok: bool, url: QString, error: QString);
         /// A chosen picture is ready: its ID and `file:` URL, or `error`.
         #[qsignal]
         fn image_chosen(self: Pin<&mut DeckController>, id: QString, url: QString, error: QString);

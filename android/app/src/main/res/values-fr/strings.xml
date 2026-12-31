@@ -2123,4 +2123,5 @@
     <string name="settings_device_backup">Sauvegarde</string>
     <string name="backup_pc_toggle">Sauvegarder SMS et appels sur ce PC</string>
     <string name="backup_pc_toggle_hint">Désactivé par défaut. Ce PC garde une copie chiffrée de vos SMS, MMS et de votre historique d\'appels. Il les lit seulement : rien ne change sur ce téléphone.</string>
+    <string name="deck_camera_motion_detected">Mouvement détecté</string>
 </resources>

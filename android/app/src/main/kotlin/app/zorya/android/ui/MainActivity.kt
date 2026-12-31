@@ -46,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -123,7 +124,7 @@ class MainActivity : ComponentActivity() {
     private var slideKeyTick by mutableIntStateOf(0)
     private var requestedRemotePc by mutableStateOf<String?>(null)
     private var requestedRemoteMode by mutableStateOf(RemoteMode.Touchpad)
-    private var requestedDeckPc by mutableStateOf<String?>(null)
+    private var requestedDeckShow by mutableStateOf<Core.DeckShowRequest?>(null)
     private var requestedRecordPc by mutableStateOf<String?>(null)
 
     /**
@@ -231,8 +232,8 @@ class MainActivity : ComponentActivity() {
                         requestedRemotePc = requestedRemotePc,
                         requestedRemoteMode = requestedRemoteMode,
                         onRemoteConsumed = { requestedRemotePc = null },
-                        requestedDeckPc = requestedDeckPc,
-                        onDeckConsumed = { requestedDeckPc = null },
+                        requestedDeckShow = requestedDeckShow,
+                        onDeckConsumed = { requestedDeckShow = null },
                         requestedRecordPc = requestedRecordPc,
                         onRecordConsumed = { requestedRecordPc = null },
                         requestedWebcamPc = requestedWebcamPc,
@@ -413,7 +414,16 @@ class MainActivity : ComponentActivity() {
 
     private fun handleDeckIntent(intent: Intent?) {
         val pc = intent?.getStringExtra("deck_pc") ?: return
-        requestedDeckPc = pc
+        // The page a deck.show ask named ("camera" for a motion alert),
+        // and the ask's order, shared with Core's deckShowRequests flow so
+        // the UI takes it once whichever path delivers it first. Extras
+        // are dropped so a Recents redelivery doesn't reopen the Deck.
+        val page = intent.getStringExtra("deck_page").orEmpty()
+        val seq = intent.getLongExtra("deck_show_seq", 0L)
+        intent.removeExtra("deck_pc")
+        intent.removeExtra("deck_page")
+        intent.removeExtra("deck_show_seq")
+        requestedDeckShow = Core.DeckShowRequest(pc, page, seq)
     }
 
     private fun handleRecordIntent(intent: Intent?) {
@@ -501,7 +511,7 @@ private fun App(
     requestedRemotePc: String?,
     requestedRemoteMode: RemoteMode,
     onRemoteConsumed: () -> Unit,
-    requestedDeckPc: String?,
+    requestedDeckShow: Core.DeckShowRequest?,
     onDeckConsumed: () -> Unit,
     requestedRecordPc: String?,
     onRecordConsumed: () -> Unit,
@@ -579,6 +589,11 @@ private fun App(
     var remoteInitialMode by rememberSaveable { mutableStateOf(RemoteMode.Touchpad) }
     var remoteInitialGamepad by rememberSaveable { mutableStateOf(false) }
     var deckPcId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The deck.show ask the open Deck is answering (its page destination,
+    // "camera" for a motion alert), handed to DeckScreen as observable
+    // state so an already-open Deck jumps pages too. Cleared when the
+    // Deck closes, so a later manual open doesn't replay the alert.
+    var deckShowRequest by remember { mutableStateOf<Core.DeckShowRequest?>(null) }
     var deskPcId by rememberSaveable { mutableStateOf<String?>(null) }
     var deskRemotePagePcId by remember { mutableStateOf<String?>(null) }
     // What the Desk clock keeps while the Deck or the remote is over it; fresh each time it opens.
@@ -675,17 +690,55 @@ private fun App(
         }
     }
 
-    LaunchedEffect(requestedDeckPc, state.devices) {
-        val req = requestedDeckPc ?: return@LaunchedEffect
-        val target = if (req == "first") state.devices.firstOrNull()?.id else state.device(req)?.id
+    // A paired PC asked for the Deck (deck.show), maybe on a named page:
+    // the ask arrives on Core's flow while the UI is up (an already-open
+    // Deck jumps to the page, e.g. a motion alert to the camera) and in
+    // the activity intent on a cold or background start. Both carry the
+    // same seq, so each ask is queued once; it stays pending until its
+    // PC is in the device list, then opens that PC's Deck on the page.
+    var pendingDeckShow by remember { mutableStateOf<Core.DeckShowRequest?>(null) }
+    var newestDeckShowSeq by remember { mutableLongStateOf(0L) }
+    var localDeckShowSeq by remember { mutableLongStateOf(0L) }
+    fun queueDeckShow(request: Core.DeckShowRequest) {
+        // An ask without Core's seq (an intent from elsewhere) gets a
+        // local negative one, so DeckScreen still sees each ask as new.
+        val ask = if (request.seq > 0) request else request.copy(seq = --localDeckShowSeq)
+        if (ask.seq > 0) {
+            if (ask.seq <= newestDeckShowSeq) return
+            newestDeckShowSeq = ask.seq
+        }
+        pendingDeckShow = ask
+    }
+    LaunchedEffect(requestedDeckShow) {
+        requestedDeckShow?.let {
+            queueDeckShow(it)
+            onDeckConsumed()
+        }
+    }
+    LaunchedEffect(Unit) {
+        core.deckShowRequests.collect { queueDeckShow(it) }
+    }
+    LaunchedEffect(pendingDeckShow, state.devices) {
+        val req = pendingDeckShow ?: return@LaunchedEffect
+        val target = if (req.pcId == "first") {
+            state.devices.firstOrNull()?.id
+        } else {
+            state.device(req.pcId)?.id
+        }
         if (target != null) {
             remotePcId = null
             recordPcId = null
             deskPcId = null
             webcamPcId = null
             deckPcId = target
-            onDeckConsumed()
+            deckShowRequest = req.copy(pcId = target)
+            pendingDeckShow = null
         }
+    }
+    // The alert's destination belongs to the opening it caused: closing
+    // the Deck forgets it instead of replaying on the next manual open.
+    LaunchedEffect(deckPcId) {
+        if (deckPcId == null) deckShowRequest = null
     }
 
     // A paired PC asked to close the Deck open for it (deck.hide): close
@@ -1000,6 +1053,7 @@ private fun App(
                         core = core,
                         onBack = { deckPcId = null },
                         modifier = Modifier.fillMaxSize().padding(padding),
+                        showRequest = deckShowRequest,
                     )
                 }
             }

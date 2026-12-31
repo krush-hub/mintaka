@@ -298,9 +298,12 @@ pub enum NodeEvent {
         layout: crate::DeckLayout,
     },
     /// A paired PC asked this phone to open its Deck full screen now
-    /// (`deck.show`, docs/protocol/deck.md §2.9).
+    /// (`deck.show`, docs/protocol/deck.md §2.9). `page` is `"panel"`,
+    /// `"processes"`, `"buttons"` or `"camera"` to land on that page, or
+    /// `""` for no destination (an older PC, or an unknown page).
     DeckShow {
         device: DeviceId,
+        page: String,
     },
     /// A paired PC asked this phone to close the Deck it has open for that
     /// PC (`deck.hide`, docs/protocol/deck.md §2.9).

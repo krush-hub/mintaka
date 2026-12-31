@@ -364,14 +364,24 @@ The same button toggles: while the phone reports its Deck open (§2.10), the
 button is lit and tapping it again asks the phone to close that Deck:
 
 ```
-DeckShow = {}               // the open ask, t = "deck.show"
+DeckShow = {
+  page?: text,   // "panel" | "processes" | "buttons" | "camera": land there
+}               // the open ask, t = "deck.show"
 DeckHide = {}               // the close ask, t = "deck.hide"
 ```
 
 Only a phone that offers the `deck.show` capability is asked to open; an
 older phone never offered it and the PC says its app doesn't support that
 yet instead of asking into the void. The phone answers `ok` once it has
-taken the ask and brings its Deck forward for that PC. Opening a screen is
+taken the ask and brings its Deck forward for that PC. The ask may name a
+destination page — a security-camera motion alert asks for `"camera"`, so
+the Deck opens on the live picture (with a temporary "motion detected"
+banner over it), and an already-open Deck jumps to that page instead of
+staying where it was. The page is optional both ways: an older PC sends
+no field and the Deck opens where it would have anyway, an older phone
+ignores the field and just opens the Deck, and a page outside the four
+names sanitizes to no destination. No new capability gates the field: it
+rides `deck.show`, and naming a page never fails the ask. Opening a screen is
 changing what the phone shows, so the same per-device `toggles` switch that
 covers `phone.toggle.set` covers this: off for that PC, the answer is
 `DENIED`. Android may still refuse to bring a background app forward on

@@ -6081,8 +6081,16 @@ impl Node {
     /// (`deck.show`, docs/protocol/deck.md §2.9). `Unsupported` when the
     /// phone's app is too old to offer it.
     pub async fn show_deck(&self, phone: DeviceId) -> Result<()> {
+        self.show_deck_page(phone, "").await
+    }
+
+    /// Like [`show_deck`](Self::show_deck), landing on `page` (`"panel"`,
+    /// `"processes"`, `"buttons"` or `"camera"`; `""` or anything else asks
+    /// for no destination). An older phone opens its Deck and ignores the
+    /// page, so this never fails for naming one.
+    pub async fn show_deck_page(&self, phone: DeviceId, page: &str) -> Result<()> {
         let session = self.connected(&phone)?;
-        crate::deck::show(&self.shared, &session).await
+        crate::deck::show(&self.shared, &session, page).await
     }
 
     /// Asks a connected phone to close the Deck it has open for this PC

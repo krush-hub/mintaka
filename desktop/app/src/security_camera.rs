@@ -151,7 +151,7 @@ pub fn is_open() -> bool {
 /// Whether a camera is configured on this PC (Deck > Camera). The key
 /// itself is never part of the answer.
 pub fn is_configured() -> bool {
-    deck::camera_config().is_configured()
+    deck::active_camera_config().is_configured()
 }
 
 /// Opens the window and starts the pull. `false` when no camera is
@@ -159,7 +159,7 @@ pub fn is_configured() -> bool {
 /// Already open, this only says so (the bridge raises the window),
 /// unless the pull ended for good, which opening again retries.
 pub fn open() -> bool {
-    let config = deck::camera_config();
+    let config = deck::active_camera_config();
     if !config.is_configured() {
         return false;
     }
@@ -191,7 +191,7 @@ pub fn config_changed() {
     if !is_open() {
         return;
     }
-    let config = deck::camera_config();
+    let config = deck::active_camera_config();
     if !config.is_configured() {
         close();
     } else if with(|v| v.config.as_ref() != Some(&config)) {

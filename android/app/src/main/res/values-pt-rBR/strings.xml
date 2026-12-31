@@ -651,6 +651,7 @@
     <string name="deck_camera_error">Não foi possível carregar a câmera. Tentando de novo…</string>
     <string name="deck_camera_open">Abrir a câmera</string>
     <string name="deck_camera_age">há %1$ds</string>
+    <string name="deck_camera_motion_detected">Movimento detectado</string>
     <string name="deck_processes_header">PROCESSOS</string>
     <string name="deck_processes_summary">CPU total %1$s · %2$d processos</string>
     <string name="deck_processes_cpu">CPU</string>

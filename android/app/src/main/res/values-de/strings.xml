@@ -2262,4 +2262,5 @@
     <string name="settings_device_backup">Sicherung</string>
     <string name="backup_pc_toggle">SMS und Anrufe auf diesem PC sichern</string>
     <string name="backup_pc_toggle_hint">Standardmäßig aus. Dieser PC behält eine verschlüsselte Kopie deiner SMS, MMS und Anrufliste. Er liest sie nur: Auf diesem Telefon ändert sich nichts.</string>
+    <string name="deck_camera_motion_detected">Bewegung erkannt</string>
 </resources>

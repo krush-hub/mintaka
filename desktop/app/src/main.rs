@@ -23,6 +23,7 @@ mod call_audio;
 mod call_audio_test;
 mod call_volume;
 mod calls;
+mod camera_features;
 mod camera_window;
 mod chat;
 mod clipboard;

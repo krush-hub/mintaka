@@ -1046,14 +1046,19 @@ async fn fetch_images(shared: Arc<Shared>, session: Arc<Session>, ids: Vec<Strin
 }
 
 /// Asks a paired phone to open its Deck full screen now (`deck.show`,
-/// docs/protocol/deck.md §2.9). An older phone never offered the `deck.show`
-/// capability, so this answers unsupported instead of asking into the void.
-pub(crate) async fn show(shared: &Arc<Shared>, session: &Arc<Session>) -> Result<()> {
+/// docs/protocol/deck.md §2.9), landing on `page` when it names one
+/// (`"panel"`, `"processes"`, `"buttons"` or `"camera"`; `""` or anything
+/// else asks for no destination, and the field stays off the wire, so an
+/// older phone sees the empty body it always did). An older phone never
+/// offered the `deck.show` capability, so this answers unsupported instead
+/// of asking into the void.
+pub(crate) async fn show(shared: &Arc<Shared>, session: &Arc<Session>, page: &str) -> Result<()> {
     let peer_caps = shared.store.get_peer(&session.peer)?.map(|p| p.caps).unwrap_or_default();
     if !peer_caps.contains(DECK_SHOW) {
         return Err(Error::Unsupported);
     }
-    let env = Envelope::new(types::DECK_SHOW, &DeckShow::default())?;
+    let ask = DeckShow { page: page.to_owned() }.sanitized();
+    let env = Envelope::new(types::DECK_SHOW, &ask)?;
     session.request(env, REQUEST_TIMEOUT).await?.expect(types::OK)?;
     Ok(())
 }
@@ -1217,15 +1222,20 @@ pub(crate) async fn handle(shared: &Arc<Shared>, session: &Arc<Session>, env: &E
         types::DECK_SHOW => {
             // Opening a screen on the phone is changing what it shows, like
             // a quick-settings toggle: the same `toggles` switch covers it.
-            let reply = if env.body::<DeckShow>().is_err() {
-                Envelope::error(ErrorCode::BadMessage, "invalid deck.show body")
-            } else if !shared.we_offer(DECK_SHOW) {
-                Envelope::error(ErrorCode::Unsupported, "no Deck to show here")
-            } else if !shared.toggle_on(&peer, crate::toggles::TOGGLE) {
-                Envelope::error(ErrorCode::Denied, "phone controls are turned off for this device")
-            } else {
-                shared.emit(NodeEvent::DeckShow { device: peer });
-                Envelope::empty(types::OK)
+            let reply = match env.body::<DeckShow>() {
+                Err(_) => Envelope::error(ErrorCode::BadMessage, "invalid deck.show body"),
+                Ok(_) if !shared.we_offer(DECK_SHOW) => {
+                    Envelope::error(ErrorCode::Unsupported, "no Deck to show here")
+                }
+                Ok(_) if !shared.toggle_on(&peer, crate::toggles::TOGGLE) => {
+                    Envelope::error(ErrorCode::Denied, "phone controls are turned off for this device")
+                }
+                Ok(ask) => {
+                    // An unknown page sanitizes to no destination: the Deck
+                    // still opens, it just lands where it would have anyway.
+                    shared.emit(NodeEvent::DeckShow { device: peer, page: ask.sanitized().page });
+                    Envelope::empty(types::OK)
+                }
             };
             session.send(reply.reply_to(env.id)).await?;
         }

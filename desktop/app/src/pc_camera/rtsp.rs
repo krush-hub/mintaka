@@ -126,6 +126,49 @@ pub struct AccessUnit {
     pub received_at_ms: u64,
 }
 
+/// The sound codecs these cameras offer on the RTSP audio track. G.711
+/// (PCMA/PCMU, 8 kHz) is what the Mibo line sends and what
+/// `crate::camera_features` decodes; AAC is reported honestly and left
+/// undecoded there rather than faked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AudioCodec {
+    /// G.711 A-law (`PCMA`, static payload type 8).
+    Pcma,
+    /// G.711 mu-law (`PCMU`, static payload type 0).
+    Pcmu,
+    /// AAC (`MPEG4-GENERIC`, RFC 3640 framing already undone).
+    Aac,
+}
+
+impl AudioCodec {
+    /// The SDP `rtpmap` name, for messages.
+    pub fn name(self) -> &'static str {
+        match self {
+            AudioCodec::Pcma => "PCMA",
+            AudioCodec::Pcmu => "PCMU",
+            AudioCodec::Aac => "AAC",
+        }
+    }
+}
+
+/// One packet of camera sound: the RTP payload with its headers (and,
+/// for AAC, its AU headers) stripped, still encoded.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AudioPacket {
+    /// How `payload` is encoded.
+    pub codec: AudioCodec,
+    /// The encoded sound (for G.711, one byte per sample).
+    pub payload: Vec<u8>,
+    /// Sample rate from the SDP (8000 for G.711).
+    pub sample_rate: u32,
+    /// Channel count from the SDP (1 on these cameras).
+    pub channels: u16,
+    /// The RTP timestamp the camera stamped on the packet.
+    pub rtp_timestamp: u32,
+    /// When this PC finished receiving it, milliseconds since the epoch.
+    pub received_at_ms: u64,
+}
+
 /// Why a stream didn't start, or ended. Wraps the snapshot path's
 /// [`CameraError`] for everything the two paths share (configuration,
 /// connection, authentication), and adds the two failures only a live
@@ -252,6 +295,18 @@ pub trait AccessUnitSink: Send {
 
     /// A state change; the default ignores it.
     fn on_state(&mut self, _state: &StreamState) {}
+
+    /// Whether this session carries sound, said once after PLAY when
+    /// [`StreamOptions::want_audio`] was set: the codec, rate and
+    /// channels the SDP offered, or `None` when the camera offered no
+    /// audio track this client speaks (or its SETUP was refused) — so
+    /// a listener can say so instead of waiting in silence. The
+    /// default ignores it.
+    fn on_audio_track(&mut self, _codec: Option<AudioCodec>, _sample_rate: u32, _channels: u16) {}
+
+    /// One packet of camera sound, when the audio track was set up.
+    /// The default ignores it.
+    fn on_audio(&mut self, _packet: AudioPacket) {}
 }
 
 impl<F> AccessUnitSink for F
@@ -284,6 +339,14 @@ pub struct StreamOptions {
     pub initial_backoff: Duration,
     /// Longest reconnect delay.
     pub max_backoff: Duration,
+    /// Also SETUP the SDP's audio track (G.711 or AAC) and hand its
+    /// packets to [`AccessUnitSink::on_audio`]. Off by default: the
+    /// Deck's picture surfaces never asked for sound, and a camera
+    /// session that carries it costs the camera (and this PC) for
+    /// nothing. A refused or absent audio track never ends the
+    /// picture; it is reported through
+    /// [`AccessUnitSink::on_audio_track`].
+    pub want_audio: bool,
 }
 
 impl Default for StreamOptions {
@@ -295,6 +358,7 @@ impl Default for StreamOptions {
             stall_timeout: Duration::from_secs(10),
             initial_backoff: Duration::from_millis(500),
             max_backoff: Duration::from_secs(30),
+            want_audio: false,
         }
     }
 }
@@ -544,6 +608,28 @@ fn session(
     let rtp_channel = parse_interleaved(setup.header("transport")).unwrap_or(0);
     let rtcp_channel = rtp_channel.saturating_add(1);
 
+    // The audio track, when asked for and offered: a second SETUP on
+    // the same session, interleaved after the video's channels. Its
+    // refusal (or absence) never ends the picture — a listener is told
+    // through `on_audio_track` and decides for itself.
+    let mut audio: Option<(AudioTrack, u8)> = None;
+    if options.want_audio
+        && let Some(track) = &track.audio
+    {
+        let mut headers = vec![("Transport", "RTP/AVP/TCP;unicast;interleaved=2-3".to_owned())];
+        if let Some(id) = &session_id {
+            headers.push(("Session", id.clone()));
+        }
+        match client.request("SETUP", &track.control_url, &headers, deadline, stop) {
+            Ok(Some(answer)) if answer.status == 200 => {
+                let channel = parse_interleaved(answer.header("transport")).unwrap_or(2);
+                audio = Some((track.clone(), channel));
+            }
+            Ok(Some(_)) | Err(_) => {}
+            Ok(None) => return Ok(()),
+        }
+    }
+
     let mut play_headers = vec![("Range", "npt=0.000-".to_owned())];
     if let Some(id) = &session_id {
         play_headers.push(("Session", id.clone()));
@@ -564,6 +650,12 @@ fn session(
     // carried none, or the picture changes.
     let mut announced_format: Option<StreamFormat> = None;
     announce_format(sink, &depacketizer, &mut announced_format);
+    if options.want_audio {
+        match &audio {
+            Some((track, _)) => sink.on_audio_track(Some(track.codec), track.sample_rate, track.channels),
+            None => sink.on_audio_track(None, 0, 0),
+        }
+    }
     sink.on_state(&StreamState::Playing);
     // Keep the session alive well inside the camera's own timeout; a
     // camera that names none gets the usual half-minute cadence.
@@ -592,6 +684,14 @@ fn session(
                 if channel == rtcp_channel && payload.get(1) == Some(&203) {
                     // RTCP BYE: the camera ended the session itself.
                     break Err(StreamError::Camera(CameraError::Io));
+                }
+                if let Some((track, audio_channel)) = &audio
+                    && channel == *audio_channel
+                {
+                    if let Some(packet) = audio_packet(track, &payload) {
+                        sink.on_audio(packet);
+                    }
+                    continue;
                 }
                 if channel != rtp_channel {
                     continue;
@@ -629,6 +729,75 @@ fn session(
     *streamed_for = play_started.elapsed();
     client.teardown(&base_url, session_id.as_deref());
     outcome
+}
+
+/// One interleaved RTP packet as an [`AudioPacket`]: headers stripped,
+/// and for AAC the RFC 3640 AU-header section too (the access units
+/// themselves are handed on concatenated; decoding them is not this
+/// client's job). `None` for a packet that isn't the track's payload
+/// type or doesn't parse.
+fn audio_packet(track: &AudioTrack, packet: &[u8]) -> Option<AudioPacket> {
+    let (payload_type, timestamp, payload) = rtp_payload(packet)?;
+    if payload_type != track.payload_type || payload.is_empty() {
+        return None;
+    }
+    let payload = match track.codec {
+        AudioCodec::Pcma | AudioCodec::Pcmu => payload.to_vec(),
+        AudioCodec::Aac => {
+            // AU-headers-length (in bits), then that many bits of
+            // headers; the sound starts at the next whole byte.
+            if payload.len() < 2 {
+                return None;
+            }
+            let header_bits = usize::from(u16::from_be_bytes([payload[0], payload[1]]));
+            let start = 2 + header_bits.div_ceil(8);
+            if start >= payload.len() {
+                return None;
+            }
+            payload[start..].to_vec()
+        }
+    };
+    Some(AudioPacket {
+        codec: track.codec,
+        payload,
+        sample_rate: track.sample_rate,
+        channels: track.channels,
+        rtp_timestamp: timestamp,
+        received_at_ms: now_ms(),
+    })
+}
+
+/// An RTP packet's payload type, timestamp and payload, past the fixed
+/// header, any CSRCs and extension, and any padding.
+fn rtp_payload(packet: &[u8]) -> Option<(u8, u32, &[u8])> {
+    if packet.len() < 12 || packet[0] >> 6 != 2 {
+        return None;
+    }
+    let padding = packet[0] & 0x20 != 0;
+    let extension = packet[0] & 0x10 != 0;
+    let csrc_count = usize::from(packet[0] & 0x0F);
+    let payload_type = packet[1] & 0x7F;
+    let timestamp = u32::from_be_bytes([packet[4], packet[5], packet[6], packet[7]]);
+    let mut at = 12 + csrc_count * 4;
+    if extension {
+        if packet.len() < at + 4 {
+            return None;
+        }
+        let words = usize::from(u16::from_be_bytes([packet[at + 2], packet[at + 3]]));
+        at += 4 + words * 4;
+    }
+    if at > packet.len() {
+        return None;
+    }
+    let mut payload = &packet[at..];
+    if padding {
+        let pad = usize::from(*payload.last()?);
+        if pad == 0 || pad > payload.len() {
+            return None;
+        }
+        payload = &payload[..payload.len() - pad];
+    }
+    Some((payload_type, timestamp, payload))
 }
 
 /// Announces the depacketizer's current format when it is known and
@@ -1020,39 +1189,83 @@ struct VideoTrack {
     payload_type: u8,
     sps: Option<Vec<u8>>,
     pps: Option<Vec<u8>>,
+    /// The audio track the same SDP offered, when it offered one this
+    /// client speaks. Only SETUP when [`StreamOptions::want_audio`].
+    audio: Option<AudioTrack>,
+}
+
+/// The audio track out of a DESCRIBE answer's SDP.
+#[derive(Debug, Clone)]
+struct AudioTrack {
+    control_url: String,
+    payload_type: u8,
+    codec: AudioCodec,
+    sample_rate: u32,
+    channels: u16,
 }
 
 fn parse_sdp(sdp: &str, base_url: &str) -> Result<VideoTrack, StreamError> {
-    // One media section's worth of lines, kept only for video: these
-    // cameras also offer an audio track, which this client never SETUPs.
-    let mut in_video = false;
+    // One media section's worth of lines at a time: the video track
+    // (always) and the audio track beside it (kept, but only SETUP
+    // when the caller asked for sound).
+    #[derive(PartialEq)]
+    enum Section {
+        Other,
+        Video,
+        Audio,
+    }
+    let mut section = Section::Other;
     let mut payload_types: Vec<u8> = Vec::new();
     let mut rtpmap: Vec<(u8, String)> = Vec::new();
     let mut fmtp: Vec<(u8, String)> = Vec::new();
     let mut control: Option<String> = None;
+    let mut audio_pts: Vec<u8> = Vec::new();
+    // pt -> (encoding, rate, channels) from the audio rtpmap lines.
+    let mut audio_rtpmap: Vec<(u8, String, u32, u16)> = Vec::new();
+    let mut audio_control: Option<String> = None;
     for line in sdp.lines().map(str::trim) {
         if let Some(media) = line.strip_prefix("m=") {
             let mut fields = media.split_whitespace();
-            in_video = fields.next() == Some("video");
-            if in_video {
-                // m=video <port> <proto> <pt> [<pt>...]
-                payload_types = fields.skip(2).filter_map(|pt| pt.parse::<u8>().ok()).collect();
+            section = match fields.next() {
+                Some("video") => Section::Video,
+                Some("audio") => Section::Audio,
+                _ => Section::Other,
+            };
+            // m=<kind> <port> <proto> <pt> [<pt>...]
+            let pts: Vec<u8> = fields.skip(2).filter_map(|pt| pt.parse::<u8>().ok()).collect();
+            match section {
+                Section::Video => payload_types = pts,
+                Section::Audio => audio_pts = pts,
+                Section::Other => {}
             }
             continue;
         }
-        if !in_video {
+        if section == Section::Other {
             continue;
         }
         let Some(attribute) = line.strip_prefix("a=") else { continue };
         if let Some(value) = attribute.strip_prefix("control:") {
-            control = Some(value.trim().to_owned());
+            match section {
+                Section::Video => control = Some(value.trim().to_owned()),
+                Section::Audio => audio_control = Some(value.trim().to_owned()),
+                Section::Other => {}
+            }
         } else if let Some(value) = attribute.strip_prefix("rtpmap:")
             && let Some((pt, encoding)) = value.split_once(char::is_whitespace)
             && let Ok(pt) = pt.trim().parse::<u8>()
         {
-            let codec = encoding.trim().split('/').next().unwrap_or_default().to_owned();
-            rtpmap.push((pt, codec));
-        } else if let Some(value) = attribute.strip_prefix("fmtp:")
+            // <codec>/<rate>[/<channels>]
+            let mut parts = encoding.trim().split('/');
+            let codec = parts.next().unwrap_or_default().to_owned();
+            if section == Section::Audio {
+                let rate = parts.next().and_then(|rate| rate.parse::<u32>().ok()).unwrap_or(8000);
+                let channels = parts.next().and_then(|n| n.parse::<u16>().ok()).unwrap_or(1);
+                audio_rtpmap.push((pt, codec, rate, channels));
+            } else {
+                rtpmap.push((pt, codec));
+            }
+        } else if section == Section::Video
+            && let Some(value) = attribute.strip_prefix("fmtp:")
             && let Some((pt, params)) = value.split_once(char::is_whitespace)
             && let Ok(pt) = pt.trim().parse::<u8>()
         {
@@ -1086,14 +1299,46 @@ fn parse_sdp(sdp: &str, base_url: &str) -> Result<VideoTrack, StreamError> {
             }
         }
     }
-    let control_url = match control.as_deref() {
+    let resolve = |control: Option<&str>| match control {
         None | Some("*") => base_url.to_owned(),
         Some(url) if url.starts_with("rtsp://") => url.to_owned(),
         // Dahua's shape: Content-Base ends in the stream URL and the
         // track is `trackID=0` under it, query and all.
         Some(track) => format!("{}/{}", base_url.trim_end_matches('/'), track),
     };
-    Ok(VideoTrack { control_url, payload_type, sps, pps })
+    let control_url = resolve(control.as_deref());
+    // The first audio payload type this client speaks. G.711's static
+    // types (0 = PCMU, 8 = PCMA) may come without an rtpmap line.
+    let audio = audio_pts.iter().copied().find_map(|pt| {
+        let mapped = audio_rtpmap.iter().find(|(mapped, ..)| *mapped == pt);
+        let (codec, sample_rate, channels) = match mapped {
+            Some((_, name, rate, channels)) => {
+                let codec = if name.eq_ignore_ascii_case("PCMA") {
+                    AudioCodec::Pcma
+                } else if name.eq_ignore_ascii_case("PCMU") {
+                    AudioCodec::Pcmu
+                } else if name.eq_ignore_ascii_case("MPEG4-GENERIC") {
+                    AudioCodec::Aac
+                } else {
+                    return None;
+                };
+                (codec, *rate, *channels)
+            }
+            None => match pt {
+                0 => (AudioCodec::Pcmu, 8000, 1),
+                8 => (AudioCodec::Pcma, 8000, 1),
+                _ => return None,
+            },
+        };
+        Some(AudioTrack {
+            control_url: resolve(audio_control.as_deref()),
+            payload_type: pt,
+            codec,
+            sample_rate,
+            channels,
+        })
+    });
+    Ok(VideoTrack { control_url, payload_type, sps, pps, audio })
 }
 
 /// Standard base64, padding optional, for SDP parameter sets. `None` on
@@ -1949,6 +2194,57 @@ mod tests {
         );
         assert!(StreamError::UnsupportedCodec("H265".into()).is_fatal());
         assert!(!StreamError::Camera(CameraError::Connect).is_fatal());
+    }
+
+    #[test]
+    fn sdp_names_the_audio_track_beside_the_video() {
+        // G.711 A-law with an rtpmap, the Mibo shape.
+        let sdp = "m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\na=control:trackID=0\r\n\
+                   m=audio 0 RTP/AVP 8\r\na=rtpmap:8 PCMA/8000/1\r\na=control:trackID=1\r\n";
+        let track = parse_sdp(sdp, "rtsp://192.168.1.10:554/cam/realmonitor?channel=1&subtype=1").unwrap();
+        let audio = track.audio.expect("an audio track");
+        assert_eq!(audio.codec, AudioCodec::Pcma);
+        assert_eq!((audio.payload_type, audio.sample_rate, audio.channels), (8, 8000, 1));
+        assert!(audio.control_url.ends_with("/trackID=1"), "{}", audio.control_url);
+
+        // The static mu-law type needs no rtpmap; AAC is named as AAC;
+        // a codec this client doesn't speak is no track at all.
+        let sdp = "m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n\
+                   m=audio 0 RTP/AVP 0\r\na=control:trackID=1\r\n";
+        let audio = parse_sdp(sdp, "rtsp://h/cam").unwrap().audio.unwrap();
+        assert_eq!(audio.codec, AudioCodec::Pcmu);
+        let sdp = "m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n\
+                   m=audio 0 RTP/AVP 97\r\na=rtpmap:97 MPEG4-GENERIC/16000/1\r\na=control:trackID=1\r\n";
+        let audio = parse_sdp(sdp, "rtsp://h/cam").unwrap().audio.unwrap();
+        assert_eq!((audio.codec, audio.sample_rate), (AudioCodec::Aac, 16000));
+        let sdp = "m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n\
+                   m=audio 0 RTP/AVP 98\r\na=rtpmap:98 G726-40/8000\r\na=control:trackID=1\r\n";
+        assert!(parse_sdp(sdp, "rtsp://h/cam").unwrap().audio.is_none());
+    }
+
+    #[test]
+    fn audio_packets_strip_their_headers() {
+        let track = AudioTrack {
+            control_url: String::new(),
+            payload_type: 8,
+            codec: AudioCodec::Pcma,
+            sample_rate: 8000,
+            channels: 1,
+        };
+        // RTP v2, no CSRC/extension/padding, PT 8, then A-law bytes.
+        let mut packet = vec![0x80, 8, 0, 1, 0, 0, 0x10, 0, 1, 2, 3, 4];
+        packet.extend_from_slice(&[0xD5, 0x55, 0xD5]);
+        let audio = audio_packet(&track, &packet).unwrap();
+        assert_eq!(audio.payload, [0xD5, 0x55, 0xD5]);
+        assert_eq!(audio.rtp_timestamp, 0x1000);
+        // Another payload type is not this track's sound.
+        packet[1] = 96;
+        assert!(audio_packet(&track, &packet).is_none());
+        // AAC: AU-headers-length 16 bits, two header bytes, then sound.
+        let track = AudioTrack { payload_type: 97, codec: AudioCodec::Aac, ..track };
+        let mut packet = vec![0x80, 97, 0, 1, 0, 0, 0, 0, 1, 2, 3, 4, 0, 16, 0x10, 0x00];
+        packet.extend_from_slice(&[0xFF, 0xF1, 0x50]);
+        assert_eq!(audio_packet(&track, &packet).unwrap().payload, [0xFF, 0xF1, 0x50]);
     }
 
     #[test]

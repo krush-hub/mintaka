@@ -2120,4 +2120,5 @@
     <string name="settings_device_backup">备份</string>
     <string name="backup_pc_toggle">在这台电脑上备份短信和通话</string>
     <string name="backup_pc_toggle_hint">默认关闭。让这台电脑保存你的短信、彩信和通话记录的加密副本。只读取：这部手机上的内容不会改变。</string>
+    <string name="deck_camera_motion_detected">检测到移动</string>
 </resources>

@@ -5787,10 +5787,28 @@ impl DeckPanelConfig {
 }
 
 /// Body of `deck.show`: a paired PC asks the phone to open its Deck full
-/// screen now (`docs/protocol/deck.md` §2.9). Empty for now; a phone that
-/// doesn't know it never offered the `deck.show` capability.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DeckShow {}
+/// screen now (`docs/protocol/deck.md` §2.9), optionally on a named page.
+/// A phone that doesn't know it never offered the `deck.show` capability.
+/// The page is optional on the wire both ways: an older PC sends no field
+/// (the Deck opens where it would have anyway) and an older phone ignores
+/// the field a newer PC sends (it opens the Deck, just not on that page).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeckShow {
+    /// `"panel"`, `"processes"`, `"buttons"` or `"camera"` to land on that
+    /// page; `""` (absent on the wire) for no destination. Anything else
+    /// sanitizes to `""`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub page: String,
+}
+
+impl DeckShow {
+    pub fn sanitized(mut self) -> Self {
+        if !matches!(self.page.as_str(), "panel" | "processes" | "buttons" | "camera") {
+            self.page.clear();
+        }
+        self
+    }
+}
 
 /// Body of `deck.hide`: a paired PC asks the phone to close the Deck it
 /// has open for that PC (`docs/protocol/deck.md` §2.9) — the same desk-panel
@@ -10123,11 +10141,28 @@ name"
         assert_eq!(DeckOpenState { open: true, page: "elsewhere".into() }.sanitized().page, "");
         assert_eq!(DeckOpenState { open: false, page: "panel".into() }.sanitized().page, "");
 
-        // The open/close asks are distinct empty bodies on distinct types:
+        // The open/close asks are distinct bodies on distinct types:
         // closing is its own `deck.hide`, never a flag on `deck.show`, so an
         // older phone that only knows `deck.show` is never asked to close.
+        // The open ask's page is optional both ways: absent (an older PC)
+        // reads as no destination and stays off the wire, so an older phone
+        // sees the empty body it always did; a named page round-trips, and
+        // an unknown one sanitizes away instead of landing nowhere.
         let env = Envelope::new(types::DECK_SHOW, &DeckShow::default()).unwrap();
-        assert_eq!(Envelope::from_cbor(&env.to_cbor()).unwrap().t, types::DECK_SHOW);
+        let back = Envelope::from_cbor(&env.to_cbor()).unwrap();
+        assert_eq!(back.t, types::DECK_SHOW);
+        assert_eq!(back.body::<DeckShow>().unwrap(), DeckShow::default());
+        let Some(ciborium::Value::Map(fields)) = env.body_value().unwrap() else {
+            panic!("deck.show body is not a map")
+        };
+        assert!(fields.is_empty(), "an empty page stays off the wire: {fields:?}");
+        for page in ["panel", "processes", "buttons", "camera"] {
+            let show = DeckShow { page: page.into() };
+            let env = Envelope::new(types::DECK_SHOW, &show).unwrap();
+            let back: DeckShow = Envelope::from_cbor(&env.to_cbor()).unwrap().body().unwrap();
+            assert_eq!(back.sanitized(), show);
+        }
+        assert_eq!(DeckShow { page: "elsewhere".into() }.sanitized().page, "");
         let env = Envelope::new(types::DECK_HIDE, &DeckHide::default()).unwrap();
         let back = Envelope::from_cbor(&env.to_cbor()).unwrap();
         assert_eq!(back.t, types::DECK_HIDE);

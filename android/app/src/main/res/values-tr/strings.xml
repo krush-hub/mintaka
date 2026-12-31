@@ -2261,4 +2261,5 @@
     <string name="settings_device_backup">Yedek</string>
     <string name="backup_pc_toggle">SMS ve aramaları bu PC\'ye yedekle</string>
     <string name="backup_pc_toggle_hint">Varsayılan olarak kapalı. Bu PC, SMS, MMS ve arama geçmişinizin şifreli bir kopyasını tutar. Yalnızca okur: bu telefonda hiçbir şey değişmez.</string>
+    <string name="deck_camera_motion_detected">Hareket algılandı</string>
 </resources>

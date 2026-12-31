@@ -201,6 +201,25 @@ pub fn set_page_active(active: bool) {
 /// keeps speaker volume, microphone mute, output devices, and external
 /// `deck.json` edits in sync.
 pub fn init(data_dir: &Path) {
+    // Camera features (alerts, recording, history, …): toggles chosen on
+    // this PC, all off until turned on in Deck > Camera. An alert with
+    // "jump to camera" on asks every online phone to open its Deck
+    // straight on the camera page, so whoever is entering is seen at once.
+    crate::camera_features::init(data_dir);
+    crate::camera_features::set_change_handler(std::sync::Arc::new(|| {
+        core_host::host().hub.update(|_| Changes::DECK);
+    }));
+    crate::camera_features::set_alert_handler(std::sync::Arc::new(|_kind| {
+        let Some(node) = core_host::node() else { return };
+        core_host::spawn(async move {
+            let Ok(devices) = node.paired_devices() else { return };
+            for device in devices {
+                if matches!(device.link, zorya_core::LinkState::Online { .. }) {
+                    let _ = node.show_deck_page(device.id, "camera").await;
+                }
+            }
+        });
+    }));
     let path = data_dir.join(FILE_NAME);
     // Read before the layout: a deck.json the layout loader can't read is
     // renamed aside, and the camera configured in it should survive that.
@@ -557,6 +576,21 @@ pub fn camera_config() -> CameraConfig {
     lock(&DECK).as_ref().map(|rt| rt.camera.clone()).unwrap_or_default()
 }
 
+/// The camera actually watched: the second one when it is configured and
+/// chosen active in Deck > Camera, else the first. Streams and snapshots
+/// read this; the Deck page's fields keep editing the first camera.
+pub fn active_camera_config() -> CameraConfig {
+    crate::camera_features::active_config(camera_config())
+}
+
+/// The active camera changed: running streams end so phones and the PC
+/// window ask again against the newly chosen camera.
+pub fn camera_switched() {
+    pc_camera::collector().clear_cache();
+    register_camera_source(true);
+    core_host::host().hub.update(|_| Changes::DECK);
+}
+
 /// Saves the camera's host and access key from the Deck page. An empty
 /// `access_key` keeps the saved one (the page never receives it back, so
 /// its field starts empty); clearing is [`clear_camera`].
@@ -592,7 +626,10 @@ pub fn camera_snapshot() -> Option<zorya_core::PcCameraFrame> {
     if !panel.camera_page && !panel.camera_thumbnail {
         return None;
     }
-    let config = camera_config();
+    if crate::camera_features::privacy_active() {
+        return None;
+    }
+    let config = active_camera_config();
     if !config.is_configured() {
         return None;
     }
@@ -608,7 +645,7 @@ pub fn camera_snapshot() -> Option<zorya_core::PcCameraFrame> {
 /// refusal must not read as a refused key. `Ok(None)` is a live
 /// camera with no preview picture.
 pub fn test_camera() -> Result<Option<Vec<u8>>, pc_camera::CameraError> {
-    let config = camera_config();
+    let config = active_camera_config();
     pc_camera::rtsp::probe(&config).map_err(|error| match error {
         pc_camera::rtsp::StreamError::Camera(error) => error,
         // A stream we can't depacketize, or an RTSP status we can't
@@ -635,10 +672,10 @@ fn camera_live_source() -> std::sync::Arc<pc_camera::LiveSource> {
                     pc_camera::rtsp::StreamKind::Page => panel.camera_page,
                     pc_camera::rtsp::StreamKind::Thumbnail => panel.camera_thumbnail && panel.camera_page,
                 };
-                if !surface_on {
+                if !surface_on || crate::camera_features::privacy_active() {
                     return None;
                 }
-                let camera = camera_config();
+                let camera = active_camera_config();
                 camera.is_configured().then_some(camera)
             })))
         })

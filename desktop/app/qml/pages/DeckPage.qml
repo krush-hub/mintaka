@@ -50,6 +50,43 @@ Item {
         }
     }
     readonly property bool cameraConfigured: cameraOptions.configured === true
+    // Camera features chosen here (alerts, recording, privacy, …), live
+    // status, event history and recordings. Every function has its own
+    // switch below; all start off.
+    readonly property var cameraFeaturesData: {
+        try {
+            return JSON.parse(DeckController.cameraFeaturesJson)
+        } catch (e) {
+            return ({})
+        }
+    }
+    readonly property var cameraFeatures: cameraFeaturesData.features || ({})
+    readonly property var cameraFeatureStatus: cameraFeaturesData.status || ({})
+    readonly property var cameraEvents: cameraFeaturesData.events || []
+    readonly property var cameraRecordings: cameraFeaturesData.recordings || []
+    readonly property var secondCamera: cameraFeaturesData.second || ({})
+    readonly property var cameraFeatureChoices: [
+        { key: "motionAlert", label: qsTr("Motion detection alert") },
+        { key: "personAlert", label: qsTr("Person detection alert") },
+        { key: "zoneAlert", label: qsTr("Watched zone alert") },
+        { key: "jumpToCamera", label: qsTr("On motion, Deck jumps straight to the camera") },
+        { key: "alertPhoto", label: qsTr("Alert photo in the history") },
+        { key: "recordContinuous", label: qsTr("Record continuously on this PC") },
+        { key: "recordMotion", label: qsTr("Record when motion is detected") },
+        { key: "quickSnapshot", label: qsTr("Quick snapshot button") },
+        { key: "timeline", label: qsTr("Recording timeline (DVR)") },
+        { key: "listenAudio", label: qsTr("Listen to the camera audio") },
+        { key: "talkAudio", label: qsTr("Talk through the camera") },
+        { key: "privacyMode", label: qsTr("Privacy mode") },
+        { key: "nightVision", label: qsTr("Manual night vision") },
+        { key: "history", label: qsTr("Event history") },
+        { key: "secondCamera", label: qsTr("Second camera") }
+    ]
+    function cameraKindLabel(kind) {
+        if (kind === "person") return qsTr("Person detected")
+        if (kind === "zone") return qsTr("Movement in the watched zone")
+        return qsTr("Motion detected")
+    }
     property string cameraHostText: ""
     property string cameraStatus: ""
     property string cameraPicture: ""
@@ -498,6 +535,11 @@ Item {
             page.cameraTesting = false
             page.cameraStatus = message
             page.cameraPicture = ok ? picture : ""
+        }
+        function onCameraSnapshotDone(ok, url, error) {
+            page.cameraStatus = ok ? qsTr("Photo saved on this PC.") : error
+            if (ok && url.length > 0)
+                page.cameraPicture = url
         }
         function onImageChosen(id, url, error) {
             if (!editorSheet.choosingImage)
@@ -1424,6 +1466,372 @@ Item {
                             enabled: page.cameraConfigured
                             checked: page.panelOptions.cameraThumbnail === true
                             onToggled: (next) => DeckController.setPanelOption("cameraThumbnail", next)
+                        }
+                    }
+                    // ---- Every camera function, each with its own switch ----
+                    Txt { text: qsTr("Camera functions"); role: "title" }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        text: qsTr("Each function turns on and off here. Alerts and recording start off; nothing records or alerts until you turn it on.")
+                    }
+                    Repeater {
+                        model: page.cameraFeatureChoices
+                        delegate: Row {
+                            required property var modelData
+                            width: parent.width
+                            height: 40
+                            opacity: page.cameraConfigured ? 1 : 0.45
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - featureToggle.width - 12
+                                role: "body"
+                                text: modelData.label
+                            }
+                            Toggle {
+                                id: featureToggle
+                                anchors.verticalCenter: parent.verticalCenter
+                                label: modelData.label
+                                enabled: page.cameraConfigured
+                                checked: page.cameraFeatures[modelData.key] === true
+                                onToggled: (next) => DeckController.setCameraFeature(modelData.key, next)
+                            }
+                        }
+                    }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        visible: (page.cameraFeatureStatus.error || "").length > 0
+                        text: page.cameraFeatureStatus.error || ""
+                    }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        visible: page.cameraFeatures.personAlert === true
+                            && page.cameraFeatureStatus.personSupported === false
+                        text: qsTr("This camera did not confirm person detection; motion alerts still work.")
+                    }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "bodySmall"
+                        muted: true
+                        visible: page.cameraFeatures.zoneAlert === true
+                            && page.cameraFeatureStatus.zoneSupported === false
+                        text: qsTr("No watched-zone rule was found on this camera yet; create the zone in the Mibo app and this switch will use it.")
+                    }
+                    // Watched zone rectangle, in percent of the picture.
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        visible: page.cameraFeatures.zoneAlert === true
+                        Txt { text: qsTr("Watched zone (percent of the picture: left, top, width, height)"); role: "label"; muted: true }
+                        Row {
+                            spacing: 8
+                            Repeater {
+                                model: ["zoneX", "zoneY", "zoneW", "zoneH"]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: 72
+                                    height: 36
+                                    radius: Theme.radiusSm
+                                    color: Theme.surfaceContainerHigh
+                                    border.width: 1
+                                    border.color: Theme.outlineVariant
+                                    TextInput {
+                                        id: zoneField
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        clip: true
+                                        color: Theme.surfaceContent
+                                        font.family: Theme.fontMono
+                                        font.pixelSize: Theme.textPx(13)
+                                        text: Math.round((page.cameraFeatures[modelData] || 0) / 10)
+                                        Accessible.name: modelData
+                                    }
+                                }
+                            }
+                            Button {
+                                variant: "tonal"
+                                size: "sm"
+                                text: qsTr("Apply zone")
+                                onClicked: {
+                                    const fields = parent.children
+                                    const pct = (i) => Math.max(0, Math.min(100, parseInt(fields[i].children[0].text) || 0)) * 10
+                                    DeckController.setCameraZone(pct(0), pct(1), pct(2), pct(3))
+                                }
+                            }
+                        }
+                    }
+                    // Recording retention.
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        visible: page.cameraFeatures.recordContinuous === true
+                            || page.cameraFeatures.recordMotion === true
+                            || page.cameraFeatures.history === true
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            role: "body"
+                            text: qsTr("Keep recordings and history for")
+                        }
+                        Repeater {
+                            model: [1, 3, 7, 14, 30]
+                            delegate: Chip {
+                                required property var modelData
+                                interactive: true
+                                selected: page.cameraFeatures.retentionDays === modelData
+                                text: qsTr("%1 days").arg(modelData)
+                                onClicked: DeckController.setCameraRetentionDays(modelData)
+                            }
+                        }
+                    }
+                    // Manual night vision mode.
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        visible: page.cameraFeatures.nightVision === true
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            role: "body"
+                            text: qsTr("Night vision")
+                        }
+                        Repeater {
+                            model: [
+                                { key: "auto", label: qsTr("Automatic") },
+                                { key: "color", label: qsTr("Always color") },
+                                { key: "blackwhite", label: qsTr("Always infrared") }
+                            ]
+                            delegate: Chip {
+                                required property var modelData
+                                interactive: true
+                                selected: (page.cameraFeatures.nightMode || "auto") === modelData.key
+                                text: modelData.label
+                                onClicked: DeckController.setCameraNightMode(modelData.key)
+                            }
+                        }
+                    }
+                    // Privacy schedule (optional hours).
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        visible: page.cameraFeatures.privacyMode === true
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            role: "body"
+                            text: qsTr("Privacy every day from hour")
+                        }
+                        Repeater {
+                            model: ["privacyStartHour", "privacyEndHour"]
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: 56
+                                height: 36
+                                radius: Theme.radiusSm
+                                color: Theme.surfaceContainerHigh
+                                border.width: 1
+                                border.color: Theme.outlineVariant
+                                TextInput {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
+                                    color: Theme.surfaceContent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.textPx(13)
+                                    text: page.cameraFeatures[modelData] === undefined
+                                        || page.cameraFeatures[modelData] === null
+                                        ? "" : page.cameraFeatures[modelData]
+                                    Accessible.name: modelData
+                                }
+                            }
+                        }
+                        Button {
+                            variant: "tonal"
+                            size: "sm"
+                            text: qsTr("Apply hours")
+                            onClicked: {
+                                const fields = parent.children
+                                const hour = (i) => {
+                                    const v = parseInt(fields[i].children[0].text)
+                                    return isNaN(v) ? -1 : v
+                                }
+                                DeckController.setCameraPrivacyHours(hour(1), hour(2))
+                            }
+                        }
+                    }
+                    // Quick actions: snapshot, talk (press and hold).
+                    Row {
+                        spacing: 8
+                        Button {
+                            variant: "tonal"
+                            size: "sm"
+                            visible: page.cameraFeatures.quickSnapshot === true
+                            enabled: page.cameraConfigured
+                            text: qsTr("Take photo now")
+                            onClicked: DeckController.cameraSnapshot()
+                        }
+                        Button {
+                            variant: "tonal"
+                            size: "sm"
+                            visible: page.cameraFeatures.talkAudio === true
+                            enabled: page.cameraConfigured
+                            text: page.cameraFeatureStatus.talkActive === true
+                                ? qsTr("Talking… release to stop") : qsTr("Hold to talk")
+                            onPressed: DeckController.setCameraTalk(true)
+                            onReleased: DeckController.setCameraTalk(false)
+                            onCanceled: DeckController.setCameraTalk(false)
+                        }
+                    }
+                    // Second camera.
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        visible: page.cameraFeatures.secondCamera === true
+                        Txt { text: qsTr("Second camera"); role: "label"; muted: true }
+                        Row {
+                            width: parent.width
+                            spacing: 12
+                            Rectangle {
+                                width: (parent.width - 12) / 2
+                                height: 36
+                                radius: Theme.radiusSm
+                                color: Theme.surfaceContainerHigh
+                                border.width: 1
+                                border.color: Theme.outlineVariant
+                                TextInput {
+                                    id: secondHostField
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
+                                    color: Theme.surfaceContent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.textPx(13)
+                                    text: page.secondCamera.host || ""
+                                    Accessible.name: qsTr("Second camera IP address")
+                                }
+                            }
+                            Rectangle {
+                                width: (parent.width - 12) / 2
+                                height: 36
+                                radius: Theme.radiusSm
+                                color: Theme.surfaceContainerHigh
+                                border.width: 1
+                                border.color: Theme.outlineVariant
+                                TextInput {
+                                    id: secondKeyField
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
+                                    color: Theme.surfaceContent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.textPx(13)
+                                    echoMode: TextInput.Password
+                                    Accessible.name: qsTr("Second camera access key")
+                                }
+                            }
+                        }
+                        Row {
+                            spacing: 8
+                            Button {
+                                variant: "fill"
+                                size: "sm"
+                                text: qsTr("Save second camera")
+                                onClicked: {
+                                    const error = DeckController.saveSecondCamera(secondHostField.text, secondKeyField.text)
+                                    page.cameraStatus = error.length > 0 ? error : qsTr("Second camera saved on this PC.")
+                                    if (error.length === 0)
+                                        secondKeyField.text = ""
+                                }
+                            }
+                            Button {
+                                variant: "text"
+                                size: "sm"
+                                visible: page.secondCamera.configured === true
+                                text: qsTr("Remove second camera")
+                                onClicked: DeckController.clearSecondCamera()
+                            }
+                            Chip {
+                                interactive: true
+                                selected: (page.cameraFeatures.activeCamera || 1) === 1
+                                text: qsTr("Watch camera 1")
+                                onClicked: DeckController.setActiveCamera(1)
+                            }
+                            Chip {
+                                interactive: true
+                                enabled: page.secondCamera.configured === true
+                                selected: page.cameraFeatures.activeCamera === 2
+                                text: qsTr("Watch camera 2")
+                                onClicked: DeckController.setActiveCamera(2)
+                            }
+                        }
+                    }
+                    // Event history with alert photos.
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        visible: page.cameraFeatures.history === true && page.cameraEvents.length > 0
+                        Txt { text: qsTr("Event history"); role: "label"; muted: true }
+                        Repeater {
+                            model: page.cameraEvents
+                            delegate: Row {
+                                required property var modelData
+                                width: parent.width
+                                spacing: 10
+                                Image {
+                                    width: 96
+                                    height: 54
+                                    visible: (modelData.photoUrl || "").length > 0
+                                    source: modelData.photoUrl || ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                }
+                                Txt {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    role: "body"
+                                    text: "%1 — %2".arg(page.cameraKindLabel(modelData.kind))
+                                        .arg(new Date(modelData.atMs).toLocaleString())
+                                }
+                            }
+                        }
+                    }
+                    // Recording timeline (DVR): newest first, click to open.
+                    Column {
+                        width: parent.width
+                        spacing: 6
+                        visible: page.cameraFeatures.timeline === true && page.cameraRecordings.length > 0
+                        Txt { text: qsTr("Recording timeline"); role: "label"; muted: true }
+                        Repeater {
+                            model: page.cameraRecordings
+                            delegate: Row {
+                                required property var modelData
+                                width: parent.width
+                                spacing: 10
+                                Txt {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - openRecording.width - 10
+                                    role: "body"
+                                    text: "%1 — %2 (%3 MB)".arg(new Date(modelData.startMs).toLocaleString())
+                                        .arg(modelData.kind || "")
+                                        .arg(Math.round((modelData.bytes || 0) / 104857.6) / 10)
+                                }
+                                Button {
+                                    id: openRecording
+                                    variant: "tonal"
+                                    size: "sm"
+                                    text: qsTr("Open")
+                                    onClicked: DeckController.openCameraFile(modelData.path || "")
+                                }
+                            }
                         }
                     }
                 }

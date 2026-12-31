@@ -4,7 +4,27 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.16 (unreleased)
+## 0.1.17 (unreleased)
+
+### Novo
+
+- **Funções completas da câmera de segurança, cada uma com seu interruptor.**
+  Em Deck › Câmera dá para ligar e desligar separadamente: alerta de
+  movimento, alerta de pessoa, zona vigiada, foto do alerta no histórico,
+  gravação contínua ou só ao detectar movimento neste PC, foto rápida,
+  linha do tempo das gravações, ouvir o áudio da câmera, falar pela câmera,
+  modo privacidade (inclusive por horário), visão noturna manual, histórico
+  de eventos e uma segunda câmera. Tudo começa desligado: nada alerta nem
+  grava até você ligar.
+- **Movimento leva a Deck direto para a câmera.** Com esse interruptor
+  ligado, ao detectar movimento a Deck do celular sai da tela em que estiver
+  e abre a câmera ao vivo na hora, para você ver quem está entrando.
+- **Histórico e gravações ficam neste PC**, com retenção configurável e
+  limpeza automática dos arquivos antigos. Se a câmera não confirmar algum
+  recurso (pessoa, zona ou áudio, por exemplo), o Zorya avisa na tela em vez
+  de fingir que funcionou.
+
+## 0.1.16
 
 ### Novo
 

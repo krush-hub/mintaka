@@ -2187,4 +2187,5 @@
     <string name="settings_device_backup">Sao lưu</string>
     <string name="backup_pc_toggle">Sao lưu tin nhắn và cuộc gọi trên PC này</string>
     <string name="backup_pc_toggle_hint">Tắt theo mặc định. PC này giữ một bản sao được mã hóa của SMS, MMS và nhật ký cuộc gọi. Chỉ đọc: không có gì thay đổi trên điện thoại này.</string>
+    <string name="deck_camera_motion_detected">Phát hiện chuyển động</string>
 </resources>
