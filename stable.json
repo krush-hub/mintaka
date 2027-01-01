@@ -1,180 +1,174 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "name": "Pollen",
-  "published": "2026-12-31T07:26:18Z",
-  "notes": "https://github.com/krush-hub/zorya/releases/tag/v0.1.16",
+  "published": "2027-01-01T00:36:50Z",
+  "notes": "https://github.com/krush-hub/zorya/releases/tag/v0.1.17",
   "files": [
     {
-      "name": "Mintaka-0.1.16-aarch64.AppImage",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-aarch64.AppImage",
-      "sha256": "6725c8451fc09dcd1bfca9c6fe2b7ae5dc676e24c1e18ef953e8ac1b62cdde94",
-      "size": 66316808
+      "name": "Mintaka-0.1.17-aarch64.AppImage",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-aarch64.AppImage",
+      "sha256": "63bd597f0661afca2c98193c7369554a45d25de05c2ad60feb8b9f8184951dfb",
+      "size": 66427400
     },
     {
-      "name": "Mintaka-0.1.16-android.apk",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-android.apk",
-      "sha256": "a6a4bd4f39c47ab79f77a3db0bd306beb49d6e8e2cc7b91f944e00e9ab0d0874",
-      "size": 67213737
+      "name": "Mintaka-0.1.17-android.apk",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-android.apk",
+      "sha256": "3195dfa0878de8f0331d1b25a29d00618a3ae382e687b72b1397e7afbe3a7aca",
+      "size": 67217377
     },
     {
-      "name": "Mintaka-0.1.16-arm64-setup.exe",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-arm64-setup.exe",
-      "sha256": "7b9493b4d7fea4113d45423482eeb9486910d441ce66895608c8384d6fadc3f3",
-      "size": 29501068
+      "name": "Mintaka-0.1.17-arm64-setup.exe",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-arm64-setup.exe",
+      "sha256": "ac3eb4407bf98efa097acb871b3fc4fb7e330e5b3f278699778b9ed9e2c56e65",
+      "size": 29614953
     },
     {
-      "name": "Mintaka-0.1.16-linux-aarch64.tar.gz",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-linux-aarch64.tar.gz",
-      "sha256": "655ead1957d9c93ec8748e2296bd4fe91f1fa8ac3c0ea8e33e2e72985faf602e",
-      "size": 73644901
+      "name": "Mintaka-0.1.17-linux-aarch64.tar.gz",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-linux-aarch64.tar.gz",
+      "sha256": "3b06b3a84ac651927925291b14f5ebe34575497a285f4911f4ace25cfa65858f",
+      "size": 73726577
     },
     {
-      "name": "Mintaka-0.1.16-linux-x86_64.tar.gz",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-linux-x86_64.tar.gz",
-      "sha256": "6d6082eeb3213ea270fed159b8a1a6b6cd3213b43259adcb6867026a5ab10354",
-      "size": 76098729
+      "name": "Mintaka-0.1.17-linux-x86_64.tar.gz",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-linux-x86_64.tar.gz",
+      "sha256": "ceda58a72ec7006561378f24e5a2f6524a8dd424fcfc84deccec1e72f282bb39",
+      "size": 76073507
     },
     {
-      "name": "Mintaka-0.1.16-x64-setup.exe",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-x64-setup.exe",
-      "sha256": "b2e15de3a861b82e2c42fee4efbb5b29c5b1a7004254d8246238ee9e2696cd8e",
-      "size": 34418552
+      "name": "Mintaka-0.1.17-x64-setup.exe",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-x64-setup.exe",
+      "sha256": "186b06aa8c4b56311756cf7d457fcb9832c0abb0472c0373febcbc52f4591097",
+      "size": 34533698
     },
     {
-      "name": "Mintaka-0.1.16-x86_64.AppImage",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Mintaka-0.1.16-x86_64.AppImage",
-      "sha256": "a5f4d729cbe3f532405ae20e9b3c76762dd7cf9198100c98caed5701823fd553",
-      "size": 68545016
+      "name": "Mintaka-0.1.17-x86_64.AppImage",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Mintaka-0.1.17-x86_64.AppImage",
+      "sha256": "1d54a5e72c7d5a2d2eaf185067353b90eacd1f8bf4e689833e6b956b6dbf1797",
+      "size": 68524536
     },
     {
-      "name": "Zorya-0.1.16-aarch64.AppImage",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-aarch64.AppImage",
-      "sha256": "6725c8451fc09dcd1bfca9c6fe2b7ae5dc676e24c1e18ef953e8ac1b62cdde94",
-      "size": 66316808
+      "name": "Zorya-0.1.17-aarch64.AppImage",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-aarch64.AppImage",
+      "sha256": "63bd597f0661afca2c98193c7369554a45d25de05c2ad60feb8b9f8184951dfb",
+      "size": 66427400
     },
     {
-      "name": "Zorya-0.1.16-aarch64.AppImage.zsync",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-aarch64.AppImage.zsync",
-      "sha256": "9e432ede3203d597db8c72aded75e97a9e2f31f313a1d3ac87f1f70aeae55837",
-      "size": 226903
+      "name": "Zorya-0.1.17-aarch64.AppImage.zsync",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-aarch64.AppImage.zsync",
+      "sha256": "e1697a2e9433e3e994c058f78e8682472381086f7be3ed33c4065c3cbeec4c99",
+      "size": 227281
     },
     {
-      "name": "Zorya-0.1.16-android.apk",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-android.apk",
-      "sha256": "a6a4bd4f39c47ab79f77a3db0bd306beb49d6e8e2cc7b91f944e00e9ab0d0874",
-      "size": 67213737
+      "name": "Zorya-0.1.17-android.apk",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-android.apk",
+      "sha256": "3195dfa0878de8f0331d1b25a29d00618a3ae382e687b72b1397e7afbe3a7aca",
+      "size": 67217377
     },
     {
-      "name": "Zorya-0.1.16-arm64-setup.exe",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-arm64-setup.exe",
-      "sha256": "7b9493b4d7fea4113d45423482eeb9486910d441ce66895608c8384d6fadc3f3",
-      "size": 29501068
+      "name": "Zorya-0.1.17-arm64-setup.exe",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-arm64-setup.exe",
+      "sha256": "ac3eb4407bf98efa097acb871b3fc4fb7e330e5b3f278699778b9ed9e2c56e65",
+      "size": 29614953
     },
     {
-      "name": "Zorya-0.1.16-linux-aarch64-cli.tar.xz",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-linux-aarch64-cli.tar.xz",
-      "sha256": "c85362546de9a91ddfd9bf779bdd7e187007ca0e3e982db83bc7926db8ce96b4",
-      "size": 9041832
+      "name": "Zorya-0.1.17-linux-aarch64-cli.tar.xz",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-linux-aarch64-cli.tar.xz",
+      "sha256": "f7fed3442a06c14c1ed8a23515d515f518a9e4c23c8a8620456929454f825401",
+      "size": 9044852
     },
     {
-      "name": "Zorya-0.1.16-linux-aarch64.tar.gz",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-linux-aarch64.tar.gz",
-      "sha256": "98089d52139bd52d496c4ab0b005a78fc33abc32e690afa9efc677901410e80c",
-      "size": 73330353
+      "name": "Zorya-0.1.17-linux-aarch64.tar.gz",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-linux-aarch64.tar.gz",
+      "sha256": "1fc8d6eb82cf70312c9084ec67041f9fc42988aaf8d68df352a08832a5f36624",
+      "size": 73422733
     },
     {
-      "name": "Zorya-0.1.16-linux-x86_64-cli.tar.xz",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-linux-x86_64-cli.tar.xz",
-      "sha256": "acacacff4f919723732a4d056dd735ef27357d4599ed854bec3ffb666e146092",
-      "size": 10270020
+      "name": "Zorya-0.1.17-linux-x86_64-cli.tar.xz",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-linux-x86_64-cli.tar.xz",
+      "sha256": "e69cbceb3e6c515bfbd771b1c1941ddcc2f1816749aa3fde9dc6d050fa3f4dfd",
+      "size": 10263592
     },
     {
-      "name": "Zorya-0.1.16-linux-x86_64.tar.gz",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-linux-x86_64.tar.gz",
-      "sha256": "eed8be729fc9197b93ad67433b48ef932da6c5ed68828f47196ab0c98b306090",
-      "size": 75630465
+      "name": "Zorya-0.1.17-linux-x86_64.tar.gz",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-linux-x86_64.tar.gz",
+      "sha256": "eebbc29fad2e066b695356f3598d43a3145b64f7458d6fef15ffb4bb74396a36",
+      "size": 75605648
     },
     {
-      "name": "Zorya-0.1.16-macos-universal.dmg",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-macos-universal.dmg",
-      "sha256": "414a91315e9179c77eac5ed31d113bd7e7b29bd4be66c98e734ea8b7dc3747a0",
-      "size": 76924995
+      "name": "Zorya-0.1.17-x64-setup.exe",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-x64-setup.exe",
+      "sha256": "186b06aa8c4b56311756cf7d457fcb9832c0abb0472c0373febcbc52f4591097",
+      "size": 34533698
     },
     {
-      "name": "Zorya-0.1.16-x64-setup.exe",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-x64-setup.exe",
-      "sha256": "b2e15de3a861b82e2c42fee4efbb5b29c5b1a7004254d8246238ee9e2696cd8e",
-      "size": 34418552
+      "name": "Zorya-0.1.17-x86_64.AppImage",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-x86_64.AppImage",
+      "sha256": "1d54a5e72c7d5a2d2eaf185067353b90eacd1f8bf4e689833e6b956b6dbf1797",
+      "size": 68524536
     },
     {
-      "name": "Zorya-0.1.16-x86_64.AppImage",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-x86_64.AppImage",
-      "sha256": "a5f4d729cbe3f532405ae20e9b3c76762dd7cf9198100c98caed5701823fd553",
-      "size": 68545016
-    },
-    {
-      "name": "Zorya-0.1.16-x86_64.AppImage.zsync",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/Zorya-0.1.16-x86_64.AppImage.zsync",
-      "sha256": "5ba21a2c02c70ba301b696a355f87be3285226761f30b6248c0c3ead0af5e7ca",
-      "size": 234517
+      "name": "Zorya-0.1.17-x86_64.AppImage.zsync",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/Zorya-0.1.17-x86_64.AppImage.zsync",
+      "sha256": "25cfba5cac374e3faf47c48576ba27e5b24783f2f62fb86d3122e31cb1d94914",
+      "size": 234447
     },
     {
       "name": "install.sh",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/install.sh",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/install.sh",
       "sha256": "c946ec23fe942cce14c0466499b926dd189c6af65f6c65e4b93b3ccbc30bb902",
       "size": 24255
     },
     {
-      "name": "nectarlink-0.1.16-1.aarch64.rpm",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/nectarlink-0.1.16-1.aarch64.rpm",
-      "sha256": "9361c94c7f7687b133375e2930b6dcdd6a40814d5a950bc8c4d745ac80814286",
-      "size": 53913609
+      "name": "nectarlink-0.1.17-1.aarch64.rpm",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/nectarlink-0.1.17-1.aarch64.rpm",
+      "sha256": "cfa6fd938ad0498b985517c36ae94858653704b3916d9b23fb147eed3c4db98f",
+      "size": 53970105
     },
     {
-      "name": "nectarlink-0.1.16-1.x86_64.rpm",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/nectarlink-0.1.16-1.x86_64.rpm",
-      "sha256": "b2f9f42405d5b6a05b49e770e92cf357dd9970a4ed077831901b9decc44da1f0",
-      "size": 58663933
+      "name": "nectarlink-0.1.17-1.x86_64.rpm",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/nectarlink-0.1.17-1.x86_64.rpm",
+      "sha256": "6d3df0f63604ea0c8480dc7c40029d634c7b9d249ef62113d92ba6b8985f471b",
+      "size": 58719893
     },
     {
-      "name": "nectarlink_0.1.16_amd64.deb",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/nectarlink_0.1.16_amd64.deb",
-      "sha256": "c6e3c3255b540921973c4e1e3e1997f64a67943f77278b971b707aa8f591c406",
-      "size": 58831632
+      "name": "nectarlink_0.1.17_amd64.deb",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/nectarlink_0.1.17_amd64.deb",
+      "sha256": "fdc488033baf66016f3e5f7e344b7de221fef3024d8c5cd5d870181d85593d57",
+      "size": 58829260
     },
     {
-      "name": "nectarlink_0.1.16_arm64.deb",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/nectarlink_0.1.16_arm64.deb",
-      "sha256": "5b7c052775966f3b7e252dba2da7e0b7f09e10bba9543c7c8258d9e53cca38d7",
-      "size": 54219304
+      "name": "nectarlink_0.1.17_arm64.deb",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/nectarlink_0.1.17_arm64.deb",
+      "sha256": "8a78cc762a1689fb62e3289e21432e5e6b37480887a92f4bc822c50ede58acc9",
+      "size": 54285856
     },
     {
-      "name": "zorya-0.1.16-1.aarch64.rpm",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/zorya-0.1.16-1.aarch64.rpm",
-      "sha256": "9361c94c7f7687b133375e2930b6dcdd6a40814d5a950bc8c4d745ac80814286",
-      "size": 53913609
+      "name": "zorya-0.1.17-1.aarch64.rpm",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/zorya-0.1.17-1.aarch64.rpm",
+      "sha256": "cfa6fd938ad0498b985517c36ae94858653704b3916d9b23fb147eed3c4db98f",
+      "size": 53970105
     },
     {
-      "name": "zorya-0.1.16-1.x86_64.rpm",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/zorya-0.1.16-1.x86_64.rpm",
-      "sha256": "b2f9f42405d5b6a05b49e770e92cf357dd9970a4ed077831901b9decc44da1f0",
-      "size": 58663933
+      "name": "zorya-0.1.17-1.x86_64.rpm",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/zorya-0.1.17-1.x86_64.rpm",
+      "sha256": "6d3df0f63604ea0c8480dc7c40029d634c7b9d249ef62113d92ba6b8985f471b",
+      "size": 58719893
     },
     {
-      "name": "zorya_0.1.16_amd64.deb",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/zorya_0.1.16_amd64.deb",
-      "sha256": "c6e3c3255b540921973c4e1e3e1997f64a67943f77278b971b707aa8f591c406",
-      "size": 58831632
+      "name": "zorya_0.1.17_amd64.deb",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/zorya_0.1.17_amd64.deb",
+      "sha256": "fdc488033baf66016f3e5f7e344b7de221fef3024d8c5cd5d870181d85593d57",
+      "size": 58829260
     },
     {
-      "name": "zorya_0.1.16_arm64.deb",
-      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.16/zorya_0.1.16_arm64.deb",
-      "sha256": "5b7c052775966f3b7e252dba2da7e0b7f09e10bba9543c7c8258d9e53cca38d7",
-      "size": 54219304
+      "name": "zorya_0.1.17_arm64.deb",
+      "url": "https://github.com/krush-hub/zorya/releases/download/v0.1.17/zorya_0.1.17_arm64.deb",
+      "sha256": "8a78cc762a1689fb62e3289e21432e5e6b37480887a92f4bc822c50ede58acc9",
+      "size": 54285856
     }
   ],
-  "seq": 1798703362,
-  "signed_at": 1798703362
+  "seq": 1798763870,
+  "signed_at": 1798763870
 }
