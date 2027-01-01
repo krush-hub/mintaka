@@ -15,6 +15,14 @@ FocusScope {
     property string size: "md"
     property bool busy: false
     signal clicked
+    // Press-and-hold, for actions that run while the button is held
+    // (hold-to-talk): pressed on the way down, released on the way up,
+    // canceled when the press is taken away (pointer leaves, window
+    // loses the grab, the button is destroyed mid-hold).
+    signal pressed
+    signal released
+    signal canceled
+    property bool held: false
 
     readonly property bool small: size === "sm"
     readonly property bool interactive: enabled && !busy
@@ -78,8 +86,26 @@ FocusScope {
     Accessible.onPressAction: if (interactive) button.clicked()
     Keys.onPressed: (event) => {
         if (interactive && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
+            if (!event.isAutoRepeat && !button.held) {
+                button.held = true
+                button.pressed()
+            }
             button.clicked()
             event.accepted = true
+        }
+    }
+    Keys.onReleased: (event) => {
+        if (button.held && !event.isAutoRepeat
+                && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
+            button.held = false
+            button.released()
+            event.accepted = true
+        }
+    }
+    Component.onDestruction: {
+        if (button.held) {
+            button.held = false
+            button.canceled()
         }
     }
 
@@ -194,6 +220,22 @@ FocusScope {
         enabled: button.interactive
         hoverEnabled: true
         cursorShape: button.interactive ? Theme.controlCursor : Qt.ArrowCursor
+        onPressed: {
+            button.held = true
+            button.pressed()
+        }
+        onReleased: {
+            if (button.held) {
+                button.held = false
+                button.released()
+            }
+        }
+        onCanceled: {
+            if (button.held) {
+                button.held = false
+                button.canceled()
+            }
+        }
         onClicked: button.clicked()
     }
 }

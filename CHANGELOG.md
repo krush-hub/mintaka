@@ -4,7 +4,18 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.17 (unreleased)
+## 0.1.18 (unreleased)
+
+### Corrigido
+
+- **Página Deck em branco no Windows.** Na 0.1.17 a página não carregava
+  (só o título aparecia) por causa do botão de segurar para falar pela
+  câmera, que usava um sinal que o botão não tinha. O botão ganhou os
+  sinais de pressionar/soltar, a página voltou a abrir inteira, com todas
+  as funções da câmera, e um teste novo monta a página da Deck para isso
+  não passar de novo.
+
+## 0.1.17
 
 ### Novo
 

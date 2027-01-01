@@ -10,6 +10,11 @@ that have already broken Zorya releases:
   `<name>`: QML reads it as that sibling's change handler, assigning it a
   value fails, and the whole component refuses to load (the setup window
   shipped dead twice this way, as `onAccent` and then `onBrand`);
+- an interaction handler (`onPressed`, `onReleased`, …) on one of our
+  own QML components that declares no such signal: QML refuses the
+  whole component and the page loads blank (the Deck page shipped
+  empty in 0.1.17 when hold-to-talk used `onPressed` on a Button that
+  only had `clicked`);
 - a file/folder dialog built through OnDemand without `fill: false`,
   which anchors it inside its parent Column and breaks the layout (the
   UI check caught this only after a 25-minute release build);
@@ -230,20 +235,98 @@ def ondemand_dialog_problems(path, text):
     return problems
 
 
+INTERACTION_HANDLERS = {
+    "onPressed": "pressed",
+    "onReleased": "released",
+    "onCanceled": "canceled",
+    "onClicked": "clicked",
+    "onDoubleClicked": "doubleClicked",
+    "onPressAndHold": "pressAndHold",
+    "onToggled": "toggled",
+}
+
+
+def qml_unknown_interaction_handlers(path, text, component_signals):
+    """Interaction handlers on our own components that declare no such
+    signal. Qt types (MouseArea, TapHandler, …) aren't in
+    component_signals and are left alone; attached handlers
+    (Keys.onPressed) are not assignments on the object either."""
+    stripped = strip_qml_noise(text)
+    problems = []
+    stack = []
+    token = re.compile(
+        r"([A-Za-z_][\w.]*)\s*\{|\{|\}|\b(on[A-Z]\w*)\s*:"
+    )
+    for match in token.finditer(stripped):
+        if match.group(0) == "}":
+            if stack:
+                stack.pop()
+            continue
+        handler = match.group(2)
+        if handler is not None:
+            if match.start() > 0 and stripped[match.start() - 1] == ".":
+                continue
+            signal = INTERACTION_HANDLERS.get(handler)
+            owner = stack[-1] if stack else ""
+            if (
+                signal is not None
+                and owner in component_signals
+                and signal not in component_signals[owner]
+            ):
+                line = stripped.count("\n", 0, match.start()) + 1
+                problems.append(
+                    f"{path}:{line}: '{handler}' on {owner}, which "
+                    f"declares no '{signal}' signal: QML refuses the "
+                    f"whole component and the page loads blank; add "
+                    f"the signal to {owner}.qml or drop the handler"
+                )
+            continue
+        # A bare brace (a JS block or object literal) still pushes, so
+        # its closing brace can't pop a real QML object off the stack,
+        # and handlers inside it aren't read as the object's own.
+        stack.append((match.group(1) or "").rsplit(".", 1)[-1])
+    return problems
+
+
 def qml_problems(root):
     problems = []
     qml_root = os.path.join(root, "desktop/app/qml")
-    for folder, dirs, files in os.walk(qml_root):
+    files = []
+    for folder, dirs, files_in_folder in os.walk(qml_root):
         dirs.sort()
-        for name in sorted(files):
+        for name in sorted(files_in_folder):
             if not name.endswith(".qml"):
                 continue
             full = os.path.join(folder, name)
             relative = os.path.relpath(full, root).replace(os.sep, "/")
             with open(full, encoding="utf-8") as f:
-                text = f.read()
-            problems += qml_handler_collisions(relative, text)
-            problems += ondemand_dialog_problems(relative, text)
+                files.append((relative, name[:-4], f.read()))
+    component_signals = {
+        name: set(SIGNAL.findall(strip_qml_noise(text)))
+        for _, name, text in files
+    }
+    # A component built on another of ours inherits its signals
+    # (ToolbarIconButton is an IconButton, clicked and all).
+    root_type = {}
+    for _, name, text in files:
+        match = re.search(
+            r"^([A-Z]\w*)\s*\{", strip_qml_noise(text), re.MULTILINE
+        )
+        if match:
+            root_type[name] = match.group(1)
+    for name in component_signals:
+        seen = set()
+        parent = root_type.get(name)
+        while parent in component_signals and parent not in seen:
+            seen.add(parent)
+            component_signals[name] |= component_signals[parent]
+            parent = root_type.get(parent)
+    for relative, _, text in files:
+        problems += qml_handler_collisions(relative, text)
+        problems += ondemand_dialog_problems(relative, text)
+        problems += qml_unknown_interaction_handlers(
+            relative, text, component_signals
+        )
     return problems
 
 

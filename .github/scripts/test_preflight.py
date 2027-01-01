@@ -61,6 +61,44 @@ class HandlerCollisions(unittest.TestCase):
         self.assertEqual(problems, [])
 
 
+class UnknownInteractionHandlers(unittest.TestCase):
+    # The Deck page shipped blank in 0.1.17 exactly like this:
+    # hold-to-talk put onPressed on a Button that only had clicked.
+    def test_handler_without_signal_is_caught(self):
+        problems = preflight.qml_unknown_interaction_handlers(
+            "DeckPage.qml",
+            "Item {\n    Button {\n"
+            "        onPressed: talk(true)\n"
+            "        onReleased: talk(false)\n"
+            "    }\n}\n",
+            {"Button": {"clicked"}},
+        )
+        self.assertEqual(len(problems), 2)
+        self.assertIn("onPressed", problems[0])
+
+    def test_handler_with_signal_is_fine(self):
+        problems = preflight.qml_unknown_interaction_handlers(
+            "DeckPage.qml",
+            "Item {\n    Button {\n"
+            "        onPressed: talk(true)\n"
+            "        onClicked: save()\n"
+            "    }\n}\n",
+            {"Button": {"clicked", "pressed"}},
+        )
+        self.assertEqual(problems, [])
+
+    def test_qt_types_and_attached_handlers_are_left_alone(self):
+        problems = preflight.qml_unknown_interaction_handlers(
+            "Page.qml",
+            "Item {\n"
+            "    MouseArea { onPressed: go() }\n"
+            "    Button { Keys.onPressed: go() }\n"
+            "}\n",
+            {"Button": {"clicked"}},
+        )
+        self.assertEqual(problems, [])
+
+
 class OnDemandDialogs(unittest.TestCase):
     def test_dialog_in_a_column_without_fill_false_is_caught(self):
         problems = preflight.ondemand_dialog_problems(
