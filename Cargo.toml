@@ -22,7 +22,7 @@ members = [
 exclude = ["third_party"]
 
 [workspace.package]
-version = "0.1.18"
+version = "0.1.19"
 edition = "2024"
 rust-version = "1.97"
 authors = ["The Zorya contributors", "Zorya contributors"]
@@ -34,13 +34,13 @@ repository = "https://github.com/krush-hub/zorya"
 name = "Pollen"
 
 [workspace.dependencies]
-zorya-adb = { path = "core/zorya-adb", version = "0.1.18" }
-zorya-protocol = { path = "core/zorya-protocol", version = "0.1.18" }
-zorya-feed-signature = { path = "core/zorya-feed-signature", version = "0.1.18" }
-zorya-core = { path = "core/zorya-core", version = "0.1.18" }
-zorya-actions = { path = "core/zorya-actions", version = "0.1.18" }
-zorya-mcp = { path = "core/zorya-mcp", version = "0.1.18" }
-zorya-vcam = { path = "desktop/vcam", version = "0.1.18" }
+zorya-adb = { path = "core/zorya-adb", version = "0.1.19" }
+zorya-protocol = { path = "core/zorya-protocol", version = "0.1.19" }
+zorya-feed-signature = { path = "core/zorya-feed-signature", version = "0.1.19" }
+zorya-core = { path = "core/zorya-core", version = "0.1.19" }
+zorya-actions = { path = "core/zorya-actions", version = "0.1.19" }
+zorya-mcp = { path = "core/zorya-mcp", version = "0.1.19" }
+zorya-vcam = { path = "desktop/vcam", version = "0.1.19" }
 
 anyhow = "1"
 ciborium = "0.2"

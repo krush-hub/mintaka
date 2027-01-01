@@ -54,7 +54,14 @@ QtObject {
     function saveCamera(host, key) { return "" }
     function clearCamera() {}
     function testCamera() {}
-    function setCameraFeature(key, on) { featureCalls.push(key + ":" + on) }
+    function setCameraFeature(key, on) {
+        featureCalls.push(key + ":" + on)
+        // Like the real bridge: the saved choice comes back in
+        // cameraFeaturesJson, confirming the switch.
+        const data = JSON.parse(cameraFeaturesJson)
+        data.features[key] = on
+        cameraFeaturesJson = JSON.stringify(data)
+    }
     function setCameraRetentionDays(days) {}
     function setCameraZone(x, y, width, height) {}
     function setCameraNightMode(mode) {}

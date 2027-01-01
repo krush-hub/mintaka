@@ -64,6 +64,41 @@ Item {
                    "hold-to-talk button is on the page")
         }
 
+        function findToggle(item, label) {
+            if (!item)
+                return null
+            if (item.label === label && item.checked !== undefined
+                    && item.flip !== undefined)
+                return item
+            const kids = item.children || []
+            for (let i = 0; i < kids.length; i++) {
+                const found = findToggle(kids[i], label)
+                if (found)
+                    return found
+            }
+            return null
+        }
+
+        // Every camera-function switch must answer a click: the
+        // bridge hears it and the switch stays where it was put.
+        // (0.1.18 shipped them dead with no test ever clicking one.)
+        function test_camera_feature_switch_click() {
+            const page = createTemporaryObject(pageComponent, root)
+            verify(page, "DeckPage loads with the stubs")
+            const toggle = findToggle(page, "Motion detection alert")
+            verify(toggle, "motion switch found")
+            verify(toggle.enabled, "motion switch is clickable")
+            compare(toggle.checked, false)
+            toggle.flip()
+            compare(DeckController.featureCalls.length, 1)
+            compare(DeckController.featureCalls[0], "motionAlert:true")
+            compare(toggle.checked, true)
+            toggle.flip()
+            compare(DeckController.featureCalls.length, 2)
+            compare(DeckController.featureCalls[1], "motionAlert:false")
+            compare(toggle.checked, false)
+        }
+
         function test_hold_to_talk_press_and_release() {
             const page = createTemporaryObject(pageComponent, root)
             verify(page, "DeckPage loads with the stubs")

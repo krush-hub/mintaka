@@ -456,6 +456,7 @@ pub fn init(data_dir: &Path) {
             }
         }
     }
+    tracing::info!(configured = lock().active().is_configured(), "camera features engine up");
     reconcile();
     spawn_prune();
     notify_change();
@@ -477,6 +478,7 @@ pub fn privacy_active() -> bool {
 /// log line, never a panic. Listen/talk toggles also start/stop the
 /// sound itself.
 pub fn set_feature(key: &str, on: bool) {
+    tracing::info!(key, on, "camera feature toggle");
     {
         let mut inner = lock();
         let f = &mut inner.features;
@@ -508,7 +510,7 @@ pub fn set_feature(key: &str, on: bool) {
             }
         }
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -521,7 +523,7 @@ pub fn set_retention_days(days: u32) {
         let mut inner = lock();
         inner.features.retention_days = days.clamp(1, 90);
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     spawn_prune();
     notify_change();
@@ -538,7 +540,7 @@ pub fn set_zone(x: u16, y: u16, w: u16, h: u16) {
         inner.features.zone_w = w;
         inner.features.zone_h = h;
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -554,7 +556,7 @@ pub fn set_night_mode(mode: &str) {
         let mut inner = lock();
         inner.features.night_mode = mode.to_owned();
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -568,7 +570,7 @@ pub fn set_privacy_hours(start: Option<u8>, end: Option<u8>) {
         inner.features.privacy_start_hour = start.filter(|hour| *hour < 24);
         inner.features.privacy_end_hour = end.filter(|hour| *hour < 24);
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -595,7 +597,7 @@ pub fn save_second_camera(host: &str, key: &str) -> Result<(), CameraError> {
         inner.second = camera;
         inner.features.second_camera = true;
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -611,7 +613,7 @@ pub fn clear_second_camera() {
             inner.features.active_camera = 1;
         }
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -628,7 +630,7 @@ pub fn set_active_camera(camera: u8) {
         let mut inner = lock();
         inner.features.active_camera = camera;
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -659,6 +661,8 @@ pub fn second_camera_json() -> serde_json::Value {
 pub fn status_json() -> serde_json::Value {
     let inner = lock();
     serde_json::json!({
+        "configured": inner.active().is_configured(),
+        "supervisorAlive": inner.supervisor_started,
         "listening": inner.listening,
         "lastEvent": inner.last_event,
         "lastEventAtMs": inner.last_event_at_ms,
@@ -693,7 +697,7 @@ pub fn set_listen(on: bool) {
         inner.listen_wanted = on;
         inner.features.listen_audio = on;
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -709,7 +713,7 @@ pub fn set_talk(on: bool) {
         inner.talk_wanted = on;
         inner.features.talk_audio = on;
         mark_dirty(&mut inner);
-        persist(&inner);
+        persist(&mut inner);
     }
     reconcile();
     notify_change();
@@ -723,7 +727,7 @@ fn mark_dirty(inner: &mut Inner) {
 
 /// Writes `camera-features.json` (atomically, via a temp file). The
 /// second camera's key goes in sealed or not at all.
-fn persist(inner: &Inner) {
+fn persist(inner: &mut Inner) {
     let Some(data_dir) = &inner.data_dir else { return };
     let sealed = if inner.second.access_key.is_empty() {
         None
@@ -743,16 +747,32 @@ fn persist(inner: &Inner) {
     let Ok(text) = serde_json::to_string_pretty(&stored) else { return };
     let path = data_dir.join("camera-features.json");
     let tmp = data_dir.join("camera-features.json.tmp");
-    if std::fs::write(&tmp, text).is_ok() {
-        let _ = std::fs::rename(&tmp, &path);
+    // A failed save must not be silent: the toggle would work now and
+    // quietly revert at the next start.
+    let saved = std::fs::write(&tmp, text).and_then(|()| std::fs::rename(&tmp, &path));
+    match saved {
+        Ok(()) => inner.set_error("persist", None),
+        Err(error) => {
+            tracing::warn!(%error, "could not save camera feature toggles");
+            inner.set_error(
+                "persist",
+                Some(format!("não foi possível salvar os interruptores da câmera: {error}")),
+            );
+        }
     }
 }
 
 fn load_stored(data_dir: &Path) -> StoredFile {
-    std::fs::read_to_string(data_dir.join("camera-features.json"))
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default()
+    let Ok(text) = std::fs::read_to_string(data_dir.join("camera-features.json")) else {
+        return StoredFile::default();
+    };
+    match serde_json::from_str(&text) {
+        Ok(stored) => stored,
+        Err(error) => {
+            tracing::warn!(%error, "camera-features.json unreadable; toggles start off");
+            StoredFile::default()
+        }
+    }
 }
 
 fn second_from_stored(stored: &StoredSecond) -> CameraConfig {

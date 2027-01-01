@@ -5033,6 +5033,22 @@
         <translation>Cada função liga e desliga aqui. Alertas e gravação começam desligados; nada grava nem alerta até você ligar.</translation>
     </message>
     <message>
+        <source>%1: on</source>
+        <translation>%1: ligado</translation>
+    </message>
+    <message>
+        <source>%1: off</source>
+        <translation>%1: desligado</translation>
+    </message>
+    <message>
+        <source>The camera address is saved but its access key could not be read. Type the key above and save again — switches below save your choices meanwhile.</source>
+        <translation>O endereço da câmera está salvo, mas a chave de acesso não pôde ser lida. Digite a chave acima e salve de novo — os interruptores abaixo guardam suas escolhas enquanto isso.</translation>
+    </message>
+    <message>
+        <source>No camera saved yet: enter its IP address and access key above and save. Switches below save your choices meanwhile.</source>
+        <translation>Nenhuma câmera salva ainda: informe o IP e a chave de acesso acima e salve. Os interruptores abaixo guardam suas escolhas enquanto isso.</translation>
+    </message>
+    <message>
         <source>Motion detection alert</source>
         <translation>Alerta de detecção de movimento</translation>
     </message>

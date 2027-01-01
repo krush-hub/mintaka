@@ -89,6 +89,9 @@ Item {
     }
     property string cameraHostText: ""
     property string cameraStatus: ""
+    // Immediate answer to the last camera-function switch flipped:
+    // what was turned on/off, so a click is never silent.
+    property string cameraFeatureFeedback: ""
     property string cameraPicture: ""
     property bool cameraTesting: false
     readonly property var panelChoices: [
@@ -1444,7 +1447,6 @@ Item {
                             id: cameraPageToggle
                             anchors.verticalCenter: parent.verticalCenter
                             label: qsTr("Camera page on the phone")
-                            enabled: page.cameraConfigured
                             checked: page.panelOptions.cameraPage === true
                             onToggled: (next) => DeckController.setPanelOption("cameraPage", next)
                         }
@@ -1463,7 +1465,6 @@ Item {
                             id: cameraThumbnailToggle
                             anchors.verticalCenter: parent.verticalCenter
                             label: qsTr("Camera thumbnail on the panel")
-                            enabled: page.cameraConfigured
                             checked: page.panelOptions.cameraThumbnail === true
                             onToggled: (next) => DeckController.setPanelOption("cameraThumbnail", next)
                         }
@@ -1477,13 +1478,29 @@ Item {
                         muted: true
                         text: qsTr("Each function turns on and off here. Alerts and recording start off; nothing records or alerts until you turn it on.")
                     }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "body"
+                        color: Theme.error
+                        visible: !page.cameraConfigured
+                        text: (page.cameraOptions.host || "").length > 0
+                            ? qsTr("The camera address is saved but its access key could not be read. Type the key above and save again — switches below save your choices meanwhile.")
+                            : qsTr("No camera saved yet: enter its IP address and access key above and save. Switches below save your choices meanwhile.")
+                    }
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        role: "body"
+                        visible: page.cameraFeatureFeedback.length > 0
+                        text: page.cameraFeatureFeedback
+                    }
                     Repeater {
                         model: page.cameraFeatureChoices
                         delegate: Row {
                             required property var modelData
                             width: parent.width
                             height: 40
-                            opacity: page.cameraConfigured ? 1 : 0.45
                             Txt {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - featureToggle.width - 12
@@ -1494,17 +1511,26 @@ Item {
                                 id: featureToggle
                                 anchors.verticalCenter: parent.verticalCenter
                                 label: modelData.label
-                                enabled: page.cameraConfigured
+                                // Always clickable: the choice is saved
+                                // even before the camera is set up, and
+                                // takes effect once it is. Gating these
+                                // on `cameraConfigured` made every switch
+                                // silently dead when that read false.
                                 checked: page.cameraFeatures[modelData.key] === true
-                                onToggled: (next) => DeckController.setCameraFeature(modelData.key, next)
+                                onToggled: (next) => {
+                                    DeckController.setCameraFeature(modelData.key, next)
+                                    page.cameraFeatureFeedback = next
+                                        ? qsTr("%1: on").arg(modelData.label)
+                                        : qsTr("%1: off").arg(modelData.label)
+                                }
                             }
                         }
                     }
                     Txt {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        role: "bodySmall"
-                        muted: true
+                        role: "body"
+                        color: Theme.error
                         visible: (page.cameraFeatureStatus.error || "").length > 0
                         text: page.cameraFeatureStatus.error || ""
                     }
@@ -1674,7 +1700,6 @@ Item {
                             variant: "tonal"
                             size: "sm"
                             visible: page.cameraFeatures.quickSnapshot === true
-                            enabled: page.cameraConfigured
                             text: qsTr("Take photo now")
                             onClicked: DeckController.cameraSnapshot()
                         }
@@ -1682,7 +1707,6 @@ Item {
                             variant: "tonal"
                             size: "sm"
                             visible: page.cameraFeatures.talkAudio === true
-                            enabled: page.cameraConfigured
                             text: page.cameraFeatureStatus.talkActive === true
                                 ? qsTr("Talking… release to stop") : qsTr("Hold to talk")
                             onPressed: DeckController.setCameraTalk(true)

@@ -4,7 +4,19 @@ All notable changes to Zorya. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
-## 0.1.18 (unreleased)
+## 0.1.19 (unreleased)
+
+### Corrigido
+
+- **Interruptores das funções da câmera não respondiam.** Eles ficavam
+  travados quando a câmera não era lida como configurada, sem dizer o
+  motivo. Agora todo interruptor clica e guarda a escolha (vale assim que
+  a câmera estiver salva), cada clique responde na página o que ligou ou
+  desligou, um aviso em destaque explica se falta salvar a câmera ou se a
+  chave não pôde ser lida, e erro do motor aparece em vermelho em vez de
+  texto apagado. Um teste novo clica num interruptor de verdade.
+
+## 0.1.18
 
 ### Corrigido
 

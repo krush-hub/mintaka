@@ -5541,7 +5541,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "anyhow",
  "miniz_oxide",
@@ -5739,7 +5739,7 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zorya-actions"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "data-encoding",
  "rand",
@@ -5758,7 +5758,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-adb"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -5768,7 +5768,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-cli"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "anyhow",
  "clap",
@@ -5790,7 +5790,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-core"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "blake3",
  "bytes",
@@ -5831,7 +5831,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-credprov"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "embed-resource",
  "windows 0.101.0",
@@ -5840,7 +5840,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-desktop"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "anyhow",
  "blake3",
@@ -5887,7 +5887,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-feed-signature"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "aws-lc-rs",
  "data-encoding",
@@ -5897,7 +5897,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-ffi"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "jni-sys 0.4.1",
  "paranoid-android",
@@ -5912,7 +5912,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-mcp"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "anyhow",
  "clap",
@@ -5925,7 +5925,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-pam-unlock"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "libc",
  "ring",
@@ -5938,7 +5938,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-protocol"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "ciborium",
  "data-encoding",
@@ -5953,7 +5953,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-shellmenu"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "windows 0.101.0",
  "windows-core 0.101.0",
@@ -5961,7 +5961,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-thumbprov"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "windows 0.101.0",
  "windows-core 0.101.0",
@@ -5969,7 +5969,7 @@ dependencies = [
 
 [[package]]
 name = "zorya-vcam"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "ab_glyph",
  "cc",
